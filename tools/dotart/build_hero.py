@@ -56,6 +56,24 @@ def setup():
                      r_key=rad(key.fist), r_base=rad(bf), d_end=d_end, L_key=np.hypot(*(key.fist_c - piv)),
                      fist=(a['fist_lab'], a['fist_c']))
     w_ratio = 12.9 / 16.5                                          # 袖の太さ 下げ腕/挙手(実測)
+    # 真横から下で使う拳: 挙手原画の拳(輪郭が全部描かれている)を、立ち姿の拳の大きさに縮めたもの。
+    # 立ち姿の拳は上側が袖口に隠れていて輪郭が描かれていない(そのまま移すと袖口の切れ端が付き、外すと輪郭が欠ける)
+    s_, ox, oy = frame; H, W = hi_up.shape
+    YY, XX = np.mgrid[0:H, 0:W]
+    dx = np.clip(((XX - ox) / s_).astype(int), 0, seg.CW-1); dy = np.clip(((YY - oy) / s_).astype(int), 0, seg.CH-1)
+    fring = kL.fist | ((ref == seg.K) & layers.nb4(layers.nb4(kL.fist)) & kL.mask)
+    f = m['L']['r_base'] / m['L']['r_key']; c = kL.fist_c + 0.5
+    hiF = np.where(fring[dy, dx], hi_up, -1)
+    small = seg.down(hiF, (s_ / f, ox + s_ * c[0] * (1 - 1 / f), oy + s_ * c[1] * (1 - 1 / f)))
+    op = small >= 0; small[op & (small != seg.K) & layers.nb4(~op)] = seg.K     # 縮めた縁を輪郭で閉じる
+    for _ in range(3):                                             # 縁から1ドット飛び出したトゲ(3方向が透明)を取る
+        op = small >= 0; t = (~op).astype(int)
+        nt = np.zeros_like(t); nt[1:] += t[:-1]; nt[:-1] += t[1:]; nt[:, 1:] += t[:, :-1]; nt[:, :-1] += t[:, 1:]
+        spur = op & (nt >= 3)
+        if not spur.any(): break
+        small[spur] = -1
+    for sd in ('L', 'R'):
+        m[sd]['fist'] = (small, kL.fist_c)                         # 拳は球なので左右同じもの(ハイライトは右上)
     return pal, base, ref, fig, kL, kR, pR, under_L, m, w_ratio
 
 def arm_spec(ctx, side, delta, off=0.0):

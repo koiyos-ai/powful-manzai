@@ -101,7 +101,7 @@ class Figure:
             m = sleeve | upper | cuff | (fist & ~isk)
             P[m] = part
             ys, xs = np.where(fist & np.isin(base, (SK, SKS))); fc = np.array([(xs.min()+xs.max())/2, (ys.min()+ys.max())/2])
-            self.arm[side] = dict(part=part, fist_c=fc, sleeve=sleeve | upper, armpit=ya, seam=(slope, icpt))
+            self.arm[side] = dict(part=part, fist_c=fc, sleeve=sleeve | upper, armpit=ya, seam=(slope, icpt), fist_fill=fist & ~isk)
         # --- 輪郭ドットの所属 = 最も近い塗りドットの所属
         Pk = P.copy(); dq = deque(zip(*np.where(P > 0))); seen = P > 0
         while dq:
@@ -128,9 +128,10 @@ class Figure:
         # --- 拳(輪郭込み)を、回さず貼り直すために取っておく
         for side in ('L', 'R'):
             a = self.arm[side]; fc = a['fist_c']
-            r = np.hypot(xx - fc[0], yy - fc[1])
-            skin = (Pk == a['part']) & np.isin(L, (SK, SKS, WH)) & (r < 14)
-            ring = (Pk == a['part']) & (L == K) & nb4(nb4(skin))
+            # 拳 = 輪郭で囲まれたひとつながりの肌(塗りつぶしで取ったもの)。「中心から14ドット以内の肌色と白」で
+            # 拾うと、拳にかぶる袖口の白まで拳に入り、拳を別の場所へ移したとき袖口の切れ端が付いてきた
+            skin = a['fist_fill']
+            ring = (Pk == a['part']) & (L == K) & nb4(nb4(skin)) & ~nb4(np.isin(L, (WH, WHS)) & ~skin)
             a['fist'] = (skin | ring)
             a['fist_lab'] = np.where(a['fist'], L, -1)
 
@@ -269,6 +270,13 @@ def compose(fig, pose=None):
         front = (Pm == pa) & nb4(np.isin(Pm, (BODY, HEAD)) & op) & ~cap_zone & ~nb4(root_zone) & (C != K)
         C[front] = K
     C, Pm = resolve_slivers(C, Pm, pre, sources)
+    # 元絵に無い1ドットのトゲを取る(残した継ぎ目の線が1ドット外へずれていた所などで生じる)
+    allowed_sp = np.zeros(C.shape, bool)
+    for S_ in sources: allowed_sp |= qc.spurs(S_)
+    for _ in range(3):
+        sp = qc.spurs(C) & ~allowed_sp
+        if not sp.any(): break
+        C[sp] = -1; Pm[sp] = 0
     hol = qc.holes(C) & ~qc.holes(fig.base)
     if hol.any():
         for pts in qc._components(hol, 1):
