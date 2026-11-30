@@ -46,6 +46,7 @@ def nearest_fill(C, target, src):
             if 0 <= ny < CH and 0 <= nx < CW and not seen[ny, nx] and (target[ny, nx] or src[ny, nx]):
                 seen[ny, nx] = True; lab[ny, nx] = lab[y, x]; dq.append((ny, nx))
     out[target] = lab[target]
+    out[target & (out == -2)] = K          # 周りが線だけで塗りに届かない穴(太い線の中の隙間)は線で埋める
     return out
 
 class Figure:
@@ -56,7 +57,8 @@ class Figure:
         P = np.zeros(base.shape, int)
         yy, xx = np.mgrid[0:CH, 0:CW]
         # --- 塗りドットの所属をラベルと位置で決める
-        head_lab = np.isin(base, (HAIR, HAIRHI, CHEEK, EYE)) | (np.isin(base, (WH, WHS)) & (yy < 100)) | (np.isin(base, (SK, SKS)) & (yy < 112))
+        # 頭は首より上だけ(靴の暗い部分も「髪・目」と判定されるため、位置で限定しないと靴が頭になる)
+        head_lab = (np.isin(base, (HAIR, HAIRHI, CHEEK, EYE)) & (yy < 112)) | (np.isin(base, (WH, WHS)) & (yy < 100)) | (np.isin(base, (SK, SKS)) & (yy < 112))
         P[op & ~isk & head_lab] = HEAD
         P[op & ~isk & (P == 0)] = BODY
         # --- 腕: 原画では脇の下より上に腕と胴の境目が描かれていない(正面図では二の腕の付け根が肩と一体)。
@@ -326,7 +328,7 @@ def extract_fist(lab, center):
 class ArmKey:
     """承認済みの原画(挙手など)から、その姿勢の腕を部品として取り出す。回さずにその角度で使う。
     原画は base と同じ枠でラベル化しておくこと(seg.down(labels_hi(path), fig の frame))。"""
-    def __init__(self, fig, ref, side, fist_seed, sleeve_seed, hi=None):
+    def __init__(self, fig, ref, side, fist_seed, sleeve_seed, hi=None, drop_face_lines=False):
         op = ref >= 0; isk = ref == K
         yy, xx = np.mgrid[0:CH, 0:CW]
         sgn = -1 if side == 'L' else 1
@@ -339,6 +341,10 @@ class ArmKey:
             if not cuff[y, x]: cuff |= flood(ref, (int(x), int(y)), (WH, WHS), blk)
         fill = fist | sleeve | cuff
         ring = cand & isk & nb4(nb4(fill))
+        if drop_face_lines:
+            # 別キャラの頭に重ねるとき: 原画の顔・耳に接する線は原画のキャラの輪郭なので持ち出さない(腕の縁は合成時に引く)
+            face = op & np.isin(ref, (SK, SKS, CHEEK, HAIR, HAIRHI)) & ~fist & (yy < 112)
+            ring &= ~nb4(face)
         self.side = side; self.mask = fill | ring; self.src = ref
         self.lab = np.where(self.mask, ref, -1)
         # 原画で腕と胴が線なしでつながっている所(肩の付け根)。ここには合成時も線を引かない

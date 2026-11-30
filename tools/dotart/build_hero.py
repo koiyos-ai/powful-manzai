@@ -33,13 +33,14 @@ USE_UNDER = False        # 挙手原画から腕の下の胴を補う(検証用�
 THETA_REACH = 116.5      # 指摘の無かった「斜め上」の角度(真下から)。これ以上は挙手原画の大きさのまま
 THETA_FLAT = 90.0        # 真横。これ以下は立ち姿の原画(下げ腕)の長さ・太さ・拳にする
 
-def setup():
+def setup(base_override=None, drop_face_lines=False):
     pal = seg.PAL['hero']
     base, frame, hi = seg.segment(os.path.join(IMG, 'hero.png'), pal)
+    if base_override is not None: base = base_override
     hi_up = seg.labels_hi(os.path.join(IMG, 'hero_up.png'), pal)
     ref = seg.despeckle(seg.down(hi_up, frame))                   # 挙手原画(正解データ)。base と同じ枠で読む
     fig = layers.Figure(base, hi=hi, frame=frame)
-    kL = layers.ArmKey(fig, ref, 'L', UP_FIST, UP_SLEEVE, hi=hi_up)
+    kL = layers.ArmKey(fig, ref, 'L', UP_FIST, UP_SLEEVE, hi=hi_up, drop_face_lines=drop_face_lines)
     kR = kL.mirrored(fig.cx, frame)
     pR = (2 * (fig.cx + 0.5) - PIVOT_L[0] - 1, PIVOT_L[1])
     # 腕の下に隠れていた左の胴(脇の線)= 立ち姿で左腕があった所に、挙手原画が描いている上着
