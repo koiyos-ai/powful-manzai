@@ -81,8 +81,10 @@ class Figure:
             if ya is None: raise RuntimeError('脇の下が見つからない(%s)' % side)
             sleeve = sl | (nb4(sl) & (base == SHOESH))
             # 継ぎ目(袖の内側の境界)を行ごとに取り、脇の下より上へ直線で延長する
+            # 脇の下の直下は継ぎ目の線が途切れていて、上着の細い帯まで袖の塗りつぶしに入り込む(左脇で実際に起きた)。
+            # 継ぎ目の位置は、線が確かな脇の下5行目以降から求め、その線より内側は胴に戻す
             inner = {}
-            for y in range(ya, ya + 14):
+            for y in range(ya + 5, ya + 20):
                 r = np.where(sleeve[y])[0]
                 if len(r): inner[y] = (r.max() + 1) if side == 'L' else (r.min() - 1)
             ky = np.array(sorted(inner)); kx = np.array([inner[y] for y in ky])
@@ -93,6 +95,9 @@ class Figure:
                 upper[y] = (xx[y] <= ix) if side == 'L' else (xx[y] >= ix)
             upper &= op & ~isk & (yy >= 100) & ~np.isin(base, (SK, SKS, HAIR, HAIRHI, CHEEK, EYE))
             upper &= ~np.isin(base, (WH, WHS, TIE, TIESH))                 # 襟・ネクタイは胴
+            line = slope * yy + icpt
+            outer_side = (xx <= line) if side == 'L' else (xx >= line)
+            sleeve &= outer_side | (yy >= ya + 5)                           # 脇の下直下の帯は継ぎ目線の内側なら胴
             m = sleeve | upper | cuff | (fist & ~isk)
             P[m] = part
             ys, xs = np.where(fist & np.isin(base, (SK, SKS))); fc = np.array([(xs.min()+xs.max())/2, (ys.min()+ys.max())/2])
@@ -176,6 +181,17 @@ def compose(fig, pose=None):
         if sd not in moved:
             m = fig.seam[sd] & body; C[m] = fig.base[m]
     cap_zone = np.zeros((CH, CW), bool); root_zone = np.zeros((CH, CW), bool); sources = [fig.base]
+    for sd in moved:
+        # 腕を動かした側: 胴の脇には元絵の継ぎ目の線をそのまま残す(新しく線を引くと、元絵の内側の線と
+        # 2ドット差で並び「二重線」になる。左脇で実際に起き、その帯を消して切れ込みを作っていた)
+        # ただし拳の輪郭は残さない(拳は腕と一緒に動く。右の拳は上着の裾に接していて、その輪郭まで残っていた)
+        nearfist = nb4(nb4(nb4(fig.arm[sd]['fist'])))
+        m = fig.seam[sd] & ~nearfist & (C < 0); C[m] = fig.base[m]; Pm[m] = BODY
+    for sd in moved:                                   # 腕の下に隠れていた胴(脇の線)。承認済みの挙手原画から取る
+        und = pose[sd].get('under')
+        if und is not None:
+            m = (und >= 0) & (C < 0); C[m] = und[m]; Pm[m] = BODY
+            sources.append(und)
     for sd in ('L', 'R'):
         a = fig.arm[sd]; pa = a['part']
         if sd not in moved:
@@ -206,7 +222,12 @@ def compose(fig, pose=None):
             hl = kk.hi.copy()
             hl[((XX - ox - piv[0]*s_) * u[0] + (YY - oy - piv[1]*s_) * u[1] < 0) & (hl >= 0)] = -1
             im = Image.fromarray((hl + 1).astype(np.uint8), 'L')
-            r_ = im.rotate(-d, resample=Image.NEAREST, center=(ox + piv[0]*s_, oy + piv[1]*s_))
+            sl_, sw_ = p.get('sl', 1.0), p.get('sw', 1.0)
+            n_ = np.array([-u[1], u[0]]); U = np.array([[u[0], n_[0]], [u[1], n_[1]]])
+            a_ = np.radians(-d); Rinv = np.array([[np.cos(a_), -np.sin(a_)], [np.sin(a_), np.cos(a_)]])
+            M = U @ np.diag([1/sl_, 1/sw_]) @ U.T @ Rinv           # 出力 -> 元の位置(逆写像)
+            ph = np.array([ox + piv[0]*s_, oy + piv[1]*s_]); c_ = ph - M @ ph
+            r_ = im.transform(im.size, Image.AFFINE, (M[0,0], M[0,1], c_[0], M[1,0], M[1,1], c_[1]), resample=Image.NEAREST)
             lab = seg.down(np.asarray(r_).astype(np.int32) - 1, fig.frame)
         else:
             lab = rotate_labels(lab, piv, d, axis=fc - piv, sl=p.get('sl', 1.0), sw=p.get('sw', 1.0))

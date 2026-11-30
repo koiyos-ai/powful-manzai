@@ -7,11 +7,15 @@ This is the authoritative reference for sprite dimensions across all characters.
 
 | Property | Value |
 |----------|-------|
-| Width    | **160 px** |
+| Width    | **192 px** (was 160 until 2026-11-30) |
 | Height   | 192 px |
 | Format   | PNG (32-bit RGBA) |
 
-Reference sprite: `images/px/hero_base.png` (160x192)
+Reference sprite: `images/px2/hero_base.png` (192x192, body centre x=96).
+The game still loads the older 160x192 set in `images/px/` until the sprites are swapped.
+
+> **Changed 2026-11-30: 160x192 -> 192x192** (user-approved). A raised-to-the-side arm pose needs 170 px
+> with the body centred, so 160 could no longer hold every pose. Same rule as below: one canvas for all poses.
 
 > **Changed 2026-07-26: 112x192 -> 160x192.** The width was raised so that *every pose*
 > (including hand-up poses, whose arms extend outward) fits in the **same** canvas with the
@@ -44,9 +48,12 @@ stored in `images/parts/<char>_master.png`.
 
 | Pose  | Canvas      | Body Center X | Notes            |
 |-------|-------------|---------------|------------------|
-| base  | **160x192** | **80 (center)** | Standing pose    |
-| upL   | **160x192** | **80 (center)** | Left hand raised |
-| upR   | **160x192** | **80 (center)** | Right hand raised|
+| base  | **192x192** | **96 (center)** | Standing pose    |
+| upL   | **192x192** | **96 (center)** | Left hand raised |
+| upR   | **192x192** | **96 (center)** | Right hand raised|
+
+The 2026-11 pipeline (`tools/dotart/`, output `images/px2/`) also produces banzai / reachL,R / sideL,R / lowL,R
+on the same 192x192 canvas. See `tools/dotart/README.md`.
 
 **Rule: every pose of every character uses the same canvas, with the body center at the
 exact canvas center.** Swapping poses therefore never changes the element's size or the

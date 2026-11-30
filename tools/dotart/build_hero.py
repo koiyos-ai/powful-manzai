@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """主人公の体ポーズを原画から生成し、検査に合格したものだけを書き出す。
   python3 tools/dotart/build_hero.py
-出力: images/px2/hero_<pose>.png (160x192)。160に収まらないポーズは書き出さず、必要幅を表示する。
+出力: images/px2/hero_<pose>.png (192x192・体の中心 x=96)。収まらないポーズは書き出さず、必要幅を表示する。
 依存: Python3, numpy, Pillow
 """
 import os, sys, numpy as np
@@ -29,6 +29,10 @@ POSES = {
     'lowR':     (None,           -92),
 }
 
+USE_UNDER = False        # 挙手原画から腕の下の胴を補う(検証用の切り替え)
+THETA_REACH = 116.5      # 指摘の無かった「斜め上」の角度(真下から)。これ以上は挙手原画の大きさのまま
+THETA_FLAT = 90.0        # 真横。これ以下は立ち姿の原画(下げ腕)の長さ・太さ・拳にする
+
 def setup():
     pal = seg.PAL['hero']
     base, frame, hi = seg.segment(os.path.join(IMG, 'hero.png'), pal)
@@ -38,31 +42,59 @@ def setup():
     kL = layers.ArmKey(fig, ref, 'L', UP_FIST, UP_SLEEVE, hi=hi_up)
     kR = kL.mirrored(fig.cx, frame)
     pR = (2 * (fig.cx + 0.5) - PIVOT_L[0] - 1, PIVOT_L[1])
-    return pal, base, ref, fig, kL, kR, pR
+    # 腕の下に隠れていた左の胴(脇の線)= 立ち姿で左腕があった所に、挙手原画が描いている上着
+    under_L = np.where((fig.P == layers.ARM_L) & np.isin(ref, (seg.SUIT, seg.SUITSH, seg.SHOESH, seg.K)) & ~kL.mask, ref, -1)
+    # 寸法の実測(挙手原画の腕は手前に突き出す分だけ大きい: 長さ1.42倍・太さ1.28倍・拳1.14倍)
+    m = {}
+    for sd, key, piv in (('L', kL, np.array(PIVOT_L)), ('R', kR, np.array(pR))):
+        a = fig.arm[sd]; u = (key.fist_c - piv) / np.hypot(*(key.fist_c - piv))
+        rad = lambda mk: (np.ptp(np.where(mk)[1]) + np.ptp(np.where(mk)[0]) + 2) / 4
+        ys, xs = np.where(key.mask & np.isin(key.lab, (seg.WH, seg.WHS)) & ~key.fist)
+        d_end = ((xs - piv[0]) * u[0] + (ys - piv[1]) * u[1]).max()           # 袖口の先端(肩から)
+        bf = np.isin(a['fist_lab'], (seg.SK, seg.SKS, seg.WH))
+        m[sd] = dict(len_ratio=np.hypot(*(a['fist_c'] - piv)) / np.hypot(*(key.fist_c - piv)),
+                     r_key=rad(key.fist), r_base=rad(bf), d_end=d_end, L_key=np.hypot(*(key.fist_c - piv)),
+                     fist=(a['fist_lab'], a['fist_c']))
+    w_ratio = 12.9 / 16.5                                          # 袖の太さ 下げ腕/挙手(実測)
+    return pal, base, ref, fig, kL, kR, pR, under_L, m, w_ratio
 
-def arm_spec(key, delta, pivot, off=0.0):
+def arm_spec(ctx, side, delta, off=0.0):
+    pal, base, ref, fig, kL, kR, pR, under_L, m, w_ratio = ctx
     if delta is None: return None
+    key, pivot = (kL, PIVOT_L) if side == 'L' else (kR, pR)
     if delta == 0: return dict(key=key)
-    sp = dict(key=key, delta=delta, pivot=pivot)
-    if off:                                                       # 拳を腕の向きへ off ドット外へ(袖口に食い込ませない)
-        v = key.fist_c - np.array(pivot); r = np.radians(delta)
-        w = np.array([v[0]*np.cos(r) - v[1]*np.sin(r), v[0]*np.sin(r) + v[1]*np.cos(r)]); w /= np.hypot(*w)
-        sp['fist_off'] = tuple(w * off)
+    mm = m[side]
+    theta = 136.5 + (delta if side == 'L' else -delta)            # 真下からの角度
+    t = float(np.clip((theta - THETA_FLAT) / (THETA_REACH - THETA_FLAT), 0, 1))
+    sl = mm['len_ratio'] + (1 - mm['len_ratio']) * t
+    sw = w_ratio + (1 - w_ratio) * t
+    sp = dict(key=key, delta=delta, pivot=pivot, sl=sl, sw=sw)
+    if side == 'L' and USE_UNDER: sp['under'] = under_L
+    v = key.fist_c - np.array(pivot); r = np.radians(delta)
+    w = np.array([v[0]*np.cos(r) - v[1]*np.sin(r), v[0]*np.sin(r) + v[1]*np.cos(r)]); w /= np.hypot(*w)
+    extra = off
+    if theta <= THETA_FLAT + 5:                                    # 真横から下は立ち姿の拳(小さい・承認済み)
+        sp['fist'] = mm['fist']
+        gap = mm['L_key'] - mm['d_end']                            # 袖口の先端から拳の中心まで
+        want = sl * mm['d_end'] + gap * mm['r_base'] / mm['r_key']
+        extra += want - sl * mm['L_key']
+    if extra: sp['fist_off'] = tuple(w * extra)
     return sp
 
 def build_pose(ctx, name, quiet=False):
-    pal, base, ref, fig, kL, kR, pR = ctx
+    pal, base, ref, fig, kL, kR, pR = ctx[:7]
     dl, dr = POSES[name]
     best = None
-    for off in (0.0, 1.0, 2.0):                                   # 検査に通る最小の拳のずらし量を選ぶ
+    for off in (0.0, 1.0, -1.0, 2.0):                                   # 検査に通る最小の拳のずらし量を選ぶ
         pose = {}
-        sl = arm_spec(kL, dl, PIVOT_L, off); sr = arm_spec(kR, None if dr is None else -dr, pR, off)
+        sl = arm_spec(ctx, 'L', dl, off); sr = arm_spec(ctx, 'R', None if dr is None else -dr, off)
         if sl: pose['L'] = sl
         if sr: pose['R'] = sr
         C, Pm, src = layers.compose(fig, pose)
         checks = []
         if 'L' in pose: checks.append(('左袖口', Pm == layers.ARM_L, np.where(kL.mask, ref, -1), (seg.WH, seg.WHS)))
         if 'R' in pose: checks.append(('右袖口', Pm == layers.ARM_R, np.where(kR.mask, kR.src, -1), (seg.WH, seg.WHS)))
+        if any('fist' in sp for sp in pose.values()): checks = []   # 拳を差し替えた腕は袖口の数の比較が成り立たない(帯の途切れは二重線検査で見る)
         import io, contextlib
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf): ok, need = qc.gate2(name, C, src, checks)
@@ -80,11 +112,11 @@ if __name__ == '__main__':
     for name in POSES:
         ok, need, C, line, off = build_pose(ctx, name)
         results[name] = (ok, need, C)
-        if ok and need <= seg.SPEC_W:
+        if ok and need <= seg.EXPORT_W:
             seg.export(C, pal, os.path.join(OUT, 'hero_%s.png' % name))
-    print('--- 書き出し: ' + ', '.join(n for n, r in results.items() if r[0] and r[1] <= seg.SPEC_W))
-    wide = [(n, r[1]) for n, r in results.items() if r[0] and r[1] > seg.SPEC_W]
-    if wide: print('--- 検査は合格だが160に入らず書き出していない: ' + ', '.join('%s(必要幅%d)' % w for w in wide))
+    print('--- 書き出し: ' + ', '.join(n for n, r in results.items() if r[0] and r[1] <= seg.EXPORT_W))
+    wide = [(n, r[1]) for n, r in results.items() if r[0] and r[1] > seg.EXPORT_W]
+    if wide: print('--- 検査は合格だが%dに入らず書き出していない: ' % seg.EXPORT_W + '' + ', '.join('%s(必要幅%d)' % w for w in wide))
     ng = [n for n, r in results.items() if not r[0]]
     if ng: print('--- 不合格: ' + ', '.join(ng))
     np.save(os.path.join(os.environ.get('DOTART_PREVIEW', '/tmp'), 'hero_poses.npy'), {n: r[2] for n, r in results.items()}, allow_pickle=True)

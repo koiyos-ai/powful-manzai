@@ -103,7 +103,7 @@ def fragments(C, labels):
     """指定ラベル(袖口の白など)の連結成分の数。回転で帯が途切れると増える"""
     return len(_components(np.isin(C, labels), 1))
 
-def gate2(name, C, sources, part_checks=(), spec_w=160, xo=48):
+def gate2(name, C, sources, part_checks=(), spec_w=192, xo=48):
     """見せる前の合否判定(全項目)。part_checks = [(名前, 出力側マスク, 元絵側マスク, ラベル)] 帯の途切れ検査"""
     dl = new_defects(C, sources)
     hol = holes(C)
@@ -115,9 +115,10 @@ def gate2(name, C, sources, part_checks=(), spec_w=160, xo=48):
         a, b = fragments(np.where(mo, C, -1), labs), fragments(ms, labs)   # ms = 元絵側のその部品のラベル図
         if a > b: frag.append('%s %d->%d' % (pn, b, a))
     bare = bare_fill(C)
-    xs = np.where(C >= 0)[1]; c = xo + spec_w / 2
+    import seg as _seg
+    xs = np.where(C >= 0)[1]; c = _seg.XO + _seg.SPEC_W / 2          # 体の中心(作業座標で固定。書き出し幅とは無関係)
     need = int(2 * np.ceil(max(c - xs.min(), xs.max() + 1 - c)))
     ok = not dl and not hol.any() and not frag and bare == 0
     print('%-12s %s  二重線 %d / 穴 %d / 帯の途切れ %s / 線の途切れ %d / 必要幅 %d%s' % (
-        name, '合格' if ok else '不合格', len(dl), int(hol.sum()), frag or 0, bare, need, '' if need <= spec_w else '(160に入らない)'))
+        name, '合格' if ok else '不合格', len(dl), int(hol.sum()), frag or 0, bare, need, '' if need <= spec_w else '(%dに入らない)' % spec_w))
     return ok, need

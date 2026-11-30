@@ -8,7 +8,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 from collections import deque
 
-SPEC_W, CH = 160, 192          # docs/SPRITE_SPEC.md
+SPEC_W, CH = 160, 192          # 作業座標の基準幅(座標系の都合で固定。変えると全座標がずれる)
+EXPORT_W = 192                 # 書き出しキャンバス幅(2026-11-30 ユーザー承認で160から拡大。docs/SPRITE_SPEC.md)
 WORK_W = 256                   # 作業用(腕を真横に伸ばしても収まる幅)
 CW = WORK_W
 XO = (WORK_W - SPEC_W) // 2    # 仕様キャンバスの左端が作業キャンバスのどこか
@@ -102,8 +103,8 @@ def needed_width(C):
     xs = np.where(C >= 0)[1]; c = XO + SPEC_W/2
     return int(2 * np.ceil(max(c - xs.min(), xs.max() + 1 - c)))
 
-def export(C, pal, path, width=SPEC_W):
-    """仕様幅へ切り出して保存。はみ出すなら保存せず必要幅を返す(黙って切らない)"""
+def export(C, pal, path, width=EXPORT_W):
+    """書き出し幅へ切り出して保存(体の中心がキャンバス中央)。はみ出すなら保存せず必要幅を返す(黙って切らない)"""
     need = needed_width(C)
     if np.where(C >= 0)[1].min() == 0 or np.where(C >= 0)[1].max() == CW - 1:
         raise ValueError('作業キャンバス(%d)からもはみ出している' % CW)
