@@ -28,13 +28,13 @@ def yada_head(base_hero, frame_hero):
     head = (figY.P == layers.HEAD) & (np.mgrid[0:seg.CH, 0:seg.CW][0] <= h[2] + 1)
     comps = qc._components(head, 1); head = np.zeros_like(head)
     for p in max(comps, key=len): head[p] = True
-    return dY, head, k
+    return dY, head, k, frY
 
 def build_base():
     pal = seg.PAL['hero']
     base, frame, hi = seg.segment(os.path.join(bh.IMG, 'hero.png'), pal)
     figH = layers.Figure(base)
-    dY, headY, k = yada_head(base, frame)
+    dY, headY, k, frY = yada_head(base, frame)
     yb = base.copy()
     yb[figH.P == layers.HEAD] = -1                             # 主人公の頭を外す
     yb[headY] = dY[headY]                                      # 矢田の頭を置く
