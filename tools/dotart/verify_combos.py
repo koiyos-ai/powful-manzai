@@ -16,7 +16,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seg, qc, build_hero as bh
 
-EXPRS = ['base', 'warai', 'suberi', 'tsukkomi', 'odoroki']      # base = 顔プレートなし(体の顔のまま)
+EXPRS = ['base', 'warai', 'suberi', 'tsukkomi', 'odoroki', 'shinken', 'kuyashii']   # base = 顔プレートなし(体の顔のまま)
 CHARS = ('hero', 'yada')
 
 def load(path):
@@ -37,7 +37,8 @@ def main():
     for ch in CHARS:
         pal = seg.PAL[ch]
         bodies = {p: load(os.path.join(bh.OUT, '%s_%s.png' % (ch, p))) for p in bh.POSES}
-        faces = {e: load(os.path.join(bh.OUT, 'face_%s_%s.png' % (ch, e))) for e in EXPRS if e != 'base'}
+        faces = {e: load(os.path.join(bh.OUT, 'face_%s_%s.png' % (ch, e))) for e in EXPRS
+                 if e != 'base' and os.path.exists(os.path.join(bh.OUT, 'face_%s_%s.png' % (ch, e)))}
         for nm, a in list(bodies.items()) + [('face_' + k, v) for k, v in faces.items()]:
             if a.shape[:2] != (192, 192): fails.append('%s %s: 寸法 %s' % (ch, nm, a.shape[:2]))
             semi = ((a[..., 3] > 0) & (a[..., 3] < 255)).sum()
@@ -46,6 +47,7 @@ def main():
         for p, body in bodies.items():
             B = to_labels(body, pal)
             for e in EXPRS:
+                if e != 'base' and e not in faces: continue          # そのキャラにまだ無い表情
                 n += 1
                 comp = Image.fromarray(body.copy())
                 if e != 'base':
