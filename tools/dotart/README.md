@@ -17,6 +17,8 @@ python3 tools/dotart/build_hero.py     # 依存: Python3 / numpy / Pillow
 | `build_hero.py` | ポーズ一覧の生成。合格かつ192幅に収まるものだけ書き出す |
 | `build_yada.py` | 矢田。主人公の絵を流用し、頭だけ矢田の原画から差し替える(下記) |
 | `build_faces.py` | 表情の顔プレート(下記) |
+| `verify_combos.py` | 体ポーズ×表情の全組み合わせ(2キャラ×10×5=100通り)を、**書き出したPNGそのもの**で検証 |
+| `test_verify.py` | 検査そのものの試験。ファイルをわざと壊し(ずれ・半透明・色・腕の重なり・穴・トゲ・浮いたドット)、検出されるかを見る |
 
 ## ポーズ(主人公)
 
@@ -65,6 +67,19 @@ python3 tools/dotart/build_hero.py     # 依存: Python3 / numpy / Pillow
 | odoroki | 見開き(驚き) | ✅ | ✅ |
 
 `05_ART §5` の8表情のうち、**悔しい・真剣・大笑い(笑顔と別)と、顔のエフェクト記号(縦線・汗・涙=PXFEEDBACK R-04 ④)は素材が無く未作成**。
+
+## 検証の手順(生成したら毎回)
+
+```
+python3 tools/dotart/build_hero.py && python3 tools/dotart/build_yada.py && python3 tools/dotart/build_faces.py
+python3 tools/dotart/verify_combos.py     # 全組み合わせ
+python3 tools/dotart/test_verify.py       # 検査が欠陥を見逃さないこと(数分かかる)
+```
+
+**検査対象から作ったものを、検査の基準にしない。** 2026-12-01、壊したファイルで試したところ、体の穴・トゲ・顔プレートのずれを
+見逃していた。基準に「検査対象の体そのもの」「立ち姿+ずれたプレート」「回した腕を単体で描いたもの」を入れていたため、
+欠陥まで「元からある形」として許していた。トゲ・穴・浮いたドットは本物の元絵(立ち姿・挙手原画)だけを基準にする
+(`layers.Sources.true`)。直した結果、真横のポーズに宙に浮いた1ドットが見つかり、除去した。
 
 ## 原則(いずれも失敗から得たもの)
 

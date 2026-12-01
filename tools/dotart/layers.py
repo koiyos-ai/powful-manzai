@@ -23,6 +23,13 @@ N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 def nb4(m):
     o = np.zeros_like(m); o[1:] |= m[:-1]; o[:-1] |= m[1:]; o[:, 1:] |= m[:, :-1]; o[:, :-1] |= m[:, 1:]; return o
 
+class Sources(list):
+    """検査の基準にする元絵の一覧。true = 本物の元絵(立ち姿・挙手原画)だけ。
+    回した腕を単体で描いたもの(solo)は二重線の基準には使えるが、トゲ・浮いたドットの基準にしてはいけない
+    (検査対象から作ったものを基準にすると、その欠陥まで「元からある形」として許してしまう)"""
+    def __init__(self, *a):
+        super().__init__(*a); self.true = list(self)
+
 def flood(C, seed, ok, block=None):
     m = np.zeros(C.shape, bool)
     if C[seed[1], seed[0]] not in ok: return m
@@ -183,7 +190,7 @@ def compose(fig, pose=None):
     for sd in ('L', 'R'):                              # 動かさない腕の継ぎ目は元絵の線を使う
         if sd not in moved:
             m = fig.seam[sd] & body; C[m] = fig.base[m]
-    cap_zone = np.zeros((CH, CW), bool); root_zone = np.zeros((CH, CW), bool); sources = [fig.base]
+    cap_zone = np.zeros((CH, CW), bool); root_zone = np.zeros((CH, CW), bool); sources = Sources([fig.base])
     for sd in moved:
         # 腕を動かした側: 胴の脇には元絵の継ぎ目の線をそのまま残す(新しく線を引くと、元絵の内側の線と
         # 2ドット差で並び「二重線」になる。左脇で実際に起き、その帯を消して切れ込みを作っていた)
@@ -194,7 +201,7 @@ def compose(fig, pose=None):
         und = pose[sd].get('under')
         if und is not None:
             m = (und >= 0) & (C < 0); C[m] = und[m]; Pm[m] = BODY
-            sources.append(und)
+            sources.append(und); sources.true.append(und)
     for sd in ('L', 'R'):
         a = fig.arm[sd]; pa = a['part']
         if sd not in moved:
@@ -202,8 +209,9 @@ def compose(fig, pose=None):
         p = pose[sd]; d = p.get('delta', 0.0); kk = p.get('key')
         if kk is not None and abs(d) < 1e-6:               # 承認済み原画の腕をそのまま置く
             m = kk.lab >= 0
-            C[m] = kk.lab[m]; Pm[m] = pa; root_zone |= kk.root; sources.append(kk.src); continue
+            C[m] = kk.lab[m]; Pm[m] = pa; root_zone |= kk.root; sources.append(kk.src); sources.true.append(kk.src); continue
         # 回す腕: 下げ腕(base)か、承認済み原画の腕(キー)
+        if kk is not None: sources.true.append(kk.src)
         if kk is None:
             lab = np.where(fig.P == pa, fig.L, -1); fmask = a['fist']; fc = a['fist_c']
             piv = np.array(p.get('pivot', fig.pivot(sd)[0]), float)
@@ -274,7 +282,7 @@ def compose(fig, pose=None):
     C, Pm = resolve_slivers(C, Pm, pre, sources)
     # 元絵に無い1ドットのトゲを取る(残した継ぎ目の線が1ドット外へずれていた所などで生じる)
     allowed_sp = np.zeros(C.shape, bool)
-    for S_ in sources: allowed_sp |= qc.spurs(S_)
+    for S_ in sources.true: allowed_sp |= qc.spurs(S_)
     for _ in range(3):
         sp = qc.spurs(C) & ~allowed_sp
         if not sp.any(): break

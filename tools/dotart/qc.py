@@ -122,7 +122,7 @@ def gate2(name, C, sources, part_checks=(), spec_w=192, xo=48):
         if a > b: frag.append('%s %d->%d' % (pn, b, a))
     bare = bare_fill(C)
     al = np.zeros(C.shape, bool)
-    for S in sources: al |= spurs(S)
+    for S in getattr(sources, 'true', sources): al |= spurs(S)       # 本物の元絵だけを基準に(回した腕の単体は除く)
     sp = spurs(C) & ~al                                                 # 元絵に無いトゲ(髪の毛先などは元絵にある)
     import seg as _seg
     xs = np.where(C >= 0)[1]; c = _seg.XO + _seg.SPEC_W / 2          # 体の中心(作業座標で固定。書き出し幅とは無関係)
