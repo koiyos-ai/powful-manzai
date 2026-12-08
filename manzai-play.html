@@ -395,8 +395,8 @@
     <img class="bgimg" src="images/bg/stage_yose.png" alt="">
     <div class="pulse" id="stagePulse"></div>
     <!-- ウケ量カウンタは廃止(2026-07-25 数値マスキング規約・02 §4.7)。手応えは温度メーターが表す -->
-    <img class="performer p-hero px-sprite" id="perfBoke" src="images/px/hero_base.png" alt="主人公">
-    <img class="performer p-partner px-sprite" id="perfTsu" src="images/px/yada_base.png" alt="矢田">
+    <img class="performer p-hero px-sprite" id="perfBoke" src="images/px2/hero_base.png" alt="主人公">
+    <img class="performer p-partner px-sprite" id="perfTsu" src="images/px2/yada_base.png" alt="矢田">
     <img class="center-mic" src="images/bg/mic_center.png" alt="">
     <div id="burst"></div>
     <div id="judge"></div>
@@ -1429,14 +1429,14 @@ function holdStartEffect(nt){
    ヒット時に挙手ポーズへ差し替え→420msで戻す。左右はコンボ偶奇で交互(動きに変化を出す)。
    キャンバス幅と体中心がポーズごとに違うため、pose-* クラスで体中心オフセットも同時に切り替える。 */
 const PX_POSE={
-  hero:{base:"images/px/hero_base.png", upL:"images/px/hero_upL.png", upR:"images/px/hero_upR.png"},
-  yada:{base:"images/px/yada_base.png", upL:"images/px/yada_upL.png", upR:"images/px/yada_upR.png"},
+  hero:{base:"images/px2/hero_base.png", upL:"images/px2/hero_upL.png", upR:"images/px2/hero_upR.png"},
+  yada:{base:"images/px2/yada_base.png", upL:"images/px2/yada_upL.png", upR:"images/px2/yada_upR.png"},
 };
 const _poseTimer={hero:null, yada:null};
 function setPose(who, pose){
   const el=document.getElementById(who==="hero"?"perfBoke":"perfTsu");
   if(!el) return;
-  // 全ポーズが同一キャンバス(160x192・体中心=中央)なので src を差し替えるだけでズレない
+  // 全ポーズが同一キャンバス(2026-12-08に192x192版へ差し替え・体中心=中央)なので src を差し替えるだけでズレない
   const set=(p)=>{ el.src=PX_POSE[who][p]||PX_POSE[who].base; };
   set(pose);
   if(_poseTimer[who]){ clearTimeout(_poseTimer[who]); _poseTimer[who]=null; }

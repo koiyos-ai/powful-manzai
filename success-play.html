@@ -144,6 +144,11 @@
     filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transform-origin:50% 100%;}
   #hero{margin-right:-6px;} #partner{margin-left:-6px;}
   .px-sprite{image-rendering:pixelated;}
+  /* ドット絵(2026-12-08 実機テスト版で192版に差し替え): 体の画像に、同じ座標の表情プレートを重ねる(ART_RULES §2) */
+  .spr{position:relative;}
+  .spr img{height:100%;width:auto;display:block;}
+  .spr .spr-face{position:absolute;left:0;top:0;display:none;}
+  .spr .spr-face.on{display:block;}
   /* 矢田はデフォルト非表示。ネタ合わせ時にスライドインで登場 */
   #partner-wrap{display:none;}
   #partner-wrap.enter{animation:partnerIn .42s ease;}
@@ -423,12 +428,12 @@
     <div id="menu-tab">☰ MENU</div>
     <div id="duo">
       <div class="char-wrap" id="hero-wrap">
-        <img id="hero" class="char px-sprite" src="images/px/hero_base.png" alt="主人公">
+        <div id="hero" class="char spr"><img class="spr-body px-sprite" src="images/px2/hero_base.png" alt="主人公"><img class="spr-face px-sprite" alt=""></div>
         <span class="name-tag nt-hero">主人公</span>
       </div>
       <div id="mic"></div>
       <div class="char-wrap" id="partner-wrap">
-        <img id="partner" class="char px-sprite" src="images/px/yada_base.png" alt="矢田">
+        <div id="partner" class="char spr"><img class="spr-body px-sprite" src="images/px2/yada_base.png" alt="矢田"><img class="spr-face px-sprite" alt=""></div>
         <span class="name-tag nt-partner">矢田</span>
       </div>
     </div>
@@ -732,17 +737,19 @@ function render(){
 }
 function setMsg(html, speaker){ S.lastMsg=html; if(speaker!==undefined) S.speaker=speaker; }
 // 表情差分(主人公=赤/矢田=青、パワプロ準拠/口なし)。リアクションで顔を切替→一定時間で基本に戻す
-const FACE_SRC={
-  hero:{ base:"images/px/hero_base.png", warai:"images/px/hero_upL.png", tsukkomi:"images/px/hero_upR.png", suberi:"images/px/hero_base.png" },
-  partner:{ base:"images/px/yada_base.png", warai:"images/px/yada_base.png", tsukkomi:"images/px/yada_base.png", suberi:"images/px/yada_base.png" }
-};
-Object.values(FACE_SRC).forEach(m=>Object.values(m).forEach(s=>{ const im=new Image(); im.src=s; })); // 先読み(初回切替のチラつき防止)
+// 表情(2026-12-08 実機テスト版): 体は基本ポーズのまま、表情プレート(images/px2/face_*)を重ねて切り替える。
+// 表情プレートがあるのは warai / suberi / tsukkomi / odoroki(主人公・矢田とも)。base はプレートなし
+const FACE_PLATE={ hero:"hero", partner:"yada" };
+const FACE_EXPRS=["warai","suberi","tsukkomi","odoroki"];
+Object.values(FACE_PLATE).forEach(c=>FACE_EXPRS.forEach(e=>{ const im=new Image(); im.src=`images/px2/face_${c}_${e}.png`; })); // 先読み
 const _faceTimer={hero:null,partner:null};
 function setFace(id, expr, ms){
-  const el=document.getElementById(id); const map=FACE_SRC[id]; if(!el||!map) return;
-  el.src=map[expr]||map.base;
+  const el=document.getElementById(id); const c=FACE_PLATE[id]; if(!el||!c) return;
+  const face=el.querySelector(".spr-face"); if(!face) return;
+  const show=(e)=>{ if(e && FACE_EXPRS.includes(e)){ face.src=`images/px2/face_${c}_${e}.png`; face.classList.add("on"); } else { face.classList.remove("on"); } };
+  show(expr);
   if(_faceTimer[id]){ clearTimeout(_faceTimer[id]); _faceTimer[id]=null; }
-  if(expr && expr!=="base"){ _faceTimer[id]=setTimeout(()=>{ const e=document.getElementById(id); if(e) e.src=map.base; }, ms||1600); }
+  if(expr && expr!=="base"){ _faceTimer[id]=setTimeout(()=>show(null), ms||1600); }
 }
 function reactHero(who, expr){ // who:'hero'|'partner'|'both' / expr:'warai'|'tsukkomi'|'suberi'(任意)
   [["hero",who==="hero"||who==="both"],["partner",who==="partner"||who==="both"]].forEach(([id,on])=>{
@@ -1573,7 +1580,7 @@ function makeScenarioView(){
         const src=scCharaImgSrc(charaId, face);
         const img=document.createElement("img");
         img.className="sc-chara pos-"+pos;
-        img.src = src || "images/px/hero_base.png";
+        img.src = src || "images/px2/hero_base.png";
         img.alt = (def&&def.name)||charaId;
         img.dataset.chara=charaId;
         charaLayer.appendChild(img);
