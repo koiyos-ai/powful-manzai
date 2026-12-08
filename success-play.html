@@ -497,6 +497,7 @@
 
 <script src="js/scenario.js"></script>
 <script src="js/events.js"></script>
+<script src="js/story.js"></script>
 <script>
 /* =========================================================================
    パワフル漫才 ─ サクセス(育成) / 漫才ステージUI版
@@ -504,7 +505,7 @@
    上=HUD / 中上=漫才ステージ(主人公=赤・相方=青の立ち絵) / 下=コマンドドック。
    人気・基礎能力・信頼度はメイン非表示 → MENU/ステータスで確認。
    ========================================================================= */
-const TOTAL_TURNS=156;
+const TOTAL_TURNS=159;   // 3年×53ターン(第1〜52週+12/25特別ターン)。01_SUCCESS §5.1・2026-12-08 P3-01b
 const ABILS=["ボケ","ツッコミ","大喜利","トーク","演技"];
 const TAGS={
   ツカミ:["自己紹介","ギャグ"], フリ:["日常","説明","持論","妄想"],
@@ -552,6 +553,7 @@ function newGame(){
     kontoUnlocked:false, m1Fps:{year:0,fps:{}}, // コント形式解禁フラグ / M-1で使ったネタの指紋(ネタバレ減点用)
     abil:rollInitAbil(),
     parts:STARTER_NETA.map(partCopy), combos:[], tokusyu:[],
+    story:{ m1Reach:{}, netaUnlocked:false },   // メインシナリオの進行(js/story.js・ARCHITECTURE §3 v3)
     lastMsg:"芸歴7年目、1月開幕。年末のM-1決勝へ ─ 今週どうする?", speaker:"主人公", busy:false, partnerVisible:false };
   saveStarterLineup();
   FLAGS={ seen:{}, vars:{} }; saveFlags();
@@ -559,7 +561,7 @@ function newGame(){
 }
 // ===== セーブ/ロード(localStorage) = 3画面連携の土台 =====
 // スキーマ版数。フィールドを追加したらここを上げ、migrate()に順送りの変換stepを足す(ARCHITECTURE §3.3)。
-const SAVE_V = 2;
+const SAVE_V = 3;
 function migrate(save){
   // v無し(旧v1)は暫定でv1扱いにしてから順送りする。壊れたデータはnullを返し、呼び出し側で新規扱いにする。
   if(!save || typeof save!=="object") return null;
@@ -570,6 +572,16 @@ function migrate(save){
         // v1→v2: tokusyu(特殊能力)配列を新設。欠損フィールドにデフォルト値を付与するだけの後方互換。
         if(!save.tokusyu) save.tokusyu=[];
         save.v=2;
+        break;
+      case 2:
+        // v2→v3(2026-12-08 P3-01b): 1年=52週 → 53ターン(第53ターン=12/25)。同じ「年・週」に付け替える。
+        // あわせてメインシナリオの進行 story を新設(ネタ作りはS-09=1年目第8週の後に解放なので、それ以降のセーブは解放済み)
+        if(typeof save.turn==="number"){
+          const y=Math.min(3, Math.floor((save.turn-1)/52)+1), w=((save.turn-1)%52)+1;
+          save.turn=(y-1)*53+w;
+        }
+        if(!save.story) save.story={ m1Reach:{}, netaUnlocked:(save.turn||1)>8 };
+        save.v=3;
         break;
       default:
         // 未知の版数はこれ以上進めない(無限ループ防止)
@@ -590,6 +602,7 @@ function loadGame(){
       const o=migrate(JSON.parse(raw));
       if(o&&o.turn){ S=o; S.busy=false; if(!S.parts)S.parts=[]; if(!S.combos)S.combos=[]; if(S.m1Alive===undefined)S.m1Alive=0; if(S.m1Best===undefined)S.m1Best=-1;
         if(S.kontoUnlocked===undefined)S.kontoUnlocked=false; if(!S.m1Fps)S.m1Fps={year:0,fps:{}};
+        if(!S.story) S.story={ m1Reach:{}, netaUnlocked:S.turn>8 }; if(!S.story.m1Reach) S.story.m1Reach={};
         // 形式導入(2026-07-12)の移行: 既存の中間パーツ(フリ/ボケ/ツッコミ)はしゃべくり用とみなす
         S.parts.forEach(p=>{ if(!p.fmt&&(p.kind==="フリ"||p.kind==="ボケ"||p.kind==="ツッコミ"))p.fmt="shab"; });
         return false; }
@@ -620,11 +633,13 @@ if(new URLSearchParams(location.search).get("newgame")==="1"){
 // 名前入力モーダル→S-00再生の新規開始フローを回す。
 const _needsNewGame = loadGame();
 
-function yearOf(t){ return Math.min(3, Math.floor((t-1)/52)+1); }
-function weekInYear(t){ return ((t-1)%52)+1; }
+const WEEKS_PER_YEAR=53; // 第53ターン=12/25の特別ターン(01_SUCCESS §5.1・§5.1.1)
+function yearOf(t){ return Math.min(3, Math.floor((t-1)/WEEKS_PER_YEAR)+1); }
+function weekInYear(t){ return ((t-1)%WEEKS_PER_YEAR)+1; }
+function isXmasTurn(t){ return weekInYear(t)===53; }
 // 1月1週目スタート。実カレンダー(各月の実日数)で月・週を算出。1年=52週(364日)+1日 ≒ 365日。パワプロ準拠。
 const MONTH_CUM=[31,59,90,120,151,181,212,243,273,304,334,365]; // 各月末までの通算日(非閏)
-function dayOfYear(t){ return (weekInYear(t)-1)*7+1; }           // その週の初日(1〜358)
+function dayOfYear(t){ const w=weekInYear(t); return w===53 ? 359 : (w-1)*7+1; } // その週の初日(1〜358)/第53ターン=12/25(359日目)
 function monthOf(t){ const d=dayOfYear(t); for(let m=0;m<12;m++){ if(d<=MONTH_CUM[m]) return m+1; } return 12; }
 function weekOfMonth(t){ const d=dayOfYear(t); const m=monthOf(t); const prev=m>1?MONTH_CUM[m-2]:0; return Math.floor((d-prev-1)/7)+1; }
 function seasonOf(t){ const m=monthOf(t);
@@ -653,10 +668,12 @@ function m1RoundAt(t){ const w=weekInYear(t);
 function m1ParticipationAt(t){ const r=m1RoundAt(t); if(!r) return null; return (r.idx===0 || S.m1Alive===r.year) ? r : null; }
 // その年のM-1を敗退で終えたか(1回戦週より後で勝ち残っていない)
 function m1OutThisYear(t){ return weekInYear(t)>M1_ROUNDS[0].week && S.m1Alive!==yearOf(t); }
-// 劇場出番: 8週毎。M-1勝ち残り中は休止、敗退した年は通常出番が復活する(2026-07-11ユーザー決定)
-function isTheaterTurn(t){ return t%8===0 && !m1ParticipationAt(t) && (weekInYear(t)<M1_ROUNDS[0].week || m1OutThisYear(t)); }
+// 劇場出番: 通しターンが8の倍数の週(12/25のターンも数える。01 §5.1.1・2026-12-06確定)。M-1勝ち残り中は休止、敗退した年は通常出番が復活する(2026-07-11ユーザー決定)
+function isTheaterTurn(t){ return t%8===0 && !isXmasTurn(t) && !m1ParticipationAt(t) && (weekInYear(t)<M1_ROUNDS[0].week || m1OutThisYear(t)); }
 // このターンの本番。出番/M-1はターンを消費しない=当該週の行動後にタップで開始(2026-07-11ユーザー決定)
-function honbanAt(t){ const r=m1ParticipationAt(t); if(r) return {kind:"award", extra:{round:r}}; if(isTheaterTurn(t)) return {kind:"theater", extra:null}; return null; }
+function honbanAt(t){ const r=m1ParticipationAt(t); if(r) return {kind:"award", extra:{round:r}};
+  if(isTheaterTurn(t)) return (yearOf(t)===2 && weekInYear(t)===27) ? {kind:"gp", extra:null} : {kind:"theater", extra:null}; // 2年目第27週=演芸GP(S-10)に置換
+  return null; }
 function nextEventIn(t){ for(let k=1;k<=16;k++){const tt=t+k; if(tt>TOTAL_TURNS)return null;
   const r=m1ParticipationAt(tt); if(r)return{kind:"賞",in:k,name:r.name}; if(isTheaterTurn(tt))return{kind:"出番",in:k};} return null; }
 function gradeOf(v){ if(v>=90)return"S";if(v>=80)return"A";if(v>=70)return"B";if(v>=60)return"C";if(v>=50)return"D";if(v>=40)return"E";if(v>=20)return"F";return"G"; }
@@ -667,7 +684,7 @@ function popStars(p){ const n=Math.round(p/20); return "★".repeat(n)+"☆".rep
 function render(){
   const t=S.turn;
   document.getElementById("cal-year").textContent=yearOf(t);
-  document.getElementById("cal-week").textContent="第"+weekOfMonth(t)+"週";
+  document.getElementById("cal-week").textContent=isXmasTurn(t)?"12/25":"第"+weekOfMonth(t)+"週";
   document.getElementById("cal-turn").textContent="ターン "+t+"/"+TOTAL_TURNS+" ・芸歴"+(6+yearOf(t))+"年目";
   const se=seasonOf(t); const sb=document.getElementById("season-badge");
   sb.className=se.cls; sb.id="season-badge";
@@ -681,7 +698,8 @@ function render(){
 
   const nx=nextEventIn(t); const eh=document.getElementById("event-hint");
   const hbToday=honbanAt(t); // 出番日はターン非消費: 行動後に舞台へ(2026-07-11)
-  eh.innerHTML = hbToday ? ('<b>今日は'+(hbToday.kind==="award"?("M-1「"+hbToday.extra.round.name+"」"):"劇場出番")+'!</b> 行動後に舞台へ')
+  eh.innerHTML = isXmasTurn(t) ? '<b>12月25日</b> 今日は「遊ぶ」だけ'
+    : hbToday ? ('<b>今日は'+(hbToday.kind==="award"?("M-1「"+hbToday.extra.round.name+"」"):hbToday.kind==="gp"?"演芸グランプリ":"劇場出番")+'!</b> 行動後に舞台へ')
     : (nx ? ((nx.kind==="賞"?("M-1「"+(nx.name||"")+"」まで "):"次の出番まで ")+'<b>'+nx.in+'</b> 週') : '<b>千秋楽</b>');
 
   document.getElementById("msg-name").textContent=S.speaker;
@@ -704,7 +722,11 @@ function render(){
 
   document.querySelectorAll(".ico-btn[data-cmd]").forEach(b=>{
     const cmd=b.dataset.cmd; if(cmd==="status"){ b.disabled=false; return; }
-    b.disabled = S.busy || (S.hp < (CMD_HP_NEED[cmd]||0));
+    const st=S.story||{};
+    b.disabled = S.busy || (S.hp < (CMD_HP_NEED[cmd]||0))
+      || (isXmasTurn(t) && cmd!=="asobi")                 // 12/25は「遊ぶ」のみ(01 §5.1)
+      || (cmd==="awase" && st.silence)                    // 解散危機の沈黙中はネタ合わせ不可(04 §9.3.3)
+      || (cmd==="neta" && !st.netaUnlocked);              // ネタ作りはS-09(小倉)の後に解放
   });
   saveGame();
 }
@@ -786,6 +808,11 @@ function doCommand(cmd){
   if(cmd==="status"){ openStatus(); return; }
   if(cmd==="kousei"){ enterKousei(); return; }   // ネタ構成へ(即時・週を消費しない)
   if(S.busy) return;
+  // 12/25(第53ターン)は「遊ぶ」のみ=美咲とのデート(01 §5.1・04 §9.3.6)
+  if(isXmasTurn(S.turn)){ if(cmd!=="asobi") return; S.partnerVisible=false; storyDate(); return; }
+  const _st=S.story||{};
+  if(cmd==="awase" && _st.silence) return;      // 解散危機の沈黙中(04 §9.3.3)
+  if(cmd==="neta" && !_st.netaUnlocked){ setMsg('<span class="ll">ネタ作りは、まだ相棒がいない…。</span>'); render(); return; }
   if(S.hp<(CMD_HP_NEED[cmd]||0)){ floatPop("体力不足!", "#ff5252"); setMsg('<span class="ll">体力が足りない…休もう。</span>'); reactHero("hero","suberi"); render(); return; }
   if(cmd==="train"){ openGrow(); return; }   // 腕を磨く(即時・週を消費しない)
   if(cmd==="mixer"){ openMixer(); return; }  // ミキサー(即時・発想力不要・パーツ消費)
@@ -883,7 +910,8 @@ function goToTurn(t, skipWeek){
   if(t>TOTAL_TURNS){ S.turn=TOTAL_TURNS; render(); openEnding(); return; }
   S.turn=t; render();
   maybeUnlockKonto();
-  if(!skipWeek && t>1 && !honbanAt(S.turn) && !S.honbanPending && !S.busy){ maybeFireEvent("week"); }
+  if(!S.busy && !_scHandle && storyOnTurnStart(t)) return;   // 固定のメインシナリオ(js/story.js)
+  if(!skipWeek && t>1 && !isXmasTurn(t) && !honbanAt(S.turn) && !S.honbanPending && !S.busy){ maybeFireEvent("week"); }
 }
 // コント形式の解禁(03_NETA §3.3.1・2026-07-12ユーザー決定):
 // 1年目のM-1敗退時に固定イベントS-11「二の矢」(小倉のアドバイス)が発生して解禁する。
@@ -1128,7 +1156,7 @@ function startHonban(kind, extra){
 function beginHonbanWait(hb){
   S.busy=true; render();   // コマンドを封鎖(結果テキストはゆっくり読める)
   if(document.getElementById("honban-tap")) return;
-  const label = hb.kind==="award" ? `M-1「${hb.extra.round.name}」` : "劇場出番";
+  const label = hb.kind==="award" ? `M-1「${hb.extra.round.name}${hb.extra.stage==="final2"?" 最終決戦":""}」` : hb.kind==="gp" ? "演芸グランプリ" : "劇場出番";
   // 全画面の透明シールドでタップを受ける(2026-07-11): disabledボタンの上はポインタイベントが
   // 発生せずdocumentリスナーでは拾えないため、最前面の要素で「画面のどこでも」を保証する
   const shield=document.createElement("div"); shield.id="honban-shield";
@@ -1137,7 +1165,8 @@ function beginHonbanWait(hb){
   b.textContent=`▼ タップして ${label} へ ▼`;
   document.body.appendChild(b);
   // 直前の操作のタップを誤って拾わないよう少し待ってから受付開始
-  setTimeout(()=>{ shield.addEventListener("pointerdown", ()=>{ ensureAudio(); startHonban(hb.kind, hb.extra); }, {once:true}); }, 350);
+  setTimeout(()=>{ shield.addEventListener("pointerdown", ()=>{ ensureAudio(); shield.remove(); b.remove();
+    storyBeforeStage(hb, ex=>startHonban(hb.kind, ex)); }, {once:true}); }, 350);
 }
 /* 本番の出来(0〜100)
    【2026-07-25方式変更】品質計算(威力×判定×能力×信頼×温度)は**舞台側で完結**し、
@@ -1207,7 +1236,8 @@ function applyTheaterResult(res){
     <button class="modal-btn" id="th-ok">次の週へ</button>`);
   document.getElementById("th-ok").addEventListener("click",()=>{
     closeModal(); S.busy=false;
-    // P1-04 出番後枠イベント(25%): 楽屋帰りの寸劇→完了後に週送り
+    // 固定のメインシナリオ(js/story.js)→無ければ P1-04 出番後枠イベント(25%)→完了後に週送り
+    if(storyAfterTheater(()=>advanceTurn(true))) return;
     if(!maybeFireEvent("theater", ()=>advanceTurn(true))) advanceTurn(true);
   });
 }
@@ -1219,6 +1249,7 @@ function maybeApplyHonbanResult(){
   S.honbanPending=false;   // 出番を消化した(タップ待ち状態の解除)
   if(res.kind==="theater") applyTheaterResult(res);
   else if(res.kind==="award") applyAwardResult(res);
+  else if(res.kind==="gp") storyGpResult(res);   // 演芸グランプリ(S-10)
 }
 
 // 漫才プレイから返ってきたM-1ラウンドの結果を反映(実得点で勝敗判定・勝ち上がり)
@@ -1241,16 +1272,21 @@ function applyAwardResult(res){
   }
   S.m1Fps.fps[r.idx]=fp;
   if(bareta) score=Math.round(score*0.5);
+  // 到達ラウンドの記録(S-07優勝祝いの分岐に使う。04 §9.7.4)
+  const _st=storyState(); _st.m1Reach[year]=Math.max(_st.m1Reach[year]||0, r.idx);
   const baretaLine=bareta?'<br><span style="color:#8a93c0">今までの予選でネタがバレてしまった…(客の反応がにぶい)</span>':"";
-  const pass=score>=r.thr;
+  let pass=score>=r.thr;
   // 数値マスキング(2026-07-25): 得点も突破ラインも見せず、ラインとの「差」を言葉で表す。
   const gap=score-r.thr;
-  const verdictLine = pass
+  let verdictLine = pass
     ? (gap>=12 ? "文句なしの通過や!" : "ギリギリやった…冷や汗もんや。")
     : (gap>=-8 ? "あと一歩やったのに…。" : "まるで歯が立たんかった。");
-  const isFinal = (r.idx===M1_ROUNDS.length-1 && year>=3); // 3年目の決勝=エンディング
+  // 1年目の準決勝は負けイベント(01 §6.5・2026-12-07確定): 突破ラインに届いていても「あと一歩」止まり
+  if(year===1 && r.idx===4){ if(pass) verdictLine="あと一歩やったのに…。"; pass=false; }
   S.busy=true;
-  if(isFinal){ closeModal(); openEnding(score, pass); return; }
+  // 決勝: 1・2年目は優勝できない / 3年目は2本立て(js/story.js storyFinalResult)
+  if(r.idx===M1_ROUNDS.length-1){ closeModal(); storyFinalResult(res, r, year, score); return; }
+  if(pass && r.idx===M1_ROUNDS.length-2) _st.m1Reach[year]=M1_ROUNDS.length-1;   // 準決突破=決勝進出
   if(pass){
     S.m1Alive=year;                              // 勝ち上がり(この年はまだ生存)
     // 人気ボーナスは自己ベスト更新時のみ(3年間通しの記録=S.m1Best。01_SUCCESS §6.1)
@@ -1270,7 +1306,9 @@ function applyAwardResult(res){
       <div class="m-big" style="color:#1f9e54">突破!</div>
       <div class="m-detail">${verdictLine}${baretaLine}<br>${popLine}<br>${last?"決勝の大舞台に立った！":"次のラウンドへ駒を進めた!"}</div>
       <button class="modal-btn" id="aw-ok">続ける</button>`);
-    document.getElementById("aw-ok").addEventListener("click",()=>{ closeModal(); S.busy=false; advanceTurn(); });
+    document.getElementById("aw-ok").addEventListener("click",()=>{ closeModal(); S.busy=false;
+      if(storyAfterAward(r, year, pass, gap, ()=>advanceTurn())) return;   // 好敵手S-08(js/story.js)
+      advanceTurn(); });
   }else{
     S.m1Alive=0;                                 // 敗退=この年のM-1は終戦
     setMsg(`<span class="ll">M-1「${r.name}」敗退…</span>`);
@@ -1287,10 +1325,12 @@ function applyAwardResult(res){
   }
 }
 
-function openEnding(finalScore, won){
+function openEnding(finalScore, won, opts){
   const maxA=Math.max(...ABILS.map(a=>S.abil[a])); const maxName=ABILS.find(a=>S.abil[a]===maxA);
   let title,emoji,msg;
-  if(won){ title="M-1 優勝!!"; emoji="👑"; msg="芸歴9年目、ついに頂点へ。約束を果たした!"; }
+  S.busy=true; closeModal();
+  if(opts && opts.bad){ title="解散(仮のエンド)"; emoji="🌧"; msg="相方は去り、コンビは解散した。(解散危機の最低ルート。エンディングの脚本は未作成のため仮の表示)"; }
+  else if(won){ title="M-1 優勝!!"; emoji="👑"; msg="芸歴9年目、ついに頂点へ。約束を果たした!"; }
   else if(finalScore!==undefined && finalScore>=62){ title="準優勝・ブレイク"; emoji="🌟"; msg="優勝は逃したが知名度が爆発。テレビからオファーが殺到する。"; }
   else if(S.pop>=60){ title="バラエティ路線で生き残り"; emoji="📺"; msg="賞レースは届かなかったが、人気者として芸能界に居場所を得た。"; }
   else if(maxA>=80){ title=`${maxName}の鬼として伝説に`; emoji="🔥"; msg=`突出した${maxName}は語り草に。一部に熱狂的なファンを残した。`; }
@@ -1379,6 +1419,14 @@ function scEffToText(effObj){
 }
 function scenarioApplyEff(effObj){
   if(!effObj) return;
+  // テスト版の拡張(2026-12-08): flag.X=物語の記録(表示しない) / abil.random=ランダムな能力1つ / abil.all=全能力
+  effObj=Object.assign({}, effObj);
+  Object.keys(effObj).forEach(key=>{
+    if(key.indexOf("flag.")===0){ storyState()[key.slice(5)]=effObj[key]; delete effObj[key]; }
+    else if(key==="abil.random"){ const a=ABILS[rint(0,ABILS.length-1)]; effObj["abil."+a]=(effObj["abil."+a]||0)+effObj[key]; delete effObj[key]; }
+    else if(key==="abil.all"){ const v=effObj[key]; delete effObj[key]; effObj.abil=Object.assign({}, effObj.abil||{}); ABILS.forEach(a=>{ effObj.abil[a]=(effObj.abil[a]||0)+v; }); }
+  });
+  if(!Object.keys(effObj).length){ saveGame(); return; }
   scEffToText(effObj).forEach(t=>_scEffLog.push(t));   // スキップ時の結果表示用に控える
   const clampFields={ hp:[0,S.hpMax], idea:[0,999999], money:[-999999999,999999999], pop:[0,100], trust:[0,100] };
   Object.keys(effObj).forEach(key=>{
@@ -1417,6 +1465,7 @@ function maybeFireEvent(pool, onDone){
   if(Math.random() >= rate) return false;
   const ev = EventEngine.pickEvent(pool, S, FLAGS, EVENTS_DATA);
   if(!ev || !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script]) return false;
+  if(S.story && S.story.silence && scriptHasPartner(ev.script)) return false;   // 解散危機の沈黙中(04 §9.3.3)
   playScenario(ev.script, ()=>{
     FLAGS.seen[ev.id]=1; saveFlags();               // once判定用の消化記録
     if(onDone) onDone();
@@ -1498,6 +1547,8 @@ function makeScenarioView(){
     street_night:"#0a1130",
     river_dusk:"#4a3a5c",
     backstage:"#241c30",
+    river_night:"#1c2742", room:"#2e2a3a", studio:"#1f2f4a", stage:"#3a1f2a",
+    office:"#2a3340", restaurant:"#3b2a22", street:"#2c3b4a",
     sepia_flashback:"#6b5a3e",
     black:"#000000",
     default:"#0a1130",
@@ -1639,7 +1690,7 @@ document.getElementById("abil-strip").addEventListener("click",()=>{ ensureAudio
 if(!_needsNewGame){
   render(); maybeApplyHonbanResult();
   // タップ待ちのまま離脱/リロードした場合(結果を持ち帰っていない)は、出番のタップ待ちを再開する
-  if(S.honbanPending){ const _hb=honbanAt(S.turn); if(_hb) beginHonbanWait(_hb); else S.honbanPending=false; }
+  if(S.honbanPending){ const _hb=(S.story&&S.story.pendingHb)||honbanAt(S.turn); if(_hb) beginHonbanWait(_hb); else S.honbanPending=false; }
   maybeUnlockKonto(); // 解禁ターンを過ぎたセーブの読込時(モーダル/結果表示中=busyならスキップし次ターンに出る)
 }
 </script>

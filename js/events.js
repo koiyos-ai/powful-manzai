@@ -28,7 +28,7 @@
 
   // cond評価: 現状のdata/events.jsonは全て cond:{} (無条件)。
   // 将来の条件DSL(ARCHITECTURE §9)に備えて既知キーのみ解釈し、未知キーは警告して真扱い。
-  //   minPop/maxPop, minTrust/maxTrust, minTurn/maxTurn, kontoUnlocked(bool)
+  //   minPop/maxPop, minTrust/maxTrust, minTurn/maxTurn, kontoUnlocked(bool), flag(S.storyのキー)
   function condOk(cond, S){
     if(!cond) return true;
     for(var k in cond){
@@ -41,6 +41,8 @@
         case "minTurn":  if(!S || (S.turn|0)  < v) return false; break;
         case "maxTurn":  if(!S || (S.turn|0)  > v) return false; break;
         case "kontoUnlocked": if(!S || !!S.kontoUnlocked !== !!v) return false; break;
+        // 物語の進行フラグ(S.story.X が真のときだけ)。例: {"flag":"oguraJoined"}=小倉と相棒になった後(S-09)
+        case "flag": if(!S || !S.story || !S.story[v]) return false; break;
         default:
           console.warn("[events] 未知のcondキー(真扱い):", k);
       }

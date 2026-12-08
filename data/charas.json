@@ -24,5 +24,25 @@
   "ogura": {
     "name": "小倉",
     "silhouette": true
+  },
+  "hirakata": {
+    "name": "枚方",
+    "silhouette": true
+  },
+  "takeda": {
+    "name": "竹田",
+    "silhouette": true
+  },
+  "shinbashi": {
+    "name": "新橋",
+    "silhouette": true
+  },
+  "senpai": {
+    "name": "先輩芸人",
+    "silhouette": true
+  },
+  "manager": {
+    "name": "マネージャー",
+    "silhouette": true
   }
 }

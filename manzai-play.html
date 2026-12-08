@@ -538,11 +538,11 @@ try{ HONBAN=JSON.parse(localStorage.getItem("pm_honban")||"null"); }catch(e){}
    ※能力・信頼度は pm_honban のスナップショット(育成側が同梱)を使う。
      フリープレイ(pm_honban無し)では中庸値(能力50・信頼度等倍)を仮定する。
    ========================================================================= */
-// 満点基準(1札あたり)。※値は仮(P5-01)。実機テストプレイで調整する。
+// 満点基準(1札あたり)。2026-12-08ユーザー決定で118(旧105は能力式の誤実装下で確認した値)。02 §4.5・PARAMS §3
 // 大きいほど出来が下がる=難しくなる。デバッグ: _bal_ref があればそれを使う(tools/balance_check.htmlのスライダー)
 const PERFECT_REF = (function(){
   try{ const v=parseFloat(localStorage.getItem("_bal_ref")); if(v>0) return v; }catch(e){}
-  return 105;
+  return 118;
 })();
 /* 基礎能力倍率(正本: SCORING §3)
    §3.2 タグ別配分テーブル(17タグ・比率合計10)で能力スコアを算出し、
@@ -631,10 +631,18 @@ function trustMult(){
   const info=document.getElementById("netaInfo");
   if(info){
     if(HONBAN){
-      if(HONBAN.kind==="award"){ info.innerHTML="🏆 M-1「"+((HONBAN.round&&HONBAN.round.name)||"本選")+"」─ 形式を選んで全力でいけ!"; }
-      else { info.innerHTML="🎭 本番: 劇場出番 ─ 形式は自由。打線で勝負!"; }
+      if(HONBAN.kind==="award"){ info.innerHTML="🏆 M-1「"+((HONBAN.round&&HONBAN.round.name)||"本選")+(HONBAN.stage==="final2"?" 最終決戦":HONBAN.stage==="final1"?" ファーストラウンド":"")+"」─ "+(HONBAN.forceStyle?"1本目と別の形式で勝負!":"形式を選んで全力でいけ!"); }
+      else if(HONBAN.kind==="gp"){ info.innerHTML="🏆 演芸グランプリ ─ 審査員の前で勝負!"; }
+      else { info.innerHTML="🎭 本番: 劇場出番 ─ 形式は自由。打線で勝負!"+(HONBAN.freezeTemp?"<br><span style='color:#8a93c0'>(相方と口もきかないまま、舞台に立つ……)</span>":""); }
     }
     else { const n=getNeta("shab"); if(n!==SAMPLE_NETA){ info.innerHTML="🃏 育成の打線で本番 ─ <b>"+n.length+"枚</b>"; } else { info.textContent="(サンプルネタで試遊)"; } }
+  }
+  // 決勝の最終決戦: 2本目は1本目と別形式(01 §6.1・2026-07-12ユーザー決定)。もう一方の形式は選べない
+  if(HONBAN && HONBAN.forceStyle){
+    const other = HONBAN.forceStyle==="konto" ? "shab" : "konto";
+    const ob=document.querySelector(".song-btn."+other);
+    if(ob){ ob.disabled=true; ob.style.opacity=".45"; ob.style.filter="grayscale(.6)";
+      const t=ob.querySelector(".txt span"); if(t) t.textContent="1本目で使用済み"; }
   }
   // 本番でコント打線が未編成なら選べない(サンプルネタでの本番出場を防ぐ。2026-07-12形式導入)
   if(HONBAN && !hasLineup("konto")){
@@ -867,7 +875,7 @@ function startGame(songKey){
   const spb=60/song.bpm;
   const neta=getNeta(songKey); // songKey=形式("shab"/"konto")。形式ごとの打線で譜面を組む
   const chart=buildChart(neta);
-  const _startTemp=(HONBAN&&typeof HONBAN.startTemp==="number")?Math.max(0,Math.min(100,HONBAN.startTemp)):0;
+  const _startTemp=(HONBAN&&HONBAN.freezeTemp)?0:(HONBAN&&typeof HONBAN.startTemp==="number")?Math.max(0,Math.min(100,HONBAN.startTemp)):0;
   // パーツごとのノーツ数(コンボ成立=パーツ完了の検出に使う)
   const partNotes={};
   chart.forEach(c=>{ if(c.partIdx>=0) partNotes[c.partIdx]=(partNotes[c.partIdx]||0)+1; });
@@ -1302,6 +1310,8 @@ function updateTemp(nt, j){
   const delta={perfect:u, good:u*0.5, bad:-u, miss:-u*4}[j]||0;
   let d=delta;
   if(!G.tsukamiHit && nt.kind==="ツカミ" && j!=="miss"){ d+=6; G.tsukamiHit=true; } // ツカミボーナス
+  // 特殊採点(解散危機の沈黙中の劇場出番・02 §4.4・2026-12-06確定): 開始温度0固定・タップ成功でも上げない
+  if(HONBAN && HONBAN.freezeTemp) d=Math.min(0,d);
   G.temp=Math.max(0,Math.min(100,G.temp+d));
   if(G.temp>G.maxTemp)G.maxTemp=G.temp;
   renderHeat(true);
@@ -1510,7 +1520,7 @@ function finishGame(){
     // combos=このプレイで成立披露したコンボ名。P1-09の「マスク→披露で開示・図鑑登録」の入力になる
     // deki=出来%(2026-07-25方式の主役)。育成側はこれを人気ゲートに掛けるだけで再計算しない。
     // acc/netaPow/score は表示・診断ヒント用に残す(採点には使わない)。
-    try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, style:G.songKey, netaFp:_fp, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, maxCombo:G.maxCombo, combos:G.firedCombos.map(x=>x.name)})); }catch(e){}
+    try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, tag:HONBAN.tag||null, style:G.songKey, netaFp:_fp, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, maxCombo:G.maxCombo, combos:G.firedCombos.map(x=>x.name)})); }catch(e){}
     // デバッグ: バランス確認機(tools/balance_check.html)が立てたフラグ時のみ、消費されない控えを残す
     try{ if(localStorage.getItem("_bal_mode")==="1"){
       localStorage.setItem("_bal_last", localStorage.getItem("pm_result")); } }catch(e){}
