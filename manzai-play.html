@@ -926,7 +926,15 @@ function startGame(songKey){
     G.schedulerId=setInterval(scheduler, 25);
     requestAnimationFrame(renderLoop);
   }).catch(err=>{
-    alert("音源ファイルの読み込みに失敗しました。\n"+song.file+" が同じ場所にあるか確認してください。\n"+err.message);
+    // alert()は埋め込み表示(claude.ai等)で無視されるため、タイトル画面に表示する(文言は従来どおり)
+    const msg="音源ファイルの読み込みに失敗しました。\n"+song.file+" が同じ場所にあるか確認してください。\n"+err.message;
+    let box=document.getElementById("loadErr");
+    if(!box){
+      box=document.createElement("p"); box.id="loadErr";
+      box.style.cssText="white-space:pre-line;margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff;color:#d63a3a;font-size:13px;line-height:1.5;max-width:340px";
+      document.getElementById("title").appendChild(box);
+    }
+    box.textContent=msg;
     document.getElementById("game").style.display="none";
     document.getElementById("title").style.display="flex";
   });
