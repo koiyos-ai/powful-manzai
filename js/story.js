@@ -81,7 +81,7 @@ function storyOnTurnStart(t){
     ids = ["TV-2"]; after = () => { s.tvStage = 2; s.tv2Turn = t; };                  // テレビ初出演チェーン2話目
   }
   if(!ids) return false;
-  playStory(ids, after);
+  playStory(ids, () => { if(after) after(); saveGame(); render(); });
   return true;
 }
 
@@ -99,11 +99,15 @@ function storyAfterTheater(done){
     ids = ["S-07"]; if(r >= 5) ids.push("S-07-3"); else if(r >= 3) ids.push("S-07-2");
   }
   else if(y === 3 && w === 14 && storyOnce("S-13-post")) ids = ["S-13-post"];
-  else if(s.tvStage === 2 && t > (s.tv2Turn || 0) && s.tvChoice){
-    ids = [s.tvChoice === "A" ? "TV-3A" : "TV-3B"]; after = () => { s.tvStage = 3; };
-  }
   else if(!s.tvStage && S.pop >= STORY_VALUES.tvPop){
     ids = ["TV-1"]; after = () => { s.tvStage = 1; s.tv1Turn = t; };
+  }
+  // テレビ初出演チェーン3話目は「TV-2の後の、次の劇場出番の後」(EVENTS TV-3A/3B)。
+  // 同じ出番に固定シナリオがあっても先送りせず、その後に続けて再生する
+  if(s.tvStage === 2 && t > (s.tv2Turn || 0) && s.tvChoice){
+    const a0 = after;
+    ids = (ids || []).concat([s.tvChoice === "A" ? "TV-3A" : "TV-3B"]);
+    after = () => { if(a0) a0(); s.tvStage = 3; };
   }
   if(!ids) return false;
   playStory(ids, () => { if(after) after(); saveGame(); if(done) done(); });
