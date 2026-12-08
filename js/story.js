@@ -277,7 +277,7 @@ function storyDebugKonto(){
 (function(){
   const b = document.createElement("button");
   b.id = "dbg-fab"; b.textContent = "🧪"; b.title = "テスト用ジャンプ";
-  b.style.cssText = "position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:60;width:40px;height:40px;border-radius:50%;border:2px solid #16234f;background:#fff;font-size:20px;box-shadow:0 3px 0 #16234f;opacity:.85";
+  b.style.cssText = "position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:35;width:40px;height:40px;border-radius:50%;border:2px solid #16234f;background:#fff;font-size:20px;box-shadow:0 3px 0 #16234f;opacity:.85";
   b.addEventListener("click", () => { if(typeof S === "undefined" || !S || S.busy || (typeof _scHandle !== "undefined" && _scHandle)) return; storyDebugOpen(); });
   const add = () => document.body.appendChild(b);
   if(document.body) add(); else document.addEventListener("DOMContentLoaded", add);
