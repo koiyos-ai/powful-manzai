@@ -1065,11 +1065,16 @@ function openGrow(){
     let t1=null,t2=null;
     const stop=()=>{ if(t1){clearTimeout(t1);t1=null;} if(t2){clearInterval(t2);t2=null;} };
     b.addEventListener("pointerdown",(e)=>{ e.preventDefault(); if(b.disabled) return;
+      stop();
+      // refresh()がボタンの中身(innerHTML)を作り直すため、タッチでは指を離したイベントが消えた子要素に届き
+      // ボタンに戻らない(=1タップで連打が止まらない不具合)。ボタン自身でポインタを捕まえ、文書全体でも離したのを拾う
+      try{ b.setPointerCapture(e.pointerId); }catch(_){}
       if(!growOne(b.dataset.ab)){ refresh(); return; }
       refresh();
       t1=setTimeout(()=>{ t2=setInterval(()=>{ if(!growOne(b.dataset.ab)) stop(); refresh(); },110); },400);
     });
-    ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop));
+    ["pointerup","pointerleave","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
+    ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,stop));
   });
   document.getElementById("grow-close").addEventListener("click",()=>{ closeModal(); render(); });
 }
@@ -1475,14 +1480,19 @@ function scenarioUnlock(key){ FLAGS.vars["unlock_"+key]=1; saveFlags(); }
    ========================================================================= */
 const EV_DEBUG_ALWAYS = new URLSearchParams(location.search).get("ev")==="always";
 // pool のイベントを発生率で抽選し、当たれば台本再生して true(onDoneは再生完了後)。外れれば false。
+// 同じ週(ターン)にランダムイベントは1回まで(2026-12-09ユーザー指示)。固定シナリオ(S-xx等)はこの制限の対象外。
+// セーブには持たない(週の途中で再読込した場合だけ例外的に2回目が起きうるが、スキーマを変えないことを優先)
+let _lastRandomEvTurn=-1;
 function maybeFireEvent(pool, onDone){
   if(!EVENTS_DATA || !global_EventEngine()) return false;
   if(_scHandle) return false;                       // 別のシナリオ再生中は重ねない
+  if(_lastRandomEvTurn===S.turn) return false;      // この週はもうランダムイベントが起きた
   const rate = EV_DEBUG_ALWAYS ? 1.0 : (EventEngine.EVENT_RATES[pool] ?? 0);
   if(Math.random() >= rate) return false;
   const ev = EventEngine.pickEvent(pool, S, FLAGS, EVENTS_DATA);
   if(!ev || !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script]) return false;
   if(S.story && S.story.silence && scriptHasPartner(ev.script)) return false;   // 解散危機の沈黙中(04 §9.3.3)
+  _lastRandomEvTurn=S.turn;
   playScenario(ev.script, ()=>{
     FLAGS.seen[ev.id]=1; saveFlags();               // once判定用の消化記録
     if(onDone) onDone();
