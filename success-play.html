@@ -306,6 +306,9 @@
   .sc-chara.pos-L,.sc-sil-shape.pos-L{transform:translateX(-72%);}
   .sc-chara.pos-C,.sc-sil-shape.pos-C{transform:translateX(-50%);}
   .sc-chara.pos-R,.sc-sil-shape.pos-R{transform:translateX(-28%);}
+  /* ドット絵(px2・正方形)は横長イラストより幅が狭いので、左右の寄せを広げる */
+  .sc-chara.spr.pos-L{transform:translateX(-92%);}
+  .sc-chara.spr.pos-R{transform:translateX(-8%);}
   .sc-chara.sil{background:#0d1533;border-radius:18px 18px 0 0;width:28%;
     -webkit-mask-image:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06);}
   /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する */
@@ -1581,6 +1584,20 @@ function makeScenarioView(){
         wrap.style.right = pos==="R"?"4%":"auto";
         wrap.dataset.chara=charaId;
         wrap.innerHTML='<div class="sil-head"></div><div class="sil-body"></div>';
+        charaLayer.appendChild(wrap);
+        _scCharaEls[pos]=wrap;
+      } else if(def && def.sprite){
+        // ドット絵(px2): 体(基本ポーズ)に表情プレートを同座標で重ねる。育成画面の#hero/#partnerと同じ方式
+        const sp=def.sprite;
+        const wrap=document.createElement("div");
+        wrap.className="sc-chara spr pos-"+pos;
+        wrap.dataset.chara=charaId;
+        const body=document.createElement("img");
+        body.className="spr-body px-sprite"; body.src=sp.body; body.alt=(def&&def.name)||charaId;
+        const plate=document.createElement("img");
+        plate.className="spr-face px-sprite"; plate.alt="";
+        if(face && (sp.faces||[]).includes(face)){ plate.src=sp.facePrefix+face+".png"; plate.classList.add("on"); }
+        wrap.appendChild(body); wrap.appendChild(plate);
         charaLayer.appendChild(wrap);
         _scCharaEls[pos]=wrap;
       } else {

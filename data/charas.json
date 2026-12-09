@@ -1,20 +1,31 @@
 {
   "hero": {
     "name": "主人公",
-    "images": {
-      "base": "images/hero.png",
-      "warai": "images/hero_warai.png",
-      "suberi": "images/hero_suberi.png",
-      "tsukkomi": "images/hero_tsukkomi.png"
+    "sprite": {
+      "body": "images/px2/hero_base.png",
+      "facePrefix": "images/px2/face_hero_",
+      "faces": [
+        "warai",
+        "suberi",
+        "tsukkomi",
+        "odoroki",
+        "shinken",
+        "kuyashii"
+      ]
     }
   },
   "partner": {
     "name": "矢田",
-    "images": {
-      "base": "images/partner.png",
-      "warai": "images/partner_warai.png",
-      "suberi": "images/partner_suberi.png",
-      "tsukkomi": "images/partner_tsukkomi.png"
+    "sprite": {
+      "body": "images/px2/yada_base.png",
+      "facePrefix": "images/px2/face_yada_",
+      "faces": [
+        "warai",
+        "suberi",
+        "tsukkomi",
+        "odoroki",
+        "shinken"
+      ]
     }
   },
   "misaki": {
