@@ -25,6 +25,7 @@ $DocMap = @{
   "SCORING" = "SCORING.md"; "ARCHITECTURE" = "ARCHITECTURE.md"
   "EVENTS" = "EVENTS.md";   "SCRIPTS" = "SCRIPTS.md"; "DESIGN" = "DESIGN.md"
   "ROADMAP" = "ROADMAP.md"; "PLAYBOOK" = "PLAYBOOK.md"; "CAST" = "CAST.md"
+  "CHARACTERS" = "CHARACTERS.md"
 }
 $ValidStates = @("確定","仮","提案","廃止","廃止済み")
 

@@ -19,11 +19,13 @@
 | [01_SUCCESS.md](01_SUCCESS.md) | サクセス（育成ループ）・賞レース |
 | [02_MANZAI_PLAY.md](02_MANZAI_PLAY.md) | 漫才プレイ＝リズムゲーム |
 | [03_NETA.md](03_NETA.md) | 育成パラメータ・ネタ構成（打線）・コンボ |
-| [04_STORY.md](04_STORY.md) | シナリオ・キャラ・エンディング図鑑（設計） |
+| [04_STORY.md](04_STORY.md) | 物語の骨格・メインシナリオの設計・エンディング図鑑 |
+| [CHARACTERS.md](CHARACTERS.md) | 登場人物の設定の正本（人物像・関係・過去・話し方・見た目・登場場面） |
+| [CAST.md](CAST.md) | 台本の書き方ガイド（書式・演出方針・編集テイスト指針） |
 | [05_ART.md](05_ART.md) | キャラ画像制作（立ち絵・表情差分・生成プロンプト） |
 | [SCORING.md](SCORING.md) | 得点計算（威力×リズム×能力×コンボ）・審査員システム |
-| [EVENTS.md](EVENTS.md) | 劇場出番後のランダムイベント台本集 |
-| [SCRIPTS.md](SCRIPTS.md) | メインシナリオの脚本全文（台本） |
+| [EVENTS.md](EVENTS.md) | イベントの索引（起き方のルール・全イベント一覧）。台本の本体は `events/` の分類ごとのファイル |
+| [SCRIPTS.md](SCRIPTS.md) | 固定シナリオ（S-00〜S-21）と育成システムの台本（スランプ）の全文 |
 | [DESIGN.md](DESIGN.md) | **UIデザインシステムの一次情報源**（design.md形式：色/文字/余白/部品トークン＋指針）。全画面のUIはこれに従う |
 
 ### ゲーム画面（HTML・プロトタイプ）

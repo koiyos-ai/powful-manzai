@@ -1,6 +1,6 @@
 /* =========================================================================
    パワフル漫才 ─ イベントエンジン(抽選器) P1-04
-   参照: ARCHITECTURE.md §4.2 / PLAYBOOK.md P1-04 / EVENTS.md冒頭「発生区分の仕分け」
+   参照: ARCHITECTURE.md §4.2 / PLAYBOOK.md P1-04 / EVENTS.md(イベント索引 §1 種類と起き方)
 
    設計方針(scenario.jsと同じ):
    - localStorage / pm_save / グローバルS には一切直接触れない。

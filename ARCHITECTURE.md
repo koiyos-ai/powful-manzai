@@ -153,7 +153,7 @@ index.html(タイトル)
 - 3年×53ターン(52週+12/25特別ターン。`01_SUCCESS §5.1`)のうち、固定イベント(メインシナリオ・劇場出番・M-1ラウンド)を `js/data/calendar.js` の一表で管理する。骨格は確定済み(2026-07-11)。
 - 現行の `isTheaterTurn()`/`m1RoundAt()` のハードコードはこの表へ吸収。
 
-### 4.5 エンディング判定(04_STORY §7.2)
+### 4.5 エンディング判定(04_STORY §3.2)
 
 - `js/data/endings.js`: `[{id, cond:(S,result)=>bool, priority, title, script}]` を**上から評価**(優先度順・最初にマッチ)。
 - 判定結果は `pm_meta.endings[id]=1` で永続化 → 図鑑UIはこれを表示。

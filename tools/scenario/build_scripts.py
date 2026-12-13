@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SCRIPTS.md / EVENTS.md の確定脚本を data/scripts.json の steps 形式に変換する。
+"""SCRIPTS.md / events/*.md(2026-12-13 に EVENTS.md から分割)の確定脚本を data/scripts.json の steps 形式に変換する。
   python3 tools/scenario/build_scripts.py          # 変換して data/scripts.json に書き込む
   python3 tools/scenario/build_scripts.py --check  # 書き込まずに検証だけ
 
@@ -11,11 +11,12 @@
 - 最後に「元の台詞行」と「変換後の say」を突き合わせ、1文字でも違えば止まる。
 - 効果(eff)の量は PARAMS §11(2026-12-08 ユーザー承認のテスト用の仮の値)。
 """
+import glob
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCRIPTS_MD = os.path.join(ROOT, 'SCRIPTS.md')
-EVENTS_MD = os.path.join(ROOT, 'EVENTS.md')
+EVENTS_DIR = os.path.join(ROOT, 'events')   # 分類ごとのイベント台本(索引は EVENTS.md)
 OUT = os.path.join(ROOT, 'data', 'scripts.json')
 
 NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田': 'takeda', '小倉': 'ogura',
@@ -225,7 +226,7 @@ def after(lines, marker):
 
 def build():
     S = read(SCRIPTS_MD)
-    E = read(EVENTS_MD)
+    E = [l for f in sorted(glob.glob(os.path.join(EVENTS_DIR, '*.md'))) for l in read(f)]
     out, srcs = {}, {}
 
     def add(sid, title, lines, eff_at=None, pre=None, post=None, conv=None):
@@ -291,7 +292,7 @@ def build():
     add('S-17', '12/25 美咲とのデート(1年目)', sec('# S-17.'), eff_at={'美咲と過ごして': {'hp': 20}})
     add('S-18', '12/25 美咲とのデート(2年目)', sec('# S-18.'), eff_at={'美咲と過ごして': {'hp': 20}})
     add('S-19', '美咲からの電話', sec('# S-19.'))
-    # テレビ初出演チェーン(EVENTS.md)
+    # テレビ初出演チェーン(events/chain.md)
     ev = lambda h: block(E, h)
     add('TV-1', '初めてのテレビ', ev('# TV-1.'), eff_at={'初めてのテレビで': {'pop': 3}})
     tv2 = ev('# TV-2.')

@@ -14,7 +14,7 @@
 | 技術設計 | `ARCHITECTURE.md` |
 | **確定パラメータ一覧** | **`PARAMS.md`** |
 | 画面/UI | `DESIGN.md` |
-| 各論 | `00_OVERVIEW` `01_SUCCESS` `02_MANZAI_PLAY` `03_NETA` `04_STORY` `SCORING` `EVENTS` `SCRIPTS` `CAST` |
+| 各論 | `00_OVERVIEW` `01_SUCCESS` `02_MANZAI_PLAY` `03_NETA` `04_STORY` `SCORING` `EVENTS`(索引。台本は `events/`) `SCRIPTS` `CHARACTERS` `CAST` |
 
 ## 【最重要】数値・仕様の提案前に必ずやること
 
@@ -37,6 +37,8 @@
 | リズム判定窓・温度・譜面・演出・マスキング | `02_MANZAI_PLAY.md` | 判定倍率と温度倍率の実装値は02が正(SCORING冒頭注記) |
 | 育成コマンド・人気・信頼度・M-1進行・結果表示 | `01_SUCCESS.md` | |
 | ネタ構成・ガチャ・コンボ定義・**特殊能力**・タグ体系 | `03_NETA.md` | タグ別能力配分の**テーブル自体はSCORING §3.2** |
+| **登場人物の設定**(人物像・関係・過去・話し方・見た目) | `CHARACTERS.md` | 物語の流れは `04_STORY`、台本の書き方は `CAST` |
+| **イベントの起き方**(種類・確率・重み) | `ARCHITECTURE §4.2` | 一覧は `EVENTS.md`、数値は `PARAMS §13`、台本は `events/` |
 | データ構造・画面間連携・条件DSL | `ARCHITECTURE.md` | |
 | スプライト規格 | `docs/SPRITE_SPEC.md` | |
 

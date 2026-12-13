@@ -1,6 +1,6 @@
 /* =========================================================================
    パワフル漫才 ─ メインシナリオの固定発生・分岐(2026-12-08 実機テスト版)
-   正本: 01_SUCCESS §5.1.1(3年間のカレンダー)・§6.5 / 04_STORY §9.2〜9.7 /
+   正本: 01_SUCCESS §5.1.1(3年間のカレンダー)・§6.5 / 04_STORY §2 /
          SCRIPTS.md S-01〜S-19 / EVENTS.md TV-1〜3B・小-01〜04 /
          PARAMS §11(2026-12-08 ユーザー承認のテスト用の仮の値)
    success-play.html のグローバル(S, FLAGS, SCRIPTS_DATA, playScenario, advanceTurn,
@@ -40,14 +40,14 @@ function playStory(ids, done){
   next();
 }
 
-// 矢田が出る台本か(解散危機の沈黙中は矢田のランダムイベントを止める。04 §9.3.3)
+// 矢田が出る台本か(解散危機の沈黙中は矢田のランダムイベントを止める。04 §2.6)
 function scriptHasPartner(id){
   const sc = SCRIPTS_DATA && SCRIPTS_DATA[id];
   if(!sc || !sc.steps) return false;
   return sc.steps.some(st => st.chara === "partner" || st.say === "矢田");
 }
 
-// 解散危機の分岐(04 §9.3.4): 口論直前(第13週)の信頼度で判定。最低(30未満)は50%で最低ルート、残りは低ルート
+// 解散危機の分岐(04 §2.7): 口論直前(第13週)の信頼度で判定。最低(30未満)は50%で最低ルート、残りは低ルート
 function crisisRoute(tr){
   if(tr < 30) return Math.random() < 0.5 ? "min" : "low";
   if(tr < 70) return "low";

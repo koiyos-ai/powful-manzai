@@ -733,7 +733,7 @@ function render(){
     const st=S.story||{};
     b.disabled = S.busy || (S.hp < (CMD_HP_NEED[cmd]||0))
       || (isXmasTurn(t) && cmd!=="asobi")                 // 12/25は「遊ぶ」のみ(01 §5.1)
-      || (cmd==="awase" && st.silence)                    // 解散危機の沈黙中はネタ合わせ不可(04 §9.3.3)
+      || (cmd==="awase" && st.silence)                    // 解散危機の沈黙中はネタ合わせ不可(04 §2.6)
       || (cmd==="neta" && !st.netaUnlocked);              // ネタ作りはS-09(小倉)の後に解放
   });
   saveGame();
@@ -818,10 +818,10 @@ function doCommand(cmd){
   if(cmd==="status"){ openStatus(); return; }
   if(cmd==="kousei"){ enterKousei(); return; }   // ネタ構成へ(即時・週を消費しない)
   if(S.busy) return;
-  // 12/25(第53ターン)は「遊ぶ」のみ=美咲とのデート(01 §5.1・04 §9.3.6)
+  // 12/25(第53ターン)は「遊ぶ」のみ=美咲とのデート(01 §5.1・04 §2.10)
   if(isXmasTurn(S.turn)){ if(cmd!=="asobi") return; S.partnerVisible=false; storyDate(); return; }
   const _st=S.story||{};
-  if(cmd==="awase" && _st.silence) return;      // 解散危機の沈黙中(04 §9.3.3)
+  if(cmd==="awase" && _st.silence) return;      // 解散危機の沈黙中(04 §2.6)
   if(cmd==="neta" && !_st.netaUnlocked){ setMsg('<span class="ll">ネタ作りは、まだ相棒がいない…。</span>'); render(); return; }
   if(S.hp<(CMD_HP_NEED[cmd]||0)){ floatPop("体力不足!", "#ff5252"); setMsg('<span class="ll">体力が足りない…休もう。</span>'); reactHero("hero","suberi"); render(); return; }
   if(cmd==="train"){ openGrow(); return; }   // 腕を磨く(即時・週を消費しない)
@@ -860,7 +860,7 @@ function doCommand(cmd){
     }
     case "asobi":{ // 専有産出なし=出かけると何かランダムで起きる
       S.hp=clamp(S.hp+15,0,S.hpMax);
-      // P1-04: イベントが引けたら台本再生(EVENTS.mdの遊び系)。外れたら現行のランダム結果。
+      // P1-04: イベントが引けたら台本再生(events/command.md の遊ぶ系)。外れたら現行のランダム結果。
       // 体力+15は「出かけて気分転換」の共通効果としてどちらの経路でも先に適用する。
       if(maybeFireEvent("cmd:asobi", afterCommand)){
         S.partnerVisible=false; render(); return;
@@ -1294,7 +1294,7 @@ function applyAwardResult(res){
   }
   S.m1Fps.fps[r.idx]=fp;
   if(bareta) score=Math.round(score*0.5);
-  // 到達ラウンドの記録(S-07優勝祝いの分岐に使う。04 §9.7.4)
+  // 到達ラウンドの記録(S-07優勝祝いの分岐に使う。04 §2.5)
   const _st=storyState(); _st.m1Reach[year]=Math.max(_st.m1Reach[year]||0, r.idx);
   const baretaLine=bareta?'<br><span style="color:#8a93c0">今までの予選でネタがバレてしまった…(客の反応がにぶい)</span>':"";
   let pass=score>=r.thr;
@@ -1491,7 +1491,7 @@ function maybeFireEvent(pool, onDone){
   if(Math.random() >= rate) return false;
   const ev = EventEngine.pickEvent(pool, S, FLAGS, EVENTS_DATA);
   if(!ev || !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script]) return false;
-  if(S.story && S.story.silence && scriptHasPartner(ev.script)) return false;   // 解散危機の沈黙中(04 §9.3.3)
+  if(S.story && S.story.silence && scriptHasPartner(ev.script)) return false;   // 解散危機の沈黙中(04 §2.6)
   _lastRandomEvTurn=S.turn;
   playScenario(ev.script, ()=>{
     FLAGS.seen[ev.id]=1; saveFlags();               // once判定用の消化記録
