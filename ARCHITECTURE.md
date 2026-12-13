@@ -45,8 +45,8 @@ index.html(タイトル)
 | `pm_save` | success | success | 育成状態一式(§3.2) |
 | `pm_parts` | success | neta-builder | 所持パーツ配列。各パーツは`{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。03_NETA §3.3.1) |
 | `pm_lineup` | neta-builder | manzai-play | **v2(2026-07-12)**: `{v:2, shab:{slots,parts}, konto:{slots,parts}}` の2打線。旧v1`{slots,parts}`はしゃべくり打線として両読み側が互換読み |
-| `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。`{kind,turn,startTemp,round?}`。`startTemp`=人気連動の開始温度(round(pop×0.25)、P2-01)。形式は漫才プレイ側でプレイヤーが選ぶ |
-| `pm_result` | manzai-play | success | 本番リザルト(消費削除)。`style`=使った形式(採点の能力重み用)、`netaFp`=ネタ指紋(M-1ネタバレ減点用、01_SUCCESS §6.1)を含む |
+| `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。`{kind,turn,startTemp,round?,perfectRef?,freezeTemp?,forceSuberi?}`。`startTemp`=人気連動の開始温度(round(pop×0.25)、P2-01。EVENTS 28で25固定・3年目M-1はスーツS-21の加算)。`perfectRef`=満点基準(劇場・M-1は人気の★で108/113/118。PARAMS §12-1。無ければ118)。`forceSuberi`=手応えを「スベった」に固定(3年目第14週の沈黙中の出番。PARAMS §12-2)。形式は漫才プレイ側でプレイヤーが選ぶ |
+| `pm_result` | manzai-play | success | 本番リザルト(消費削除)。`style`=使った形式(採点の能力重み用)、`netaFp`=ネタ指紋(M-1ネタバレ減点用、01_SUCCESS §6.1)、`forceSuberi`(pm_honbanの写し)を含む |
 
 ### 3.2 `pm_save` 中核フィールド(現行)
 
@@ -57,8 +57,22 @@ index.html(タイトル)
   kontoUnlocked,  // コント形式解禁済みか(1年目M-1敗退の固定イベントS-11で解禁。03_NETA §3.3.1)
   honbanPending,  // 出番日に行動済み・タップ待ちで舞台へ出発前(リロードで再開。01_SUCCESS §5.4)
   abil:{ボケ,ツッコミ,大喜利,トーク,演技},  // 0..100(03 §2.1・コードの ABILS と同じ)
-  parts:[{kind,pow,tag,rare?}...], lineup, combos:[...] }
+  parts:[{kind,pow,tag,rare?}...], lineup, combos:[...],
+  // v4(2026-12-13 実機テスト版)
+  payMult,        // 劇場出番の出演料の倍率(初期1。EVENTS 07で人気50以上なら×1.3を重ねる。PARAMS §13)
+  slump,          // 状態異常スランプ(01 §5.7)。null / {start,end,rollTurn,rolled}=陥った週・抜ける週・途中脱出の判定の週・判定済み
+  rentPaid,       // 家賃を払った月(年×100+月。同じ月に二重に払わない。PARAMS §14)
+  evWeek,         // {turn,on} その週が「イベントあり」か(週の始まりに85%。§4.2)
+  story:{ ...,    // 物語・イベントの記録(js/story.js が主に使う。欠けていれば未発生扱い)
+    lastVerdict, suberiStreak,  // その日の劇場評価("suberi"/"ok")・「スべった…」の連続回数(劇-02・劇-04の条件)
+    lastStyle,                  // 直前の劇場出番で使った形式(EVENTS 18「今の打線」)
+    thEv,                       // その出番の劇場イベント {turn,id,side:"pre"/"post",played?}
+    stageTemp,                  // {turn,v} その出番の開始温度の固定(EVENTS 28)
+    sickNext,                   // 「体調を崩す」(21)の週。次の週の始まりに日-05
+    s20Pending, suit }          // S-20待ち(1年目のM-1敗退後)・スーツ(S-21: 1/2/3)
+}
 ```
+- **v3→v4 の移行**(`migrate()`): `payMult=1`・`slump=null` を足すだけ。ほかは欠けていれば未発生扱い。`pm_flags.seen` の旧イベントID(`EV_MISAKI_01`→`N-38`・`EV_JIKKA_01`→`N-30`)は `loadFlags()` で新IDにも付ける(1周1回の判定を引き継ぐ)。
 
 ### 3.3 スキーマ拡張の規約(Phase 1 で導入)
 
@@ -75,7 +89,7 @@ index.html(タイトル)
 
 台本(SCRIPTS.md)・イベント台本(EVENTS.md)を**データ駆動**で再生する共通再生機。
 
-- **ファイル**: `js/scenario.js`(再生機) + `js/data/scripts.js`(S-00〜) + `js/data/events.js`(EV-01〜)
+- **ファイル**: `js/scenario.js`(再生機) + `data/scripts.json`(台本。`tools/scenario/build_scripts.py` が SCRIPTS.md・`events/*.md` から作る) + `data/events.json`(イベントの抽選データ。§4.2)
 - **画面**: 育成画面内のオーバーレイとして実装(専用HTMLは作らない)。背景暗転+立ち絵+台詞窓。
 - **操作ボタン(2026-07-26ユーザー指示・実装済み)**: 台詞窓の直下に**ログ/自動/スキップ**の3ボタン(意匠は本編コマンドと同じドット絵風)。窓の子要素として `top:100%` で配置するため、台詞の長さで窓が伸縮しても常に直下に付く(JS計測に依存しない)。
   - **ログ**: 表示した台詞の履歴を遡って読む窓。**スキップで飛ばした台詞も記録**する(`view.onLog`)。
@@ -99,13 +113,20 @@ index.html(タイトル)
 
 - **step語彙(初期セット)**: `bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait`。
   足りない演出はまず既存語彙の組合せで表現し、増やすときは本書に追記。
+- **追加した語彙(2026-12-13・イベントの実装)**:
+  - `{roll:[{w:3, goto:"FOUND"}, {w:7, goto:"LOST"}]}` … 重みつきの抽選で分岐(EVENTS 13 見つかる3:見つからない7 など)。スキップ中も同じく抽選する。
+  - `{when:{minPop:50}, goto:"HI"}` … 条件が真ならラベルへ、偽なら次のstepへ(EVENTS 07 人気50以上 など)。
+  - 選択肢の `cond` … `{label:"最高級オーダー(150,000円)", goto:"T3", cond:{minMoney:150000}}` のように、偽の選択肢は出さない(S-21)。
+  - 条件の判定は `ctx.cond`(育成画面では `EventEngine.condOk`)。無ければエンジン内の簡易判定(minPop/maxPop/minMoney/maxMoney/minTrust/maxTrust)。
+  - `{player}` 以外の `{名前}` は `pm_flags.vars[名前]` で展開する(ス-01 の `{能力名}`)。
+- **効果(`eff`)の追加キー(2026-12-13)**: `stage.temp`(その出番の開始温度)/ `payMult`(出演料の倍率を掛ける)/ `parts.gain`・`parts.lose`(パーツを得る・失う。打線のパーツも対象で、`pm_lineup` も合わせる)/ `parts.max9`(今の打線のパーツ1つの威力を9に)/ `mark.sick`(次の週に日-05)/ `slump.end`(スランプを抜ける)/ `flag.X`(物語の記録)/ `abil.random`・`abil.all`。スランプ中は `idea` の増加を1/2にする。
 - **効果(`eff`)の適用先**は `pm_save` のフィールド名と一致させる(`{pop:+3, money:-2000}`)。
 - 文字送り・話者名表示・SEは既存の `typeText`/`blip` 系を再利用。
 - **表情指定は表情差分の実アセット名と一致**(`base/warai/odoroki/suberi/tsukkomi`。§6)。
 
 ### 4.2 イベントエンジン(抽選)
 
-> **🔧 2026-12-13 ユーザー決定(整理し直し・未実装)**: イベントを次のように定義し直す(方式Bの記述は置き換え)。
+> **2026-12-13 ユーザー決定(整理し直し・同日の実機テスト版で実装)**: イベントを次のように定義し直す(方式Bの記述は置き換え)。
 > - **劇場イベント**: 劇場出番の週に、劇場出番の前後で起きるイベント。
 > - **ランダムイベント**: **劇場出番がない週**に起きる普通のイベント。**発生確率85%**(実機プレイで見直す可能性あり)。
 > - **劇場出番がない週の流れ(2026-12-13確定)**:
@@ -125,21 +146,25 @@ index.html(タイトル)
 >   5. **劇場出番の週も、コマンドの後のイベント(上の流れ)は起きる**。劇場イベントは「1週1回」の数に入れない別枠。
 > - 同じ週は1回まで。固定シナリオ(S-xx・TV・スランプ等)はこの枠の外。細部は確認中(PARAMS §7)。
 
-- **発火タイミング**は3種(01_SUCCESS / EVENTS.md の区分に対応):
-  1. **コマンド派生**: 遊ぶ/バイト等の実行時に一定確率でプールから抽選
-  2. **週送り**: `advanceTurn()` 時の汎用ランダム枠
-  3. **出番後**: 劇場出番の結果確定後
+- **実装(2026-12-13)**: 抽選のプール(`data/events.json` の `pool`)と、呼ぶ場所(`success-play.html`)。
+  1. `cmd:baito` / `cmd:awase` / `cmd:rest` / `cmd:input` / `cmd:asobi` … コマンドに結びつくイベント。`weekEventFlow()` がコマンドの通常の結果の後に30%で抽選。
+  2. `random` … ランダムイベント。結びつくイベントが外れた(または候補が無い)ときに抽選。
+  3. `theater-pre` / `theater-post` … 劇場イベント。舞台へのタップの後に `theaterPreEvent()` が両方をまとめて1本選び、前のものはその場で、後のものは結果の後に `theaterPostEvent()` が再生。
+  4. `theater-cond` … 条件つきの劇場イベント(劇-04→劇-02の順に `prio`・`chance` で判定)。出番の後に、決めておいた1本より優先する。出番の前のイベントが起きた回は起きない(1回の出番に1本)。
+  5. `linked` … 抽選しないもの(日-05=「体調を崩す」の次の週の始まりに必ず)。
+  - 週の始まり: 家賃 → スランプの自然回復 → 固定シナリオ(js/story.js)→ 日-05 → スランプの途中脱出の判定、の順。週の始まりのランダムイベント(旧「週送り」)は廃止。
 - **イベント定義**:
 
 ```js
-{ id:"EV-10", pool:"week",           // 抽選プール(cmd:asobi / week / theater)
-  once:false,                         // true=1周1回(pm_flags.seenで管理)
-  cond:(S)=>S.year>=2 && S.pop>=30,   // 発生条件(省略可)
-  weight:10,                          // 重み
-  script:"EV-10" }                    // §4.1の台本IDへ委譲
+"07": { id:"07", pool:"random",   // 抽選プール(上の1〜5)
+  script:"07",                    // §4.1の台本ID(EVENTS.md のIDと同じ)
+  once:false,                     // true=1周1回(pm_flags.seenで管理)
+  weight:6.7,                     // 重み(普通=10・当たり/レア=2・チェーンの1話目=1)
+  cond:{} }                       // 条件(minPop/maxPop/minMoney/maxMoney/flag/seen/noHonban/verdict/minSuberiStreak 等。js/events.js condOk)
+// 追加の項目: weightHp(体力が低いほど重く。21)/ chance・prio(theater-cond)/ after(linked)
 ```
 
-- 抽選器は「条件を満たすものから重み付きで1件」。`once` 済みは除外。
+- 抽選器は「条件を満たすものから重み付きで1件」。`once` 済みは除外。解散危機の沈黙中は矢田が出る台本を候補から外す。
 - **メインシナリオ(S-xx)は抽選しない**。年間カレンダー(§4.4)に固定配置し、該当週の `advanceTurn()` で強制再生。
 
 ### 4.3 審査員システム(決勝・SCORING §7 の実装)

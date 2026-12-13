@@ -129,6 +129,13 @@
     background:rgba(10,17,48,.82);border:1.5px solid rgba(255,255,255,.7);border-radius:999px;
     padding:3px 11px;box-shadow:0 2px 5px rgba(0,0,0,.35);}
   #event-hint b{color:var(--pop-yellow);font-size:13px;}
+  /* 状態チップ(スランプ・金欠)。2026-12-13 実機テスト版 */
+  #cond-chips{position:absolute;top:62px;left:8px;z-index:6;display:flex;gap:4px;pointer-events:none;}
+  #cond-chips .cc{font-size:10px;font-weight:900;color:#fff;border-radius:999px;padding:2px 9px;
+    border:1.5px solid rgba(255,255,255,.75);box-shadow:0 2px 5px rgba(0,0,0,.35);}
+  #cond-chips .cc.slump{background:#6b4fa8;}
+  #cond-chips .cc.broke{background:#c0392b;}
+  #money-val.neg{color:#ff5252;}
   /* MENUタブ */
   #menu-tab{position:absolute;top:37px;right:8px;z-index:7;
     font-size:12px;font-weight:900;color:var(--ink);
@@ -428,6 +435,7 @@
     <div id="spotlight"></div>
     <div id="stage-floor"></div>
     <div id="event-hint">次の出番まで <b id="next-cnt">8</b> 週</div>
+    <div id="cond-chips"></div>
     <div id="menu-tab">☰ MENU</div>
     <div id="duo">
       <div class="char-wrap" id="hero-wrap">
@@ -557,7 +565,9 @@ function saveStarterLineup(){
   try{ localStorage.setItem("pm_lineup", JSON.stringify({v:2, shab:{slots,parts}, konto:{slots:{},parts:[]}})); }catch(e){}
 }
 function newGame(){
-  S={ v:SAVE_V, turn:1, hp:100, hpMax:100, idea:20, money:5000, pop:10, trust:30, m1Alive:0, m1Best:-1,
+  // 開始資金40,000円(2026-12-12ユーザー決定・PARAMS §14)。payMult=劇場出番の出演料の倍率(EVENTS 07で×1.3を重ねる)
+  // slump=状態異常スランプ(01 §5.7)。null=なし / {start,end,rollTurn,rolled}
+  S={ v:SAVE_V, turn:1, hp:100, hpMax:100, idea:20, money:40000, pop:10, trust:30, m1Alive:0, m1Best:-1, payMult:1, slump:null,
     kontoUnlocked:false, m1Fps:{year:0,fps:{}}, // コント形式解禁フラグ / M-1で使ったネタの指紋(ネタバレ減点用)
     abil:rollInitAbil(),
     parts:STARTER_NETA.map(partCopy), combos:[], tokusyu:[],
@@ -569,7 +579,7 @@ function newGame(){
 }
 // ===== セーブ/ロード(localStorage) = 3画面連携の土台 =====
 // スキーマ版数。フィールドを追加したらここを上げ、migrate()に順送りの変換stepを足す(ARCHITECTURE §3.3)。
-const SAVE_V = 3;
+const SAVE_V = 4;
 function migrate(save){
   // v無し(旧v1)は暫定でv1扱いにしてから順送りする。壊れたデータはnullを返し、呼び出し側で新規扱いにする。
   if(!save || typeof save!=="object") return null;
@@ -591,6 +601,13 @@ function migrate(save){
         if(!save.story) save.story={ m1Reach:{}, netaUnlocked:(save.turn||1)>8 };
         save.v=3;
         break;
+      case 3:
+        // v3→v4(2026-12-13 実機テスト版): 出演料の倍率 payMult(EVENTS 07)・状態異常 slump(01 §5.7)を新設。
+        // 物語側の記録(劇場評価の連続・スーツ・S-20待ち等)は S.story に足すだけ(欠けていれば未発生扱い)
+        if(typeof save.payMult!=="number") save.payMult=1;
+        if(save.slump===undefined) save.slump=null;
+        save.v=4;
+        break;
       default:
         // 未知の版数はこれ以上進めない(無限ループ防止)
         save.v=SAVE_V;
@@ -611,6 +628,7 @@ function loadGame(){
       if(o&&o.turn){ S=o; S.busy=false; if(!S.parts)S.parts=[]; if(!S.combos)S.combos=[]; if(S.m1Alive===undefined)S.m1Alive=0; if(S.m1Best===undefined)S.m1Best=-1;
         if(S.kontoUnlocked===undefined)S.kontoUnlocked=false; if(!S.m1Fps)S.m1Fps={year:0,fps:{}};
         if(!S.story) S.story={ m1Reach:{}, netaUnlocked:S.turn>8 }; if(!S.story.m1Reach) S.story.m1Reach={};
+        if(typeof S.payMult!=="number") S.payMult=1; if(S.slump===undefined) S.slump=null;
         // 形式導入(2026-07-12)の移行: 既存の中間パーツ(フリ/ボケ/ツッコミ)はしゃべくり用とみなす
         S.parts.forEach(p=>{ if(!p.fmt&&(p.kind==="フリ"||p.kind==="ボケ"||p.kind==="ツッコミ"))p.fmt="shab"; });
         return false; }
@@ -621,7 +639,11 @@ function loadGame(){
 function clearSave(){ try{ localStorage.removeItem("pm_save"); localStorage.removeItem("pm_lineup"); localStorage.removeItem("pm_parts"); }catch(e){} }
 // ===== 周回内フラグ(pm_flags)/周回をまたぐ図鑑(pm_meta) =====
 // pm_flags: シナリオ・イベントの発火記録。周回で消えてよいもの(newGame()でリセット)。
-function loadFlags(){ try{ const raw=localStorage.getItem("pm_flags"); if(raw){ const o=JSON.parse(raw); if(o) return { seen:o.seen||{}, vars:o.vars||{} }; } }catch(e){} return { seen:{}, vars:{} }; }
+// 2026-12-13: イベントIDをEVENTS.mdのIDにそろえた。旧IDで「見た」記録があれば新IDにも付ける(1周1回のもの)
+const OLD_EVENT_IDS={ EV_MISAKI_01:"N-38", EV_JIKKA_01:"N-30" };
+function loadFlags(){ try{ const raw=localStorage.getItem("pm_flags"); if(raw){ const o=JSON.parse(raw); if(o){ const seen=o.seen||{};
+  Object.keys(OLD_EVENT_IDS).forEach(k=>{ if(seen[k]) seen[OLD_EVENT_IDS[k]]=1; });
+  return { seen, vars:o.vars||{} }; } } }catch(e){} return { seen:{}, vars:{} }; }
 function saveFlags(){ try{ localStorage.setItem("pm_flags", JSON.stringify(FLAGS)); }catch(e){} }
 // pm_meta: 周回をまたいで永続する図鑑類。clearSave()では絶対に消さない。
 function loadMeta(){ try{ const raw=localStorage.getItem("pm_meta"); if(raw){ const o=JSON.parse(raw); if(o) return { endings:o.endings||{}, combos:o.combos||{}, runs:o.runs||0 }; } }catch(e){} return { endings:{}, combos:{}, runs:0 }; }
@@ -703,6 +725,10 @@ function render(){
   document.getElementById("idea-val").textContent=Math.round(S.idea);
   document.getElementById("idea-fill").style.width=Math.min(100,S.idea)+"%";
   document.getElementById("money-val").textContent=S.money.toLocaleString();
+  document.getElementById("money-val").classList.toggle("neg", S.money<0);
+  // 状態チップ: スランプ(01 §5.7)/資金マイナス(01 §5.3.1)
+  const chips=[]; if(S.slump) chips.push('<span class="cc slump">スランプ</span>'); if(S.money<0) chips.push('<span class="cc broke">金欠</span>');
+  document.getElementById("cond-chips").innerHTML=chips.join("");
 
   const nx=nextEventIn(t); const eh=document.getElementById("event-hint");
   const hbToday=honbanAt(t); // 出番日はターン非消費: 行動後に舞台へ(2026-07-11)
@@ -734,7 +760,9 @@ function render(){
     b.disabled = S.busy || (S.hp < (CMD_HP_NEED[cmd]||0))
       || (isXmasTurn(t) && cmd!=="asobi")                 // 12/25は「遊ぶ」のみ(01 §5.1)
       || (cmd==="awase" && st.silence)                    // 解散危機の沈黙中はネタ合わせ不可(04 §2.6)
-      || (cmd==="neta" && !st.netaUnlocked);              // ネタ作りはS-09(小倉)の後に解放
+      || (cmd==="neta" && !st.netaUnlocked)               // ネタ作りはS-09(小倉)の後に解放
+      || (cmd==="neta" && !!S.slump)                      // スランプ中はネタ作り不可(01 §5.7)
+      || (S.money<0 && BROKE_LOCK[cmd] && !isXmasTurn(t)); // 資金マイナス中はバイトと休むだけ(01 §5.3.1。12/25の遊ぶは例外)
   });
   saveGame();
 }
@@ -814,6 +842,14 @@ function typeText(el, html){
 }
 
 const CMD_HP_NEED={neta:0,awase:15,input:10,train:0,baito:25,asobi:0,rest:0};
+// 資金がマイナスの間は、週を使うコマンドのうち「バイト」「休む」だけ(01 §5.3.1・PARAMS §14)。
+// 週を使わない操作(腕を磨く・ネタ構成・ミキサー・ネタ作り)は止めない。12/25の「遊ぶ」は例外で使える
+const BROKE_LOCK={awase:1,input:1,asobi:1};
+// 発想力を得る。スランプ中は獲得量が1/2(全入手。01 §5.7)。実際に増えた量を返す
+function gainIdea(g){
+  const v = (S.slump && g>0) ? Math.round(g/2) : g;
+  S.idea += v; return v;
+}
 function doCommand(cmd){
   if(cmd==="status"){ openStatus(); return; }
   if(cmd==="kousei"){ enterKousei(); return; }   // ネタ構成へ(即時・週を消費しない)
@@ -823,6 +859,8 @@ function doCommand(cmd){
   const _st=S.story||{};
   if(cmd==="awase" && _st.silence) return;      // 解散危機の沈黙中(04 §2.6)
   if(cmd==="neta" && !_st.netaUnlocked){ setMsg('<span class="ll">ネタ作りは、まだ相棒がいない…。</span>'); render(); return; }
+  if(cmd==="neta" && S.slump){ setMsg('<span class="ll">スランプで、ネタが一つも浮かばない…。</span>'); render(); return; }
+  if(S.money<0 && BROKE_LOCK[cmd]){ floatPop("お金が足りない!", "#ff5252"); setMsg('<span class="ll">お金が足りない…。バイトするか、休むしかない。</span>'); reactHero("hero","suberi"); render(); return; }
   if(S.hp<(CMD_HP_NEED[cmd]||0)){ floatPop("体力不足!", "#ff5252"); setMsg('<span class="ll">体力が足りない…休もう。</span>'); reactHero("hero","suberi"); render(); return; }
   if(cmd==="train"){ openGrow(); return; }   // 腕を磨く(即時・週を消費しない)
   if(cmd==="mixer"){ openMixer(); return; }  // ミキサー(即時・発想力不要・パーツ消費)
@@ -839,38 +877,39 @@ function doCommand(cmd){
     if(hb){ S.honbanPending=true; beginHonbanWait(hb); } else { advanceTurn(); }
   }
   S.partnerVisible = (cmd==="awase"); // ネタ合わせ時のみ矢田が登場
+  let slumpNow=false;
   switch(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
+      // 2026-12-09〜13ユーザー決定(PARAMS §12-3): 能力は30%でボケかツッコミのどちらかが+1(上がらない回もある)。
+      // 発想力は25%で15〜32、それ以外は1〜8。信頼度+5〜8はそのまま
       S.hp-=15; S.trust=clamp(S.trust+rint(5,8),0,100);
-      const g = Math.random()<0.25 ? rint(15,32) : rint(0,8); S.idea+=g; // 基本オマケ・25%で大当たり
-      const a=ABILS[rint(0,1)]; const up=rint(1,2); S.abil[a]=clamp(S.abil[a]+up,0,100);
-      setMsg(`相方と稽古。<span class="lg">信頼UP / ${a}+${up}${g>0?` / 発想力+${g}`:""}</span>`);
+      const g = gainIdea(Math.random()<0.25 ? rint(15,32) : rint(1,8));
+      let up=""; if(Math.random()<0.30){ const a=ABILS[rint(0,1)]; S.abil[a]=clamp(S.abil[a]+1,0,100); up=` / ${a}+1`; }
+      setMsg(`相方と稽古。<span class="lg">信頼UP${up} / 発想力+${g}</span>`);
       floatPop("信頼度UP↑", "#ff9a3c"); reactHero("both","warai"); break;
     }
     case "input":{ // 発想力の種供給(主力・唯一の安定源)
-      S.hp-=10; const g=rint(28,40); S.idea+=g;
+      S.hp-=10; const g=gainIdea(rint(28,40));
       let extra=""; if(Math.random()<0.3){ S.abil["大喜利"]=clamp(S.abil["大喜利"]+1,0,100); extra=` <span class="lg">大喜利+1</span>`; }
       setMsg(`映画や読書でインプット。発想力の種を仕入れた。<span class="lg">発想力+${g}</span>${extra}`);
-      floatPop("発想力+"+g, "#b06bff"); reactHero("hero","warai"); break;
+      floatPop("発想力+"+g, "#b06bff"); reactHero("hero","warai");
+      slumpNow = slumpCheck();   // 体力を使った後の体力で判定(01 §5.7)
+      break;
     }
-    case "baito":{ // バイト(固定の金策)
-      S.hp-=25; const pay=Math.round(rint(2000,3200)*(1+S.pop/120)); S.money+=pay;
+    case "baito":{ // バイト(固定の金策)。11,000〜13,000円の乱数・100円未満切り捨て・人気の影響なし(PARAMS §14)
+      S.hp-=25; const pay=Math.floor(rint(11000,13000)/100)*100; S.money+=pay;
       setMsg(`バイトで生活費を稼いだ。<span class="lg">¥${pay.toLocaleString()}</span>`);
       floatPop("¥"+pay.toLocaleString(), "#3ccf6e"); reactHero("hero"); break;
     }
-    case "asobi":{ // 専有産出なし=出かけると何かランダムで起きる
+    case "asobi":{ // 出かけて気分転換。一行の結果5種(PARAMS §7・2026-12-13): 体力+15は毎回
       S.hp=clamp(S.hp+15,0,S.hpMax);
-      // P1-04: イベントが引けたら台本再生(events/command.md の遊ぶ系)。外れたら現行のランダム結果。
-      // 体力+15は「出かけて気分転換」の共通効果としてどちらの経路でも先に適用する。
-      if(maybeFireEvent("cmd:asobi", afterCommand)){
-        S.partnerVisible=false; render(); return;
-      }
-      const r=rint(0,4); let extra="";
-      if(r===0){ const g=rint(4,9); S.idea+=g; extra=` / 発想力+${g}`; }
-      else if(r===1){ S.abil["トーク"]=clamp(S.abil["トーク"]+1,0,100); extra=` / トーク+1`; }
-      else if(r===2){ S.trust=clamp(S.trust+rint(2,4),0,100); extra=` / 信頼度UP`; }
-      else if(r===3){ const m=rint(500,1500); S.money+=m; extra=` / 臨時収入¥${m.toLocaleString()}`; }
-      setMsg(`出かけて気分転換。<span class="lg">体力+15${extra}</span>${r===4?"　…今日は特に何もなかった。":""}`);
+      const r=Math.random(); let extra="", none=false;
+      if(r<0.30){ const g=gainIdea(rint(4,9)); extra=` / 発想力+${g}`; }
+      else if(r<0.40){ S.abil["トーク"]=clamp(S.abil["トーク"]+1,0,100); extra=` / トーク+1`; }
+      else if(r<0.60){ S.trust=clamp(S.trust+rint(2,4),0,100); extra=` / 信頼度UP`; }
+      else if(r<0.80){ S.money+=3000; extra=` / 臨時収入¥3,000`; }
+      else none=true;
+      setMsg(`出かけて気分転換。<span class="lg">体力+15${extra}</span>${none?"　…今日は特に何もなかった。":""}`);
       floatPop("おでかけ♪", "#f5b400"); reactHero("both","warai"); break;
     }
     case "rest":{
@@ -878,11 +917,11 @@ function doCommand(cmd){
       setMsg(`ゆっくり休んだ。<span class="lg">体力+50</span>`); floatPop("体力+50", "#3ccf6e"); break;
     }
   }
-  // P1-04 コマンド枠イベント(バイト/休む/ネタ合わせ): 通常効果の後に該当プールを抽選。
-  // 当たれば台本再生→完了後に週送り(あそびは置換方式のためcase内で処理済み)。
-  if((cmd==="baito"||cmd==="rest"||cmd==="awase") && maybeFireEvent("cmd:"+cmd, afterCommand)){ render(); return; }
-  // 出番日はターンを消費しない: 行動の結果を読ませてから、タップで同ターン内の舞台へ(2026-07-11)
-  afterCommand();
+  render();
+  // コマンドの通常の結果の後: (スランプに陥る) → 今週のイベント(結びつくイベント or ランダムイベント) → 週送り
+  const flow=()=>weekEventFlow(cmd, afterCommand);
+  if(slumpNow){ slumpOnset(flow); return; }
+  flow();
 }
 // ガチャ: 威力分布は能力合計が駆動(能力↑で高威力が出やすい)。cMin1.5/cMax7.6/σ1.6
 const GACHA_COST=25, GACHA_CMIN=1.5, GACHA_CMAX=7.6, GACHA_SIGMA=1.6;
@@ -918,10 +957,27 @@ function learnCombo(){ const a=SMALL_COMBOS.filter(c=>!S.combos.includes(c)); if
 function advanceTurn(skipWeek){ goToTurn(S.turn+1, skipWeek); }
 function goToTurn(t, skipWeek){
   if(t>TOTAL_TURNS){ S.turn=TOTAL_TURNS; render(); openEnding(); return; }
-  S.turn=t; render();
+  S.turn=t;
+  S.evWeek={turn:t, on:Math.random()<eventWeekRate()};   // 今週はイベントあり(85%・プレイヤーには見せない。ARCHITECTURE §4.2)
+  rentCheck(t);                                            // 毎月の家賃(01 §5.3.1)
+  render();
   maybeUnlockKonto();
-  if(!S.busy && !_scHandle && storyOnTurnStart(t)) return;   // 固定のメインシナリオ(js/story.js)
-  if(!skipWeek && t>1 && !isXmasTurn(t) && !honbanAt(S.turn) && !S.honbanPending && !S.busy){ maybeFireEvent("week"); }
+  if(S.busy || _scHandle) return;
+  // 週の始まりの場面を順に: スランプの自然回復 → 固定のメインシナリオ(js/story.js) → 「体調を崩す」の次の週(日-05) → スランプの途中脱出
+  const steps=[ slumpNaturalEnd, storyOnTurnStart, sickFollowUp, slumpEscape ];
+  const next=()=>{ if(!steps.length) return; const f=steps.shift(); if(!f(t, next)) next(); };
+  next();
+}
+// 家賃: 毎月15,000円を毎月の第1週に払う。1年目の最初の月は免除(PARAMS §14・2026-12-11〜12)
+const RENT=15000;
+function rentCheck(t){
+  if(isXmasTurn(t) || weekOfMonth(t)!==1) return;
+  const y=yearOf(t), m=monthOf(t);
+  if(y===1 && m===1) return;
+  const key=y*100+m; if(S.rentPaid===key) return;   // 同じ月に二重に払わない
+  S.rentPaid=key; S.money-=RENT;
+  floatPop("家賃 −¥"+RENT.toLocaleString(), "#ff5252");
+  setMsg(`${m}月の家賃を払った。<span class="ll">−¥${RENT.toLocaleString()}</span>`+(S.money<0?'<br><span class="ll">お金が足りない…。バイトするか、休むしかない。</span>':''));
 }
 // コント形式の解禁(03_NETA §3.3.1・2026-07-12ユーザー決定):
 // 1年目のM-1敗退時に固定イベントS-11「二の矢」(小倉のアドバイス)が発生して解禁する。
@@ -1020,6 +1076,7 @@ function openStatus(){
     <div class="stat-sec-title" style="background:var(--pop-blue)">関係・収集</div>
     <div class="st-line"><span style="color:var(--pop-orange)">相方信頼度</span><span>${Math.round(S.trust)} / 100</span></div>
     <div style="font-size:10px;color:#8a93c0;text-align:right;margin:-4px 0 2px">本番の出来に影響: 70+で+5% / 90+で+8% / 30未満は−5%(劇場・M-1とも)</div>
+    ${S.slump?'<div class="st-line"><span style="color:#6b4fa8">状態</span><span>スランプ中(発想力が入りにくい・ネタ作り不可)</span></div>':''}
     <div class="st-line"><span style="color:var(--pop-purple)">所持パーツ</span><span>${S.parts.length} 個</span></div>
     <div class="st-line"><span style="color:#caa400">習得コンボ</span><span>${S.combos.length} 種</span></div>
     <div class="combo-tags">${comboTags}</div>
@@ -1160,14 +1217,23 @@ function abilAvgFor(style){
   let s=0,tw=0; ABILS.forEach(a=>{ s+=S.abil[a]*(w[a]||1); tw+=(w[a]||1); });
   return s/tw;
 }
+// 満点基準(1札あたり)を人気(★の数)で変える(2026-12-09ユーザー決定・PARAMS §12-1・02 §4.5)。劇場出番とM-1に使う。
+// ★0〜1(人気0〜29)=108 / ★2(30〜49)=113 / ★3以上(50〜)=118。演芸GP(S-10)は118のまま
+function perfectRefFor(pop){ return pop<30 ? 108 : pop<50 ? 113 : 118; }
+// スーツ(S-21)の開始温度の加算: 吊るし+1 / セミオーダー+5 / 最高級+10(PARAMS §14)
+const SUIT_TEMP={1:1, 2:5, 3:10};
 function startHonban(kind, extra){
   // 本番(劇場/M-1)を発注して漫才プレイへ。打線(pm_lineup)で勝負し、結果を持ち帰る。
   // 客入り(人気)で開始温度が変わる(02_MANZAI_PLAY §4.4・P2-01残タスク)。※値は仮、P5-01で最終調整。
-  const startTemp=Math.round(S.pop*0.25);
+  let startTemp=Math.round(S.pop*0.25);
+  const st=storyState();
+  if(kind==="theater" && st.stageTemp && st.stageTemp.turn===S.turn) startTemp=st.stageTemp.v;   // EVENTS 28 劇場大入り=25で固定
+  if(kind==="award" && yearOf(S.turn)===3 && st.suit) startTemp+=(SUIT_TEMP[st.suit]||0);       // S-21 スーツ(3年目のM-1の本番すべて)
   // 2026-07-25方式変更: 品質計算は舞台側で完結するため、能力(実効値)と信頼度を同梱して渡す。
   // 実効能力 = 表示値 + 特殊能力のマスク加算(100超を許容=パワプロ式。03_NETA §2.3)。
   const eff={}; ABILS.forEach(a=>{ eff[a]=S.abil[a]+tokusyuAbilBoost(a); });
   const ctx={kind, turn:S.turn, startTemp, abil:eff, trust:S.trust}; if(extra) Object.assign(ctx, extra);
+  if(kind==="theater" || kind==="award") ctx.perfectRef=perfectRefFor(S.pop);   // 満点基準は人気(★)で変わる(PARAMS §12-1)
   try{ localStorage.setItem("pm_honban", JSON.stringify(ctx)); }catch(e){}
   saveGame();
   location.href="manzai-play.html";
@@ -1188,7 +1254,7 @@ function beginHonbanWait(hb){
   document.body.appendChild(b);
   // 直前の操作のタップを誤って拾わないよう少し待ってから受付開始
   setTimeout(()=>{ shield.addEventListener("pointerdown", ()=>{ ensureAudio(); shield.remove(); b.remove();
-    storyBeforeStage(hb, ex=>startHonban(hb.kind, ex)); }, {once:true}); }, 350);
+    storyBeforeStage(hb, ex=>{ if(hb.kind==="theater") theaterPreEvent(()=>startHonban(hb.kind, ex)); else startHonban(hb.kind, ex); }); }, {once:true}); }, 350);
 }
 /* 本番の出来(0〜100)
    【2026-07-25方式変更】品質計算(威力×判定×能力×信頼×温度)は**舞台側で完結**し、
@@ -1234,14 +1300,22 @@ function applyTheaterResult(res){
   const capped = base > perf;
   const popAtShow = S.pop;                     // 客入り計算に使った人気(増減反映前の値を表示に使う)
   let r,popDelta,emoji,color;
-  if(perf>=82){r="大ウケ!!";popDelta=rint(3,5);emoji="🤣";color="#ff5252";}
+  // 解散危機の沈黙中の出番(3年目第14週)は「スべった…」に固定。人気も通常どおり下がる(PARAMS §12-2)。発想力・出演料は出来から通常どおり
+  const forced = !!res.forceSuberi || (!!(S.story&&S.story.silence) && yearOf(S.turn)===3 && weekInYear(S.turn)===14);
+  if(forced){r="スべった…";popDelta=-rint(2,4);emoji="😨";color="#5a6aa8";}
+  else if(perf>=82){r="大ウケ!!";popDelta=rint(3,5);emoji="🤣";color="#ff5252";}
   else if(perf>=62){r="ウケた";popDelta=rint(1,2);emoji="😆";color="#ff9a3c";}
   else if(perf>=42){r="まずまず";popDelta=rint(0,1);emoji="🙂";color="#3ccf6e";}
   else{r="スべった…";popDelta=-rint(2,4);emoji="😨";color="#5a6aa8";}
   S.pop=clamp(S.pop+popDelta,0,100);
+  // 劇場評価の記録: 劇-02(その日がスべった…)・劇-04(4回以上続いている)の条件に使う
+  const st=storyState(); const sub=(r==="スべった…");
+  st.lastVerdict = sub ? "suberi" : "ok"; st.suberiStreak = sub ? (st.suberiStreak|0)+1 : 0;
+  st.lastStyle = res.style || "shab";   // EVENTS 18(今の打線)に使う
   const score = abilAvg()*0.6 + perf*0.4;
-  const pay=Math.round(800*(1+S.pop/60)*(perf>=80?1.4:1)); S.money+=pay;
-  const ideaGain=Math.round(8 + Math.max(0,score)*0.5); S.idea+=ideaGain;
+  // 出演料 = 3,000×(1+人気/60)、出来80以上で×1.1、EVENTS 07で×1.3を重ねる(PARAMS §14・2026-12-12〜13)
+  const pay=Math.round(3000*(1+S.pop/60)*(perf>=80?1.1:1)*(S.payMult||1)); S.money+=pay;
+  const ideaGain=gainIdea(Math.round(8 + Math.max(0,score)*0.5));
   // コンボ習得はランダム発見ではなく、イベント習得 or 自力組み立て(名称マスク)→本番披露で開示、が正(03_NETA §3.6)。
   // 開示処理は P1-09(コンボ発見・図鑑)で pm_result.combos(成立コンボ名)を使って実装する。
   let bonus="";
@@ -1250,7 +1324,7 @@ function applyTheaterResult(res){
   // 数値マスキング(2026-07-25・01_SUCCESS §5.4.1): 出来%・係数の内訳・得点は表示しない。
   // 何を伸ばすべきかは「言葉の診断ヒント」で伝える。人気/発想力/出演料は実数値で開示。
   openModal(`<div class="m-emoji">${emoji}</div><h2>劇場出番 結果</h2>
-    <p style="font-size:12px;color:#8a93c0;margin:0">${theaterHint(base, perf, capped, acc, res)}</p>
+    <p style="font-size:12px;color:#8a93c0;margin:0">${forced?"":theaterHint(base, perf, capped, acc, res)}</p>
     <div class="m-big" style="color:${color}">${r}</div>
     <div class="m-detail">人気 <b style="color:${popDelta>=0?'#1f9e54':'#ff5252'}">${popDelta>=0?'+':''}${popDelta}</b>(→ ${S.pop})<br>
       発想力 <b style="color:#8e4fd0">+${ideaGain}</b><br>
@@ -1258,9 +1332,10 @@ function applyTheaterResult(res){
     <button class="modal-btn" id="th-ok">次の週へ</button>`);
   document.getElementById("th-ok").addEventListener("click",()=>{
     closeModal(); S.busy=false;
-    // 固定のメインシナリオ(js/story.js)→無ければ P1-04 出番後枠イベント(25%)→完了後に週送り
-    if(storyAfterTheater(()=>advanceTurn(true))) return;
-    if(!maybeFireEvent("theater", ()=>advanceTurn(true))) advanceTurn(true);
+    // 固定のメインシナリオ(js/story.js)が最優先 → 無ければ劇場イベント(出番の後)→ 完了後に週送り
+    if(storyAfterTheater(()=>advanceTurn(true))){ storyState().thEv=null; return; }
+    if(theaterPostEvent(()=>advanceTurn(true))) return;
+    advanceTurn(true);
   });
 }
 // 起動時: 本番から戻ってきた結果があれば反映
@@ -1333,6 +1408,7 @@ function applyAwardResult(res){
       advanceTurn(); });
   }else{
     S.m1Alive=0;                                 // 敗退=この年のM-1は終戦
+    if(year===1) _st.s20Pending=true;            // 新橋「落ちたやつにしか」=敗退後の最初の劇場出番の後(SCRIPTS S-20)
     setMsg(`<span class="ll">M-1「${r.name}」敗退…</span>`);
     reactHero("both","suberi"); render();
     openModal(`<div class="m-emoji">😢</div><h2>${year}年目 M-1「${r.name}」</h2>
@@ -1442,13 +1518,25 @@ function scEffToText(effObj){
 function scenarioApplyEff(effObj){
   if(!effObj) return;
   // テスト版の拡張(2026-12-08): flag.X=物語の記録(表示しない) / abil.random=ランダムな能力1つ / abil.all=全能力
+  // 2026-12-13(イベントの実装・PARAMS §13): stage.temp=この出番の開始温度 / payMult=出演料の倍率(掛け算で重ねる)
+  //   parts.gain/parts.lose=パーツを得る・失う(打線のパーツも対象) / parts.max9=今の打線のパーツ1つの威力を9に
+  //   mark.sick=「体調を崩す」(次の週の始まりに日-05) / slump.end=スランプを抜ける
   effObj=Object.assign({}, effObj);
   Object.keys(effObj).forEach(key=>{
-    if(key.indexOf("flag.")===0){ storyState()[key.slice(5)]=effObj[key]; delete effObj[key]; }
+    const v=effObj[key];
+    if(key==="stage.temp"){ storyState().stageTemp={turn:S.turn, v}; delete effObj[key]; }
+    else if(key==="payMult"){ S.payMult=(S.payMult||1)*v; delete effObj[key]; }
+    else if(key==="mark.sick"){ storyState().sickNext=S.turn; delete effObj[key]; }
+    else if(key==="slump.end"){ S.slump=null; delete effObj[key]; }
+    else if(key==="parts.gain"){ for(let i=0;i<v;i++){ const p=rollPart(); S.parts.push(p); _scGotParts.push(p); _scEffLog.push(`パーツ獲得 ${p.kind}【${p.pow}】`); } delete effObj[key]; }
+    else if(key==="parts.lose"){ for(let i=0;i<v;i++){ const t=partsLoseOne(); if(t) _scEffLog.push(t); } delete effObj[key]; }
+    else if(key==="parts.max9"){ const t=partsMax9(); if(t) _scEffLog.push(t); delete effObj[key]; }
+    else if(key==="idea" && v>0 && S.slump){ effObj[key]=Math.round(v/2); }   // スランプ中は発想力の獲得1/2(01 §5.7)
+    else if(key.indexOf("flag.")===0){ storyState()[key.slice(5)]=effObj[key]; delete effObj[key]; }
     else if(key==="abil.random"){ const a=ABILS[rint(0,ABILS.length-1)]; effObj["abil."+a]=(effObj["abil."+a]||0)+effObj[key]; delete effObj[key]; }
     else if(key==="abil.all"){ const v=effObj[key]; delete effObj[key]; effObj.abil=Object.assign({}, effObj.abil||{}); ABILS.forEach(a=>{ effObj.abil[a]=(effObj.abil[a]||0)+v; }); }
   });
-  if(!Object.keys(effObj).length){ saveGame(); return; }
+  if(!Object.keys(effObj).length){ saveGame(); render(); return; }
   scEffToText(effObj).forEach(t=>_scEffLog.push(t));   // スキップ時の結果表示用に控える
   const clampFields={ hp:[0,S.hpMax], idea:[0,999999], money:[-999999999,999999999], pop:[0,100], trust:[0,100] };
   Object.keys(effObj).forEach(key=>{
@@ -1475,29 +1563,184 @@ function scenarioUnlock(key){ FLAGS.vars["unlock_"+key]=1; saveFlags(); }
 
 /* =========================================================================
    イベント抽選フック(P1-04): js/events.js の EventEngine を呼ぶ薄い連携層。
-   発生率は EventEngine.EVENT_RATES(調整はjs/events.js側で)。
-   デバッグ: ?ev=always で全プール発生率100%(PLAYBOOK P1-04検証手順)。
+   起き方は ARCHITECTURE §4.2(2026-12-13確定)。確率は EventEngine.RATES(調整はjs/events.js側で)。
+   デバッグ: ?ev=always / linked / random(PLAYBOOK P1-04検証手順)。
    ========================================================================= */
-const EV_DEBUG_ALWAYS = new URLSearchParams(location.search).get("ev")==="always";
-// pool のイベントを発生率で抽選し、当たれば台本再生して true(onDoneは再生完了後)。外れれば false。
-// 同じ週(ターン)にランダムイベントは1回まで(2026-12-09ユーザー指示)。固定シナリオ(S-xx等)はこの制限の対象外。
+// デバッグ: ?ev=always=毎週イベントあり / ?ev=linked=結びつくイベントを必ず / ?ev=random=ランダムイベントを必ず
+const EV_DEBUG = new URLSearchParams(location.search).get("ev")||"";
+function eventWeekRate(){ return EV_DEBUG ? 1 : ((typeof EventEngine!=="undefined" && EventEngine.RATES.EVENT_WEEK) || 0.85); }
+function linkedRate(){ return EV_DEBUG==="linked" ? 1 : EV_DEBUG==="random" ? 0 : ((typeof EventEngine!=="undefined" && EventEngine.RATES.LINKED) || 0.30); }
+// 今週はイベントありか(週の始まりに85%で決める。読込の途中などで未決定ならここで決める)
+function weekHasEvent(){
+  if(!S.evWeek || S.evWeek.turn!==S.turn) S.evWeek={turn:S.turn, on:Math.random()<eventWeekRate()};
+  return !!S.evWeek.on;
+}
+// 同じ週にランダムイベント(結びつくイベントを含む)は1回まで(PARAMS §13)。劇場イベントは別枠。
 // セーブには持たない(週の途中で再読込した場合だけ例外的に2回目が起きうるが、スキーマを変えないことを優先)
 let _lastRandomEvTurn=-1;
-function maybeFireEvent(pool, onDone){
-  if(!EVENTS_DATA || !global_EventEngine()) return false;
-  if(_scHandle) return false;                       // 別のシナリオ再生中は重ねない
-  if(_lastRandomEvTurn===S.turn) return false;      // この週はもうランダムイベントが起きた
-  const rate = EV_DEBUG_ALWAYS ? 1.0 : (EventEngine.EVENT_RATES[pool] ?? 0);
-  if(Math.random() >= rate) return false;
-  const ev = EventEngine.pickEvent(pool, S, FLAGS, EVENTS_DATA);
-  if(!ev || !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script]) return false;
-  if(S.story && S.story.silence && scriptHasPartner(ev.script)) return false;   // 解散危機の沈黙中(04 §2.6)
-  _lastRandomEvTurn=S.turn;
+// 抽選の環境: 今週の本番の有無(橋-1)・台本が無いもの/解散危機の沈黙中に矢田が出るもの(04 §2.6)を除く
+function evEnv(){
+  const sil=!!(S.story && S.story.silence);
+  return { honbanToday:!!honbanAt(S.turn), exclude:(ev)=> !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script] || (sil && scriptHasPartner(ev.script)) };
+}
+// イベントの台本を再生し、終わったら「見た」を記録して done
+function playEventScript(ev, done){
   playScenario(ev.script, ()=>{
-    FLAGS.seen[ev.id]=1; saveFlags();               // once判定用の消化記録
-    if(onDone) onDone();
+    FLAGS.seen[ev.id]=1; saveFlags();               // once判定・チェーンの前の話の記録
+    if(done) done();
   });
+}
+// pool から1本抽選して再生。当たれば true(done は再生の後)
+function fireEvent(pool, done){
+  if(!EVENTS_DATA || !global_EventEngine() || _scHandle) return false;
+  const ev=EventEngine.pickEvent(pool, S, FLAGS, EVENTS_DATA, evEnv());
+  if(!ev) return false;
+  playEventScript(ev, done);
   return true;
+}
+// 週を使うコマンドの後(ARCHITECTURE §4.2・2026-12-13確定): イベントありの週は、まず結びつくイベントを30%で抽選。
+// 外れたら(または候補がなければ)ランダムイベント。イベントなしの週はそのまま done
+function weekEventFlow(cmd, done){
+  if(!EVENTS_DATA || !global_EventEngine() || _scHandle || _lastRandomEvTurn===S.turn || !weekHasEvent()){ done(); return; }
+  const fired = (Math.random()<linkedRate() && fireEvent("cmd:"+cmd, done)) || fireEvent("random", done);
+  if(fired){ _lastRandomEvTurn=S.turn; return; }
+  done();
+}
+// 劇場イベント(出番の前): 出番のたびに1本を決める。固定シナリオがある回は起きない。
+// 出番の前と後の候補をまとめた中から完全ランダムに1本。前のものならここで再生し、後のものは出番の後に回す
+function theaterPreEvent(done){
+  const s=storyState(), t=S.turn;
+  if(!(s.thEv && s.thEv.turn===t)){
+    const fixed=storyTheaterPlanned(t);
+    const ev=(!fixed && EVENTS_DATA && global_EventEngine()) ? EventEngine.pickEvent(["theater-pre","theater-post"], S, FLAGS, EVENTS_DATA, evEnv()) : null;
+    s.thEv={turn:t, id:ev?ev.id:null, side:ev?(ev.pool==="theater-pre"?"pre":"post"):null};
+    saveGame();
+  }
+  const th=s.thEv;
+  if(th.side==="pre" && !th.played && EVENTS_DATA && EVENTS_DATA[th.id] && !_scHandle){
+    playEventScript(EVENTS_DATA[th.id], ()=>{ th.played=true; saveGame(); done(); });
+    return;
+  }
+  done();
+}
+// 劇場イベント(出番の後): 出番の前に起きていれば無し。条件つき(劇-04→劇-02)を優先、無ければ出番の前に決めた1本
+function theaterPostEvent(done){
+  const s=storyState(), t=S.turn;
+  const th=(s.thEv && s.thEv.turn===t) ? s.thEv : {};
+  s.thEv=null; saveGame();
+  if(th.side==="pre" || !EVENTS_DATA || !global_EventEngine() || _scHandle) return false;
+  const env=evEnv();
+  let ev=EventEngine.pickConditional("theater-cond", S, FLAGS, EVENTS_DATA, env);
+  if(!ev && th.side==="post"){ const d=EVENTS_DATA[th.id]; if(d && !(d.once && FLAGS.seen[d.id]) && !env.exclude(d)) ev=d; }
+  if(!ev) ev=EventEngine.pickEvent("theater-post", S, FLAGS, EVENTS_DATA, env);   // 決めていなかった回(固定シナリオが流れなかった等)
+  if(!ev) return false;
+  playEventScript(ev, done);
+  return true;
+}
+// 「体調を崩す」(EVENTS 21)の次の週の始まりに、日-05「ドアノブの袋」が必ず起きる(1回の21につき1回)
+function sickFollowUp(t, next){
+  const s=storyState();
+  if(typeof s.sickNext!=="number" || s.sickNext>=t) return false;
+  delete s.sickNext; saveGame();
+  if(isXmasTurn(t) || !SCRIPTS_DATA || !SCRIPTS_DATA["日-05"]) return false;
+  if(s.silence && scriptHasPartner("日-05")) return false;      // 解散危機の沈黙中は矢田が出るものは起きない
+  playEventScript((EVENTS_DATA&&EVENTS_DATA["日-05"])||{id:"日-05", script:"日-05"}, next);
+  return true;
+}
+
+/* ---- 状態異常「スランプ」(01 §5.7・PARAMS §12-4・SCRIPTS ス-01〜04。2026-12-09確定) ---- */
+// 判定: インプットで体力を使った後、体力が50%以下なら。確率は直線(50%→0%、0%→100%)
+function slumpCheck(){
+  if(S.slump) return false;
+  const r=S.hp/S.hpMax; if(r>0.5) return false;
+  return Math.random() < Math.min(1, Math.max(0, 1-2*r));
+}
+// 陥る: 発想力を30〜(現発想力の1/3)失う(1/3が30未満なら30。0未満にはならない)・ランダムな能力1つが5〜15下がる・8〜10週
+function slumpOnset(done){
+  const t=S.turn, dur=rint(8,10);
+  const third=Math.floor(S.idea/3);
+  const loseIdea=Math.min(S.idea, third<30 ? 30 : rint(30, third));
+  S.idea-=loseIdea;
+  const a=ABILS[rint(0,ABILS.length-1)], before=S.abil[a];
+  S.abil[a]=clamp(before-rint(5,15),0,100);
+  // 1回のスランプにつき1度だけ、途中の週の始まりに脱出の判定(10%前後)をする
+  S.slump={start:t, end:t+dur, rollTurn:t+rint(1,dur-1), rolled:false};
+  FLAGS.vars["能力名"]=a; saveFlags(); saveGame();
+  playScenario("ス-01", done);
+  _scEffLog.push(`発想力 -${loseIdea}`, `${a} -${before-S.abil[a]}`);   // スキップしたときの結果表示用
+}
+// 自然に抜ける(期間が終わった週の始まり。ス-04=システム表示のみ)
+function slumpNaturalEnd(t, next){
+  if(!S.slump || t<S.slump.end) return false;
+  S.slump=null; saveGame(); render();
+  S.busy=true;
+  openModal(`<div class="m-emoji">💡</div><h2>スランプ脱出</h2>
+    <p>少しずつ、頭が回るようになってきた。スランプを抜け出した!</p>
+    <button class="modal-btn" id="slump-ok">つづける</button>`);
+  document.getElementById("slump-ok").addEventListener("click",()=>{ closeModal(); S.busy=false; render(); next(); });
+  return true;
+}
+// 途中で抜ける: 1回につき1度だけの判定(10%)。当たれば美咲(ス-02)か新橋(ス-03)が50:50(劇場出番の前でもよい)
+const SLUMP_ESCAPE=0.10;
+function slumpEscape(t, next){
+  const sl=S.slump;
+  if(!sl || sl.rolled || t<sl.rollTurn || isXmasTurn(t)) return false;
+  sl.rolled=true; saveGame();
+  if(Math.random()>=SLUMP_ESCAPE) return false;
+  let id = Math.random()<0.5 ? "ス-02" : "ス-03";
+  if(id==="ス-03" && S.story && S.story.silence) id="ス-02";       // 沈黙中は矢田が出る場面を避ける
+  if(!SCRIPTS_DATA || !SCRIPTS_DATA[id]) return false;
+  FLAGS.seen[id]=1; saveFlags();
+  playScenario(id, next);
+  return true;
+}
+
+/* ---- パーツの増減(イベントの効果)。所持パーツ S.parts と打線 pm_lineup をそろえる ---- */
+function partKey(p){ return p.kind+"|"+p.tag+"|"+p.pow+"|"+(p.fmt||""); }
+function lineupLoad(){ try{ const o=JSON.parse(localStorage.getItem("pm_lineup")||"null"); if(o && o.v===2) return o; }catch(e){} return null; }
+function lineupSave(o){ try{ localStorage.setItem("pm_lineup", JSON.stringify(o)); }catch(e){} }
+function lineupRebuild(L){ const sl=L.slots||{}; L.parts=Object.keys(sl).map(Number).sort((x,y)=>x-y).filter(k=>sl[k]).map(k=>Object.assign({}, sl[k])); }
+// 所持数より多く打線に入っている同じパーツを、置き換える(repl)か打線から外す。変えた枠の数を返す
+function lineupFit(key, repl){
+  const o=lineupLoad(); if(!o) return 0;
+  const have=S.parts.filter(p=>partKey(p)===key).length;
+  let changed=0;
+  ["shab","konto"].forEach(f=>{
+    const L=o[f]; if(!L || !L.slots) return;
+    const pos=Object.keys(L.slots).filter(k=>L.slots[k] && partKey(L.slots[k])===key);
+    for(let i=pos.length-1, extra=pos.length-have; i>=0 && extra>0; i--, extra--){
+      if(repl) L.slots[pos[i]]=partCopy(repl); else delete L.slots[pos[i]];
+      changed++;
+    }
+    lineupRebuild(L);
+  });
+  if(changed) lineupSave(o);
+  return changed;
+}
+// パーツ1つを失う(EVENTS 13・25)。打線に入っているパーツも対象(PARAMS §13)
+function partsLoseOne(){
+  if(!S.parts.length) return null;
+  const p=S.parts.splice(rint(0,S.parts.length-1),1)[0];
+  const out=lineupFit(partKey(p), null);
+  if(out) setMsg('<span class="ll">打線のパーツが1つ消えた…。ネタ構成で組み直そう。</span>');
+  return `パーツ消滅 ${p.kind}【${p.pow}】${out?"(打線から外れた)":""}`;
+}
+// 今の打線(さっきの出番で使った形式)のパーツ1つの威力を9にする(EVENTS 18)
+function partsMax9(){
+  const o=lineupLoad(); if(!o) return null;
+  const st=storyState(); const forms=[st.lastStyle==="konto"?"konto":"shab"]; forms.push(forms[0]==="konto"?"shab":"konto");
+  for(const f of forms){
+    const L=o[f]; if(!L || !L.slots) continue;
+    const cands=Object.keys(L.slots).filter(k=>L.slots[k] && L.slots[k].pow<9);
+    if(!cands.length) continue;
+    const k=cands[rint(0,cands.length-1)], old=L.slots[k], key=partKey(old);
+    const i=S.parts.findIndex(p=>partKey(p)===key);
+    if(i>=0) S.parts[i].pow=9;
+    L.slots[k]=Object.assign({}, old, {pow:9}); lineupRebuild(L); lineupSave(o);
+    if(i>=0) lineupFit(key, S.parts[i]);      // もう一方の打線にも同じパーツが入っていたらそろえる
+    return `パーツ強化 ${old.kind}【${old.pow}→9】`;
+  }
+  return null;
 }
 function global_EventEngine(){ return (typeof EventEngine!=="undefined") ? EventEngine : null; }
 // se: 既存の文字送りSE(blip)を流用。名前は将来の拡張用に受け取るだけで現状はblip固定。
@@ -1505,14 +1748,15 @@ function scenarioSe(name){ blip(); }
 
 function playScenario(id, onEnd){
   if(!SCRIPTS_DATA){ console.warn("[scenario] SCRIPTS_DATA未読込のため再生できません:", id); return; }
-  const ctx={ S, flags:FLAGS, applyEff:scenarioApplyEff, unlock:scenarioUnlock, se:scenarioSe };
+  const ctx={ S, flags:FLAGS, applyEff:scenarioApplyEff, unlock:scenarioUnlock, se:scenarioSe,
+    cond:(c)=> (typeof EventEngine!=="undefined") ? EventEngine.condOk(c, S, {flags:FLAGS, honbanToday:!!honbanAt(S.turn)}) : true };
   const overlay=document.getElementById("scenario-overlay");
   // 台詞帯を本編のメッセージ窓と同じ画面位置に固定(視線移動を無くす)
   const mb=document.getElementById("msgbox");
   if(mb){ const r=mb.getBoundingClientRect(); if(r.top>0) overlay.style.setProperty("--sc-msg-top", Math.round(r.top)+"px"); }
   overlay.classList.add("show");   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
   ensureAudio();
-  _scLog=[]; _scEffLog=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
+  _scLog=[]; _scEffLog=[]; _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
   const view=makeScenarioView();
   _scHandle=ScenarioEngine.playScript(id, SCRIPTS_DATA, ctx, ()=>{
     const skipped=_scSkipped;
@@ -1520,12 +1764,25 @@ function playScenario(id, onEnd){
     _scHandle=null; _scSkipped=false;
     scAutoCancel(); scLogClose();
     render();
-    // スキップした場合は台詞を読んでいないので、効果(結果)だけをまとめて見せる
-    if(skipped) showSkipResult(()=>{ if(onEnd) onEnd(); });
-    else if(onEnd) onEnd();
+    // スキップした場合は台詞を読んでいないので、効果(結果)だけをまとめて見せる。手に入れたパーツはその後に見せる
+    const got=_scGotParts.splice(0);
+    const fin=()=>{ if(got.length) showGotParts(got, onEnd); else if(onEnd) onEnd(); };
+    if(skipped) showSkipResult(fin);
+    else fin();
   }, view);
 }
-let _scSkipped=false;
+let _scSkipped=false, _scGotParts=[];
+// イベントで手に入れたパーツを見せる(EVENTS 04・倉-3)
+function showGotParts(list, after){
+  const p=list[0];
+  S.busy=true;
+  openModal(`<div class="m-emoji">✨</div><h2>パーツ入手!</h2>
+    <div class="m-big" style="color:var(--pop-purple)">${p.kind}【${p.pow}】</div>
+    <p>(${p.tag}・${fmtLabel(p)})</p>
+    <button class="modal-btn" id="gp-ok">よし!</button>`);
+  document.getElementById("gp-ok").addEventListener("click",()=>{ closeModal(); S.busy=false; render();
+    if(list.length>1) showGotParts(list.slice(1), after); else if(after) after(); });
+}
 // スキップ時のイベント結果表示(2026-07-26): 何が起きたかだけを伝える
 function showSkipResult(after){
   const list=_scEffLog.slice();

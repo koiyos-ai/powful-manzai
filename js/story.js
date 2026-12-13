@@ -56,15 +56,15 @@ function crisisRoute(tr){
   return "max";
 }
 
-/* ---- 週の始まりに起きる固定シナリオ。再生したら true ---- */
-function storyOnTurnStart(t){
+/* ---- 週の始まりに起きる固定シナリオ。再生したら true(続けてよいときは終わった後に next) ---- */
+function storyOnTurnStart(t, next){
   const y = yearOf(t), w = weekInYear(t), s = storyState();
-  let ids = null, after = null;
+  let ids = null, after = null, end = false;
   if(y === 1 && w === 38 && storyOnce("S-19")) ids = ["S-19"];                       // 美咲からの電話
   else if(w === 52 && !m1ParticipationAt(t)){                                          // 決勝の日に出場していない
     if(y === 1 && storyOnce("S-05")) ids = ["S-05"];
     else if(y === 2 && storyOnce("S-06A")) ids = ["S-06A", "S-06C"];
-    else if(y === 3 && storyOnce("S-16-D")){ ids = ["S-16-D"]; after = () => openEnding(undefined, false); }
+    else if(y === 3 && storyOnce("S-16-D")){ ids = ["S-16-D"]; after = () => openEnding(undefined, false); end = true; }
   }
   else if(y === 3 && w === 13 && storyOnce("S-12")){                                   // 解散危機: 口論
     s.crisisTrust = S.trust; ids = ["S-12"]; after = () => { s.silence = true; };
@@ -74,20 +74,20 @@ function storyOnTurnStart(t){
     const route = crisisRoute(typeof s.crisisTrust === "number" ? s.crisisTrust : S.trust);
     s.route = route;
     ids = ["S-14", {min:"S-14-min", low:"S-14-low", mid:"S-14-mid", high:"S-14-high", max:"S-14-high"}[route]];
-    if(route === "min") after = () => openEnding(undefined, false, {bad:true});
+    if(route === "min"){ after = () => openEnding(undefined, false, {bad:true}); end = true; }
     else ids.push(route === "max" ? "S-15-max" : "S-15");
   }
   else if(s.tvStage === 1 && t >= (s.tv1Turn || 0) + STORY_VALUES.tvGap && !honbanAt(t) && w !== 53 && storyOnce("TV-2")){
     ids = ["TV-2"]; after = () => { s.tvStage = 2; s.tv2Turn = t; };                  // テレビ初出演チェーン2話目
   }
   if(!ids) return false;
-  playStory(ids, () => { if(after) after(); saveGame(); render(); });
+  playStory(ids, () => { if(after) after(); saveGame(); render(); if(!end && next) next(); });
   return true;
 }
 
-/* ---- 劇場出番の結果の後に起きる固定シナリオ。再生したら true(終わったら done) ---- */
-function storyAfterTheater(done){
-  const t = S.turn, y = yearOf(t), w = weekInYear(t), s = storyState();
+/* ---- 劇場出番の結果の後に起きる固定シナリオの予定(副作用なし)。無ければ null ---- */
+function storyTheaterPlan(t){
+  const y = yearOf(t), w = weekInYear(t), s = storyState();
   let ids = null, after = null;
   if(y === 1 && w === 8 && storyOnce("S-09")){ ids = ["S-09"]; after = () => { s.netaUnlocked = true; s.oguraJoined = true; }; }
   else if(y === 1 && w === 24 && storyOnce("S-01")) ids = ["S-01"];
@@ -99,6 +99,7 @@ function storyAfterTheater(done){
     ids = ["S-07"]; if(r >= 5) ids.push("S-07-3"); else if(r >= 3) ids.push("S-07-2");
   }
   else if(y === 3 && w === 14 && storyOnce("S-13-post")) ids = ["S-13-post"];
+  else if(y === 3 && w === 38 && storyOnce("S-21")) ids = ["S-21"];                  // 勝負服(スーツ購入・01 §5.3.1)
   else if(!s.tvStage && S.pop >= STORY_VALUES.tvPop){
     ids = ["TV-1"]; after = () => { s.tvStage = 1; s.tv1Turn = t; };
   }
@@ -109,8 +110,25 @@ function storyAfterTheater(done){
     ids = (ids || []).concat([s.tvChoice === "A" ? "TV-3A" : "TV-3B"]);
     after = () => { if(a0) a0(); s.tvStage = 3; };
   }
-  if(!ids) return false;
-  playStory(ids, () => { if(after) after(); saveGame(); if(done) done(); });
+  // 新橋「落ちたやつにしか」(S-20): 1年目のM-1で敗退した後の、最初の劇場出番の後(どのラウンドで負けても・1周1回)
+  if(s.s20Pending && storyOnce("S-20")){
+    const a1 = after;
+    ids = ["S-20"].concat(ids || []);
+    after = () => { s.s20Pending = false; if(a1) a1(); };
+  }
+  return ids ? {ids, after} : null;
+}
+// この劇場出番に固定シナリオがあるか(劇場イベントを起こさない回。3年目第14週=沈黙中の出番 S-13 を含む)
+function storyTheaterPlanned(t){
+  return !!storyTheaterPlan(t) || (yearOf(t) === 3 && weekInYear(t) === 14);
+}
+/* ---- 劇場出番の結果の後に起きる固定シナリオ。再生したら true(終わったら done) ---- */
+function storyAfterTheater(done){
+  const s = storyState();
+  if(s.s20Pending && !storyOnce("S-20")) s.s20Pending = false;
+  const p = storyTheaterPlan(S.turn);
+  if(!p) return false;
+  playStory(p.ids, () => { if(p.after) p.after(); saveGame(); if(done) done(); });
   return true;
 }
 
@@ -119,7 +137,8 @@ function storyBeforeStage(hb, go){
   const t = S.turn, y = yearOf(t), w = weekInYear(t), s = storyState();
   const ex = Object.assign({}, hb.extra || {});
   if(hb.kind === "theater" && y === 3 && w === 14){                                   // 沈黙中の出番(特殊採点)
-    playStory(["S-13-pre"], () => go(Object.assign(ex, {freezeTemp:true}))); return;
+    // 温度0固定(04 §2.6)・手応えも劇場評価も「スベった」に固定(PARAMS §12-2)
+    playStory(["S-13-pre"], () => go(Object.assign(ex, {freezeTemp:true, forceSuberi:true}))); return;
   }
   if(hb.kind === "gp"){ playStory(["S-10"], () => go(ex)); return; }                   // 演芸グランプリ
   if(hb.kind === "award" && ex.round && ex.round.idx === M1_ROUNDS.length - 1 && y === 3 && !ex.stage){
@@ -203,6 +222,7 @@ const STORY_JUMPS = [
   {label:"1年目 第8週(初出番→小倉 S-09)", y:1, w:8},
   {label:"1年目 第24週(旧友 S-01)", y:1, w:24},
   {label:"1年目 第38週(美咲の電話 S-19)", y:1, w:38},
+  {label:"1年目 第40週(M-1 1回戦敗退後の出番→新橋 S-20)", y:1, w:40, prep:s=>{ S.m1Alive = 0; s.s20Pending = true; }},
   {label:"1年目 第49週(準決勝=負けイベント)", y:1, w:49, prep:s=>{ S.m1Alive = 1; s.m1Reach[1] = 4; }},
   {label:"1年目 第52週(決勝観戦 S-05)→12/25(S-17)", y:1, w:52},
   {label:"2年目 第27週(演芸GP S-10)", y:2, w:27},
@@ -210,6 +230,7 @@ const STORY_JUMPS = [
   {label:"2年目 第52週 決勝に届かず(S-06A)→12/25(S-18)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 2; }},
   {label:"3年目 第6週(優勝祝い S-07)", y:3, w:6, reach:true},
   {label:"3年目 第13週(解散危機 S-12〜S-15)", y:3, w:13, trust:true},
+  {label:"3年目 第38週(出番の後にスーツ S-21)", y:3, w:38},
   {label:"3年目 第45週(3回戦=好敵手S-08の確認)", y:3, w:45, prep:s=>{ S.m1Alive = 3; s.m1Reach[3] = 2; s.route = "max"; }},
   {label:"3年目 第52週(決勝 S-16)", y:3, w:52, route:true, prep:s=>{ S.m1Alive = 3; s.m1Reach[3] = 5; }},
   {label:"3年目 第52週 決勝に届かず(S-16-D)", y:3, w:52, prep:s=>{ S.m1Alive = 0; }},
@@ -231,6 +252,12 @@ function storyDebugOpen(){
       <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-boost">能力+20・人気+20・体力全快・発想力+100</button>
       <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-konto">コント解禁+コント打線を自動で組む</button>
       <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-tv">人気を35にする(次の劇場出番でテレビ初出演)</button>
+      <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-pop">人気を 0 / 30 / 50 に切り替える(満点基準の確認)</button>
+      <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-slump">いますぐスランプにする</button>
+      <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-broke">資金を −1,000円にする(金欠の確認)</button>
+      <div style="margin-top:8px">イベントを再生(効果も入る):<br>
+        <select id="dbg-ev" style="max-width:100%">${storyDebugEventOptions()}</select>
+        <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-ev-go">再生する</button></div>
     </div>
     <button class="modal-btn" id="dbg-close">閉じる</button>`);
   document.querySelectorAll("[data-j]").forEach(b => b.addEventListener("click", () => {
@@ -257,7 +284,27 @@ function storyDebugOpen(){
   });
   document.getElementById("dbg-konto").addEventListener("click", () => { storyDebugKonto(); floatPop("コント打線OK", "#ff9a3c"); });
   document.getElementById("dbg-tv").addEventListener("click", () => { S.pop = Math.max(S.pop, 35); saveGame(); render(); floatPop("人気35", "#ff9a3c"); });
+  document.getElementById("dbg-pop").addEventListener("click", () => {
+    S.pop = S.pop < 30 ? 30 : S.pop < 50 ? 50 : 0; saveGame(); render(); floatPop("人気" + S.pop + "(満点基準" + perfectRefFor(S.pop) + ")", "#ff9a3c"); });
+  document.getElementById("dbg-slump").addEventListener("click", () => {
+    if(S.slump){ floatPop("もうスランプ中", "#ff9a3c"); return; }
+    closeModal(); S.busy = true; slumpOnset(() => { S.busy = false; render(); }); });
+  document.getElementById("dbg-broke").addEventListener("click", () => { S.money = -1000; saveGame(); render(); floatPop("金欠", "#ff9a3c"); });
+  document.getElementById("dbg-ev-go").addEventListener("click", () => {
+    const id = document.getElementById("dbg-ev").value; if(!id || !SCRIPTS_DATA || !SCRIPTS_DATA[id]) return;
+    closeModal(); S.busy = true;
+    const ev = (EVENTS_DATA && EVENTS_DATA[id]) || {id, script:id};
+    playEventScript(ev, () => { S.busy = false; render(); });
+  });
   document.getElementById("dbg-close").addEventListener("click", () => { closeModal(); });
+}
+// イベント再生の一覧(data/events.json の順。スランプの台本も入れる)
+function storyDebugEventOptions(){
+  const ids = Object.keys(EVENTS_DATA || {}).concat(["ス-01", "ス-02", "ス-03", "S-20", "S-21"]);
+  return ids.filter(id => SCRIPTS_DATA && SCRIPTS_DATA[id]).map(id => {
+    const ev = EVENTS_DATA && EVENTS_DATA[id];
+    return `<option value="${id}">${id}${ev ? "(" + ev.pool + ")" : ""}</option>`;
+  }).join("");
 }
 function storyDebugKonto(){
   if(!S.kontoUnlocked) grantKontoUnlock();

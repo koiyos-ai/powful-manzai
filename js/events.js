@@ -1,36 +1,36 @@
 /* =========================================================================
    パワフル漫才 ─ イベントエンジン(抽選器) P1-04
-   参照: ARCHITECTURE.md §4.2 / PLAYBOOK.md P1-04 / EVENTS.md(イベント索引 §1 種類と起き方)
+   参照: ARCHITECTURE.md §4.2(起き方の正本) / PARAMS.md §7・§13 / EVENTS.md(イベント索引)
 
    設計方針(scenario.jsと同じ):
    - localStorage / pm_save / グローバルS には一切直接触れない。
      イベント定義(data/events.json)と状態(S, flags)は呼び出し側が渡す。
    - 本エンジンは「候補の絞り込み+重み付き抽選」だけを行う。台本再生・seen記録・
-     効果適用はすべて呼び出し側(success-play.html)の責務。
+     効果適用・週ごとの流れはすべて呼び出し側(success-play.html)の責務。
 
-   発生率(PLAYBOOK P1-04 手順3: 定数はここにまとめ、調整可能に):
-   - cmd:asobi = 0.70(遊びは「何かが起きる」コマンドなので高率)
-   - cmd:baito / cmd:rest / cmd:awase = 0.25(通常効果に加えてたまに寸劇)
-   - week = 0.15(週送り枠。本番週は呼び出し側で発生させない)
-   - theater = 0.25(劇場出番の結果モーダルを閉じた後)
+   起き方(2026-12-13 ユーザー決定。ARCHITECTURE §4.2・PARAMS §7):
+   - 毎週、週の始まりに85%で「今週はイベントあり」(EVENT_WEEK)。
+   - イベントありの週は、週を使うコマンドの後に、まずそのコマンドに結びつくイベント(cmd:*)を
+     30%(LINKED)で抽選。外れたら、コマンドの通常の結果の後にランダムイベント(random)。
+   - 劇場イベントは劇場出番のたびに100%(theater-pre / theater-post から完全ランダムに1本。
+     条件つき theater-cond は優先)。固定シナリオがある回は起きない。同じ週の数には入れない。
    ========================================================================= */
 (function(global){
   "use strict";
 
-  var EVENT_RATES = {
-    "cmd:asobi": 0.70,
-    "cmd:baito": 0.25,
-    "cmd:rest":  0.25,
-    "cmd:awase": 0.25,
-    "week":      0.15,
-    "theater":   0.25
+  var RATES = {
+    EVENT_WEEK: 0.85,   // 今週はイベントあり(実機プレイで見直す可能性あり)
+    LINKED:     0.30    // コマンドに結びつくイベントの抽選
   };
 
-  // cond評価: 現状のdata/events.jsonは全て cond:{} (無条件)。
-  // 将来の条件DSL(ARCHITECTURE §9)に備えて既知キーのみ解釈し、未知キーは警告して真扱い。
-  //   minPop/maxPop, minTrust/maxTrust, minTurn/maxTurn, kontoUnlocked(bool), flag(S.storyのキー)
-  function condOk(cond, S){
+  // cond評価。env = { flags:{seen,vars}, honbanToday:bool } (呼び出し側が渡す)
+  //   minPop/maxPop, minTrust/maxTrust, minMoney/maxMoney, minTurn/maxTurn, kontoUnlocked(bool),
+  //   flag(S.storyのキーが真), seen(このイベントIDを見たあと), noHonban(劇場出番・M-1のない週),
+  //   verdict(その日の劇場評価。"suberi"), minSuberiStreak(「スべった…」の連続回数)
+  function condOk(cond, S, env){
     if(!cond) return true;
+    env = env || {};
+    var st = (S && S.story) || {};
     for(var k in cond){
       var v=cond[k];
       switch(k){
@@ -38,11 +38,17 @@
         case "maxPop":   if(!S || (S.pop|0)   > v) return false; break;
         case "minTrust": if(!S || (S.trust|0) < v) return false; break;
         case "maxTrust": if(!S || (S.trust|0) > v) return false; break;
+        case "minMoney": if(!S || (S.money||0) < v) return false; break;
+        case "maxMoney": if(!S || (S.money||0) > v) return false; break;
         case "minTurn":  if(!S || (S.turn|0)  < v) return false; break;
         case "maxTurn":  if(!S || (S.turn|0)  > v) return false; break;
         case "kontoUnlocked": if(!S || !!S.kontoUnlocked !== !!v) return false; break;
         // 物語の進行フラグ(S.story.X が真のときだけ)。例: {"flag":"oguraJoined"}=小倉と相棒になった後(S-09)
-        case "flag": if(!S || !S.story || !S.story[v]) return false; break;
+        case "flag": if(!st[v]) return false; break;
+        case "seen": { var seen=(env.flags&&env.flags.seen)||{}; if(!seen[v]) return false; break; }
+        case "noHonban": if(!!env.honbanToday === !!v) return false; break;
+        case "verdict": if(st.lastVerdict !== v) return false; break;
+        case "minSuberiStreak": if((st.suberiStreak|0) < v) return false; break;
         default:
           console.warn("[events] 未知のcondキー(真扱い):", k);
       }
@@ -50,34 +56,60 @@
     return true;
   }
 
+  // 候補の一覧(重みつき)。pools は1つの名前か配列。env.exclude(ev) が真のものは除く
+  function candidates(pools, S, flags, events, env){
+    if(!events) return [];
+    if(!Array.isArray(pools)) pools=[pools];
+    env = env || {}; if(!env.flags) env.flags = flags;
+    var seen=(flags&&flags.seen)||{};
+    var out=[];
+    for(var id in events){
+      var ev=events[id];
+      if(!ev || pools.indexOf(ev.pool)<0) continue;
+      if(ev.once && seen[ev.id||id]) continue;
+      if(!condOk(ev.cond, S, env)) continue;
+      if(env.exclude && env.exclude(ev)) continue;
+      var w=(typeof ev.weight==="number" && ev.weight>0)?ev.weight:10;
+      // 体力が低いほど重くする(EVENTS 21: 重み=通常×(1+k×(1−体力/最大体力)))
+      if(typeof ev.weightHp==="number" && S && S.hpMax>0){
+        w = w*(1 + ev.weightHp*(1 - Math.max(0, Math.min(1, S.hp/S.hpMax))));
+      }
+      out.push({ev:ev,w:w});
+    }
+    return out;
+  }
+
   /**
    * プール一致→cond真→once未消化 の候補から重み付き抽選で1件返す。候補が無ければnull。
-   * @param {string} pool    - "cmd:asobi" / "week" / "theater" 等
+   * @param {string|string[]} pool - "random" / "cmd:asobi" / ["theater-pre","theater-post"] 等
    * @param {object} S       - 育成状態(読み取りのみ)
    * @param {object} flags   - pm_flags相当 { seen:{}, vars:{} }。onceの消化判定に seen[イベントid] を使う
    * @param {object} events  - data/events.json の中身(id→定義)
+   * @param {object} env     - { honbanToday, exclude(ev) }(任意)
    * @returns {object|null}  - 当選したイベント定義
    */
-  function pickEvent(pool, S, flags, events){
-    if(!events) return null;
-    var seen=(flags&&flags.seen)||{};
-    var cands=[], total=0;
-    for(var id in events){
-      var ev=events[id];
-      if(!ev || ev.pool!==pool) continue;
-      if(ev.once && seen[ev.id||id]) continue;
-      if(!condOk(ev.cond, S)) continue;
-      var w=(typeof ev.weight==="number" && ev.weight>0)?ev.weight:10;
-      cands.push({ev:ev,w:w}); total+=w;
-    }
+  function pickEvent(pool, S, flags, events, env){
+    var cands=candidates(pool, S, flags, events, env), total=0;
+    for(var i=0;i<cands.length;i++) total+=cands[i].w;
     if(!cands.length) return null;
-    var r=Math.random()*total, acc=0;
-    for(var i=0;i<cands.length;i++){
-      acc+=cands[i].w;
-      if(r<=acc) return cands[i].ev;
+    var r=Math.random()*total;
+    for(var j=0;j<cands.length;j++){
+      r-=cands[j].w;
+      if(r<0) return cands[j].ev;
     }
     return cands[cands.length-1].ev;
   }
 
-  global.EventEngine = { EVENT_RATES:EVENT_RATES, pickEvent:pickEvent };
+  // 条件つきの劇場イベント(theater-cond): prio の小さい順に条件と確率(chance)を見て、最初に当たった1本
+  function pickConditional(pool, S, flags, events, env){
+    var cands=candidates(pool, S, flags, events, env).map(function(c){ return c.ev; });
+    cands.sort(function(a,b){ return (a.prio||0)-(b.prio||0); });
+    for(var i=0;i<cands.length;i++){
+      var ch=(typeof cands[i].chance==="number")?cands[i].chance:1;
+      if(Math.random()<ch) return cands[i];
+    }
+    return null;
+  }
+
+  global.EventEngine = { RATES:RATES, condOk:condOk, candidates:candidates, pickEvent:pickEvent, pickConditional:pickConditional };
 })(this);

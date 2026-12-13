@@ -1,162 +1,596 @@
 {
-  "EV_BAITO_01": {
-    "id": "EV_BAITO_01",
-    "pool": "cmd:baito",
+  "28": {
+    "id": "28",
+    "pool": "theater-pre",
+    "script": "28",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "劇-01": {
+    "id": "劇-01",
+    "pool": "theater-pre",
+    "script": "劇-01",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "劇-03": {
+    "id": "劇-03",
+    "pool": "theater-pre",
+    "script": "劇-03",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "02": {
+    "id": "02",
+    "pool": "theater-post",
+    "script": "02",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "03": {
+    "id": "03",
+    "pool": "theater-post",
+    "script": "03",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "04": {
+    "id": "04",
+    "pool": "theater-post",
+    "script": "04",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "05": {
+    "id": "05",
+    "pool": "theater-post",
+    "script": "05",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "17": {
+    "id": "17",
+    "pool": "theater-post",
+    "script": "17",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "24": {
+    "id": "24",
+    "pool": "theater-post",
+    "script": "24",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "25": {
+    "id": "25",
+    "pool": "theater-post",
+    "script": "25",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "劇-05": {
+    "id": "劇-05",
+    "pool": "theater-post",
+    "script": "劇-05",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "18": {
+    "id": "18",
+    "pool": "theater-post",
+    "script": "18",
+    "once": true,
+    "weight": 2,
+    "cond": {}
+  },
+  "小-01": {
+    "id": "小-01",
+    "pool": "theater-post",
+    "script": "小-01",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "flag": "oguraJoined"
+    }
+  },
+  "小-02": {
+    "id": "小-02",
+    "pool": "theater-post",
+    "script": "小-02",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "flag": "oguraJoined"
+    }
+  },
+  "劇-04": {
+    "id": "劇-04",
+    "pool": "theater-cond",
+    "script": "劇-04",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "minSuberiStreak": 4
+    },
+    "chance": 0.3,
+    "prio": 1
+  },
+  "劇-02": {
+    "id": "劇-02",
+    "pool": "theater-cond",
+    "script": "劇-02",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "verdict": "suberi"
+    },
+    "chance": 1.0,
+    "prio": 2
+  },
+  "日-02": {
+    "id": "日-02",
+    "pool": "random",
+    "script": "日-02",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-03": {
+    "id": "日-03",
+    "pool": "random",
+    "script": "日-03",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-04": {
+    "id": "日-04",
+    "pool": "random",
+    "script": "日-04",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "N-05": {
+    "id": "N-05",
+    "pool": "random",
+    "script": "N-05",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "N-06": {
+    "id": "N-06",
+    "pool": "random",
+    "script": "N-06",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "13": {
+    "id": "13",
+    "pool": "random",
+    "script": "13",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "19": {
+    "id": "19",
+    "pool": "random",
+    "script": "19",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "20": {
+    "id": "20",
+    "pool": "random",
+    "script": "20",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "10": {
+    "id": "10",
+    "pool": "random",
+    "script": "10",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "11": {
+    "id": "11",
+    "pool": "random",
+    "script": "11",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "26": {
+    "id": "26",
+    "pool": "random",
+    "script": "26",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "N-38": {
+    "id": "N-38",
+    "pool": "random",
+    "script": "N-38",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "N-30": {
+    "id": "N-30",
+    "pool": "random",
+    "script": "N-30",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "06": {
+    "id": "06",
+    "pool": "random",
+    "script": "06",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "15": {
+    "id": "15",
+    "pool": "random",
+    "script": "15",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "30": {
+    "id": "30",
+    "pool": "random",
+    "script": "30",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "21": {
+    "id": "21",
+    "pool": "random",
+    "script": "21",
     "once": false,
     "weight": 10,
     "cond": {},
-    "script": "EV_BAITO_01"
+    "weightHp": 3
   },
-  "EV_BAITO_02": {
-    "id": "EV_BAITO_02",
-    "pool": "cmd:baito",
+  "07": {
+    "id": "07",
+    "pool": "random",
+    "script": "07",
+    "once": false,
+    "weight": 6.7,
+    "cond": {}
+  },
+  "12": {
+    "id": "12",
+    "pool": "random",
+    "script": "12",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_BAITO_02"
+    "cond": {
+      "minPop": 50
+    }
   },
-  "EV_BAITO_03A": {
-    "id": "EV_BAITO_03A",
-    "pool": "cmd:baito",
+  "小-03": {
+    "id": "小-03",
+    "pool": "random",
+    "script": "小-03",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_BAITO_03A"
+    "cond": {
+      "flag": "oguraJoined"
+    }
   },
-  "EV_BAITO_03B": {
-    "id": "EV_BAITO_03B",
-    "pool": "cmd:baito",
+  "小-04": {
+    "id": "小-04",
+    "pool": "random",
+    "script": "小-04",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_BAITO_03B"
+    "cond": {
+      "flag": "oguraJoined"
+    }
   },
-  "EV_ASOBI_01": {
-    "id": "EV_ASOBI_01",
+  "倉-1": {
+    "id": "倉-1",
+    "pool": "random",
+    "script": "倉-1",
+    "once": true,
+    "weight": 1,
+    "cond": {
+      "flag": "oguraJoined"
+    }
+  },
+  "倉-2": {
+    "id": "倉-2",
+    "pool": "random",
+    "script": "倉-2",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "seen": "倉-1"
+    }
+  },
+  "倉-3": {
+    "id": "倉-3",
+    "pool": "random",
+    "script": "倉-3",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "seen": "倉-2"
+    }
+  },
+  "倉-4": {
+    "id": "倉-4",
+    "pool": "random",
+    "script": "倉-4",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "seen": "倉-3"
+    }
+  },
+  "橋-1": {
+    "id": "橋-1",
+    "pool": "random",
+    "script": "橋-1",
+    "once": true,
+    "weight": 1,
+    "cond": {
+      "noHonban": true
+    }
+  },
+  "橋-2": {
+    "id": "橋-2",
+    "pool": "random",
+    "script": "橋-2",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "seen": "橋-1"
+    }
+  },
+  "橋-3": {
+    "id": "橋-3",
+    "pool": "random",
+    "script": "橋-3",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "seen": "橋-2"
+    }
+  },
+  "橋-4": {
+    "id": "橋-4",
+    "pool": "random",
+    "script": "橋-4",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "seen": "橋-3"
+    }
+  },
+  "B-01": {
+    "id": "B-01",
+    "pool": "cmd:baito",
+    "script": "B-01",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "B-02": {
+    "id": "B-02",
+    "pool": "cmd:baito",
+    "script": "B-02",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "B-03": {
+    "id": "B-03",
+    "pool": "cmd:baito",
+    "script": "B-03",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "稽-01": {
+    "id": "稽-01",
+    "pool": "cmd:awase",
+    "script": "稽-01",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "稽-02": {
+    "id": "稽-02",
+    "pool": "cmd:awase",
+    "script": "稽-02",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "N-22": {
+    "id": "N-22",
+    "pool": "cmd:awase",
+    "script": "N-22",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "29": {
+    "id": "29",
+    "pool": "cmd:awase",
+    "script": "29",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "休-01": {
+    "id": "休-01",
+    "pool": "cmd:rest",
+    "script": "休-01",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "N-19": {
+    "id": "N-19",
+    "pool": "cmd:rest",
+    "script": "N-19",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "09": {
+    "id": "09",
+    "pool": "cmd:input",
+    "script": "09",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "minPop": 30
+    }
+  },
+  "14": {
+    "id": "14",
+    "pool": "cmd:input",
+    "script": "14",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "遊-01": {
+    "id": "遊-01",
     "pool": "cmd:asobi",
+    "script": "遊-01",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_ASOBI_01"
+    "cond": {}
   },
-  "EV_REST_01": {
-    "id": "EV_REST_01",
-    "pool": "cmd:rest",
+  "遊-02": {
+    "id": "遊-02",
+    "pool": "cmd:asobi",
+    "script": "遊-02",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_REST_01"
+    "cond": {}
   },
-  "EV_AWASE_01": {
-    "id": "EV_AWASE_01",
-    "pool": "cmd:awase",
+  "遊-03": {
+    "id": "遊-03",
+    "pool": "cmd:asobi",
+    "script": "遊-03",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_AWASE_01"
+    "cond": {}
   },
-  "EV_NICHI_02": {
-    "id": "EV_NICHI_02",
-    "pool": "week",
+  "遊-04": {
+    "id": "遊-04",
+    "pool": "cmd:asobi",
+    "script": "遊-04",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_NICHI_02"
+    "cond": {}
   },
-  "EV_GEKI_01": {
-    "id": "EV_GEKI_01",
-    "pool": "theater",
+  "遊-05": {
+    "id": "遊-05",
+    "pool": "cmd:asobi",
+    "script": "遊-05",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_GEKI_01"
+    "cond": {}
   },
-  "EV_NICHI_03": {
-    "id": "EV_NICHI_03",
-    "pool": "week",
+  "遊-06": {
+    "id": "遊-06",
+    "pool": "cmd:asobi",
+    "script": "遊-06",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_NICHI_03"
+    "cond": {}
   },
-  "EV_NICHI_04": {
-    "id": "EV_NICHI_04",
-    "pool": "week",
+  "遊-07": {
+    "id": "遊-07",
+    "pool": "cmd:asobi",
+    "script": "遊-07",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "script": "EV_NICHI_04"
+    "cond": {}
   },
-  "EV_REST_02": {
-    "id": "EV_REST_02",
-    "pool": "cmd:rest",
-    "once": false,
-    "weight": 10,
-    "cond": {},
-    "script": "EV_REST_02"
-  },
-  "EV_AWASE_02": {
-    "id": "EV_AWASE_02",
-    "pool": "cmd:awase",
-    "once": false,
-    "weight": 10,
-    "cond": {},
-    "script": "EV_AWASE_02"
-  },
-  "EV_MISAKI_01": {
-    "id": "EV_MISAKI_01",
-    "pool": "week",
-    "once": true,
-    "weight": 10,
-    "cond": {},
-    "script": "EV_MISAKI_01"
-  },
-  "EV_JIKKA_01": {
-    "id": "EV_JIKKA_01",
-    "pool": "week",
-    "once": true,
-    "weight": 10,
-    "cond": {},
-    "script": "EV_JIKKA_01"
-  },
-  "EV_OGURA_01": {
-    "id": "EV_OGURA_01",
-    "pool": "theater",
+  "遊-08": {
+    "id": "遊-08",
+    "pool": "cmd:asobi",
+    "script": "遊-08",
     "once": false,
     "weight": 10,
     "cond": {
       "flag": "oguraJoined"
-    },
-    "script": "小-01"
+    }
   },
-  "EV_OGURA_02": {
-    "id": "EV_OGURA_02",
-    "pool": "theater",
+  "遊-09": {
+    "id": "遊-09",
+    "pool": "cmd:asobi",
+    "script": "遊-09",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "遊-10": {
+    "id": "遊-10",
+    "pool": "cmd:asobi",
+    "script": "遊-10",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "遊-11": {
+    "id": "遊-11",
+    "pool": "cmd:asobi",
+    "script": "遊-11",
     "once": false,
     "weight": 10,
     "cond": {
       "flag": "oguraJoined"
-    },
-    "script": "小-02"
+    }
   },
-  "EV_OGURA_03": {
-    "id": "EV_OGURA_03",
-    "pool": "week",
+  "遊-12": {
+    "id": "遊-12",
+    "pool": "cmd:asobi",
+    "script": "遊-12",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    },
-    "script": "小-03"
+    "cond": {}
   },
-  "EV_OGURA_04": {
-    "id": "EV_OGURA_04",
-    "pool": "week",
+  "日-05": {
+    "id": "日-05",
+    "pool": "linked",
+    "script": "日-05",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    },
-    "script": "小-04"
+    "cond": {},
+    "after": "21"
   }
 }

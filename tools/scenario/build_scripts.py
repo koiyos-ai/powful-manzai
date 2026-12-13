@@ -73,7 +73,7 @@ def parse_say(line):
     sp, body = m.group(1).strip(), m.group(2)
     if sp in ('補足',) or sp.startswith('▼'):
         return None
-    if sp == 'システム表示':
+    if sp.startswith('システム表示'):   # 「システム表示(パターン1)」等の注記付きも表示扱い
         return ('', conv_text(body.replace('**', '')))
     if sp.startswith('モノローグ'):
         return ('', conv_text(body))
@@ -313,7 +313,213 @@ def build():
     add('小-02', '理屈の沼', ev('# 小-02.'), eff_at={'ボケが鈍った': {'abil.ボケ': -2}})
     add('小-03', '新喜劇の稽古場', ev('# 小-03.'), eff_at={'演技の勘': {'abil.演技': 2}})
     add('小-04', '朝までネタ会議', ev('# 小-04.'), eff_at={'発想が枯れた': {'abil.大喜利': -2}})
+    build_events(out, srcs, S, E)   # 2026-12-13: 全イベント・S-20・S-21・スランプ(PARAMS §12〜§14)
     return out, srcs
+
+
+# =====================================================================
+# 2026-12-13 次の実機テスト版: イベント台本(events/*.md)・S-20・S-21・スランプ(SCRIPTS ス-01〜03)
+# 効果の数値は PARAMS §13 の換算表と割り当て(各台本の「数値」行と同じ)。台詞は一字一句そのまま。
+# 分岐の語彙: choice(選択肢・cond付き可)/ roll(重み付きの乱数)/ when(条件で分岐)。ARCHITECTURE §4.1
+# =====================================================================
+def _sys_key(lines, idx):
+    """idx番目のシステム表示の本文(eff_at のキーに使う)"""
+    n = 0
+    for l in lines:
+        if l.startswith('> システム表示'):
+            if n == idx:
+                sv = parse_say(l)
+                return sv[1]
+            n += 1
+    raise SystemExit('システム表示が見つからない: %d' % idx)
+
+
+def _seg(lines, effs=None, conv=None):
+    """lines を steps にする。effs={システム表示の番号: eff}"""
+    eff_at = {_sys_key(lines, i): e for i, e in (effs or {}).items()}
+    return lines_to_steps(lines, conv, eff_at)
+
+
+def _between(lines, a, b=None):
+    """a で始まる行の次から、b で始まる行の手前まで(b=None なら最後まで)"""
+    out, on = [], False
+    for l in lines:
+        if on and b is not None and l.startswith(b):
+            break
+        if on:
+            out.append(l)
+        if not on and l.startswith(a):
+            on = True
+    if not on:
+        raise SystemExit('区切りが見つからない: ' + a)
+    return out
+
+
+def build_events(out, srcs, S, E):
+    ev = lambda eid: block(E, '# %s. ' % eid)
+    title_of = {}
+    for l in E:
+        m = re.match(r'^# (\S+?)\. (.*)$', l)
+        if m:
+            title_of[m.group(1)] = m.group(2)
+
+    def put(sid, steps, says, title=None):
+        out[sid] = {'title': title or title_of.get(sid, sid), 'steps': steps}
+        srcs[sid] = says
+
+    def linear(sid, effs=None):
+        st, sa = _seg(ev(sid), effs)
+        put(sid, st, sa)
+
+    # ---- 一本道のイベント(効果はn番目のシステム表示の直前) ----
+    LINEAR = {
+        # 劇場イベント
+        '28': {1: {'stage.temp': 25}}, '劇-01': {0: {'money': -1000}}, '劇-03': {0: {'trust': 2, 'hp': -10}},
+        '03': {0: {'pop': 1, 'hp': 10}}, '05': {0: {'abil.random': 1}, 1: {'money': -5000}}, '17': {0: {'pop': -1}},
+        '18': {0: {'parts.max9': 1}}, '24': {0: {'hp': 10}}, '25': {0: {'parts.lose': 1}},
+        '劇-02': {0: {'trust': 1}}, '劇-04': {0: {'idea': 10}},
+        # ランダムイベント
+        '日-02': {0: {'idea': 10}}, '日-03': {0: {'trust': 1, 'hp': 10}}, '日-05': {1: {'trust': 2, 'hp': 10}},
+        'N-05': {0: {'hp': 10, 'money': 1000}}, 'N-06': {0: {'idea': 10}}, 'N-38': {0: {'hp': 20}},
+        '06': {0: {'hp': -20}}, '20': {0: {'hp': 10, 'abil.random': 1}, 1: {'idea': -10}},
+        '21': {0: {'hp': -40, 'mark.sick': 1}}, '30': {0: {'idea': 20, 'hp': 20}},
+        '26': {0: {'money': 5000}, 1: {'idea': -10, 'hp': -20}},
+        # コマンド派生
+        'B-01': {0: {'idea': 10}}, 'B-02': {0: {'money': 1000, 'hp': -20}},
+        '稽-01': {0: {'idea': 10, 'trust': 1}}, '稽-02': {0: {'trust': 1, 'idea': 10}}, 'N-22': {0: {'idea': 10, 'trust': 1}},
+        '29': {0: {'abil.random': 2, 'trust': 2}}, '休-01': {0: {'hp': 40}}, 'N-19': {0: {'hp': 40}},
+        '09': {0: {'pop': 1, 'hp': 10}}, '14': {0: {'idea': 20}},
+        '遊-01': {0: {'idea': 10}}, '遊-02': {0: {'idea': 10}}, '遊-03': {0: {'abil.トーク': 1}}, '遊-04': {0: {'idea': 10}},
+        '遊-06': {0: {'hp': 10}}, '遊-07': {0: {'trust': 1}}, '遊-08': {0: {'abil.大喜利': 1}}, '遊-09': {0: {'hp': 10}},
+        '遊-10': {0: {'abil.演技': 1}}, '遊-11': {0: {'abil.ボケ': 1}}, '遊-12': {0: {'abil.ツッコミ': 1}},
+        # チェーン(最終話の見返り=特殊能力は保留)
+        '倉-1': {0: {'idea': 10}}, '倉-2': {0: {'abil.演技': 1}}, '倉-3': {0: {'hp': -10}, 1: {'parts.gain': 1}}, '倉-4': {},
+        '橋-1': {0: {'hp': -10}}, '橋-2': {0: {'abil.ツッコミ': 1}}, '橋-3': {0: {'idea': -10}}, '橋-4': {},
+    }
+    for sid, effs in LINEAR.items():
+        linear(sid, effs)
+
+    def seq(*parts):
+        """parts: ('steps', steps, says) か ('raw', [step...])。steps と says を順につなぐ"""
+        st, sa = [], []
+        for p in parts:
+            if p[0] == 'raw':
+                st += p[1]
+            else:
+                st += p[1]; sa += p[2]
+        return st, sa
+
+    def S_(lines, effs=None):
+        st, sa = _seg(lines, effs)
+        return ('steps', st, sa)
+
+    R = lambda *x: ('raw', list(x))
+
+    # 02 放送作家の説教(コンボ助言の分岐は今回入れない)
+    b = ev('02'); main = until(b, '## ◆低確率')
+    put('02', *seq(S_(main, {0: {'abil.random': 2}, 1: {'idea': -10, 'hp': -10}})))
+    # 04 酔っ払い客(5%でパーツ)
+    b = ev('04'); main = until(b, '## ◆低確率'); bonus = block(b, '## ◆低確率', ('## ',))
+    put('04', *seq(S_(main, {0: {'hp': -20, 'idea': -10}}), R({'roll': [{'w': 5, 'goto': 'BONUS'}, {'w': 95, 'goto': 'END'}]}, {'label': 'BONUS'}),
+                   S_(bonus, {0: {'parts.gain': 1}}), R({'label': 'END'})))
+    # 07 マネージャーとの面談(人気50以上で出演料×1.3を重ねる/10%でひな壇)
+    b = ev('07'); main = block(b, '## ◆通常パターン', ('## ',)); bonus = block(b, '## ◆低確率', ('## ',))
+    pre = until(main, '＜人気が高い場合＞'); hi = _between(main, '＜人気が高い場合＞', '＜人気が低い場合＞')
+    lo = _between(main, '＜人気が低い場合＞', '【共通】'); com = _between(main, '【共通】')
+    com_say = [l for l in com if not l.startswith('> システム表示')]
+    sys_hi = [l for l in com if l.startswith('> システム表示(人気高)')]
+    sys_lo = [l for l in com if l.startswith('> システム表示(人気低)')]
+    put('07', *seq(S_(pre), R({'when': {'minPop': 50}, 'goto': 'HI'}), S_(lo), R({'jump': 'COM'}, {'label': 'HI'}), S_(hi),
+                   R({'label': 'COM'}), S_(com_say), R({'when': {'minPop': 50}, 'goto': 'UP'}), S_(sys_lo),
+                   R({'jump': 'NEXT'}, {'label': 'UP'}, {'eff': {'payMult': 1.3}}), S_(sys_hi),
+                   R({'label': 'NEXT'}, {'roll': [{'w': 1, 'goto': 'HINA'}, {'w': 9, 'goto': 'END'}]}, {'label': 'HINA'}),
+                   S_(bonus, {0: {'money': 3000, 'idea': 20, 'abil.random': 2}}), R({'label': 'END'})))
+    # 10 儲け話(選択→1:3:6)
+    b = ev('10'); pre = until(b, '【プレイヤーへ:選択】'); no = block(b, '## ◆選択2', ('## ',))
+    yes = block(b, '## ◆選択1', ('## ',)); ypre = until(yes, '### ▷ 大当たり')
+    big = block(yes, '### ▷ 大当たり', ('### ', '## ')); small = block(yes, '### ▷ 当たり', ('### ', '## ')); miss = block(yes, '### ▷ 外れ', ('### ', '## '))
+    put('10', *seq(S_(pre), R({'choice': [{'label': '乗ってみる', 'goto': 'YES'}, {'label': 'やめておく', 'goto': 'NO'}]}, {'label': 'YES'}),
+                   S_(ypre), R({'roll': [{'w': 1, 'goto': 'BIG'}, {'w': 3, 'goto': 'SMALL'}, {'w': 6, 'goto': 'MISS'}]}, {'label': 'BIG'}),
+                   S_(big, {0: {'money': 10000}}), R({'jump': 'END'}, {'label': 'SMALL'}), S_(small, {0: {'money': 1000}}),
+                   R({'jump': 'END'}, {'label': 'MISS'}), S_(miss, {0: {'money': -3000}}), R({'jump': 'END'}, {'label': 'NO'}),
+                   S_(no), R({'label': 'END'})))
+    # 11 オーディション(選択→合格3:不合格7)
+    b = ev('11'); pre = until(b, '【プレイヤーへ:選択】'); no = block(b, '## ◆選択2', ('## ',))
+    yes = block(b, '## ◆選択1', ('## ',)); ypre = until(yes, '### ▷ 合格')
+    ok = block(yes, '### ▷ 合格', ('### ', '## ')); ng = block(yes, '### ▷ 不合格', ('### ', '## '))
+    put('11', *seq(S_(pre), R({'choice': [{'label': '受けてみる', 'goto': 'YES'}, {'label': '今は劇場に専念する', 'goto': 'NO'}]}, {'label': 'YES'}),
+                   S_(ypre), R({'roll': [{'w': 3, 'goto': 'OK'}, {'w': 7, 'goto': 'NG'}]}, {'label': 'OK'}),
+                   S_(ok, {0: {'abil.random': 2}}), R({'jump': 'END'}, {'label': 'NG'}), S_(ng, {0: {'idea': -20}}),
+                   R({'jump': 'END'}, {'label': 'NO'}), S_(no, {0: {'hp': 10}}), R({'label': 'END'})))
+    # 12 深夜番組(人気アップ/発想力アップ 50:50)
+    b = ev('12'); pre = until(b, '## ◆人気アップ'); a = block(b, '## ◆人気アップ', ('## ',)); c = block(b, '## ◆発想力アップ', ('## ',))
+    put('12', *seq(S_(pre), R({'roll': [{'w': 1, 'goto': 'A'}, {'w': 1, 'goto': 'B'}]}, {'label': 'A'}), S_(a, {0: {'pop': 2}}),
+                   R({'jump': 'END'}, {'label': 'B'}), S_(c, {0: {'idea': 20}}), R({'label': 'END'})))
+    # 13 ネタ帳紛失(見つかる3:見つからない7)
+    b = ev('13'); pre = until(b, '## ◆見つかる'); f = block(b, '## ◆見つかる', ('## ',)); l = block(b, '## ◆見つからない', ('## ',))
+    put('13', *seq(S_(pre), R({'roll': [{'w': 3, 'goto': 'FOUND'}, {'w': 7, 'goto': 'LOST'}]}, {'label': 'FOUND'}), S_(f),
+                   R({'jump': 'END'}, {'label': 'LOST'}), S_(l, {0: {'parts.lose': 1}}), R({'label': 'END'})))
+    # 15 後輩コンビの台頭(マイナス7:プラス3)
+    b = ev('15'); pre = until(b, '## ◆マイナス'); mi = block(b, '## ◆マイナス', ('## ',)); pl = block(b, '## ◆プラス', ('## ',))
+    put('15', *seq(S_(pre), R({'roll': [{'w': 7, 'goto': 'MINUS'}, {'w': 3, 'goto': 'PLUS'}]}, {'label': 'MINUS'}), S_(mi, {0: {'idea': -40}}),
+                   R({'jump': 'END'}, {'label': 'PLUS'}), S_(pl, {0: {'idea': 20}}), R({'label': 'END'})))
+    # 19 SNSプチ炎上(選択3つ・ネタにするは成功50%)
+    b = ev('19'); pre = until(b, '【プレイヤーへ:選択】')
+    c1 = block(b, '## ◆選択1', ('## ',)); c2 = block(b, '## ◆選択2', ('## ',)); c3 = block(b, '## ◆選択3', ('## ',))
+    c2pre = until(c2, '### ▷ 成功'); suc = block(c2, '### ▷ 成功', ('### ', '## ')); fail = block(c2, '### ▷ 失敗', ('### ', '## '))
+    put('19', *seq(S_(pre), R({'choice': [{'label': 'すぐに謝罪する', 'goto': 'C1'}, {'label': 'ネタにして笑いに変える', 'goto': 'C2'},
+                                          {'label': '気にせず放っておく', 'goto': 'C3'}]}, {'label': 'C1'}),
+                   S_(c1, {0: {'pop': -1}}), R({'jump': 'END'}, {'label': 'C2'}), S_(c2pre),
+                   R({'roll': [{'w': 1, 'goto': 'SUC'}, {'w': 1, 'goto': 'FAIL'}]}, {'label': 'SUC'}), S_(suc, {0: {'pop': 2, 'abil.random': 2}}),
+                   R({'jump': 'END'}, {'label': 'FAIL'}), S_(fail, {0: {'pop': -2}}), R({'jump': 'END'}, {'label': 'C3'}),
+                   S_(c3, {0: {'pop': -2}}), R({'label': 'END'})))
+    # B-03 「テレビ、出てへんの?」(凹む/励まし 50:50)
+    b = ev('B-03'); pre = until(b, '## ◆A'); a = block(b, '## ◆A', ('## ',)); c = block(b, '## ◆B', ('## ',))
+    put('B-03', *seq(S_(pre), R({'roll': [{'w': 1, 'goto': 'A'}, {'w': 1, 'goto': 'B'}]}, {'label': 'A'}), S_(a, {0: {'idea': -10}}),
+                     R({'jump': 'END'}, {'label': 'B'}), S_(c, {0: {'hp': 10}}), R({'label': 'END'})))
+    # 日-04 相方の新ギャグ(選択)
+    b = ev('日-04'); pre = until(b, '【選択肢】')
+    a = _between(b, '**「……ええやん」を選んだ場合**', '**「スベっとる」を選んだ場合**'); c = _between(b, '**「スベっとる」を選んだ場合**')
+    put('日-04', *seq(S_(pre), R({'choice': [{'label': '「……ええやん」', 'goto': 'A'}, {'label': '「スベっとる」', 'goto': 'B'}]}, {'label': 'A'}),
+                      S_(a, {0: {'trust': 1}}), R({'jump': 'END'}, {'label': 'B'}), S_(c, {0: {'idea': 10}}), R({'label': 'END'})))
+    # N-30 実家の店が経営難(選択)
+    b = ev('N-30'); pre = until(b, '【プレイヤーへ:選択】'); a = block(b, '## ◆選択1', ('## ',)); c = block(b, '## ◆選択2', ('## ',))
+    put('N-30', *seq(S_(pre), R({'choice': [{'label': 'なけなしの仕送りをする', 'goto': 'A'}, {'label': '「今は送れへん」と心の中で詫びる', 'goto': 'B'}]},
+                                {'label': 'A'}), S_(a, {0: {'money': -10000}}), R({'jump': 'END'}, {'label': 'B'}), S_(c, {0: {'hp': -10}}), R({'label': 'END'})))
+    # 劇-05 新橋のダメ出し(3パターン等確率。共通の締めは各パターンに付ける)
+    b = ev('劇-05'); pre = until(b, '**パターン1')
+    p1 = _between(b, '**パターン1', '**パターン2'); p2 = _between(b, '**パターン2', '**パターン3'); p3 = _between(b, '**パターン3', '**共通の締め**')
+    com = _between(b, '**共通の締め**'); com_say = [l for l in com if not l.startswith('> システム表示')]
+    sysl = {i: [l for l in com if l.startswith('> システム表示(パターン%d)' % i)] for i in (1, 2, 3)}
+    effp = {1: {'abil.トーク': 1}, 2: {'abil.ボケ': 1}, 3: {'abil.大喜利': 1}}
+    parts = [S_(pre), R({'roll': [{'w': 1, 'goto': 'P1'}, {'w': 1, 'goto': 'P2'}, {'w': 1, 'goto': 'P3'}]})]
+    for i, pl in ((1, p1), (2, p2), (3, p3)):
+        parts += [R({'label': 'P%d' % i}), S_(pl), S_(com_say), S_(sysl[i], {0: effp[i]}), R({'jump': 'END'})]
+    parts += [R({'label': 'END'})]
+    put('劇-05', *seq(*parts))
+    # 遊-05 商店街の福引き(当たり3:外れ7)
+    b = ev('遊-05'); pre = until(b, '**当たり**'); hit = _between(b, '**当たり**', '**外れ**'); miss = _between(b, '**外れ**')
+    put('遊-05', *seq(S_(pre), R({'roll': [{'w': 3, 'goto': 'HIT'}, {'w': 7, 'goto': 'MISS'}]}, {'label': 'HIT'}), S_(hit, {0: {'money': 1000}}),
+                      R({'jump': 'END'}, {'label': 'MISS'}), S_(miss), R({'label': 'END'})))
+
+    # ---- 固定シナリオ S-20・S-21、スランプ ス-01〜03(SCRIPTS.md) ----
+    sec = lambda h: block(S, h)
+    st, sa = _seg(sec('# S-20.')); put('S-20', st, sa, '新橋「落ちたやつにしか」')
+    b = sec('# S-21.'); pre = until(b, '【選択肢】')
+    a1 = _between(b, '**吊るしのスーツ**', '**セミオーダー**'); a2 = _between(b, '**セミオーダー**', '**最高級オーダー**')
+    a3 = _between(b, '**最高級オーダー**', '**今のスーツで行く**'); a4 = _between(b, '**今のスーツで行く**')
+    put('S-21', *seq(S_(pre), R({'choice': [
+        {'label': '吊るしのスーツ(20,000円)', 'goto': 'T1', 'cond': {'minMoney': 20000}},
+        {'label': 'セミオーダー(60,000円)', 'goto': 'T2', 'cond': {'minMoney': 60000}},
+        {'label': '最高級オーダー(150,000円)', 'goto': 'T3', 'cond': {'minMoney': 150000}},
+        {'label': '今のスーツで行く', 'goto': 'T0', 'cond': {'maxMoney': 19999}}]}, {'label': 'T1'}, {'eff': {'money': -20000, 'flag.suit': 1}}),
+        S_(a1), R({'jump': 'END'}, {'label': 'T2'}, {'eff': {'money': -60000, 'flag.suit': 2}}), S_(a2),
+        R({'jump': 'END'}, {'label': 'T3'}, {'eff': {'money': -150000, 'flag.suit': 3}}), S_(a3),
+        R({'jump': 'END'}, {'label': 'T0'}), S_(a4), R({'label': 'END'})), '勝負服')
+    sl = sec('# ス-01〜04.')
+    st, sa = _seg(block(sl, '## ス-01.', ('## ',))); put('ス-01', st, sa, 'スランプに陥る')
+    st, sa = _seg(block(sl, '## ス-02.', ('## ',)), {0: {'slump.end': 1}}); put('ス-02', st, sa, '生地を寝かせる(美咲の電話)')
+    st, sa = _seg(block(sl, '## ス-03.', ('## ',)), {0: {'slump.end': 1}}); put('ス-03', st, sa, '笑ってるやつのとこに(新橋の叱咤激励)')
 
 
 def verify(out, srcs):
@@ -342,6 +548,8 @@ if __name__ == '__main__':
         sys.exit(1)
     if '--check' not in sys.argv:
         data = json.load(open(OUT, encoding='utf-8'))
+        for k in [k for k in data if k.startswith('EV_')]:
+            del data[k]   # 2026-12-13: 旧P1-05の台本はイベントIDの台本に置き換えた
         data.update(out)
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('書き込み:', OUT)

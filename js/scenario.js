@@ -5,12 +5,13 @@
    設計方針(重要・Godot移植を見据える):
    - このファイルは localStorage / pm_save / グローバル S に一切直接触れない。
      状態は必ず呼び出し側(success-play.html等)が ctx 経由で渡す。
-     ctx = { S, flags, applyEff(effObj), unlock(key), se(name) }
+     ctx = { S, flags, applyEff(effObj), unlock(key), se(name), cond(condObj)? }
        - S:      画面側の状態オブジェクト(読み取り専用の想定。書き換えは applyEff 経由)
        - flags:  { seen:{}, vars:{} } 相当(pm_flags)。{player}展開に vars.playerName を使う
        - applyEff(effObj): eff stepの中身をそのまま渡す。適用は呼び出し側の責務
        - unlock(key): unlock stepのkeyをそのまま渡す。記録方法は呼び出し側の責務
        - se(name):   se stepの名前をそのまま渡す。音の実体(WebAudio等)は呼び出し側の責務
+       - cond(condObj): (任意)when step・選択肢のcondの判定。無ければエンジン内の簡易判定を使う
    - 呼び出し側は charas(キャラ画像レジストリ)・DOM描画・演出タイミングも本エンジンには持ち込まず、
      本エンジンが提供する「今どのstepで何を表示すべきか」というコールバックに従って描画する。
    ========================================================================= */
@@ -18,13 +19,35 @@
 (function(global){
   "use strict";
 
-  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait ----
+  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait / roll / when ----
+  //   roll : {roll:[{w,goto},...]}         重みつきの抽選で goto のラベルへ(イベントの確率分岐。2026-12-13)
+  //   when : {when:{条件}, goto}            条件が真なら goto へ、偽なら次のstepへ
+  //   choice の各選択肢に cond:{条件} があれば、偽のものは出さない(例: 手持ちの資金が足りない)
+  //   条件は ctx.cond(cond) があればそれで判定、無ければ下の簡易判定(minPop/maxPop/minMoney/maxMoney/minTrust/maxTrust)
+
+  function condTrue(cond, ctx){
+    if(!cond) return true;
+    if(ctx && typeof ctx.cond==="function") return !!ctx.cond(cond);
+    const S = (ctx && ctx.S) || {};
+    for(const k in cond){
+      const v = cond[k];
+      if(k==="minPop"   && !((S.pop||0)   >= v)) return false;
+      if(k==="maxPop"   && !((S.pop||0)   <= v)) return false;
+      if(k==="minMoney" && !((S.money||0) >= v)) return false;
+      if(k==="maxMoney" && !((S.money||0) <= v)) return false;
+      if(k==="minTrust" && !((S.trust||0) >= v)) return false;
+      if(k==="maxTrust" && !((S.trust||0) <= v)) return false;
+    }
+    return true;
+  }
 
   // {player} 等のプレースホルダをctx.flags.vars展開する。playerNameが無ければ「主人公」既定値。
+  // {player} 以外の {名前} は ctx.flags.vars[名前] があれば展開する(例: ス-01の {能力名}。2026-12-13)。無ければそのまま
   function expandPlaceholders(text, ctx){
     if(typeof text!=="string") return text;
     const vars = (ctx && ctx.flags && ctx.flags.vars) || {};
-    return text.replace(/\{player\}/g, vars.playerName || "主人公");
+    return text.replace(/\{player\}/g, vars.playerName || "主人公")
+      .replace(/\{([^{}\s]+)\}/g, (m, k)=> (vars[k]!==undefined && vars[k]!==null) ? String(vars[k]) : m);
   }
 
   // labelの位置indexを事前に索引化(jump/choiceのgoto解決用)
@@ -107,6 +130,27 @@
         return;
       }
 
+      if(st.roll!==undefined){
+        // 重みつき抽選(スキップ中も同じく抽選する=結果は台詞を読んだときと変わらない)
+        const opts = (st.roll||[]).filter(o=>o && o.w>0);
+        let total = 0; opts.forEach(o=>{ total += o.w; });
+        let r = Math.random()*total, pick = opts[opts.length-1];
+        for(let i=0;i<opts.length;i++){ r -= opts[i].w; if(r<0){ pick = opts[i]; break; } }
+        const t = pick ? labelIdx[pick.goto] : undefined;
+        if(t===undefined){ console.warn("[scenario] roll先が見つかりません:", pick && pick.goto); pc++; runStep(); return; }
+        gotoIndex(t);
+        return;
+      }
+
+      if(st.when!==undefined){
+        if(condTrue(st.when, ctx)){
+          const t = labelIdx[st.goto];
+          if(t===undefined){ console.warn("[scenario] when先が見つかりません:", st.goto); pc++; runStep(); return; }
+          gotoIndex(t);
+        } else { pc++; runStep(); }
+        return;
+      }
+
       if(st.bg!==undefined){
         if(view && view.onBg) view.onBg(st.bg);
         pc++; runStep(); return;
@@ -169,12 +213,14 @@
       if(st.choice!==undefined){
         fast = false;        // 選択肢はプレイヤーの決定なのでスキップ中でも必ず止まる
         tapState = "choice"; // 選択肢待ち。全画面タップは無視、ボタンのみ反応
-        const options = st.choice.map(o=>({ label: expandPlaceholders(o.label, ctx), goto:o.goto }));
+        const options = st.choice.filter(o=>condTrue(o.cond, ctx))
+          .map(o=>({ label: expandPlaceholders(o.label, ctx), goto:o.goto }));
         const choose = (goto)=>{
           const t = labelIdx[goto];
           if(t===undefined){ console.warn("[scenario] choice先が見つかりません:", goto); pc++; runStep(); return; }
           gotoIndex(t);
         };
+        if(!options.length){ console.warn("[scenario] 出せる選択肢がありません"); tapState="busy"; pc++; runStep(); return; }
         if(view && view.onChoice){
           view.onChoice(options, choose);
         } else {
