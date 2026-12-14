@@ -305,6 +305,7 @@
   </section>
 </div>
 
+<script src="js/combos.js"></script>
 <script>
 /* ===========================================================
    データ定義（03_NETA / SCORING の設計に準拠）
@@ -381,9 +382,11 @@ const placement = new Proxy({}, {
 });
 
 /* ===========================================================
-   コンボ定義（小14 / 中9 / 役満4）発動条件の判定
+   コンボ判定と手応え ─ js/combos.js(舞台と共通の、ただ1つの判定)を使う
+   2026-12-14: 以前はこの画面に独自の判定があり、舞台の判定と食い違っていた(03_NETA §3.5に合わせて一本化)。
+   判定は「演じる順」(空き枠を詰めた並び)で行う(舞台は空き枠を詰めて演じるため)。
    =========================================================== */
-// ネタを「位置順のパーツ配列」にして判定する
+// ネタを「位置順のパーツ配列」にする(空き枠はnull)
 function getPlacedParts(){
   return SLOTS.map(s=>{
     const pid=placement[s.pos];
@@ -392,164 +395,21 @@ function getPlacedParts(){
     return p?{...p,pos:s.pos}:null;
   });
 }
-// 中間7枠(2-8)のパーツ
-function midParts(arr){return arr.filter(p=>p&&p.pos>=2&&p.pos<=8);}
-
-// 順序型ヘルパ: tagA(kindA)の直後にtagB(kindB)が来る箇所があるか（隣接）
-function hasAdjPair(arr,kindA,tagA,kindB,tagB){
-  for(let i=0;i<arr.length-1;i++){
-    const a=arr[i],b=arr[i+1];
-    if(a&&b&&a.kind===kindA&&a.tag===tagA&&b.kind===kindB&&b.tag===tagB)return true;
-  }
-  return false;
-}
-// 存在型: 条件を満たすパーツが存在するか
-function hasPart(arr,kind,tag){return arr.some(p=>p&&p.kind===kind&&p.tag===tag);}
-function countPart(arr,kind,tag){return arr.filter(p=>p&&p.kind===kind&&p.tag===tag).length;}
-
-// コンボ判定本体 → 成立コンボ配列[{name,rank}]
+// 演じる順のパーツ(空き枠を詰める)
+function placedNeta(){ return getPlacedParts().filter(Boolean); }
+// 役満の能力条件に使う能力: 育成側がネタ構成へ来るときに pm_abil へ入れる実効能力(舞台の採点と同じ値)。
+// 無いとき(単体のデモ)は条件を問わない
+let COMBO_ABIL=null;
+try{ const a=JSON.parse(localStorage.getItem("pm_abil")||"null"); if(a&&typeof a==="object") COMBO_ABIL=a; }catch(e){}
+const TIER_RANK={"小":"small","中":"medium","役満":"yakuman"};
+// 成立するコンボ → [{name, rank, src}]
 function detectCombos(){
-  const arr=getPlacedParts();
-  const mid=midParts(arr);
-  const res=[];
-  const add=(name,rank)=>res.push({name,rank});
-
-  // ---- 小コンボ(14) ----
-  if(hasAdjPair(arr,"フリ","日常","ボケ","あるある")) add("あるあるネタ","small");
-  if(hasAdjPair(arr,"フリ","持論","ボケ","誇張")) add("熱弁","small");
-  if(hasAdjPair(arr,"フリ","説明","ボケ","裏切り")) add("肩透かし","small");
-  if(hasAdjPair(arr,"ボケ","あるある","ツッコミ","直球")) add("ど真ん中","small");
-  if(hasAdjPair(arr,"ボケ","誇張","ツッコミ","直球")) add("一刀両断","small");
-  if(hasAdjPair(arr,"ボケ","裏切り","ツッコミ","スカシ")) add("柳に風","small");
-  if(hasAdjPair(arr,"ボケ","誇張","ツッコミ","例え")) add("言い得て妙","small");
-  if(hasAdjPair(arr,"ボケ","あるある","ツッコミ","ノリ")) add("あるあるノリ","small");
-  if(hasAdjPair(arr,"ボケ","動き","ツッコミ","ノリ")) add("悪乗り","small");
-  // 天丼: 同威力・同性質(同tag)のボケが2つ以上
-  (function(){
-    const bokes=arr.filter(p=>p&&p.kind==="ボケ");
-    const seen={};
-    for(const b of bokes){const k=b.tag+"_"+b.pow; if(seen[k]){add("天丼","small");break;} seen[k]=1;}
-  })();
-  // 先手必勝: 1番ギャグツカミ + 2番がボケ
-  if(arr[0]&&arr[0].tag==="ギャグ"&&arr[1]&&arr[1].kind==="ボケ") add("先手必勝","small");
-  // 伏線回収: 説明フリ + 回収オチ(存在)
-  if(hasPart(arr,"フリ","説明")&&hasPart(arr,"オチ","回収")) add("伏線回収","small");
-  // 二段オチ: 裏切りボケ + 裏切りオチ
-  if(hasPart(arr,"ボケ","裏切り")&&hasPart(arr,"オチ","裏切り")) add("二段オチ","small");
-  // 緩急: フリとボケの威力差5以上(隣接でなく存在ベースで最大差)
-  (function(){
-    const furi=arr.filter(p=>p&&p.kind==="フリ"), boke=arr.filter(p=>p&&p.kind==="ボケ");
-    for(const f of furi)for(const b of boke){if(Math.abs(f.pow-b.pow)>=5){add("緩急","small");return;}}
-  })();
-
-  // ---- 中コンボ(9) ----
-  // 教科書: 日常フリ→あるあるボケ→直球ツッコミ(連続3)
-  for(let i=0;i<arr.length-2;i++){
-    const a=arr[i],b=arr[i+1],c=arr[i+2];
-    if(a&&b&&c&&a.kind==="フリ"&&a.tag==="日常"&&b.kind==="ボケ"&&b.tag==="あるある"&&c.kind==="ツッコミ"&&c.tag==="直球"){add("教科書","medium");break;}
-  }
-  // 起承転結: 説明フリ→任意ボケ→裏切りボケ→回収オチ(順序)
-  (function(){
-    const idxSetsu=arr.findIndex(p=>p&&p.kind==="フリ"&&p.tag==="説明");
-    if(idxSetsu<0)return;
-    let idxBoke=-1;for(let i=idxSetsu+1;i<arr.length;i++){if(arr[i]&&arr[i].kind==="ボケ"){idxBoke=i;break;}}
-    if(idxBoke<0)return;
-    let idxUra=-1;for(let i=idxBoke+1;i<arr.length;i++){if(arr[i]&&arr[i].kind==="ボケ"&&arr[i].tag==="裏切り"){idxUra=i;break;}}
-    if(idxUra<0)return;
-    let idxKai=-1;for(let i=idxUra+1;i<arr.length;i++){if(arr[i]&&arr[i].kind==="オチ"&&arr[i].tag==="回収"){idxKai=i;break;}}
-    if(idxKai>=0)add("起承転結","medium");
-  })();
-  // 波状攻撃: 誇張ボケ→直球ツッコミ のペアが2組以上
-  (function(){
-    let c=0;for(let i=0;i<arr.length-1;i++){const a=arr[i],b=arr[i+1];if(a&&b&&a.kind==="ボケ"&&a.tag==="誇張"&&b.kind==="ツッコミ"&&b.tag==="直球")c++;}
-    if(c>=2)add("波状攻撃","medium");
-  })();
-  // マシンガン: ボケ4連続
-  (function(){
-    let run=0;for(const p of arr){if(p&&p.kind==="ボケ"){run++;if(run>=4){add("マシンガン","medium");break;}}else run=0;}
-  })();
-  // 熱演(コント): 動きボケ2+ノリツッコミ2
-  if(currentForm==="konto"&&countPart(arr,"ボケ","動き")>=2&&countPart(arr,"ツッコミ","ノリ")>=2) add("熱演","medium");
-  // 伏線過多: 説明フリ2+回収オチ
-  if(countPart(arr,"フリ","説明")>=2&&hasPart(arr,"オチ","回収")) add("伏線過多","medium");
-  // 名人芸(しゃべくり): 例えツッコミ1+スカシツッコミ1
-  if(currentForm==="shab"&&hasPart(arr,"ツッコミ","例え")&&hasPart(arr,"ツッコミ","スカシ")) add("名人芸","medium");
-  // 掛け合い: ボケ/ツッコミ交互4連続
-  (function(){
-    let run=1;for(let i=1;i<arr.length;i++){
-      const a=arr[i-1],b=arr[i];
-      const ok=a&&b&&((a.kind==="ボケ"&&b.kind==="ツッコミ")||(a.kind==="ツッコミ"&&b.kind==="ボケ"));
-      if(ok){run++;if(run>=4){add("掛け合い","medium");break;}}else run=1;
-    }
-  })();
-  // 七変化: 異なる性質タグのボケ4種以上
-  (function(){
-    const tags=new Set(arr.filter(p=>p&&p.kind==="ボケ").map(p=>p.tag));
-    if(tags.size>=4)add("七変化","medium");
-  })();
-
-  // ---- 役満(4) ----
-  // 尻上がり: 威力が1→9で完全右肩上がり(全枠埋まり、厳密増加)
-  (function(){
-    if(arr.some(p=>!p))return;
-    for(let i=1;i<arr.length;i++){if(arr[i].pow<=arr[i-1].pow)return;}
-    add("尻上がり","yakuman");
-  })();
-  // 中間7枠が全部埋まっている前提の役満
-  const midFull = mid.length===7;
-  const inSet=(p,kind,tags)=>p&&p.kind===kind&&tags.includes(p.tag);
-  if(midFull){
-    // 本格しゃべくり: しゃべくり / フリ:日常or説明, ボケ:あるあるor誇張, ツッコミ:直球orノリ
-    if(currentForm==="shab"&&mid.every(p=>
-      inSet(p,"フリ",["日常","説明"])||inSet(p,"ボケ",["あるある","誇張"])||inSet(p,"ツッコミ",["直球","ノリ"])
-    )) add("本格しゃべくり","yakuman");
-    // 演技派コント: コント / フリ:説明or持論, ボケ:動きorあるある, ツッコミ:ノリorスカシ
-    if(currentForm==="konto"&&mid.every(p=>
-      inSet(p,"フリ",["説明","持論"])||inSet(p,"ボケ",["動き","あるある"])||inSet(p,"ツッコミ",["ノリ","スカシ"])
-    )) add("演技派コント","yakuman");
-    // 奇想天外: 形式問わず / フリ:妄想or持論, ボケ:ひねりor裏切り, ツッコミ:例えorスカシ
-    if(mid.every(p=>
-      inSet(p,"フリ",["妄想","持論"])||inSet(p,"ボケ",["ひねり","裏切り"])||inSet(p,"ツッコミ",["例え","スカシ"])
-    )) add("奇想天外","yakuman");
-  }
-
-  return res;
+  return NetaCombos.detect(placedNeta(), {form:currentForm, abil:COMBO_ABIL})
+    .map(c=>({name:c.name, rank:TIER_RANK[c.tier], src:c}));
 }
-
-/* ===========================================================
-   手応え計算（威力合計 × コンボ倍率）
-   ※SCORING: 小1.10/中1.25(局所・最上位) + 役満1.15(全体・両立)
-   手応えはリズム・能力倍率を平均1.0と見た概算値として威力ベースで提示
-   =========================================================== */
-const MULT={small:1.10,medium:1.25,yakuman:1.15};
+// 手応え = 各パーツの 威力 × コンボ倍率(小中は最上位・役満は全体に掛け算)の合計。上限99(表示)
 function calcTegotae(combos){
-  const arr=getPlacedParts();
-  // 各パーツに小・中の最上位倍率
-  const localMult=arr.map(()=>1.0);
-  // どのパーツがどのコンボに関与するかは簡略化し、
-  // 「成立した小・中コンボの該当倍率を、関与パーツへmax適用」を近似実装する。
-  // ここでは簡略化して、小・中は成立数に応じた局所倍率を主要パーツに割当てる近似ではなく、
-  // 厳密な関与判定は重いので、デモでは下記方針:
-  //   ・各パーツ素威力を合計
-  //   ・成立した小/中コンボごとに「平均的な関与2.5パーツ×(倍率-1)×平均威力」を加算
-  //   ・役満は全パーツに×1.15
-  let base=0;arr.forEach(p=>{if(p)base+=p.pow;});
-  if(base===0)return 0;
-  const placedCount=arr.filter(p=>p).length;
-  const avgPow=base/placedCount;
-
-  let bonus=0;
-  combos.forEach(c=>{
-    if(c.rank==="small") bonus += avgPow*2.5*(MULT.small-1);   // 約2.5パーツ局所
-    else if(c.rank==="medium") bonus += avgPow*3.5*(MULT.medium-1); // 約3.5パーツ局所
-  });
-  // 役満: 全体に×1.15（小中と両立=base+bonusに対して乗算的に上乗せ）
-  const hasYaku=combos.some(c=>c.rank==="yakuman");
-  let total=base+bonus;
-  if(hasYaku) total = total*MULT.yakuman;
-
-  // 上限99
-  return Math.min(99, Math.round(total));
+  return Math.min(99, Math.round(NetaCombos.tegotae(placedNeta(), combos.map(c=>c.src))));
 }
 
 /* ===========================================================

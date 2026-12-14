@@ -567,10 +567,11 @@ function rollInitAbil(){
 }
 // 初期装備ネタ(全パーツ威力1〜2の弱いネタ)。開幕から劇場/漫才が成立する最低限の一本。
 // 形式: 中間(フリ/ボケ/ツッコミ)はしゃべくり用。ツカミ/オチは形式共有(fmt無し)。
-const STARTER_NETA=[   // 並びは、わざとかみ合わない順にしてある(2026-12-14ユーザー指示: 初期のネタ構成でコンボが出ないように)
+// 初期のネタ(2026-12-14ユーザー決定・PARAMS): コンボが1つも出ない並び。3番は説明フリ→持論フリに替えた(説明フリ＋回収オチ=伏線回収が出るため)
+const STARTER_NETA=[
   {pos:1,kind:"ツカミ",tag:"自己紹介",pow:1},
   {pos:2,kind:"ボケ",tag:"誇張",pow:2,fmt:"shab"},
-  {pos:3,kind:"フリ",tag:"説明",pow:1,fmt:"shab"},
+  {pos:3,kind:"フリ",tag:"持論",pow:1,fmt:"shab"},
   {pos:4,kind:"ツッコミ",tag:"ノリ",pow:1,fmt:"shab"},
   {pos:5,kind:"フリ",tag:"日常",pow:1,fmt:"shab"},
   {pos:6,kind:"ツッコミ",tag:"直球",pow:1,fmt:"shab"},
@@ -657,7 +658,7 @@ function loadGame(){
   }catch(e){}
   return true; // 新規開始が必要
 }
-function clearSave(){ try{ localStorage.removeItem("pm_save"); localStorage.removeItem("pm_lineup"); localStorage.removeItem("pm_parts"); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem("pm_save"); localStorage.removeItem("pm_lineup"); localStorage.removeItem("pm_parts"); localStorage.removeItem("pm_abil"); }catch(e){} }
 // ===== 周回内フラグ(pm_flags)/周回をまたぐ図鑑(pm_meta) =====
 // pm_flags: シナリオ・イベントの発火記録。周回で消えてよいもの(newGame()でリセット)。
 // 2026-12-13: イベントIDをEVENTS.mdのIDにそろえた。旧IDで「見た」記録があれば新IDにも付ける(1周1回のもの)
@@ -672,11 +673,12 @@ function saveMeta(){ try{ localStorage.setItem("pm_meta", JSON.stringify(META));
 let FLAGS=loadFlags();
 let META=loadMeta();
 // ネタ構成画面へ: 所持パーツを渡し、進行をセーブして遷移
-function enterKousei(){ try{ localStorage.setItem("pm_parts", JSON.stringify(S.parts)); }catch(e){} saveGame(); location.href="neta-builder.html"; }
+// ネタ構成へ: 所持パーツ(pm_parts)と、役満の能力条件に使う実効能力(pm_abil・舞台へ渡す値と同じ)を置いていく
+function enterKousei(){ try{ localStorage.setItem("pm_parts", JSON.stringify(S.parts)); localStorage.setItem("pm_abil", JSON.stringify(effAbils())); }catch(e){} saveGame(); location.href="neta-builder.html"; }
 // デバッグ起動: ?newgame=1 で全セーブ(pm_*)を消し、完全新規状態から始める。
 // スマホでサイトデータを消さずに名前入力→オープニングを毎回確認するための開発用パラメータ。
 if(new URLSearchParams(location.search).get("newgame")==="1"){
-  ["pm_save","pm_lineup","pm_parts","pm_flags","pm_honban","pm_result","pm_meta"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  ["pm_save","pm_lineup","pm_parts","pm_abil","pm_flags","pm_honban","pm_result","pm_meta"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
   FLAGS=loadFlags(); META=loadMeta(); // メモリ上のFLAGS/METAも空へ戻す
 }
 // 起動判定(P1-03): 既存セーブがあれば即読込(名前入力・OPは発生しない)。
@@ -1295,8 +1297,7 @@ function startHonban(kind, extra){
   if(kind==="award" && yearOf(S.turn)===3 && st.suit) startTemp+=(SUIT_TEMP[st.suit]||0);       // S-21 スーツ(3年目のM-1の本番すべて)
   // 2026-07-25方式変更: 品質計算は舞台側で完結するため、能力(実効値)と信頼度を同梱して渡す。
   // 実効能力 = 表示値 + 特殊能力のマスク加算(100超を許容=パワプロ式。03_NETA §2.3)。
-  const eff={}; ABILS.forEach(a=>{ eff[a]=S.abil[a]+tokusyuAbilBoost(a); });
-  const ctx={kind, turn:S.turn, startTemp, abil:eff, trust:S.trust}; if(extra) Object.assign(ctx, extra);
+  const ctx={kind, turn:S.turn, startTemp, abil:effAbils(), trust:S.trust}; if(extra) Object.assign(ctx, extra);
   if(kind==="theater" || kind==="award") ctx.perfectRef=perfectRefFor(S.pop);   // 満点基準は人気(★)で変わる(PARAMS §12-1)
   try{ localStorage.setItem("pm_honban", JSON.stringify(ctx)); }catch(e){}
   saveGame();
@@ -1337,6 +1338,8 @@ function honbanPerf(res){
 }
 // 特殊能力による基礎能力のマスク加算(P1-08)。取得しても育成画面の表示値は上がらず、
 // 本番の計算時のみ実効値として効く(パワプロ式・100超を許容)。03_NETA §2.3
+// 実効能力の一式(舞台の採点・ネタ構成の役満条件に渡す)
+function effAbils(){ const eff={}; ABILS.forEach(a=>{ eff[a]=S.abil[a]+tokusyuAbilBoost(a); }); return eff; }
 function tokusyuAbilBoost(name){
   let b=0;
   (S.tokusyu||[]).forEach(tk=>{ if(tk && tk.abil===name && typeof tk.value==="number") b+=tk.value; });
