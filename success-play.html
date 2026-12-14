@@ -567,15 +567,15 @@ function rollInitAbil(){
 }
 // 初期装備ネタ(全パーツ威力1〜2の弱いネタ)。開幕から劇場/漫才が成立する最低限の一本。
 // 形式: 中間(フリ/ボケ/ツッコミ)はしゃべくり用。ツカミ/オチは形式共有(fmt無し)。
-const STARTER_NETA=[
+const STARTER_NETA=[   // 並びは、わざとかみ合わない順にしてある(2026-12-14ユーザー指示: 初期のネタ構成でコンボが出ないように)
   {pos:1,kind:"ツカミ",tag:"自己紹介",pow:1},
-  {pos:2,kind:"フリ",tag:"日常",pow:1,fmt:"shab"},
-  {pos:3,kind:"ボケ",tag:"あるある",pow:2,fmt:"shab"},
-  {pos:4,kind:"ツッコミ",tag:"直球",pow:1,fmt:"shab"},
-  {pos:5,kind:"ボケ",tag:"動き",pow:2,fmt:"shab"},
-  {pos:6,kind:"フリ",tag:"説明",pow:1,fmt:"shab"},
-  {pos:7,kind:"ボケ",tag:"誇張",pow:2,fmt:"shab"},
-  {pos:8,kind:"ツッコミ",tag:"ノリ",pow:1,fmt:"shab"},
+  {pos:2,kind:"ボケ",tag:"誇張",pow:2,fmt:"shab"},
+  {pos:3,kind:"フリ",tag:"説明",pow:1,fmt:"shab"},
+  {pos:4,kind:"ツッコミ",tag:"ノリ",pow:1,fmt:"shab"},
+  {pos:5,kind:"フリ",tag:"日常",pow:1,fmt:"shab"},
+  {pos:6,kind:"ツッコミ",tag:"直球",pow:1,fmt:"shab"},
+  {pos:7,kind:"ボケ",tag:"動き",pow:2,fmt:"shab"},
+  {pos:8,kind:"ボケ",tag:"あるある",pow:2,fmt:"shab"},
   {pos:9,kind:"オチ",tag:"回収",pow:2},
 ];
 function partCopy(p){ const w={kind:p.kind,tag:p.tag,pow:p.pow}; if(p.fmt)w.fmt=p.fmt; return w; }
