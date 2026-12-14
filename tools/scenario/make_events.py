@@ -28,6 +28,8 @@ add("21","random")                   # 普通の重み(2026-12-14ユーザー決
 add("07","random",w=W07)
 add("12","random",cond={"minPop":50})
 for i in ["小-03","小-04"]: add(i,"random",cond=OG)
+for i in ["日-21","日-22","日-25","日-26"]: add(i,"random")   # 新橋・美咲(2026-12-14確定)
+for i in ["日-23","日-24"]: add(i,"random",cond=OG)        # 小倉(S-09の後)
 # 掘り下げチェーン(各話1回・前の話を見たあとだけ)
 add("倉-1","random",w=CH1,once=True,cond=OG)
 add("倉-2","random",once=True,cond={"seen":"倉-1"})

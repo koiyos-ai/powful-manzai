@@ -425,6 +425,58 @@
       "flag": "oguraJoined"
     }
   },
+  "日-21": {
+    "id": "日-21",
+    "pool": "random",
+    "script": "日-21",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-22": {
+    "id": "日-22",
+    "pool": "random",
+    "script": "日-22",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-25": {
+    "id": "日-25",
+    "pool": "random",
+    "script": "日-25",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-26": {
+    "id": "日-26",
+    "pool": "random",
+    "script": "日-26",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-23": {
+    "id": "日-23",
+    "pool": "random",
+    "script": "日-23",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "flag": "oguraJoined"
+    }
+  },
+  "日-24": {
+    "id": "日-24",
+    "pool": "random",
+    "script": "日-24",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "flag": "oguraJoined"
+    }
+  },
   "倉-1": {
     "id": "倉-1",
     "pool": "random",
