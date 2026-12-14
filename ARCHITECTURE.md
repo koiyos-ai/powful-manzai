@@ -44,7 +44,7 @@ index.html(タイトル)
 |------|--------|--------|------|
 | `pm_save` | success | success | 育成状態一式(§3.2) |
 | `pm_parts` | success | neta-builder | 所持パーツ配列。各パーツは`{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。03_NETA §3.3.1) |
-| `pm_lineup` | neta-builder | manzai-play | **v2(2026-07-12)**: `{v:2, shab:{slots,parts}, konto:{slots,parts}}` の2打線。旧v1`{slots,parts}`はしゃべくり打線として両読み側が互換読み |
+| `pm_lineup` | neta-builder | manzai-play | **v2(2026-07-12)**: `{v:2, shab:{slots,parts}, konto:{slots,parts}}` の2打線。旧v1`{slots,parts}`はしゃべくり打線として両読み側が互換読み。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builderで置けなくし、success-playは起動時に重なりをコント側から外す) |
 | `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。`{kind,turn,startTemp,round?,perfectRef?,freezeTemp?,forceSuberi?}`。`startTemp`=人気連動の開始温度(round(pop×0.25)、P2-01。EVENTS 28で25固定・3年目M-1はスーツS-21の加算)。`perfectRef`=満点基準(劇場・M-1は人気の★で108/113/118。PARAMS §12-1。無ければ118)。`forceSuberi`=手応えを「スベった」に固定(3年目第14週の沈黙中の出番。PARAMS §12-2)。形式は漫才プレイ側でプレイヤーが選ぶ |
 | `pm_result` | manzai-play | success | 本番リザルト(消費削除)。`style`=使った形式(採点の能力重み用)、`netaFp`=ネタ指紋(M-1ネタバレ減点用、01_SUCCESS §6.1)、`forceSuberi`(pm_honbanの写し)を含む |
 

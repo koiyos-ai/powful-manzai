@@ -327,7 +327,7 @@ const SLOTS = [
 ];
 
 // パーツ図鑑（id, 種別kind, 質タグtag, 威力pow, 形式form: both=共有/shab/konto）
-// ツカミ・オチは形式共有(both)。フリ・ボケ・ツッコミは形式ごと。
+// ツカミ・オチは形式共有(both)。フリ・ボケ・ツッコミは形式ごと。共有でも、同じパーツを両方の打線で同時に使うことはできない(2026-12-14)。
 let PID = 0;
 function mk(kind,tag,pow,form){return {id:"p"+(PID++),kind,tag,pow,form};}
 let STOCK = [
@@ -608,7 +608,8 @@ function renderLineup(){
 function renderStock(){
   stockGridEl.innerHTML="";
   // 形式でフィルタ: both + 現在の形式
-  const usedIds=new Set(Object.values(placements[currentForm]).filter(Boolean));
+  // 使用中=両方の打線に入っているもの。ツカミ/オチ(形式共用)も、同じパーツを両方の打線で使うことはできない(2026-12-14ユーザー決定・03 §3.3.1)
+  const usedIds=new Set([...Object.values(placements.shab),...Object.values(placements.konto)].filter(Boolean));
   const visible=STOCK.filter(p=>(p.form==="both"||p.form===currentForm));
   // 種別フィルタ
   const groups=["ツカミ","フリ","ボケ","ツッコミ","オチ"];
@@ -768,9 +769,12 @@ function canDrop(pos){
   const sdef=SLOTS.find(s=>s.pos===pos);
   if(!p||!sdef)return false;
   if(!(p.form==="both"||p.form===currentForm))return false;
+  if(inOtherForm(p.id))return false;   // もう一方の打線で使っているパーツは置けない(2026-12-14)
   return sdef.accept.includes(p.kind);
 }
 
+// もう一方の形式の打線に入っているか
+function inOtherForm(pid){ const o=currentForm==="shab"?"konto":"shab"; return Object.values(placements[o]).includes(pid); }
 function doDrop(pos){
   const p=STOCK.find(x=>x.id===dragPid);
   for(const k in placements[currentForm]){if(placements[currentForm][k]===dragPid)placements[currentForm][k]=null;}
@@ -804,17 +808,18 @@ function saveLineup(){
   try{ localStorage.setItem("pm_lineup", JSON.stringify({v:2, shab:formLineup("shab"), konto:formLineup("konto")})); }catch(e){}
 }
 // 保存済み打線を復元(育成から戻った時に打線を維持)。旧v1形式はしゃべくり打線として読む
-function restoreForm(form, o){
+// used は2つの打線で共有する: 同じパーツを両方の打線に入れない(2026-12-14。以前のセーブで重なっていたら、コント側を空ける)
+function restoreForm(form, o, used){
   if(!o||!o.slots) return;
-  const used=new Set();
   Object.keys(o.slots).forEach(pos=>{ const w=o.slots[pos];
     const p=STOCK.find(x=>!used.has(x.id)&&x.kind===w.kind&&x.tag===w.tag&&x.pow===w.pow&&(x.form==="both"||x.form===form));
     if(p){ placements[form][pos]=p.id; used.add(p.id); } });
 }
 function restoreLineup(){
   try{ const raw=localStorage.getItem("pm_lineup"); if(!raw) return; const o=JSON.parse(raw); if(!o) return;
-    if(o.v===2){ restoreForm("shab",o.shab); restoreForm("konto",o.konto); }
-    else restoreForm("shab",o);
+    const used=new Set();
+    if(o.v===2){ restoreForm("shab",o.shab,used); restoreForm("konto",o.konto,used); }
+    else restoreForm("shab",o,used);
   }catch(e){}
 }
 

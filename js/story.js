@@ -56,8 +56,45 @@ function crisisRoute(tr){
   return "max";
 }
 
+/* ---- チュートリアルイベント(01 §5.1.2・SCRIPTS チ-01〜07・2026-12-14ユーザー確定) ----
+   1年目第1〜7週の初めに固定で起きる。例外処理=週の開始 → イベント発生 → コマンド選択 → 効果表示。
+   その週は、週を使うコマンドのうち cmds だけが押せる(週を使わない操作はいつでも押せる)。
+   第1〜8週は、コマンドの後のイベント(結びつくイベント・ランダムイベント)が起きない。
+   新橋が出るランダムイベント(遊-09・日-18・日-21・日-22)は第9週以降にしか起きないので、
+   「新橋の登場(チ-02・第2週)の後だけ」はこれで満たされる。
+   msg はイベントの後に基本画面に残す促し(台本の最後のシステム表示と同じ文言) */
+const TUTORIAL = {
+  1: {id: "チ-01", cmds: ["awase"],          msg: "今週は「ネタ合わせ」を選ぼう。"},
+  2: {id: "チ-02", cmds: ["input"],          msg: "今週は「インプット」を選ぼう。"},
+  3: {id: "チ-03", cmds: ["awase", "input"], msg: "「腕を磨く」で能力を上げてみよう。"},
+  4: {id: "チ-04", cmds: ["awase", "input"], msg: "「ネタ構成」でネタを組んでみよう。"},
+  5: {id: "チ-05", cmds: ["asobi"],          msg: "今週は「遊び」を選ぼう。"},
+  6: {id: "チ-06", cmds: ["baito"],          msg: "今週は「バイト」を選ぼう。"},
+  7: {id: "チ-07", cmds: ["rest"],           msg: "今週は「休む」を選ぼう。"},
+};
+const TUTORIAL_QUIET_WEEKS = 8;                                    // 第1〜8週はランダムイベントなし
+const WEEK_CMDS = {awase: 1, input: 1, baito: 1, asobi: 1, rest: 1}; // 週を使うコマンド
+function tutorialAt(t){ return yearOf(t) === 1 ? (TUTORIAL[weekInYear(t)] || null) : null; }
+function tutorialQuiet(t){ return yearOf(t) === 1 && weekInYear(t) <= TUTORIAL_QUIET_WEEKS; }
+function tutorialDue(t){ const tu = tutorialAt(t); return !!(tu && storyOnce(tu.id)); }
+// このコマンドはチュートリアルで押せないか。押せるコマンドが体力・資金で全部押せないときは「休む」を開ける(詰み防止)
+function tutorialCmdLocked(cmd, t){
+  const tu = tutorialAt(t);
+  if(!tu || !WEEK_CMDS[cmd]) return false;
+  if(tu.cmds.includes(cmd)) return false;
+  const usable = c => S.hp >= (CMD_HP_NEED[c] || 0) && !(S.money < 0 && BROKE_LOCK[c]);
+  return !(cmd === "rest" && !tu.cmds.some(usable));
+}
+function tutorialOnTurnStart(t, next){
+  if(!tutorialDue(t)) return false;
+  const tu = tutorialAt(t);
+  playStory([tu.id], () => { setMsg(tu.msg); saveGame(); render(); if(next) next(); });
+  return true;
+}
+
 /* ---- 週の始まりに起きる固定シナリオ。再生したら true(続けてよいときは終わった後に next) ---- */
 function storyOnTurnStart(t, next){
+  if(tutorialOnTurnStart(t, next)) return true;
   const y = yearOf(t), w = weekInYear(t), s = storyState();
   let ids = null, after = null, end = false;
   if(y === 1 && w === 38 && storyOnce("S-19")) ids = ["S-19"];                       // 美咲からの電話
@@ -310,9 +347,9 @@ function storyDebugKonto(){
   if(!S.kontoUnlocked) grantKontoUnlock();
   try{
     const o = JSON.parse(localStorage.getItem("pm_lineup") || "null") || {v:2, shab:{slots:{},parts:[]}, konto:{slots:{},parts:[]}};
-    const sh = (o.shab && o.shab.parts) || [];
-    const tsukami = sh.find(p => p.kind === "ツカミ") || {kind:"ツカミ", tag:"自己紹介", pow:1};
-    const ochi = sh.find(p => p.kind === "オチ") || {kind:"オチ", tag:"回収", pow:2};
+    // ツカミ/オチはしゃべくり打線と別のものを用意する(同じパーツは両方の打線に入れられない・2026-12-14)
+    const tsukami = {kind:"ツカミ", tag:"自己紹介", pow:1}, ochi = {kind:"オチ", tag:"回収", pow:2};
+    S.parts.push(partCopy(tsukami), partCopy(ochi));
     const k = STARTER_KONTO_PARTS;
     const parts = [tsukami, k[0], k[2], k[5], k[3], k[1], k[4], k[6], ochi].map(partCopy);
     const slots = {}; parts.forEach((p, i) => { slots[i + 1] = p; });

@@ -783,7 +783,8 @@ function render(){
       || (cmd==="awase" && st.silence)                    // 解散危機の沈黙中はネタ合わせ不可(04 §2.6)
       || (cmd==="neta" && !st.netaUnlocked)               // ネタ作りはS-09(小倉)の後に解放
       || (cmd==="neta" && !!S.slump)                      // スランプ中はネタ作り不可(01 §5.7)
-      || (S.money<0 && BROKE_LOCK[cmd] && !isXmasTurn(t)); // 資金マイナス中はバイトと休むだけ(01 §5.3.1。12/25の遊ぶは例外)
+      || (S.money<0 && BROKE_LOCK[cmd] && !isXmasTurn(t)) // 資金マイナス中はバイトと休むだけ(01 §5.3.1。12/25の遊ぶは例外)
+      || tutorialCmdLocked(cmd, t);                       // チュートリアルの週は説明したコマンドだけ(01 §5.1.2)
   });
   saveGame();
 }
@@ -908,6 +909,7 @@ function doCommand(cmd){
   // 12/25(第53ターン)は「遊ぶ」のみ=美咲とのデート(01 §5.1・04 §2.10)
   if(isXmasTurn(S.turn)){ if(cmd!=="asobi") return; S.partnerVisible=false; storyDate(); return; }
   const _st=S.story||{};
+  if(tutorialCmdLocked(cmd, S.turn)) return;    // チュートリアルの週は説明したコマンドだけ(01 §5.1.2)
   if(cmd==="awase" && _st.silence) return;      // 解散危機の沈黙中(04 §2.6)
   if(cmd==="neta" && !_st.netaUnlocked){ setMsg('<span class="ll">ネタ作りは、まだ相棒がいない…。</span>'); render(); return; }
   if(cmd==="neta" && S.slump){ setMsg('<span class="ll">スランプで、ネタが一つも浮かばない…。</span>'); render(); return; }
@@ -940,9 +942,9 @@ function doCommand(cmd){
       floatPop("信頼度UP↑", "#ff9a3c"); reactHero("both","warai"); break;
     }
     case "input":{ // 発想力の種供給(主力・唯一の安定源)
+      // 大喜利の自然増は取りやめ(2026-12-14ユーザー決定・01 §5.2)
       S.hp-=10; const g=gainIdea(rint(28,40));
-      let extra=""; if(Math.random()<0.3){ S.abil["大喜利"]=clamp(S.abil["大喜利"]+1,0,100); extra=` <span class="lg">大喜利+1</span>`; }
-      setMsg(`映画や読書でインプット。発想力の種を仕入れた。<span class="lg">発想力+${g}</span>${extra}`);
+      setMsg(`映画や読書でインプット。発想力の種を仕入れた。<span class="lg">発想力+${g}</span>`);
       floatPop("発想力+"+g, "#b06bff"); reactHero("hero","warai");
       slumpNow = slumpCheck();   // 体力を使った後の体力で判定(01 §5.7)
       break;
@@ -1011,7 +1013,8 @@ function advanceTurn(skipWeek){ goToTurn(S.turn+1, skipWeek); }
 function goToTurn(t, skipWeek){
   if(t>TOTAL_TURNS){ S.turn=TOTAL_TURNS; render(); openEnding(); return; }
   // 家賃を払う週: コマンドやイベントの結果を読み終えてから週を進めて家賃を引く(結果が家賃の表示で上書きされないように)
-  if(_msgUnread && rentDue(t)){ waitTap(()=>goToTurn(t, skipWeek)); return; }
+  // チュートリアルの週も同じ(例外処理: 前の週の効果表示を読んでからイベント。01 §5.1.2)
+  if(_msgUnread && (rentDue(t) || tutorialDue(t))){ waitTap(()=>goToTurn(t, skipWeek)); return; }
   _msgUnread="";
   S.turn=t;
   S.evWeek={turn:t, on:Math.random()<eventWeekRate()};   // 今週はイベントあり(85%・プレイヤーには見せない。ARCHITECTURE §4.2)
@@ -1044,7 +1047,7 @@ function rentCheck(t){
 // 1年目のM-1敗退時に固定イベントS-11「二の矢」(小倉のアドバイス)が発生して解禁する。
 // トリガーは applyAwardResult の敗退分岐。1年目に一度も敗退しなかった稀ケース(決勝まで全勝)の
 // 保険として、2年目以降の週送り(maybeUnlockKonto)でも未解禁なら同イベントを発火する。
-const STARTER_KONTO_PARTS=[ // 解禁時に小倉から貰うコント用の弱パーツ(威力1〜2)。ツカミ/オチは共有の手持ちを使う
+const STARTER_KONTO_PARTS=[ // 解禁時に小倉から貰うコント用の弱パーツ(威力1〜2)。ツカミ/オチは手持ちを使う(同じパーツは両方の打線に入れられない・2026-12-14)
   {kind:"フリ",tag:"日常",pow:1,fmt:"konto"},{kind:"フリ",tag:"説明",pow:2,fmt:"konto"},
   {kind:"ボケ",tag:"あるある",pow:2,fmt:"konto"},{kind:"ボケ",tag:"動き",pow:2,fmt:"konto"},{kind:"ボケ",tag:"誇張",pow:1,fmt:"konto"},
   {kind:"ツッコミ",tag:"直球",pow:1,fmt:"konto"},{kind:"ツッコミ",tag:"ノリ",pow:2,fmt:"konto"},
@@ -1107,7 +1110,7 @@ function startNewGameSequence(){
     closeModal();
     newGame();                              // FLAGS/META初期化・META.runs++はnewGame()内で実施済み
     FLAGS.vars.playerName=name; saveFlags();
-    const finishBoot=()=>{ render(); };
+    const finishBoot=()=>{ render(); storyOnTurnStart(S.turn, null); };   // 第1週のチュートリアル(チ-01)へ
     const playOpening=()=>{
       playScenario("S-00", ()=>{
         FLAGS.seen["S-00"]=1; saveFlags();
@@ -1539,6 +1542,8 @@ Promise.all([
     playScenario(dbgScript);
   }
   else if(_needsNewGame){ startNewGameSequence(); } // 名前入力→S-00→通常開始(P1-03)
+  else if(!S.busy && tutorialDue(S.turn)){ storyOnTurnStart(S.turn, null); }
+  if(!_needsNewGame) lineupDedupe();   // 同じツカミ/オチが両方の打線に入った古いセーブを直す(2026-12-14)   // 週の始まりのチュートリアルの前に閉じていた
 }).catch(e=>{ console.warn("[scenario] data読込中に例外", e); SCRIPTS_DATA=SCRIPTS_DATA||{}; CHARAS_DATA=CHARAS_DATA||{}; });
 
 let _scHandle=null;
@@ -1669,7 +1674,8 @@ function playEventScript(ev, done, opt){
 // 表示の順(2026-12-14ユーザー指示): 結びつくイベント=コマンド→イベント→数値の増減(コマンドの結果の後ろに足す)。
 // ランダムイベント=コマンド→数値の増減(タップ待ち)→イベント→数値の増減
 function weekEventFlow(cmd, done){
-  if(!EVENTS_DATA || !global_EventEngine() || _scHandle || _lastRandomEvTurn===S.turn || !weekHasEvent()){ done(); return; }
+  // 1年目第1〜8週はランダムイベントなし(チュートリアル・01 §5.1.2)
+  if(!EVENTS_DATA || !global_EventEngine() || _scHandle || _lastRandomEvTurn===S.turn || !weekHasEvent() || tutorialQuiet(S.turn)){ done(); return; }
   const env=evEnv();
   let ev = Math.random()<linkedRate() ? EventEngine.pickEvent("cmd:"+cmd, S, FLAGS, EVENTS_DATA, env) : null;
   if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done, {append:true, noGate:_msgUnread==="cmd"}); return; }
@@ -1773,22 +1779,30 @@ function partKey(p){ return p.kind+"|"+p.tag+"|"+p.pow+"|"+(p.fmt||""); }
 function lineupLoad(){ try{ const o=JSON.parse(localStorage.getItem("pm_lineup")||"null"); if(o && o.v===2) return o; }catch(e){} return null; }
 function lineupSave(o){ try{ localStorage.setItem("pm_lineup", JSON.stringify(o)); }catch(e){} }
 function lineupRebuild(L){ const sl=L.slots||{}; L.parts=Object.keys(sl).map(Number).sort((x,y)=>x-y).filter(k=>sl[k]).map(k=>Object.assign({}, sl[k])); }
-// 所持数より多く打線に入っている同じパーツを、置き換える(repl)か打線から外す。変えた枠の数を返す
-function lineupFit(key, repl){
-  const o=lineupLoad(); if(!o) return 0;
+// 所持数より多く打線に入っている同じパーツを、置き換える(repl)か打線から外す。変えた枠の数を返す。
+// 数えるのは2つの打線の合計(ツカミ/オチも、同じパーツを両方の打線で使えない。2026-12-14)。外すのはコント側の後ろから
+function lineupFit(key, repl, o0){
+  const o=o0||lineupLoad(); if(!o) return 0;
   const have=S.parts.filter(p=>partKey(p)===key).length;
+  const at=[];
+  ["shab","konto"].forEach(f=>{ const L=o[f]; if(!L || !L.slots) return;
+    Object.keys(L.slots).forEach(k=>{ if(L.slots[k] && partKey(L.slots[k])===key) at.push([f,k]); }); });
   let changed=0;
-  ["shab","konto"].forEach(f=>{
-    const L=o[f]; if(!L || !L.slots) return;
-    const pos=Object.keys(L.slots).filter(k=>L.slots[k] && partKey(L.slots[k])===key);
-    for(let i=pos.length-1, extra=pos.length-have; i>=0 && extra>0; i--, extra--){
-      if(repl) L.slots[pos[i]]=partCopy(repl); else delete L.slots[pos[i]];
-      changed++;
-    }
-    lineupRebuild(L);
-  });
-  if(changed) lineupSave(o);
+  for(let i=at.length-1, extra=at.length-have; i>=0 && extra>0; i--, extra--){
+    const L=o[at[i][0]];
+    if(repl) L.slots[at[i][1]]=partCopy(repl); else delete L.slots[at[i][1]];
+    changed++;
+  }
+  if(changed){ ["shab","konto"].forEach(f=>{ if(o[f] && o[f].slots) lineupRebuild(o[f]); }); if(!o0) lineupSave(o); }
   return changed;
+}
+// 以前のセーブで、同じツカミ/オチが両方の打線に入っていたら、コント側から外す(起動時に1回)
+function lineupDedupe(){
+  const o=lineupLoad(); if(!o || !S || !S.parts) return;
+  const keys=new Set();
+  ["shab","konto"].forEach(f=>{ const L=o[f]; if(L && L.slots) Object.values(L.slots).forEach(w=>{ if(w) keys.add(partKey(w)); }); });
+  let n=0; keys.forEach(k=>{ n+=lineupFit(k, null, o); });
+  if(n) lineupSave(o);
 }
 // パーツ1つを失う(EVENTS 13・25)。打線に入っているパーツも対象(PARAMS §13)
 function partsLoseOne(){
