@@ -172,8 +172,9 @@ def lines_to_steps(lines, conv=None, eff_at=None):
         if not line or line.startswith('---') or line.startswith('#') or line.startswith('**'):
             continue
         if line.startswith('【'):
-            inner = line[1:line.rindex('】')] if '】' in line else line[1:]
-            conv.togaki(steps, inner)
+            segs = re.findall(r'【([^】]*)】', line) or [line[1:]]   # 1行に【…】が複数あるときは1つずつ(07の「立ち絵:主人公、矢田】【立ち絵登場:…」)
+            for inner in segs:
+                conv.togaki(steps, inner)
             continue
         if line.startswith('→'):          # 「→信頼度小ダウン」等の注記(表示しない。効果は eff_at で入れる)
             continue

@@ -5103,6 +5103,11 @@
     "wait": 700
    },
    {
+    "chara": "hero",
+    "pos": "L",
+    "face": "suberi"
+   },
+   {
     "say": "矢田",
     "text": "「…………」"
    },
@@ -7027,6 +7032,15 @@
     "chara": "hero",
     "pos": "L",
     "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "manager",
+    "pos": "C"
    },
    {
     "when": {

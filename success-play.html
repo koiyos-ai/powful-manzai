@@ -192,11 +192,15 @@
   }
   #msgbox .mb-txt{
     font-size:13px;line-height:1.45;color:var(--ink);font-weight:800;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
   }
   #msgbox .mb-txt .lg{color:#1f9e54;font-weight:900;}
   #msgbox .mb-txt .ll{color:var(--pop-red);font-weight:900;}
   #msgbox .mb-txt .lh{color:#8e4fd0;font-weight:900;}
+  /* イベント中の効果の行(2026-12-14): 基本画面のメッセージと同じ色(増=緑・減=赤) */
+  .sc-eff{display:block;margin-top:2px;}
+  .sc-eff .lg,.sc-log-text .lg{color:#1f9e54;font-weight:900;}
+  .sc-eff .ll,.sc-log-text .ll{color:var(--pop-red);font-weight:900;}
 
   /* ============ 下段: コマンドドック ============ */
   #dock{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
@@ -331,7 +335,7 @@
   #sc-name-tab{display:inline-block;font-size:11px;font-weight:900;color:#fff;
     background:var(--pop-red);border:2px solid var(--ink);border-radius:7px;
     padding:0 8px;margin:0 0 3px;box-shadow:0 1.5px 0 var(--ink);}
-  #sc-text{font-family:'Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;
+  #sc-text{font-family:inherit;   /* サクセス画面と同じドット文字(2026-12-14ユーザー指示) */
     font-weight:800;font-size:13px;line-height:1.45;color:var(--ink);min-height:2.9em;}
   #sc-tapcue{position:absolute;right:12px;bottom:6px;font-size:11px;color:#8a93c0;
     animation:scTapCue 1.1s ease infinite;}
@@ -366,7 +370,7 @@
   .sc-log-row{display:flex;flex-direction:column;gap:2px;}
   .sc-log-name{align-self:flex-start;font-size:10px;color:#fff;background:var(--pop-red);
     border:2px solid var(--ink);border-radius:6px;padding:0 7px;box-shadow:0 1.5px 0 var(--ink);}
-  .sc-log-text{font-family:'Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;
+  .sc-log-text{font-family:inherit;
     font-weight:800;font-size:12.5px;line-height:1.5;color:var(--ink);}
   .sc-log-empty{font-size:12px;color:#8a93c0;text-align:center;padding:20px 0;}
   #sc-log-close{margin-top:10px;align-self:center;}
@@ -575,7 +579,7 @@ function saveStarterLineup(){
 function newGame(){
   // 開始資金40,000円(2026-12-12ユーザー決定・PARAMS §14)。payMult=劇場出番の出演料の倍率(EVENTS 07で×1.3を重ねる)
   // slump=状態異常スランプ(01 §5.7)。null=なし / {start,end,rollTurn,rolled}
-  S={ v:SAVE_V, turn:1, hp:100, hpMax:100, idea:20, money:40000, pop:10, trust:30, m1Alive:0, m1Best:-1, payMult:1, slump:null,
+  S={ v:SAVE_V, turn:1, hp:100, hpMax:100, idea:20, money:40000, pop:10, trust:0, m1Alive:0, m1Best:-1, payMult:1, slump:null,
     kontoUnlocked:false, m1Fps:{year:0,fps:{}}, // コント形式解禁フラグ / M-1で使ったネタの指紋(ネタバレ減点用)
     abil:rollInitAbil(),
     parts:STARTER_NETA.map(partCopy), combos:[], tokusyu:[],
@@ -792,11 +796,13 @@ function waitTap(next){
   }, {once:true}); }, 350);
 }
 function msgGate(next){ if(_msgUnread) waitTap(next); else next(); }
+// 効果の行の色: 減ったもの=赤(ll)・増えたもの=緑(lg)。基本画面とイベント中で同じ(2026-12-14)
+function effItemsHtml(list){ return list.map(t=>`<span class="${/ -|消滅/.test(t)?"ll":"lg"}">${t}</span>`).join(" / "); }
 // イベントで変わった数値を基本画面のメッセージに出す(append=コマンドの結果の後ろに足す)
 function evResultMsg(append, skipped){
   const list=_scEffLog.filter(Boolean);
   if(!list.length) return;
-  const items=list.map(t=>`<span class="${/ -|消滅/.test(t)?"ll":"lg"}">${t}</span>`).join(" / ");
+  const items=effItemsHtml(list);
   const line=`<span class="lh">イベントの結果</span> ${items}`;
   setMsg(append && S.lastMsg ? S.lastMsg+"<br>"+line : line);
   _msgUnread = skipped ? "" : "ev";   // スキップしたときは結果の画面で見ているので読み待ちにしない
@@ -1562,7 +1568,14 @@ function scEffToText(effObj){
   });
   return out;
 }
+// イベント中に表示する効果: 効果が入った後の最初のシステム表示(話し手なし)の下に出す(2026-12-14ユーザー指示)
+let _scEffPending=[];
 function scenarioApplyEff(effObj){
+  const n0=_scEffLog.length;
+  scenarioApplyEff0(effObj);
+  _scEffLog.slice(n0).forEach(t=>_scEffPending.push(t));
+}
+function scenarioApplyEff0(effObj){
   if(!effObj) return;
   // テスト版の拡張(2026-12-08): flag.X=物語の記録(表示しない) / abil.random=ランダムな能力1つ / abil.all=全能力
   // 2026-12-13(イベントの実装・PARAMS §13): stage.temp=この出番の開始温度 / payMult=出演料の倍率(掛け算で重ねる)
@@ -1807,7 +1820,7 @@ function playScenario(id, onEnd, opt){
   if(mb){ const r=mb.getBoundingClientRect(); if(r.top>0) overlay.style.setProperty("--sc-msg-top", Math.round(r.top)+"px"); }
   overlay.classList.add("show");   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
   ensureAudio();
-  _scLog=[]; _scEffLog=(opt && opt.effLog) ? opt.effLog.slice() : []; _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
+  _scLog=[]; _scEffLog=(opt && opt.effLog) ? opt.effLog.slice() : []; _scEffPending=_scEffLog.slice(); _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
   const view=makeScenarioView();
   _scHandle=ScenarioEngine.playScript(id, SCRIPTS_DATA, ctx, ()=>{
     const skipped=_scSkipped; _scLastSkipped=skipped;
@@ -1939,11 +1952,15 @@ function makeScenarioView(){
     onSay(speaker, text, face, done){
       sayDoneCb=done;
       scLogPush(speaker, text);          // ログ窓で読み返せるように記録
+      // システム表示なら、それまでに入った効果を下に添える(色は基本画面と同じ)
+      const eff = (!speaker && _scEffPending.length) ? effItemsHtml(_scEffPending.splice(0)) : "";
+      if(eff) scLogPush("", eff);
       if(speaker){ nameTab.textContent=speaker; nameTab.style.display="inline-block"; }
       else { nameTab.style.display="none"; }
       tapCue.style.visibility="hidden";
       scAutoCancel();
       scTypeText(textEl, text, ()=>{
+        if(eff){ const d=document.createElement("span"); d.className="sc-eff"; d.innerHTML=eff; textEl.appendChild(d); }
         tapCue.style.visibility="visible";
         if(sayDoneCb){ const cb=sayDoneCb; sayDoneCb=null; cb(); }
         // 自動送り: 全文表示後に少し置いて次へ(タップと同じ経路を通す)
