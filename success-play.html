@@ -380,6 +380,13 @@
   @keyframes honbanTapCue{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
   /* タップ受け用の全画面シールド(disabledボタン上でもタップを拾う) */
   #honban-shield{position:fixed;inset:0;z-index:59;background:transparent;}
+  /* メッセージの読み待ち(2026-12-14): 数値の増減が続くとき、前の結果を読んでから次へ進む */
+  #tap-shield{position:fixed;inset:0;z-index:59;background:transparent;}
+  #msgbox{position:relative;}
+  #msgbox .mb-next{position:absolute;right:10px;bottom:3px;font-size:12px;font-weight:900;color:var(--pop-red);
+    display:none;animation:mbNext .8s ease infinite;}
+  #msgbox.wait .mb-next{display:block;}
+  @keyframes mbNext{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
   /* ミキサー: 消費パーツの手動選択UI(2026-07-11) */
   .mix-pool{display:flex;flex-wrap:wrap;gap:6px;max-height:36vh;overflow-y:auto;
     margin:8px 0;padding:8px;background:#eef0fa;border-radius:10px;}
@@ -457,6 +464,7 @@
       <span class="mb-name" id="msg-name">主人公</span>
       <span class="mb-txt" id="msg-txt"></span>
     </div>
+    <span class="mb-next">▼</span>
   </div>
 
   <!-- コマンドドック -->
@@ -767,6 +775,33 @@ function render(){
   saveGame();
 }
 function setMsg(html, speaker){ S.lastMsg=html; if(speaker!==undefined) S.speaker=speaker; }
+/* メッセージの読み待ち(2026-12-14ユーザー指示): 基本画面で数値の増減が2回以上続くとき(コマンドの結果→ランダムイベント、
+   コマンドやイベントの結果→家賃 など)、前の結果を表示したままタップを待ち、読んでから次へ進む。
+   _msgUnread: まだ読まれていない結果のメッセージの種類。"cmd"=コマンドの結果 / "ev"=イベントの結果 / "rent"=家賃 / ""=なし
+   コマンドに結びつくイベントは、コマンドの結果のあとタップを待たずに始まる(2026-12-14ユーザー承認の流れ) */
+let _msgUnread="";
+function waitTap(next){
+  const prevBusy=S.busy; S.busy=true;
+  document.querySelectorAll(".ico-btn[data-cmd]").forEach(b=>{ if(b.dataset.cmd!=="status") b.disabled=true; });  // render()は文字送りをやり直すので呼ばない
+  const mb=document.getElementById("msgbox"); if(mb) mb.classList.add("wait");
+  const shield=document.createElement("div"); shield.id="tap-shield"; document.body.appendChild(shield);
+  // 直前の操作のタップを誤って拾わないよう少し待ってから受付開始(出番のタップ待ちと同じ)
+  setTimeout(()=>{ shield.addEventListener("pointerdown", ()=>{
+    ensureAudio(); shield.remove(); if(mb) mb.classList.remove("wait");
+    _msgUnread=""; S.busy=prevBusy; next();
+  }, {once:true}); }, 350);
+}
+function msgGate(next){ if(_msgUnread) waitTap(next); else next(); }
+// イベントで変わった数値を基本画面のメッセージに出す(append=コマンドの結果の後ろに足す)
+function evResultMsg(append, skipped){
+  const list=_scEffLog.filter(Boolean);
+  if(!list.length) return;
+  const items=list.map(t=>`<span class="${/ -|消滅/.test(t)?"ll":"lg"}">${t}</span>`).join(" / ");
+  const line=`<span class="lh">イベントの結果</span> ${items}`;
+  setMsg(append && S.lastMsg ? S.lastMsg+"<br>"+line : line);
+  _msgUnread = skipped ? "" : "ev";   // スキップしたときは結果の画面で見ているので読み待ちにしない
+  render();
+}
 // 表情差分(主人公=赤/矢田=青、パワプロ準拠/口なし)。リアクションで顔を切替→一定時間で基本に戻す
 // 表情(2026-12-08 実機テスト版): 体は基本ポーズのまま、表情プレート(images/px2/face_*)を重ねて切り替える。
 // 表情プレートがあるのは warai / suberi / tsukkomi / odoroki(主人公・矢田とも)。base はプレートなし
@@ -851,6 +886,7 @@ function gainIdea(g){
   S.idea += v; return v;
 }
 function doCommand(cmd){
+  _msgUnread="";   // プレイヤーが次の操作をした=前のメッセージは読んだ
   if(cmd==="status"){ openStatus(); return; }
   if(cmd==="kousei"){ enterKousei(); return; }   // ネタ構成へ(即時・週を消費しない)
   if(S.busy) return;
@@ -918,9 +954,11 @@ function doCommand(cmd){
     }
   }
   render();
+  _msgUnread="cmd";
   // コマンドの通常の結果の後: (スランプに陥る) → 今週のイベント(結びつくイベント or ランダムイベント) → 週送り
+  // スランプとランダムイベントは、コマンドの結果を読んでから(タップ待ち)始まる。結びつくイベントはすぐ始まる
   const flow=()=>weekEventFlow(cmd, afterCommand);
-  if(slumpNow){ slumpOnset(flow); return; }
+  if(slumpNow){ msgGate(()=>slumpOnset(flow)); return; }
   flow();
 }
 // ガチャ: 威力分布は能力合計が駆動(能力↑で高威力が出やすい)。cMin1.5/cMax7.6/σ1.6
@@ -957,9 +995,12 @@ function learnCombo(){ const a=SMALL_COMBOS.filter(c=>!S.combos.includes(c)); if
 function advanceTurn(skipWeek){ goToTurn(S.turn+1, skipWeek); }
 function goToTurn(t, skipWeek){
   if(t>TOTAL_TURNS){ S.turn=TOTAL_TURNS; render(); openEnding(); return; }
+  // 家賃を払う週: コマンドやイベントの結果を読み終えてから週を進めて家賃を引く(結果が家賃の表示で上書きされないように)
+  if(_msgUnread && rentDue(t)){ waitTap(()=>goToTurn(t, skipWeek)); return; }
+  _msgUnread="";
   S.turn=t;
   S.evWeek={turn:t, on:Math.random()<eventWeekRate()};   // 今週はイベントあり(85%・プレイヤーには見せない。ARCHITECTURE §4.2)
-  rentCheck(t);                                            // 毎月の家賃(01 §5.3.1)
+  if(rentCheck(t)) _msgUnread="rent";                      // 毎月の家賃(01 §5.3.1)。この週の始まりの場面は家賃を読んでから
   render();
   maybeUnlockKonto();
   if(S.busy || _scHandle) return;
@@ -970,14 +1011,19 @@ function goToTurn(t, skipWeek){
 }
 // 家賃: 毎月15,000円を毎月の第1週に払う。1年目の最初の月は免除(PARAMS §14・2026-12-11〜12)
 const RENT=15000;
-function rentCheck(t){
-  if(isXmasTurn(t) || weekOfMonth(t)!==1) return;
+function rentDue(t){
+  if(isXmasTurn(t) || weekOfMonth(t)!==1) return false;
   const y=yearOf(t), m=monthOf(t);
-  if(y===1 && m===1) return;
-  const key=y*100+m; if(S.rentPaid===key) return;   // 同じ月に二重に払わない
-  S.rentPaid=key; S.money-=RENT;
+  if(y===1 && m===1) return false;
+  return S.rentPaid!==y*100+m;                      // 同じ月に二重に払わない
+}
+function rentCheck(t){
+  if(!rentDue(t)) return false;
+  const m=monthOf(t);
+  S.rentPaid=yearOf(t)*100+m; S.money-=RENT;
   floatPop("家賃 −¥"+RENT.toLocaleString(), "#ff5252");
   setMsg(`${m}月の家賃を払った。<span class="ll">−¥${RENT.toLocaleString()}</span>`+(S.money<0?'<br><span class="ll">お金が足りない…。バイトするか、休むしかない。</span>':''));
+  return true;
 }
 // コント形式の解禁(03_NETA §3.3.1・2026-07-12ユーザー決定):
 // 1年目のM-1敗退時に固定イベントS-11「二の矢」(小倉のアドバイス)が発生して解禁する。
@@ -1242,6 +1288,7 @@ function startHonban(kind, extra){
 // 自動遷移だとコマンド結果の文字が読めないため、必ずタップ起動にする(2026-07-11ユーザー指示)。
 // この待ち状態は S.honbanPending として保存され、リロード/離脱しても起動時に再開する。
 function beginHonbanWait(hb){
+  _msgUnread="";   // 出番のタップ待ち自体が読み待ちを兼ねる
   S.busy=true; render();   // コマンドを封鎖(結果テキストはゆっくり読める)
   if(document.getElementById("honban-tap")) return;
   const label = hb.kind==="award" ? `M-1「${hb.extra.round.name}${hb.extra.stage==="final2"?" 最終決戦":""}」` : hb.kind==="gp" ? "演芸グランプリ" : "劇場出番";
@@ -1584,26 +1631,26 @@ function evEnv(){
   return { honbanToday:!!honbanAt(S.turn), exclude:(ev)=> !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script] || (sil && scriptHasPartner(ev.script)) };
 }
 // イベントの台本を再生し、終わったら「見た」を記録して done
-function playEventScript(ev, done){
+// opt.append: 変わった数値をコマンドの結果の後ろに足す(結びつくイベント) / opt.noGate: 読み待ちをしない
+function playEventScript(ev, done, opt){
+  opt=opt||{};
   playScenario(ev.script, ()=>{
     FLAGS.seen[ev.id]=1; saveFlags();               // once判定・チェーンの前の話の記録
+    evResultMsg(!!opt.append, _scLastSkipped);      // 変わった数値を基本画面に出す(2026-12-14)
     if(done) done();
-  });
-}
-// pool から1本抽選して再生。当たれば true(done は再生の後)
-function fireEvent(pool, done){
-  if(!EVENTS_DATA || !global_EventEngine() || _scHandle) return false;
-  const ev=EventEngine.pickEvent(pool, S, FLAGS, EVENTS_DATA, evEnv());
-  if(!ev) return false;
-  playEventScript(ev, done);
-  return true;
+  }, {noGate:!!opt.noGate});
 }
 // 週を使うコマンドの後(ARCHITECTURE §4.2・2026-12-13確定): イベントありの週は、まず結びつくイベントを30%で抽選。
 // 外れたら(または候補がなければ)ランダムイベント。イベントなしの週はそのまま done
+// 表示の順(2026-12-14ユーザー指示): 結びつくイベント=コマンド→イベント→数値の増減(コマンドの結果の後ろに足す)。
+// ランダムイベント=コマンド→数値の増減(タップ待ち)→イベント→数値の増減
 function weekEventFlow(cmd, done){
   if(!EVENTS_DATA || !global_EventEngine() || _scHandle || _lastRandomEvTurn===S.turn || !weekHasEvent()){ done(); return; }
-  const fired = (Math.random()<linkedRate() && fireEvent("cmd:"+cmd, done)) || fireEvent("random", done);
-  if(fired){ _lastRandomEvTurn=S.turn; return; }
+  const env=evEnv();
+  let ev = Math.random()<linkedRate() ? EventEngine.pickEvent("cmd:"+cmd, S, FLAGS, EVENTS_DATA, env) : null;
+  if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done, {append:true, noGate:_msgUnread==="cmd"}); return; }
+  ev = EventEngine.pickEvent("random", S, FLAGS, EVENTS_DATA, env);
+  if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done); return; }
   done();
 }
 // 劇場イベント(出番の前): 出番のたびに1本を決める。固定シナリオがある回は起きない。
@@ -1666,8 +1713,8 @@ function slumpOnset(done){
   // 1回のスランプにつき1度だけ、途中の週の始まりに脱出の判定(10%前後)をする
   S.slump={start:t, end:t+dur, rollTurn:t+rint(1,dur-1), rolled:false};
   FLAGS.vars["能力名"]=a; saveFlags(); saveGame();
-  playScenario("ス-01", done);
-  _scEffLog.push(`発想力 -${loseIdea}`, `${a} -${before-S.abil[a]}`);   // スキップしたときの結果表示用
+  // 減った数値はスキップ時の結果表示と、終わった後の基本画面のメッセージに出す
+  playScenario("ス-01", ()=>{ evResultMsg(false, _scLastSkipped); done(); }, {effLog:[`発想力 -${loseIdea}`, `${a} -${before-S.abil[a]}`]});
 }
 // 自然に抜ける(期間が終わった週の始まり。ス-04=システム表示のみ)
 function slumpNaturalEnd(t, next){
@@ -1746,8 +1793,12 @@ function global_EventEngine(){ return (typeof EventEngine!=="undefined") ? Event
 // se: 既存の文字送りSE(blip)を流用。名前は将来の拡張用に受け取るだけで現状はblip固定。
 function scenarioSe(name){ blip(); }
 
-function playScenario(id, onEnd){
+// opt.noGate: 読み待ちをしない / opt.effLog: 始める前に効果の控えへ入れておく行(台本の外で変えた数値)
+function playScenario(id, onEnd, opt){
   if(!SCRIPTS_DATA){ console.warn("[scenario] SCRIPTS_DATA未読込のため再生できません:", id); return; }
+  // 基本画面にまだ読まれていない結果があれば、タップを待ってから始める(台詞窓がメッセージ窓に重なって隠れるため)
+  if(_msgUnread && !(opt && opt.noGate)){ waitTap(()=>playScenario(id, onEnd, opt)); return; }
+  _msgUnread="";
   const ctx={ S, flags:FLAGS, applyEff:scenarioApplyEff, unlock:scenarioUnlock, se:scenarioSe,
     cond:(c)=> (typeof EventEngine!=="undefined") ? EventEngine.condOk(c, S, {flags:FLAGS, honbanToday:!!honbanAt(S.turn)}) : true };
   const overlay=document.getElementById("scenario-overlay");
@@ -1756,10 +1807,10 @@ function playScenario(id, onEnd){
   if(mb){ const r=mb.getBoundingClientRect(); if(r.top>0) overlay.style.setProperty("--sc-msg-top", Math.round(r.top)+"px"); }
   overlay.classList.add("show");   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
   ensureAudio();
-  _scLog=[]; _scEffLog=[]; _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
+  _scLog=[]; _scEffLog=(opt && opt.effLog) ? opt.effLog.slice() : []; _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
   const view=makeScenarioView();
   _scHandle=ScenarioEngine.playScript(id, SCRIPTS_DATA, ctx, ()=>{
-    const skipped=_scSkipped;
+    const skipped=_scSkipped; _scLastSkipped=skipped;
     overlay.classList.remove("show");
     _scHandle=null; _scSkipped=false;
     scAutoCancel(); scLogClose();
@@ -1771,7 +1822,7 @@ function playScenario(id, onEnd){
     else fin();
   }, view);
 }
-let _scSkipped=false, _scGotParts=[];
+let _scSkipped=false, _scGotParts=[], _scLastSkipped=false;
 // イベントで手に入れたパーツを見せる(EVENTS 04・倉-3)
 function showGotParts(list, after){
   const p=list[0];
