@@ -1103,15 +1103,24 @@ function handleTap(){
   const now=actx.currentTime;
 
   // (A) 連打ノーツが判定範囲内にあれば、連打カウント（最優先）
-  let rollActive=null;
+  let rollActive=null, rollEnd=0;
   G.notes.forEach(nt=>{
     if(nt.type!=="roll" || nt.judged) return;
     const startTime=G.t0+nt.beat*G.spb + userOffsetMs/1000;
     const endTime=G.t0+(nt.beat+nt.rollBeats)*G.spb + userOffsetMs/1000;
     // 連打受付: 開始の少し前〜終了まで
     const rw=noteWin(nt).bad;
-    if(now>=startTime-rw && now<=endTime+rw){ rollActive=nt; }
+    if(now>=startTime-rw && now<=endTime+rw){ rollActive=nt; rollEnd=endTime; }
   });
+  // 連打の終わり際: 連打のあとの札(判定時刻が連打の終わり以降)のピタッ!の範囲に入ったタップは、
+  // 連打に数えず、その札として判定する(2026-12-14ユーザー決定・02 §4.2)。
+  // 以前は連打が判定されるまで(終わりの時刻を過ぎた次の描画まで)のタップを全部連打に数えていたため、
+  // 「タップ→連打→タップ」(動きボケ・ノリツッコミ)の最後のタップをジャスト〜早めに叩くと連打に吸われ、シーンになっていた
+  if(rollActive && G.notes.some(nt=>{
+    if(nt.judged || nt.type==="roll") return false;
+    const t=G.t0+nt.beat*G.spb + userOffsetMs/1000;
+    return t>=rollEnd-1e-6 && Math.abs(now-t)<=noteWin(nt).perfect;
+  })) rollActive=null;
   if(rollActive){
     rollActive.rollCount=(rollActive.rollCount||0)+1;
     rollActive.rollActivated=true;
