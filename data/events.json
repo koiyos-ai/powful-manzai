@@ -235,6 +235,110 @@
     "weight": 10,
     "cond": {}
   },
+  "日-06": {
+    "id": "日-06",
+    "pool": "random",
+    "script": "日-06",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-07": {
+    "id": "日-07",
+    "pool": "random",
+    "script": "日-07",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-08": {
+    "id": "日-08",
+    "pool": "random",
+    "script": "日-08",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-11": {
+    "id": "日-11",
+    "pool": "random",
+    "script": "日-11",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-12": {
+    "id": "日-12",
+    "pool": "random",
+    "script": "日-12",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-13": {
+    "id": "日-13",
+    "pool": "random",
+    "script": "日-13",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-14": {
+    "id": "日-14",
+    "pool": "random",
+    "script": "日-14",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-15": {
+    "id": "日-15",
+    "pool": "random",
+    "script": "日-15",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-16": {
+    "id": "日-16",
+    "pool": "random",
+    "script": "日-16",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-17": {
+    "id": "日-17",
+    "pool": "random",
+    "script": "日-17",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-18": {
+    "id": "日-18",
+    "pool": "random",
+    "script": "日-18",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-19": {
+    "id": "日-19",
+    "pool": "random",
+    "script": "日-19",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-20": {
+    "id": "日-20",
+    "pool": "random",
+    "script": "日-20",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "N-38": {
     "id": "N-38",
     "pool": "random",

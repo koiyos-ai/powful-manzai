@@ -321,6 +321,13 @@
   /* ドット絵(px2・正方形)は横長イラストより幅が狭いので、左右の寄せを広げる */
   .sc-chara.spr.pos-L{transform:translateX(-92%);}
   .sc-chara.spr.pos-R{transform:translateX(-8%);}
+  /* 3人並ぶ場面(左・中央・右がそろったとき)は、少し小さくして画面を3等分した位置に並べる(重なり防止・2026-12-14) */
+  #sc-chara-layer.trio .sc-chara{height:clamp(110px,18dvh,160px);}
+  #sc-chara-layer.trio .sc-chara.pos-L,#sc-chara-layer.trio .sc-sil-shape.pos-L{left:16.7%!important;right:auto!important;transform:translateX(-50%);}
+  #sc-chara-layer.trio .sc-chara.pos-C,#sc-chara-layer.trio .sc-sil-shape.pos-C{left:50%!important;right:auto!important;transform:translateX(-50%);}
+  #sc-chara-layer.trio .sc-chara.pos-R,#sc-chara-layer.trio .sc-sil-shape.pos-R{left:83.3%!important;right:auto!important;transform:translateX(-50%);}
+  #sc-chara-layer.trio .sc-sil-shape{width:22%;}
+  #sc-chara-layer.trio .sc-sil-shape .sil-body{height:15dvh;max-height:112px;}
   .sc-chara.sil{background:#0d1533;border-radius:18px 18px 0 0;width:28%;
     -webkit-mask-image:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06);}
   /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する */
@@ -1888,6 +1895,11 @@ function scCharaImgSrc(charaId, face){
   const images=def.images||{};
   return images[face]||images.base||null;
 }
+// 左・中央・右の3人がそろったら、3等分の並びに切り替える(CSS #sc-chara-layer.trio)
+function scTrioLayout(){
+  const layer=document.getElementById("sc-chara-layer");
+  if(layer) layer.classList.toggle("trio", !!(_scCharaEls.L && _scCharaEls.C && _scCharaEls.R));
+}
 function makeScenarioView(){
   const bgEl=document.getElementById("sc-bg");
   const charaLayer=document.getElementById("sc-chara-layer");
@@ -1947,13 +1959,15 @@ function makeScenarioView(){
         charaLayer.appendChild(img);
         _scCharaEls[pos]=img;
       }
+      scTrioLayout();
     },
     onHide(target){
-      if(target==="all"){ Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; }); return; }
+      if(target==="all"){ Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; }); scTrioLayout(); return; }
       Object.keys(_scCharaEls).forEach(p=>{
         const el=_scCharaEls[p];
         if(el && (el.dataset && el.dataset.chara===target)) { el.remove(); delete _scCharaEls[p]; }
       });
+      scTrioLayout();
     },
     onSay(speaker, text, face, done){
       sayDoneCb=done;

@@ -138,7 +138,7 @@ class Conv:
         tokens = [t for t in re.split(r'、', body) if t]
         names, hints = [], []
         for tok in tokens:
-            base = re.split(r'[(（]', tok)[0].strip()
+            base = re.split(r'[(（。]', tok)[0].strip()   # 「矢田。皿に…」のように句点で続く書き方も拾う(2026-12-14)
             group = None
             if base in NAMES: group = [NAMES[base]]
             elif base.startswith('平成レトロの二人') or base == '枚方と竹田': group = ['hirakata', 'takeda']
@@ -385,6 +385,11 @@ def build_events(out, srcs, S, E):
         '06': {0: {'hp': -20}}, '20': {0: {'hp': 10, 'abil.random': 1}, 1: {'idea': -10}},
         '21': {0: {'hp': -40, 'mark.sick': 1}}, '30': {0: {'idea': 20, 'hp': 20}},
         '26': {0: {'money': 5000}, 1: {'idea': -10, 'hp': -20}},
+        # 何度も起きるランダムイベントの追加分(2026-12-14確定。日-08・日-18は選択制で下に別書き)
+        '日-06': {0: {'idea': 10}}, '日-07': {0: {'abil.ツッコミ': 1}}, '日-11': {0: {'abil.トーク': 1}},
+        '日-12': {0: {'hp': 10}}, '日-13': {0: {'hp': 10, 'trust': 1}}, '日-14': {0: {'pop': 1, 'hp': -10}},
+        '日-15': {0: {'idea': 10}}, '日-16': {0: {'money': -1000, 'hp': -10}}, '日-17': {0: {'abil.random': 1, 'hp': -10}},
+        '日-19': {0: {'money': 1000, 'hp': -10}}, '日-20': {0: {'trust': 1, 'hp': -10}},
         # コマンド派生
         'B-01': {0: {'idea': 10}}, 'B-02': {0: {'money': 1000, 'hp': -20}},
         '稽-01': {0: {'idea': 10, 'trust': 1}}, '稽-02': {0: {'trust': 1, 'idea': 10}}, 'N-22': {0: {'idea': 10, 'trust': 1}},
@@ -441,8 +446,8 @@ def build_events(out, srcs, S, E):
     big = block(yes, '### ▷ 大当たり', ('### ', '## ')); small = block(yes, '### ▷ 当たり', ('### ', '## ')); miss = block(yes, '### ▷ 外れ', ('### ', '## '))
     put('10', *seq(S_(pre), R({'choice': [{'label': '乗ってみる', 'goto': 'YES'}, {'label': 'やめておく', 'goto': 'NO'}]}, {'label': 'YES'}),
                    S_(ypre), R({'roll': [{'w': 1, 'goto': 'BIG'}, {'w': 3, 'goto': 'SMALL'}, {'w': 6, 'goto': 'MISS'}]}, {'label': 'BIG'}),
-                   S_(big, {0: {'money': 10000}}), R({'jump': 'END'}, {'label': 'SMALL'}), S_(small, {0: {'money': 1000}}),
-                   R({'jump': 'END'}, {'label': 'MISS'}), S_(miss, {0: {'money': -3000}}), R({'jump': 'END'}, {'label': 'NO'}),
+                   S_(big, {0: {'money': 20000}}), R({'jump': 'END'}, {'label': 'SMALL'}), S_(small, {0: {'money': 10000}}),   # 2026-12-14変更
+                   R({'jump': 'END'}, {'label': 'MISS'}), S_(miss, {0: {'money': -5000}}), R({'jump': 'END'}, {'label': 'NO'}),
                    S_(no), R({'label': 'END'})))
     # 11 オーディション(選択→合格3:不合格7)
     b = ev('11'); pre = until(b, '【プレイヤーへ:選択】'); no = block(b, '## ◆選択2', ('## ',))
@@ -483,6 +488,18 @@ def build_events(out, srcs, S, E):
     a = _between(b, '**「……ええやん」を選んだ場合**', '**「スベっとる」を選んだ場合**'); c = _between(b, '**「スベっとる」を選んだ場合**')
     put('日-04', *seq(S_(pre), R({'choice': [{'label': '「……ええやん」', 'goto': 'A'}, {'label': '「スベっとる」', 'goto': 'B'}]}, {'label': 'A'}),
                       S_(a, {0: {'trust': 1}}), R({'jump': 'END'}, {'label': 'B'}), S_(c, {0: {'idea': 10}}), R({'label': 'END'})))
+    # 日-08 後輩の相談(選択)
+    b = ev('日-08'); pre = until(b, '【選択肢】')
+    a = _between(b, '**「今日は俺が出したる」を選んだ場合**', '**「割り勘な」を選んだ場合**'); c = _between(b, '**「割り勘な」を選んだ場合**')
+    put('日-08', *seq(S_(pre), R({'choice': [{'label': '「今日は俺が出したる」', 'goto': 'A'}, {'label': '「割り勘な」', 'goto': 'B'}]}, {'label': 'A'}),
+                      S_(a, {0: {'money': -1000, 'pop': 1}}), R({'jump': 'END'}, {'label': 'B'}), S_(c, {0: {'hp': 10}}), R({'label': 'END'})))
+    # 日-18 廊下の無茶ぶり(選択→やるは成功5:失敗5)
+    b = ev('日-18'); pre = until(b, '【選択肢】')
+    suc = _between(b, '**やる→成功**', '**やる→失敗**'); fail = _between(b, '**やる→失敗**', '**逃げる**'); run = _between(b, '**逃げる**')
+    put('日-18', *seq(S_(pre), R({'choice': [{'label': 'やる', 'goto': 'YES'}, {'label': '逃げる', 'goto': 'NO'}]}, {'label': 'YES'},
+                                {'roll': [{'w': 1, 'goto': 'SUC'}, {'w': 1, 'goto': 'FAIL'}]}, {'label': 'SUC'}),
+                      S_(suc, {0: {'abil.大喜利': 1}}), R({'jump': 'END'}, {'label': 'FAIL'}), S_(fail, {0: {'hp': -10}}),
+                      R({'jump': 'END'}, {'label': 'NO'}), S_(run), R({'label': 'END'})))
     # N-30 実家の店が経営難(選択)
     b = ev('N-30'); pre = until(b, '【プレイヤーへ:選択】'); a = block(b, '## ◆選択1', ('## ',)); c = block(b, '## ◆選択2', ('## ',))
     put('N-30', *seq(S_(pre), R({'choice': [{'label': 'なけなしの仕送りをする', 'goto': 'A'}, {'label': '「今は送れへん」と心の中で詫びる', 'goto': 'B'}]},
