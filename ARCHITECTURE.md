@@ -167,7 +167,8 @@ index.html(タイトル)
   once:false,                     // true=1周1回(pm_flags.seenで管理)
   weight:6.7,                     // 重み(普通=10・当たり/レア=2・チェーンの1話目=1)
   cond:{} }                       // 条件(minPop/maxPop/minMoney/maxMoney/flag/seen/noHonban/verdict/minSuberiStreak 等。js/events.js condOk)
-// 追加の項目: weightHp(体力が低いほど重く。21)/ chance・prio(theater-cond)/ after(linked)
+// 追加の項目: weightHp(体力が低いほど重く。今は使っていない)/ chance・prio(theater-cond)/ after・chance(linked: 日-05は50%)
+// 生成: python3 tools/scenario/make_events.py data/scripts.json data/events.json
 ```
 
 - 抽選器は「条件を満たすものから重み付きで1件」。`once` 済みは除外。解散危機の沈黙中は矢田が出る台本を候補から外す。

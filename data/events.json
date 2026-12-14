@@ -227,6 +227,14 @@
     "weight": 10,
     "cond": {}
   },
+  "14": {
+    "id": "14",
+    "pool": "random",
+    "script": "14",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "N-38": {
     "id": "N-38",
     "pool": "random",
@@ -273,8 +281,7 @@
     "script": "21",
     "once": false,
     "weight": 10,
-    "cond": {},
-    "weightHp": 3
+    "cond": {}
   },
   "07": {
     "id": "07",
@@ -476,14 +483,6 @@
       "minPop": 30
     }
   },
-  "14": {
-    "id": "14",
-    "pool": "cmd:input",
-    "script": "14",
-    "once": false,
-    "weight": 10,
-    "cond": {}
-  },
   "遊-01": {
     "id": "遊-01",
     "pool": "cmd:asobi",
@@ -591,6 +590,7 @@
     "once": false,
     "weight": 10,
     "cond": {},
-    "after": "21"
+    "after": "21",
+    "chance": 0.5
   }
 }

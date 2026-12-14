@@ -1,0 +1,56 @@
+# data/events.json を新しい起き方(ARCHITECTURE §4.2・PARAMS §7/§13・2026-12-13)で作り直す
+# 使い方: python3 tools/scenario/make_events.py data/scripts.json data/events.json
+import json, sys
+N=10            # 普通の重み
+RARE=2          # 当たり・レア=普通の1/5(PARAMS §13)
+W07=6.7         # 07=他の約2/3(1周で約3回が目安・PARAMS §13)
+CH1=1           # 掘り下げチェーンの1話目=1/10(PARAMS §12-8)
+OG={"flag":"oguraJoined"}   # S-09(小倉と組んだ後)
+ev={}
+def add(i,pool,w=N,once=False,cond=None,**kw):
+    d={"id":i,"pool":pool,"script":i,"once":once,"weight":w,"cond":cond or {}}
+    d.update(kw); ev[i]=d
+# ---- 劇場イベント(出番の前) ----
+for i in ["28","劇-01"]: add(i,"theater-pre")
+add("劇-03","theater-pre",once=True)
+# ---- 劇場イベント(出番の後) ----
+for i in ["02","03","04","05","17","24","25","劇-05"]: add(i,"theater-post")
+add("18","theater-post",w=RARE,once=True)
+for i in ["小-01","小-02"]: add(i,"theater-post",cond=OG)
+# ---- 劇場イベント(条件つき=優先。prioの小さい順に判定) ----
+add("劇-04","theater-cond",cond={"minSuberiStreak":4},chance=0.3,prio=1)
+add("劇-02","theater-cond",cond={"verdict":"suberi"},chance=1.0,prio=2)
+# ---- ランダムイベント ----
+for i in ["日-02","日-03","日-04","N-05","N-06","13","19","20","10","11","26","14"]: add(i,"random")   # 14はインプットから移した(2026-12-14)
+for i in ["N-38","N-30","06","15","30"]: add(i,"random",once=True)
+add("21","random")                   # 普通の重み(2026-12-14ユーザー決定。体力で増やす旧設定はスランプ導入前のもの)
+add("07","random",w=W07)
+add("12","random",cond={"minPop":50})
+for i in ["小-03","小-04"]: add(i,"random",cond=OG)
+# 掘り下げチェーン(各話1回・前の話を見たあとだけ)
+add("倉-1","random",w=CH1,once=True,cond=OG)
+add("倉-2","random",once=True,cond={"seen":"倉-1"})
+add("倉-3","random",once=True,cond={"seen":"倉-2"})
+add("倉-4","random",once=True,cond={"seen":"倉-3"})
+add("橋-1","random",w=CH1,once=True,cond={"noHonban":True})
+add("橋-2","random",once=True,cond={"seen":"橋-1"})
+add("橋-3","random",once=True,cond={"seen":"橋-2"})
+add("橋-4","random",once=True,cond={"seen":"橋-3"})
+# ---- コマンドに結びつくイベント ----
+for i in ["B-01","B-02","B-03"]: add(i,"cmd:baito")
+for i in ["稽-01","稽-02","N-22"]: add(i,"cmd:awase")
+add("29","cmd:awase",once=True)
+for i in ["休-01","N-19"]: add(i,"cmd:rest")
+add("09","cmd:input",cond={"minPop":30})
+for n in range(1,13):
+    i="遊-%02d"%n
+    add(i,"cmd:asobi",cond=OG if i in("遊-08","遊-11") else None)
+# ---- 連動(抽選しない) ----
+add("日-05","linked",after="21",chance=0.5)   # 21の次の週に50%(2026-12-14ユーザー決定)
+scripts=json.load(open(sys.argv[1],encoding="utf-8"))
+miss=[k for k in ev if k not in scripts]
+assert not miss, miss
+json.dump(ev,open(sys.argv[2],"w",encoding="utf-8"),ensure_ascii=False,indent=2)
+open(sys.argv[2],"a",encoding="utf-8").write("\n")
+from collections import Counter
+print(len(ev), Counter(d["pool"] for d in ev.values()))
