@@ -299,6 +299,12 @@ function storyDebugOpen(){
       解散危機の直前の信頼度 <input id="dbg-trust" type="number" value="${Math.round(S.trust)}" style="width:56px"><br>
       決勝のルート <select id="dbg-route"><option value="low">低</option><option value="mid" selected>中</option><option value="high">高</option><option value="max">最高</option></select>
       好敵手を見た <input id="dbg-s08" type="checkbox"><br>
+      <div style="margin:6px 0 0;padding:6px;border:1px dashed #8a93c0;border-radius:6px">能力を直接変える(0〜100)<br>
+        ${ABILS.map(a => `<label style="display:inline-block;margin:2px 4px 0 0">${a}<input class="dbg-abil" data-a="${a}" type="number" min="0" max="100" value="${S.abil[a]}" style="width:46px"></label>`).join("")}<br>
+        <div style="display:flex;gap:4px;margin-top:6px">
+          <button class="modal-btn" style="margin:0;flex:1;font-size:11px;padding:6px 2px" id="dbg-abil-set">この値にする</button>
+          <button class="modal-btn" style="margin:0;flex:1;font-size:11px;padding:6px 2px" id="dbg-abil-dn">全能力−10</button>
+          <button class="modal-btn" style="margin:0;flex:1;font-size:11px;padding:6px 2px" id="dbg-abil-up">全能力+10</button></div></div>
       <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-boost">能力+20・人気+20・体力全快・発想力+100</button>
       <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-konto">コント解禁+コント打線を自動で組む</button>
       <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-tv">人気を35にする(次の劇場出番でテレビ初出演)</button>
@@ -332,6 +338,15 @@ function storyDebugOpen(){
     S.pop = Math.min(100, S.pop + 20); S.hp = S.hpMax; S.idea += 100; saveGame(); render();
     floatPop("ブースト!", "#ff9a3c");
   });
+  // 能力の直接変更(テスト用・2026-12-15)
+  const abilInputs = () => Array.from(document.querySelectorAll(".dbg-abil"));
+  const abilShow = () => { abilInputs().forEach(el => { el.value = S.abil[el.dataset.a]; }); saveGame(); render(); };
+  document.getElementById("dbg-abil-set").addEventListener("click", () => {
+    abilInputs().forEach(el => { S.abil[el.dataset.a] = Math.max(0, Math.min(100, Math.round(+el.value || 0))); });
+    abilShow(); floatPop("能力を変更", "#ff9a3c"); });
+  const abilAll = d => { ABILS.forEach(a => { S.abil[a] = Math.max(0, Math.min(100, S.abil[a] + d)); }); abilShow(); floatPop("全能力" + (d > 0 ? "+" : "") + d, "#ff9a3c"); };
+  document.getElementById("dbg-abil-dn").addEventListener("click", () => abilAll(-10));
+  document.getElementById("dbg-abil-up").addEventListener("click", () => abilAll(10));
   document.getElementById("dbg-konto").addEventListener("click", () => { storyDebugKonto(); floatPop("コント打線OK", "#ff9a3c"); });
   document.getElementById("dbg-tv").addEventListener("click", () => { S.pop = Math.max(S.pop, 35); saveGame(); render(); floatPop("人気35", "#ff9a3c"); });
   document.getElementById("dbg-pop").addEventListener("click", () => {
