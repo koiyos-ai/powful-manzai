@@ -217,10 +217,19 @@ function storyFinalResult(res, r, year, score){
   if(stage === "final1"){
     if(score >= STORY_VALUES.final1){
       const other = (res.style === "konto") ? "shab" : "konto";
+      const abilLine = abilGainLine(m1AbilGain(M1_ROUNDS.length - 1));   // 決勝ファーストラウンド突破の能力ポイント(01 §6.1・2026-12-15)
+      saveGame();
       playStory([s.s08Seen ? "S-16-B-rival" : "S-16-B"], () => {
         if(lineupReady(other)){
           const hb = {kind:"award", extra:{round:r, stage:"final2", forceStyle:other}};
-          s.pendingHb = hb; S.honbanPending = true; saveGame(); beginHonbanWait(hb);
+          const go = () => { s.pendingHb = hb; S.honbanPending = true; saveGame(); beginHonbanWait(hb); };
+          if(!abilLine){ go(); return; }
+          S.busy = true; render();
+          openModal(`<div class="m-emoji">🔥</div><h2>決勝ファーストラウンド</h2>
+            <div class="m-big" style="color:#1f9e54">突破!</div>
+            <div class="m-detail">${abilLine}</div>
+            <button class="modal-btn" id="f1-ok">最終決戦へ</button>`);
+          document.getElementById("f1-ok").addEventListener("click", () => { closeModal(); S.busy = false; go(); });
         } else {
           S.busy = true; render();
           openModal(`<div class="m-emoji">😣</div><h2>最終決戦</h2>

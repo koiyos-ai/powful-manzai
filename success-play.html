@@ -714,6 +714,22 @@ const M1_ROUNDS=[
 // 上位ラウンドほど増加。付与は自己ベスト(3年間通しの記録=S.m1Best)を更新した時のみ
 // (例: 1年目に2回戦まで到達→2・3年目は1回戦突破ではもらえず、2回戦突破から再びもらえる)
 const M1_POP_BONUS=[5,7,10,13,16,20]; // idx=0(1回戦突破)〜5(決勝突破)
+// M-1予選突破の能力ポイント(2026-12-15ユーザー決定・01 §6.1)。毎年・突破のたびに配る(自己ベストに関係なし)。
+// 1ポイントずつ完全ランダムにいずれかの能力へ自動で振り分ける(1つに全部つくことも、ばらけることもある)。
+// idx=0 1回戦 / 1 2回戦 / 2 3回戦 / 3 準々決勝 / 4 準決勝 / 5 決勝ファーストラウンド(3年目の最終決戦進出)
+const M1_ABIL_PTS=[1,2,3,3,4,4];
+function m1AbilGain(idx){
+  const n=M1_ABIL_PTS[idx]||0, got={};
+  for(let k=0;k<n;k++){
+    const room=ABILS.filter(a=>S.abil[a]<100); if(!room.length) break;   // 上限100の能力には振らない
+    const a=room[rint(0,room.length-1)]; S.abil[a]+=1; got[a]=(got[a]||0)+1;
+  }
+  return got;
+}
+function abilGainLine(got){
+  const t=ABILS.filter(a=>got[a]).map(a=>`${a} <b style="color:#1f9e54">+${got[a]}</b>`).join(" / ");
+  return t ? `能力アップ: ${t}` : "";
+}
 function m1RoundAt(t){ const w=weekInYear(t);
   for(let i=0;i<M1_ROUNDS.length;i++){ if(M1_ROUNDS[i].week===w){ const r=M1_ROUNDS[i]; return {year:yearOf(t), idx:i, name:r.name, thr:r.thr, lose:r.lose}; } }
   return null; }
@@ -1472,12 +1488,13 @@ function applyAwardResult(res){
     }else{
       popLine=`<span style="color:#8a93c0">人気ボーナスなし(${M1_ROUNDS[prevBest]?M1_ROUNDS[prevBest].name+"突破":"ここ"}まで到達済み)</span>`;
     }
+    const abilLine=abilGainLine(m1AbilGain(r.idx));   // 突破の能力ポイント(毎年・自己ベストに関係なし)
     const last=(r.idx===M1_ROUNDS.length-1);
     setMsg(`<span class="lg">M-1「${r.name}」突破!</span>`);
     reactHero("both","warai"); render();
     openModal(`<div class="m-emoji">🎉</div><h2>${year}年目 M-1「${r.name}」</h2>
       <div class="m-big" style="color:#1f9e54">突破!</div>
-      <div class="m-detail">${verdictLine}${baretaLine}<br>${popLine}<br>${last?"決勝の大舞台に立った！":"次のラウンドへ駒を進めた!"}</div>
+      <div class="m-detail">${verdictLine}${baretaLine}<br>${popLine}${abilLine?"<br>"+abilLine:""}<br>${last?"決勝の大舞台に立った！":"次のラウンドへ駒を進めた!"}</div>
       <button class="modal-btn" id="aw-ok">続ける</button>`);
     document.getElementById("aw-ok").addEventListener("click",()=>{ closeModal(); S.busy=false;
       if(storyAfterAward(r, year, pass, gap, ()=>advanceTurn())) return;   // 好敵手S-08(js/story.js)
