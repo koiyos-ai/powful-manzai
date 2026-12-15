@@ -1223,33 +1223,43 @@ function trackPart(nt, j, gain){
 function checkCombos(){
   const done=p=>(G.partJudged[p]||0)>=(G.partNotes[p]||1);
   G.comboCands.forEach(c=>{
-    if(c.fired||c.dead) return;
-    // 成り立たせ方(関与パーツの組)のうち、Bad/シーンの出ていないもの。1つも残らなければ消滅(SCORING §6)
-    const alive=c.inst.filter(ps=>!ps.some(p=>G.partAlive[p]===false));
-    if(!alive.length){ c.dead=true; return; }
-    const ps=alive.find(q=>q.every(done));          // 演じ切った組のうち最初のもの
-    if(!ps) return;
-    if(c.all && !G.partAll.every(done)) return;     // 役満はネタ全体に掛かるので、全パーツを演じ終えてから
-    c.fired=true;
-    let bonus=0;
-    if(c.all){
-      // 役満: 全パーツに掛け算で重ねる(小中とも両立。03 §3.5.1 例: 役満×中=1.15×1.25)
-      G.partAll.forEach(p=>{
-        const y=G.partYaku[p]||1;
-        bonus+=(G.partEarned[p]||0)*(G.partMult[p]||1)*y*(c.mult-1);
-        G.partYaku[p]=y*c.mult;
-      });
-    }else{
-      // 小・中: その組のパーツに、各パーツ最上位の倍率だけ(差分を加点。役満が先に掛かっていればそれも掛ける)
-      ps.forEach(p=>{
-        const cur=G.partMult[p]||1;
-        if(c.mult>cur){ bonus+=(G.partEarned[p]||0)*(c.mult-cur)*(G.partYaku[p]||1); G.partMult[p]=c.mult; }
-      });
-    }
-    bonus=Math.round(bonus);
-    G.score+=bonus;
-    G.firedCombos.push({name:c.name,tier:c.tier,mult:c.mult,bonus});
-    showComboBanner(c,bonus);   // ウケ量の数値表示は廃止済み(バナーで成立を伝える)
+    if(c.dead) return;
+    // 同じコンボを作れる組(関与パーツの組)は、組ごとに判定して加点する(2026-12-14ユーザー決定・03 §3.5.6)。
+    // Bad/シーンの出た組は消滅(SCORING §6)。残る組がすべて済めばこのコンボの判定は終わり
+    c.instState=c.instState||c.inst.map(()=>null);   // null=未完 / "dead" / "done"
+    c.inst.forEach((ps,k)=>{
+      if(c.instState[k]) return;
+      if(ps.some(p=>G.partAlive[p]===false)){ c.instState[k]="dead"; return; }
+      if(!ps.every(done)) return;
+      if(c.all && !G.partAll.every(done)) return;     // 役満はネタ全体に掛かるので、全パーツを演じ終えてから
+      c.instState[k]="done";
+      let bonus=0;
+      if(c.all){
+        // 役満: 全パーツに掛け算で重ねる(小中とも両立。03 §3.5.1 例: 役満×中=1.15×1.25)
+        G.partAll.forEach(p=>{
+          const y=G.partYaku[p]||1;
+          bonus+=(G.partEarned[p]||0)*(G.partMult[p]||1)*y*(c.mult-1);
+          G.partYaku[p]=y*c.mult;
+        });
+      }else{
+        // 小・中: その組のパーツに、各パーツ最上位の倍率だけ(差分を加点。役満が先に掛かっていればそれも掛ける)。
+        // 別の組と重なるパーツには二重に掛からない
+        ps.forEach(p=>{
+          const cur=G.partMult[p]||1;
+          if(c.mult>cur){ bonus+=(G.partEarned[p]||0)*(c.mult-cur)*(G.partYaku[p]||1); G.partMult[p]=c.mult; }
+        });
+      }
+      bonus=Math.round(bonus);
+      // 初めて成立した組、または新しく倍率が掛かったパーツがある組だけを「成立」として数える
+      // (先に成立した組とパーツが丸ごと重なる組は、加点も表示もしない)
+      const first=!c.fired;
+      if(!first && bonus<=0) return;
+      c.fired=true;
+      G.score+=bonus;
+      G.firedCombos.push({name:c.name,tier:c.tier,mult:c.mult,bonus});
+      showComboBanner(c,bonus);   // ウケ量の数値表示は廃止済み(バナーで成立を伝える)
+    });
+    if(c.instState.every(x=>x)) c.dead=true;
   });
 }
 // バナーは1枚ずつ順番に流す(同時成立で横に並べると見切れるため)
@@ -1448,6 +1458,12 @@ function bounceAudience(strength){
 /* =========================================================================
    終了処理
    ========================================================================= */
+// 成立したコンボを名前ごとにまとめる(同じコンボが複数の組で成立したら n 組)。結果表示と pm_result.combos(名前は重複させない)に使う
+function firedComboGroups(){
+  const m=new Map();
+  G.firedCombos.forEach(c=>{ const g=m.get(c.name); if(g) g.n++; else m.set(c.name,{name:c.name,tier:c.tier,mult:c.mult,n:1}); });
+  return [...m.values()];
+}
 function finishGame(){
   if(G.finished) return;
   G.finished=true;
@@ -1479,7 +1495,7 @@ function finishGame(){
     `<span class="rc-chip miss">シーン <b>${c.miss}</b></span>`;
   document.getElementById("resultCombos").innerHTML =
     G.firedCombos.length
-      ? G.firedCombos.map(c=>`<span class="rc-chip cmb">${c.tier==="役満"?"👑":"💥"}${c.name} ×${c.mult}</span>`).join("")
+      ? firedComboGroups().map(c=>`<span class="rc-chip cmb">${c.tier==="役満"?"👑":"💥"}${c.name} ×${c.mult}${c.n>1?`(${c.n}組)`:""}</span>`).join("")
       : `<span class="rc-chip cmb-none">コンボ成立なし</span>`;
   document.getElementById("resultCombo").textContent=`最大 ${G.maxCombo} れんぞく ・ 達成度 ${acc}%`;
   const t=G.temp;
@@ -1498,7 +1514,7 @@ function finishGame(){
     // combos=このプレイで成立披露したコンボ名。P1-09の「マスク→披露で開示・図鑑登録」の入力になる
     // deki=出来%(2026-07-25方式の主役)。育成側はこれを人気ゲートに掛けるだけで再計算しない。
     // acc/netaPow/score は表示・診断ヒント用に残す(採点には使わない)。
-    try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, tag:HONBAN.tag||null, forceSuberi:!!HONBAN.forceSuberi, style:G.songKey, netaFp:_fp, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, maxCombo:G.maxCombo, combos:G.firedCombos.map(x=>x.name)})); }catch(e){}
+    try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, tag:HONBAN.tag||null, forceSuberi:!!HONBAN.forceSuberi, style:G.songKey, netaFp:_fp, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, maxCombo:G.maxCombo, combos:firedComboGroups().map(x=>x.name)})); }catch(e){}
     // デバッグ: バランス確認機(tools/balance_check.html)が立てたフラグ時のみ、消費されない控えを残す
     try{ if(localStorage.getItem("_bal_mode")==="1"){
       localStorage.setItem("_bal_last", localStorage.getItem("pm_result")); } }catch(e){}
