@@ -82,7 +82,7 @@ function tutorialCmdLocked(cmd, t){
   const tu = tutorialAt(t);
   if(!tu || !WEEK_CMDS[cmd]) return false;
   if(tu.cmds.includes(cmd)) return false;
-  const usable = c => S.hp >= (CMD_HP_NEED[c] || 0) && !(S.money < 0 && BROKE_LOCK[c]);
+  const usable = c => S.hp >= (CMD_HP_NEED[c] || 0) && !(brokeLocked() && BROKE_LOCK[c]);
   return !(cmd === "rest" && !tu.cmds.some(usable));
 }
 function tutorialOnTurnStart(t, next){
@@ -113,6 +113,9 @@ function storyOnTurnStart(t, next){
     ids = ["S-14", {min:"S-14-min", low:"S-14-low", mid:"S-14-mid", high:"S-14-high", max:"S-14-high"}[route]];
     if(route === "min"){ after = () => openEnding(undefined, false, {bad:true}); end = true; }
     else ids.push(route === "max" ? "S-15-max" : "S-15");
+  }
+  else if(y === 3 && w >= M1_ROUNDS[0].week && S.money < 0 && !s.debtOk && storyOnce("S-22")){
+    ids = ["S-22"];                                                                    // 新橋のツケ: 以後は金欠でもコマンド制限なし(01 §5.3.1・2026-12-15)
   }
   else if(s.tvStage === 1 && t >= (s.tv1Turn || 0) + STORY_VALUES.tvGap && !honbanAt(t) && w !== 53 && storyOnce("TV-2")){
     ids = ["TV-2"]; after = () => { s.tvStage = 2; s.tv2Turn = t; };                  // テレビ初出演チェーン2話目
@@ -268,6 +271,7 @@ const STORY_JUMPS = [
   {label:"3年目 第6週(優勝祝い S-07)", y:3, w:6, reach:true},
   {label:"3年目 第13週(解散危機 S-12〜S-15)", y:3, w:13, trust:true},
   {label:"3年目 第38週(出番の後にスーツ S-21)", y:3, w:38},
+  {label:"3年目 第40週・金欠(週の始まりに新橋のツケ S-22)", y:3, w:40, prep:s=>{ S.m1Alive = 3; S.money = -5000; }},
   {label:"3年目 第45週(3回戦=好敵手S-08の確認)", y:3, w:45, prep:s=>{ S.m1Alive = 3; s.m1Reach[3] = 2; s.route = "max"; }},
   {label:"3年目 第52週(決勝 S-16)", y:3, w:52, route:true, prep:s=>{ S.m1Alive = 3; s.m1Reach[3] = 5; }},
   {label:"3年目 第52週 決勝に届かず(S-16-D)", y:3, w:52, prep:s=>{ S.m1Alive = 0; }},
@@ -337,7 +341,7 @@ function storyDebugOpen(){
 }
 // イベント再生の一覧(data/events.json の順。スランプの台本も入れる)
 function storyDebugEventOptions(){
-  const ids = Object.keys(EVENTS_DATA || {}).concat(["ス-01", "ス-02", "ス-03", "S-20", "S-21"]);
+  const ids = Object.keys(EVENTS_DATA || {}).concat(["ス-01", "ス-02", "ス-03", "S-20", "S-21", "S-22"]);
   return ids.filter(id => SCRIPTS_DATA && SCRIPTS_DATA[id]).map(id => {
     const ev = EVENTS_DATA && EVENTS_DATA[id];
     return `<option value="${id}">${id}${ev ? "(" + ev.pool + ")" : ""}</option>`;

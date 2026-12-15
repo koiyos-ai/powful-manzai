@@ -541,6 +541,7 @@ def build_events(out, srcs, S, E):
         S_(a1), R({'jump': 'END'}, {'label': 'T2'}, {'eff': {'money': -60000, 'flag.suit': 2}}), S_(a2),
         R({'jump': 'END'}, {'label': 'T3'}, {'eff': {'money': -150000, 'flag.suit': 3}}), S_(a3),
         R({'jump': 'END'}, {'label': 'T0'}), S_(a4), R({'label': 'END'})), '勝負服')
+    st, sa = _seg(sec('# S-22.'), {0: {'flag.debtOk': 1}}); put('S-22', st, sa, '新橋のツケ')   # 2026-12-15
     sl = sec('# ス-01〜04.')
     st, sa = _seg(block(sl, '## ス-01.', ('## ',))); put('ス-01', st, sa, 'スランプに陥る')
     st, sa = _seg(block(sl, '## ス-02.', ('## ',)), {0: {'slump.end': 1}}); put('ス-02', st, sa, '生地を寝かせる(美咲の電話)')

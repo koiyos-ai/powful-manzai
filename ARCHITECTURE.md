@@ -70,7 +70,8 @@ index.html(タイトル)
     thEv,                       // その出番の劇場イベント {turn,id,side:"pre"/"post",played?}
     stageTemp,                  // {turn,v} その出番の開始温度の固定(EVENTS 28)
     sickNext,                   // 「体調を崩す」(21)の週。次の週の始まりに日-05
-    s20Pending, suit }          // S-20待ち(1年目のM-1敗退後)・スーツ(S-21: 1/2/3)
+    s20Pending, suit,           // S-20待ち(1年目のM-1敗退後)・スーツ(S-21: 1/2/3)
+    debtOk }                    // 新橋のツケ(S-22)を見た=資金マイナスでもコマンドを止めない(2026-12-15)
 }
 ```
 - **v3→v4 の移行**(`migrate()`): `payMult=1`・`slump=null` を足すだけ。ほかは欠けていれば未発生扱い。`pm_flags.seen` の旧イベントID(`EV_MISAKI_01`→`N-38`・`EV_JIKKA_01`→`N-30`)は `loadFlags()` で新IDにも付ける(1周1回の判定を引き継ぐ)。

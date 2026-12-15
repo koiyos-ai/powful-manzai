@@ -785,7 +785,7 @@ function render(){
       || (cmd==="awase" && st.silence)                    // 解散危機の沈黙中はネタ合わせ不可(04 §2.6)
       || (cmd==="neta" && !st.netaUnlocked)               // ネタ作りはS-09(小倉)の後に解放
       || (cmd==="neta" && !!S.slump)                      // スランプ中はネタ作り不可(01 §5.7)
-      || (S.money<0 && BROKE_LOCK[cmd] && !isXmasTurn(t)) // 資金マイナス中はバイトと休むだけ(01 §5.3.1。12/25の遊ぶは例外)
+      || (brokeLocked() && BROKE_LOCK[cmd] && !isXmasTurn(t)) // 資金マイナス中はバイトと休むだけ(01 §5.3.1。12/25の遊ぶ・新橋のツケS-22の後は例外)
       || tutorialCmdLocked(cmd, t);                       // チュートリアルの週は説明したコマンドだけ(01 §5.1.2)
   });
   saveGame();
@@ -898,6 +898,8 @@ const CMD_HP_NEED={neta:0,awase:15,input:10,train:0,baito:25,asobi:0,rest:0};
 // 資金がマイナスの間は、週を使うコマンドのうち「バイト」「休む」だけ(01 §5.3.1・PARAMS §14)。
 // 週を使わない操作(腕を磨く・ネタ構成・ミキサー・ネタ作り)は止めない。12/25の「遊ぶ」は例外で使える
 const BROKE_LOCK={awase:1,input:1,asobi:1};
+// 資金マイナスでコマンドが止まるか。3年目のM-1期間に新橋のツケ(S-22)を見た後は止めない(01 §5.3.1・2026-12-15ユーザー決定)
+function brokeLocked(){ return S.money<0 && !(S.story && S.story.debtOk); }
 // 発想力を得る。スランプ中は獲得量が1/2(全入手。01 §5.7)。実際に増えた量を返す
 function gainIdea(g){
   const v = (S.slump && g>0) ? Math.round(g/2) : g;
@@ -915,7 +917,7 @@ function doCommand(cmd){
   if(cmd==="awase" && _st.silence) return;      // 解散危機の沈黙中(04 §2.6)
   if(cmd==="neta" && !_st.netaUnlocked){ setMsg('<span class="ll">ネタ作りは、まだ相棒がいない…。</span>'); render(); return; }
   if(cmd==="neta" && S.slump){ setMsg('<span class="ll">スランプで、ネタが一つも浮かばない…。</span>'); render(); return; }
-  if(S.money<0 && BROKE_LOCK[cmd]){ floatPop("お金が足りない!", "#ff5252"); setMsg('<span class="ll">お金が足りない…。バイトするか、休むしかない。</span>'); reactHero("hero","suberi"); render(); return; }
+  if(brokeLocked() && BROKE_LOCK[cmd]){ floatPop("お金が足りない!", "#ff5252"); setMsg('<span class="ll">お金が足りない…。バイトするか、休むしかない。</span>'); reactHero("hero","suberi"); render(); return; }
   if(S.hp<(CMD_HP_NEED[cmd]||0)){ floatPop("体力不足!", "#ff5252"); setMsg('<span class="ll">体力が足りない…休もう。</span>'); reactHero("hero","suberi"); render(); return; }
   if(cmd==="train"){ openGrow(); return; }   // 腕を磨く(即時・週を消費しない)
   if(cmd==="mixer"){ openMixer(); return; }  // ミキサー(即時・発想力不要・パーツ消費)
@@ -1042,7 +1044,7 @@ function rentCheck(t){
   const m=monthOf(t);
   S.rentPaid=yearOf(t)*100+m; S.money-=RENT;
   floatPop("家賃 −¥"+RENT.toLocaleString(), "#ff5252");
-  setMsg(`${m}月の家賃を払った。<span class="ll">−¥${RENT.toLocaleString()}</span>`+(S.money<0?'<br><span class="ll">お金が足りない…。バイトするか、休むしかない。</span>':''));
+  setMsg(`${m}月の家賃を払った。<span class="ll">−¥${RENT.toLocaleString()}</span>`+(brokeLocked()?'<br><span class="ll">お金が足りない…。バイトするか、休むしかない。</span>':''));
   return true;
 }
 // コント形式の解禁(03_NETA §3.3.1・2026-07-12ユーザー決定):
@@ -1375,11 +1377,15 @@ function applyTheaterResult(res){
   else if(perf>=62){r="ウケた";popDelta=rint(1,2);emoji="😆";color="#ff9a3c";}
   else if(perf>=42){r="まずまず";popDelta=rint(0,1);emoji="🙂";color="#3ccf6e";}
   else{r="スべった…";popDelta=-rint(2,4);emoji="😨";color="#5a6aa8";}
+  // 人気20以下の「スべった…」は「ウケない…」と表示し、理由は客入りの悪さと書く(2026-12-15ユーザー決定)。
+  // 表示だけの違いで、中身はスべったと同じ(劇-02・劇-04の条件に数える)。喧嘩中の舞台(§12-2)は人気に関係なく「スべった…」
+  const ukenai = (!forced && r==="スべった…" && popAtShow<=20);
+  if(ukenai){ r="ウケない…"; emoji="😶"; }
   // 劇場でスべっても人気20未満では減らず、20以上からは20で止まる(2026-12-14ユーザー決定・01 §5.5.1。イベントの人気減は対象外)
   if(popDelta<0) popDelta = (S.pop<20 ? S.pop : Math.max(20, S.pop+popDelta)) - S.pop;
   S.pop=clamp(S.pop+popDelta,0,100);
   // 劇場評価の記録: 劇-02(その日がスべった…)・劇-04(4回以上続いている)の条件に使う
-  const st=storyState(); const sub=(r==="スべった…");
+  const st=storyState(); const sub=(r==="スべった…" || ukenai);
   st.lastVerdict = sub ? "suberi" : "ok"; st.suberiStreak = sub ? (st.suberiStreak|0)+1 : 0;
   st.lastStyle = res.style || "shab";   // EVENTS 18(今の打線)に使う
   const score = abilAvg()*0.6 + perf*0.4;
@@ -1394,7 +1400,7 @@ function applyTheaterResult(res){
   // 数値マスキング(2026-07-25・01_SUCCESS §5.4.1): 出来%・係数の内訳・得点は表示しない。
   // 何を伸ばすべきかは「言葉の診断ヒント」で伝える。人気/発想力/出演料は実数値で開示。
   openModal(`<div class="m-emoji">${emoji}</div><h2>劇場出番 結果</h2>
-    <p style="font-size:12px;color:#8a93c0;margin:0">${forced?"":theaterHint(base, perf, capped, acc, res)}</p>
+    <p style="font-size:12px;color:#8a93c0;margin:0">${forced?"":ukenai?"人気が低くて客入りが悪かった…":theaterHint(base, perf, capped, acc, res)}</p>
     <div class="m-big" style="color:${color}">${r}</div>
     <div class="m-detail">人気 <b style="color:${popDelta>=0?'#1f9e54':'#ff5252'}">${popDelta>=0?'+':''}${popDelta}</b>(→ ${S.pop})<br>
       発想力 <b style="color:#8e4fd0">+${ideaGain}</b><br>
