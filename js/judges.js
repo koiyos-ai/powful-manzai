@@ -36,7 +36,7 @@ const GP_JUDGES = [
   {id:"gpC",       name:"審査員C", axes:[{k:"color", c:"意外性", w:5}]},
   {id:"gpD",       name:"審査員D", axes:[{k:"combo", w:2.5}, {k:"pow", w:2.5}]},
 ];
-const GP_WIN_TOTAL = 350;   // 演芸GPの優勝ライン=5人の合計(SCORING §7.6・出来70相当)
+const GP_WIN_TOTAL = 165;   // 演芸GPの優勝ライン=5人の合計(SCORING §7.6・出来33相当。2026-12-16ユーザー決定で350から変更)
 
 // 決勝のライバルの値(SCORING §7.6・2026-12-15確定。2年目も3年目と同じ)
 const FINAL_VALUES = {

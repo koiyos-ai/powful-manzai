@@ -15,6 +15,9 @@ const STORY_VALUES = {
   s08Margin: 12,   // S-08好敵手: 突破ライン+12以上
   // 演芸GP・3年目決勝の勝ち負けは、2026-12-16から審査員の採点(js/judges.js・SCORING §7.6)。旧テスト値 gpWin70/final1 80/final2 85 は廃止
 };
+// 敗者復活戦は視聴者投票(演出)。投票点 = 出来 + min(上積みの上限, (人気 − 基準) × 係数) が準決勝の突破ライン以上で勝ち上がり
+// (2026-12-16ユーザー決定・01 §6.5)。人気が低いと圧倒的な出来でないと通らない / 人気が高くても救済はギリギリの組まで
+const REVIVAL_VOTE = {base: 50, k: 0.5, up: 5};
 const REVIVAL_TEMP = 10;   // 敗者復活から上がった決勝ファーストラウンドの開始温度+ゲージ1つ分(2026-12-16ユーザー決定・01 §6.5)
 
 function storyState(){
@@ -97,6 +100,7 @@ function storyOnTurnStart(t, next){
   const y = yearOf(t), w = weekInYear(t), s = storyState();
   let ids = null, after = null, end = false;
   if(y === 1 && w === 38 && storyOnce("S-19")) ids = ["S-19"];                       // 美咲からの電話
+  else if(y === 2 && w === 23 && storyOnce("S-10-offer")) ids = ["S-10-offer"];       // 演芸GPの打診(本番の1か月前・2026-12-16)
   else if((y === 2 || y === 3) && w === 51 && storyOnce("S-23-" + y) && (finalistAt(y) || revivalPending(y))){
     ids = [composeS23(y)]; FLAGS.seen["S-23-" + y] = 1;                                // 審査員発表(決勝の1週間前・SCRIPTS S-23)
   }
@@ -334,9 +338,13 @@ function storyRevivalResult(res){
   const fps = (S.m1Fps && S.m1Fps.year === y) ? S.m1Fps.fps : {};
   const prev = [0, 1, 2, 3, 4].map(i => fps[i]);
   if(res.style && prev.every(x => x && x === res.style)) score = Math.round(score * 0.5);
-  const gap = score - r.thr;
-  let pass = score >= r.thr;
+  // 視聴者投票(2026-12-16ユーザー決定): 出来に人気の補正を足した投票点で決まる
+  const vote = score + Math.min(REVIVAL_VOTE.up, (S.pop - REVIVAL_VOTE.base) * REVIVAL_VOTE.k);
+  const gap = vote - r.thr;
+  let pass = vote >= r.thr;
   let verdict = gap >= -8 ? "あと一歩やったのに…。" : "まるで歯が立たんかった。";
+  const popShort = score >= r.thr && !pass;   // 出来は足りたのに人気で落ちた
+  if(popShort) verdict = "あと一歩やったのに…。";   // 出来はラインに届いている=「歯が立たん」とは言わない(言葉は1年目の準決勝と同じ決まり)
   if(y === 2){ if(pass) verdict = "あと一歩やったのに…。"; pass = false; }   // 2年目は負けイベント(1年目の準決勝と同じ扱い)
   s.revival.state = pass ? "won" : "lost";
   S.busy = true; saveGame();
@@ -364,7 +372,7 @@ function storyRevivalResult(res){
       return;
     }
     openModal(`<div class="m-emoji">😢</div><h2>${y}年目 M-1「敗者復活戦」</h2>
-      <div class="m-detail">${verdict}</div>
+      <div class="m-detail">${verdict}${popShort ? '<br><span style="color:#8a93c0">人気が足りず、票が集まらなかった…</span>' : ""}</div>
       <button class="modal-btn" id="rv-ok">続ける</button>`);
     document.getElementById("rv-ok").addEventListener("click", () => {
       closeModal();
@@ -392,7 +400,8 @@ const STORY_JUMPS = [
   {label:"1年目 第40週(M-1 1回戦敗退後の出番→新橋 S-20)", y:1, w:40, prep:s=>{ S.m1Alive = 0; s.s20Pending = true; }},
   {label:"1年目 第49週(準決勝=負けイベント)", y:1, w:49, prep:s=>{ S.m1Alive = 1; s.m1Reach[1] = 4; }},
   {label:"1年目 第52週(決勝観戦 S-05)→12/25(S-17)", y:1, w:52},
-  {label:"2年目 第27週(演芸GP S-10)", y:2, w:27},
+  {label:"2年目 第23週(演芸GPの打診 S-10①)", y:2, w:23},
+  {label:"2年目 第27週(演芸GP S-10②)", y:2, w:27},
   {label:"2年目 第49週(準決勝→決勝進出者発表 S-25)", y:2, w:49, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 4; }},
   {label:"2年目 第51週(審査員発表 S-23)→決勝", y:2, w:51, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
   {label:"2年目 第52週 決勝に出場(S-24→審査員採点→S-06B)", y:2, w:52, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
