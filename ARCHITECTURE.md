@@ -46,8 +46,8 @@ index.html(タイトル)
 | `pm_parts` | success | neta-builder | 所持パーツ配列。各パーツは`{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。03_NETA §3.3.1) |
 | `pm_abil` | success | neta-builder | 実効能力`{ボケ,ツッコミ,大喜利,トーク,演技}`(表示値+特殊能力のマスク加算。`pm_honban.abil`と同じ値)。ネタ構成へ移るとき(enterKousei)に置く。ネタ構成画面で役満の能力条件を見るため(2026-12-14・`03 §3.5.6`)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない。新しいキーなので既存セーブの移行は不要 |
 | `pm_lineup` | neta-builder | manzai-play | **v2(2026-07-12)**: `{v:2, shab:{slots,parts}, konto:{slots,parts}}` の2打線。旧v1`{slots,parts}`はしゃべくり打線として両読み側が互換読み。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builderで置けなくし、success-playは起動時に重なりをコント側から外す) |
-| `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。`{kind,turn,startTemp,abil,trust,round?,perfectRef?,freezeTemp?,forceSuberi?}`。`abil`=実効能力(採点の基礎能力倍率と役満の能力条件に使う)・`trust`=信頼度(2026-07-25方式変更で同梱)。`startTemp`=人気連動の開始温度(round(pop×0.25)、P2-01。EVENTS 28で25固定・3年目M-1はスーツS-21の加算)。`perfectRef`=満点基準(劇場・M-1は人気の★で108/113/118。PARAMS §12-1。無ければ118)。`forceSuberi`=手応えを「スベった」に固定(3年目第14週の沈黙中の出番。PARAMS §12-2)。形式は漫才プレイ側でプレイヤーが選ぶ |
-| `pm_result` | manzai-play | success | 本番リザルト(消費削除)。`style`=使った形式(採点の能力重み用)、`netaFp`=ネタ指紋(M-1ネタバレ減点用、01_SUCCESS §6.1)、`forceSuberi`(pm_honbanの写し)を含む |
+| `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。`{kind,turn,startTemp,abil,trust,round?,stage?,forceStyle?,perfectRef?,freezeTemp?,forceSuberi?}`。`stage`=M-1の"final1"(決勝ファーストラウンド)/"final2"(最終決戦)/"revival"(敗者復活戦。2026-12-16)。`startTemp` は敗者復活から上がった年の final1 だけ +10(01 §6.5)。`abil`=実効能力(採点の基礎能力倍率と役満の能力条件に使う)・`trust`=信頼度(2026-07-25方式変更で同梱)。`startTemp`=人気連動の開始温度(round(pop×0.25)、P2-01。EVENTS 28で25固定・3年目M-1はスーツS-21の加算)。`perfectRef`=満点基準(劇場・M-1は人気の★で108/113/118。PARAMS §12-1。無ければ118)。`forceSuberi`=手応えを「スベった」に固定(3年目第14週の沈黙中の出番。PARAMS §12-2)。形式は漫才プレイ側でプレイヤーが選ぶ |
+| `pm_result` | manzai-play | success | 本番リザルト(消費削除)。`style`=使った形式(採点の能力重み用)、`netaFp`=ネタ指紋(M-1ネタバレ減点用、01_SUCCESS §6.1)、`forceSuberi`・`stage`(pm_honbanの写し)を含む。`detail={parts:[{kind,tag,pow}×9], comboN}`=審査員の材料(打線の札と成立コンボ数。2026-12-16・§4.3)。`counts`(Perfect等の数)は審査員の技術軸に使う |
 
 ### 3.2 `pm_save` 中核フィールド(現行)
 
@@ -71,7 +71,12 @@ index.html(タイトル)
     stageTemp,                  // {turn,v} その出番の開始温度の固定(EVENTS 28)
     sickNext,                   // 「体調を崩す」(21)の週。次の週の始まりに日-05
     s20Pending, suit,           // S-20待ち(1年目のM-1敗退後)・スーツ(S-21: 1/2/3)
-    debtOk }                    // 新橋のツケ(S-22)を見た=資金マイナスでもコマンドを止めない(2026-12-15)
+    debtOk,                     // 新橋のツケ(S-22)を見た=資金マイナスでもコマンドを止めない(2026-12-15)
+    // M-1決勝まわり(2026-12-16・js/judges.js / js/story.js)
+    judges,                     // {年: [審査員id×5]} その年の審査員(発表順。S-23で発表・決勝の採点に使う)
+    finalRun,                   // {year,playerTotal,retroTotal,top3,rank} 決勝ファーストラウンドの結果(最終決戦の同点判定に使う)
+    revival,                    // {year, state:"pending"/"won"/"lost"} 準決勝で落ちた年の敗者復活戦
+    revived }                   // {年: true} 敗者復活から決勝に上がった年(1Rの開始温度+10・S-24を出さない・決勝のモブの顔ぶれ)
 }
 ```
 - **v3→v4 の移行**(`migrate()`): `payMult=1`・`slump=null` を足すだけ。ほかは欠けていれば未発生扱い。`pm_flags.seen` の旧イベントID(`EV_MISAKI_01`→`N-38`・`EV_JIKKA_01`→`N-30`)は `loadFlags()` で新IDにも付ける(1周1回の判定を引き継ぐ)。
@@ -179,9 +184,10 @@ index.html(タイトル)
 
 ### 4.3 審査員システム(決勝・SCORING §7 の実装)
 
-- `js/data/judges.js` に10名を定義: `{id, name, persona, weights:{軸5系統}, bias}`。
-- 決勝開始時に5名をランダム選出し `pm_honban.judges` で漫才プレイへ渡す。
-- 漫才プレイ側はプレイ結果の内訳(リズム/威力/タグ実績)を `pm_result.detail` で返し、**採点計算は育成側**で行う(SCORING の式の実装箇所を1箇所に保つ)。
+- `js/judges.js`(2026-12-16実装)に10名を定義: `{id, name, short, lean?, axes:[{k, w, label, ...}]}`(軸の種類 k = form/color/combo/pow/abil/tech/rand。SCORING §7.2・§7.4)。演芸GPの5人(`GP_JUDGES`)・決勝のライバルの値(`FINAL_VALUES`)・モブの組(`M1_FINAL_MOBS`)も同じファイル。
+- その年の5名は最初に必要になったとき(第51週のS-23か決勝)にランダム選出し `pm_save.story.judges[年]` に持つ。**漫才プレイには渡さない**(舞台は審査員を知らなくてよい)。
+- 漫才プレイ側はプレイ結果の内訳を `pm_result.detail`(打線の札 kind/tag/pow・成立コンボ数)と `counts` で返し、**採点計算は育成側**で行う(SCORING の式の実装箇所を1箇所に保つ)。
+- 流れ(js/story.js): 準決勝の後に決勝進出者発表(S-25・台本を組み立てて再生)→ 第51週に審査員発表(S-23)→ 第52週に決勝(S-24→舞台→`finalFirstRound`→`showFirstRound`)/ 敗者復活戦(S-26)。3年目は最終決戦(`finalVote`→`showFinalVote`)。
 
 ### 4.4 年間カレンダー
 

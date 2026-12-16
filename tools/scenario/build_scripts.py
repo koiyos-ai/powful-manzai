@@ -545,6 +545,57 @@ def build_events(out, srcs, S, E):
         R({'jump': 'END'}, {'label': 'T3'}, {'eff': {'money': -150000, 'flag.suit': 3}}), S_(a3),
         R({'jump': 'END'}, {'label': 'T0'}), S_(a4), R({'label': 'END'})), '勝負服')
     st, sa = _seg(sec('# S-22.'), {0: {'flag.debtOk': 1}}); put('S-22', st, sa, '新橋のツケ')   # 2026-12-15
+    # ---- 2026-12-16 審査員発表・敗者復活・決勝進出者発表(S-23〜S-26)・審査員の一言(審-01) ----
+    # 分岐(選ばれた審査員・年・合否)と読み上げの組み立ては実行時に js/story.js が行う。ここでは部品だけ作る
+    b = sec('# S-23.')
+    st, sa = _seg(block(b, '## ① 共通', ('## ',))); put('S-23-1', st, sa, '審査員発表(共通)')
+    jb = block(b, '## ②', ('## ',))
+    JID = {'梅田一志': 'umeda', 'オールド阪急・朝日': 'asahi', '島本伸一': 'shimamoto', '多摩川気らく': 'tamagawa',
+           '鵠沼美代子': 'kugenuma', '綿貫正義': 'watanuki', '北村清彦': 'kitamura', '景品': 'keihin',
+           '萬田ジュリア': 'manda', '中津連二': 'nakatsu'}
+    for name, jid in JID.items():
+        seg = _between(jb, '**%s**' % name, '**')
+        if '【橋-3を見たときだけ】' in seg:   # 中津: 橋-3を見たときだけの一行
+            i = seg.index('【橋-3を見たときだけ】'); k = seg.index('【ここまで】')
+            put('S-23-J-' + jid, *seq(S_(seg[:i]), R({'when': {'seen': '橋-3'}, 'goto': 'H3'}, {'jump': 'H3END'}, {'label': 'H3'}),
+                                      S_(seg[i + 1:k]), R({'label': 'H3END'}), S_(seg[k + 1:])), '審査員発表(%s)' % name)
+        else:
+            st, sa = _seg(seg); put('S-23-J-' + jid, st, sa, '審査員発表(%s)' % name)
+    tb = block(b, '## ③', ('## ',))
+    for key, head in (('shab', '**しゃべくり寄りの審査員が多い**'), ('konto', '**コント寄りの審査員が多い**'), ('even', '**形式の好みは五分**')):
+        st, sa = _seg(_between(tb, head, '**')); put('S-23-3-' + key, st, sa, '審査員発表(傾向)')
+    st, sa = _seg(block(b, '## ④ 共通の締め', ('## ',))); put('S-23-4', st, sa, '審査員発表(締め)')
+    # 審-01: 表をそのまま(台詞は一字一句)。行=審査員×軸
+    jl = []
+    for l in block(S, '# 審-01.'):
+        m = re.match(r'^\| ([^|]+?) \| ([^|]+?) \| (「[^|]*」) \| (「[^|]*」) \|$', l)
+        if m: jl.append({'judge': m.group(1), 'axis': m.group(2), 'plus': m.group(3), 'minus': m.group(4)})
+    if len(jl) != 17: raise SystemExit('審-01の行数がおかしい: %d' % len(jl))
+    out['審-01'] = {'title': '審査員の一言', 'lines': jl, 'steps': []}
+    # S-24 敗者復活の一行
+    b = sec('# S-24.')
+    st, sa = _seg(_between(b, '**2年目(短い場面)**', '**3年目')); put('S-24-y2', st, sa, '敗者復活の一行(2年目)')
+    y3 = ['【M-1決勝会場の楽屋。12月24日。立ち絵:主人公、矢田】'] + _between(b, '**3年目')   # S-16 A の最初のト書きの直後に入る一行
+    st, sa = _seg(y3); put('S-24-y3', st, sa, '敗者復活の一行(3年目)')
+    # S-25 決勝進出者発表
+    b = sec('# S-25.')
+    st, sa = _seg(block(b, '## ① 共通', ('## ',))); put('S-25-1', st, sa, '決勝進出者発表(共通)')
+    rb = block(b, '## ②', ('## ',))
+    for key, head in (('mob', '**ふつうの組**'), ('retro', '**平成レトロ**'), ('player', '**主人公たち')):
+        st, sa = _seg(_between(rb, head, '**')); put('S-25-read-' + key, st, sa, '決勝進出者発表(読み上げ)')
+    xb = block(b, '## ③', ('## ',))
+    for key, head in (('2-pass', '**2年目・合格**'), ('2-fail', '**2年目・不合格**'), ('3-pass', '**3年目・合格**'), ('3-fail', '**3年目・不合格**')):
+        st, sa = _seg(_between(xb, head, '**')); put('S-25-r' + key, st, sa, '決勝進出者発表(リアクション)')
+    # S-26 敗者復活戦
+    b = sec('# S-26.')
+    st, sa = _seg(block(b, '## ① 本番前', ('## ',))); put('S-26-1', st, sa, '敗者復活戦(本番前)')
+    rb = block(b, '## ② 結果発表', ('## ',))
+    st, sa = _seg(until(rb, '**合格')); put('S-26-2', st, sa, '敗者復活戦(結果発表)')
+    for key, head in (('pass', '**合格(3年目だけ)**'), ('fail-3', '**不合格(3年目)**'), ('fail-2', '**不合格(2年目)**')):
+        st, sa = _seg(_between(rb, head, '**')); put('S-26-' + key, st, sa, '敗者復活戦(結果発表)')
+    xb = block(b, '## ③ リアクション', ('## ',))
+    for key, head in (('3-pass', '**3年目・合格**'), ('2-fail', '**2年目・不合格**'), ('3-fail', '**3年目・不合格**')):
+        st, sa = _seg(_between(xb, head, '**')); put('S-26-r' + key, st, sa, '敗者復活戦(リアクション)')
     sl = sec('# ス-01〜04.')
     st, sa = _seg(block(sl, '## ス-01.', ('## ',))); put('ス-01', st, sa, 'スランプに陥る')
     st, sa = _seg(block(sl, '## ス-02.', ('## ',)), {0: {'slump.end': 1}}); put('ス-02', st, sa, '生地を寝かせる(美咲の電話)')
@@ -561,7 +612,7 @@ def verify(out, srcs):
             bad += 1; print('NG', sid)
         for line, sp, tx in says:   # 書式の変換を戻すと元の行に一致すること
             body = tx.replace('{player}', '〇〇')
-            if body not in line.replace('**', ''):
+            if body not in line.replace('**', '') and tx not in line.replace('**', ''):   # 台本に{player}と直接書いた行(S-25)も可
                 bad += 1; print('本文不一致', sid, line[:60])
         if not got:
             bad += 1; print('台詞なし', sid)

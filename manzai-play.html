@@ -1514,7 +1514,9 @@ function finishGame(){
     // combos=このプレイで成立披露したコンボ名。P1-09の「マスク→披露で開示・図鑑登録」の入力になる
     // deki=出来%(2026-07-25方式の主役)。育成側はこれを人気ゲートに掛けるだけで再計算しない。
     // acc/netaPow/score は表示・診断ヒント用に残す(採点には使わない)。
-    try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, tag:HONBAN.tag||null, forceSuberi:!!HONBAN.forceSuberi, style:G.songKey, netaFp:_fp, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, maxCombo:G.maxCombo, combos:firedComboGroups().map(x=>x.name)})); }catch(e){}
+    try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, tag:HONBAN.tag||null, forceSuberi:!!HONBAN.forceSuberi, style:G.songKey, netaFp:_fp, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, maxCombo:G.maxCombo, combos:firedComboGroups().map(x=>x.name),
+      // detail=審査員の加減点の材料(ARCHITECTURE §4.3: 採点計算は育成側)。parts=使った9枚 / comboN=成立したコンボの数(同じコンボが複数の組なら組ごと)
+      detail:{parts:_neta.map(p=>({kind:p.kind, tag:p.tag, pow:p.pow||0})), comboN:G.firedCombos.length}})); }catch(e){}
     // デバッグ: バランス確認機(tools/balance_check.html)が立てたフラグ時のみ、消費されない控えを残す
     try{ if(localStorage.getItem("_bal_mode")==="1"){
       localStorage.setItem("_bal_last", localStorage.getItem("pm_result")); } }catch(e){}

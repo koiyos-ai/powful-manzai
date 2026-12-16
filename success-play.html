@@ -265,6 +265,32 @@
   .modal-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
   .modal-btn.alt{background:linear-gradient(180deg,#6fc6ff,var(--pop-blue));font-size:15px;padding:9px 22px;}
   .modal-btn.ghost{background:#fff;color:var(--ink);font-size:14px;padding:8px 20px;box-shadow:0 3px 0 var(--ink);}
+  /* ============ M-1決勝の結果発表(SCORING §7.6・2026-12-16) ============ */
+  .fb-me{font-size:15px;font-weight:900;color:var(--ink);margin:2px 0;}
+  .fb-me b{font-size:22px;color:var(--pop-red);}
+  .fb-judges{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0;}
+  .fb-j{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:3px 1px;font-size:10px;line-height:1.2;}
+  .fb-j b{display:block;font-size:20px;color:#8a93c0;}
+  .fb-j.open b{color:var(--pop-red);animation:modalPop .25s ease;}
+  .fb-line{min-height:40px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 9px;
+    font-size:12.5px;line-height:1.5;text-align:left;margin:6px 0;}
+  .fb-board{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 8px;margin:6px 0;text-align:left;font-size:12px;}
+  .fb-row{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px dashed #d8d2bd;}
+  .fb-row:last-child{border-bottom:0;}
+  .fb-row.me{background:#fff3c4;}
+  .fb-row.top .fb-name{color:var(--pop-red);}
+  .fb-no{width:28px;color:#8a93c0;font-size:11px;}
+  .fb-name{flex:1;font-weight:900;}
+  .fb-badge{font-size:9.5px;color:#fff;background:var(--pop-red);border-radius:6px;padding:0 4px;}
+  .fb-tot{width:36px;text-align:right;font-weight:900;font-variant-numeric:tabular-nums;}
+  .fb-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0;}
+  .fb-card{background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 1px;font-size:10px;min-height:64px;
+    transition:transform .35s;}
+  .fb-card b{display:block;font-size:11px;margin-top:6px;word-break:break-all;}
+  .fb-card.flip{background:#fff;color:var(--ink);transform:rotateY(360deg);}
+  .fb-card.flip.player b{color:var(--pop-red);}
+  .fb-tally{display:flex;justify-content:space-around;font-weight:900;font-size:13px;margin:4px 0;}
+  .fb-tally b{font-size:22px;color:var(--pop-red);}
   /* 名前入力(P1-03): 本文用の可読フォント。会話同様ドット文字は使わない。 */
   .name-input{width:100%;box-sizing:border-box;font-family:inherit;font-size:17px;font-weight:700;
     color:var(--ink);text-align:center;background:#fff;border:3px solid var(--ink);border-radius:12px;
@@ -537,6 +563,7 @@
 
 <script src="js/scenario.js"></script>
 <script src="js/events.js"></script>
+<script src="js/judges.js"></script>
 <script src="js/story.js"></script>
 <script>
 /* =========================================================================
@@ -744,10 +771,11 @@ function m1OutThisYear(t){ return weekInYear(t)>M1_ROUNDS[0].week && S.m1Alive!=
 function isTheaterTurn(t){ return t%8===0 && !isXmasTurn(t) && !m1ParticipationAt(t) && (weekInYear(t)<M1_ROUNDS[0].week || m1OutThisYear(t)); }
 // このターンの本番。出番/M-1はターンを消費しない=当該週の行動後にタップで開始(2026-07-11ユーザー決定)
 function honbanAt(t){ const r=m1ParticipationAt(t); if(r) return {kind:"award", extra:{round:r}};
+  const rv=revivalAt(t); if(rv) return {kind:"award", extra:{round:rv, stage:"revival"}};   // 敗者復活戦(js/story.js・01 §6.5)
   if(isTheaterTurn(t)) return (yearOf(t)===2 && weekInYear(t)===27) ? {kind:"gp", extra:null} : {kind:"theater", extra:null}; // 2年目第27週=演芸GP(S-10)に置換
   return null; }
 function nextEventIn(t){ for(let k=1;k<=16;k++){const tt=t+k; if(tt>TOTAL_TURNS)return null;
-  const r=m1ParticipationAt(tt); if(r)return{kind:"賞",in:k,name:r.name}; if(isTheaterTurn(tt))return{kind:"出番",in:k};} return null; }
+  const r=m1ParticipationAt(tt)||revivalAt(tt); if(r)return{kind:"賞",in:k,name:r.name}; if(isTheaterTurn(tt))return{kind:"出番",in:k};} return null; }
 function gradeOf(v){ if(v>=90)return"S";if(v>=80)return"A";if(v>=70)return"B";if(v>=60)return"C";if(v>=50)return"D";if(v>=40)return"E";if(v>=20)return"F";return"G"; }
 function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
 function rint(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
@@ -1316,6 +1344,7 @@ function startHonban(kind, extra){
   const st=storyState();
   if(kind==="theater" && st.stageTemp && st.stageTemp.turn===S.turn) startTemp=st.stageTemp.v;   // EVENTS 28 劇場大入り=25で固定
   if(kind==="award" && yearOf(S.turn)===3 && st.suit) startTemp+=(SUIT_TEMP[st.suit]||0);       // S-21 スーツ(3年目のM-1の本番すべて)
+  if(kind==="award" && extra && extra.stage==="final1" && st.revived && st.revived[yearOf(S.turn)]) startTemp+=REVIVAL_TEMP;   // 敗者復活から上がった決勝の1Rだけ+ゲージ1つ分(01 §6.5)
   // 2026-07-25方式変更: 品質計算は舞台側で完結するため、能力(実効値)と信頼度を同梱して渡す。
   // 実効能力 = 表示値 + 特殊能力のマスク加算(100超を許容=パワプロ式。03_NETA §2.3)。
   const ctx={kind, turn:S.turn, startTemp, abil:effAbils(), trust:S.trust}; if(extra) Object.assign(ctx, extra);
@@ -1446,6 +1475,7 @@ function maybeApplyHonbanResult(){
 
 // 漫才プレイから返ってきたM-1ラウンドの結果を反映(実得点で勝敗判定・勝ち上がり)
 function applyAwardResult(res){
+  if(res && res.stage==="revival"){ storyRevivalResult(res); return; }   // 敗者復活戦(js/story.js・2026-12-16)
   const r=res.round||{year:1,idx:0,name:"1回戦",thr:40,lose:""};
   const year=r.year;
   const acc=clamp(Math.round(res.acc||0),0,100);
@@ -1479,18 +1509,29 @@ function applyAwardResult(res){
   // 決勝: 1・2年目は優勝できない / 3年目は2本立て(js/story.js storyFinalResult)
   if(r.idx===M1_ROUNDS.length-1){ closeModal(); storyFinalResult(res, r, year, score); return; }
   if(pass && r.idx===M1_ROUNDS.length-2) _st.m1Reach[year]=M1_ROUNDS.length-1;   // 準決突破=決勝進出
-  if(pass){
-    S.m1Alive=year;                              // 勝ち上がり(この年はまだ生存)
-    // 人気ボーナスは自己ベスト更新時のみ(3年間通しの記録=S.m1Best。01_SUCCESS §6.1)
+  // 人気ボーナスは自己ベスト更新時のみ(3年間通しの記録=S.m1Best。01_SUCCESS §6.1)
+  const passPopLine=()=>{
     const prevBest=(typeof S.m1Best==="number")?S.m1Best:-1;
-    let popLine;
     if(r.idx>prevBest){
       const bn=M1_POP_BONUS[r.idx]||5;
       S.pop=clamp(S.pop+bn,0,100); S.m1Best=r.idx;
-      popLine=`人気 <b style="color:#1f9e54">+${bn}</b>(→ ${S.pop})<span style="color:#caa400"> 自己ベスト更新!</span>`;
-    }else{
-      popLine=`<span style="color:#8a93c0">人気ボーナスなし(${M1_ROUNDS[prevBest]?M1_ROUNDS[prevBest].name+"突破":"ここ"}まで到達済み)</span>`;
+      return `人気 <b style="color:#1f9e54">+${bn}</b>(→ ${S.pop})<span style="color:#caa400"> 自己ベスト更新!</span>`;
     }
+    return `<span style="color:#8a93c0">人気ボーナスなし(${M1_ROUNDS[prevBest]?M1_ROUNDS[prevBest].name+"突破":"ここ"}まで到達済み)</span>`;
+  };
+  // 2・3年目の準決勝の後は決勝進出者発表(SCRIPTS S-25・2026-12-16)。「突破!/敗退」の画面は出さず、合格なら報酬だけ。
+  // 不合格なら決勝当日の敗者復活戦へ(01 §6.5)
+  if(r.idx===M1_ROUNDS.length-2 && year>=2){
+    let reward="";
+    if(pass){ S.m1Alive=year; reward=[passPopLine(), abilGainLine(m1AbilGain(r.idx)), bareta?baretaLine.replace(/^<br>/,""):""].filter(Boolean).join("<br>"); }
+    else { S.m1Alive=0; _st.revival={year, state:"pending"}; }
+    closeModal(); saveGame(); render();
+    storySemiAnnounce(year, pass, reward, ()=>{ S.busy=false; advanceTurn(); });
+    return;
+  }
+  if(pass){
+    S.m1Alive=year;                              // 勝ち上がり(この年はまだ生存)
+    const popLine=passPopLine();
     const abilLine=abilGainLine(m1AbilGain(r.idx));   // 突破の能力ポイント(毎年・自己ベストに関係なし)
     const last=(r.idx===M1_ROUNDS.length-1);
     setMsg(`<span class="lg">M-1「${r.name}」突破!</span>`);
