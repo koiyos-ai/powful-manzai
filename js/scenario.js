@@ -67,7 +67,7 @@
    *   view.onBg(bgId)                        背景切替
    *   view.onChara(charaId, face, pos)       立ち絵表示/差替
    *   view.onHide(charaId|"all")             立ち絵を隠す
-   *   view.onSay(speakerName, text, face, done) 台詞窓表示。文字送り完了でdone()を呼ぶこと
+   *   view.onSay(speakerName, text, face, done, step) 台詞窓表示。文字送り完了でdone()を呼ぶこと(step.fx=演出文字の行)
    *   view.onChoice(options, choose)         選択肢表示。optionsは[{label,goto}]。選んだら choose(goto) を呼ぶ
    *   view.onWait(ms, done)                  待機。doneで再開
    *   view.onEnd()                           オーバーレイを閉じる等の後始末(onEndと別に呼ばれる)
@@ -193,7 +193,7 @@
         // スキップ中は台詞を飛ばす。ログには残す(あとで読み返せるように)
         if(fast){
           if(view && view.onLog){
-            view.onLog(expandPlaceholders(st.say, ctx), expandPlaceholders(st.text||"", ctx));
+            view.onLog(expandPlaceholders(st.say, ctx), expandPlaceholders(st.text||"", ctx), st);
           }
           pc++; runStep(); return;
         }
@@ -203,7 +203,7 @@
         if(view && view.onSay){
           // done()はUI側の文字送りが完了した(=全文表示された)瞬間に呼ぶ。
           // これで初めてtapStateが"waiting"になり、次の画面タップでstepが進む。
-          view.onSay(speaker, text, st.face, ()=>{ tapState = "waiting"; });
+          view.onSay(speaker, text, st.face, ()=>{ tapState = "waiting"; }, st);   // 5番目=step本体(演出文字fx・{player}の位置をUIが見るため・2026-12-16)
         } else {
           tapState = "waiting";
         }

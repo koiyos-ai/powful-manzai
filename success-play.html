@@ -200,6 +200,9 @@
   #msgbox .mb-txt .lh{color:#8e4fd0;font-weight:900;}
   /* イベント中の効果の行(2026-12-14): 基本画面のメッセージと同じ色(増=緑・減=赤) */
   .sc-eff{display:block;margin-top:2px;}
+  /* 台詞窓の文字色(2026-12-16ユーザー決定・DESIGN Typography): 演出文字=青 / 人名とコンビ名=オレンジ */
+  .sc-fx{color:#2f6fd0;}
+  .sc-nm{color:#e06a00;}
   .sc-eff .lg,.sc-log-text .lg{color:#1f9e54;font-weight:900;}
   .sc-eff .ll,.sc-log-text .ll{color:var(--pop-red);font-weight:900;}
 
@@ -2009,22 +2012,25 @@ function makeScenarioView(){
       });
       scTrioLayout();
     },
-    onSay(speaker, text, face, done){
+    onSay(speaker, text, face, done, st){
       sayDoneCb=done;
-      scLogPush(speaker, text);          // ログ窓で読み返せるように記録
-      // システム表示なら、それまでに入った効果を下に添える(色は基本画面と同じ)
-      const eff = (!speaker && _scEffPending.length) ? effItemsHtml(_scEffPending.splice(0)) : "";
+      const fx=!!(st && st.fx);          // 演出文字の行(名前札なし・青)
+      const d=scDeco(st ? scRawText(st) : text, fx);
+      scLogPush(speaker, scDecoHtml(d.cs));   // ログ窓で読み返せるように記録
+      // システム表示なら、それまでに入った効果を下に添える(色は基本画面と同じ)。演出文字の行には添えない
+      const eff = (!speaker && !fx && _scEffPending.length) ? effItemsHtml(_scEffPending.splice(0)) : "";
       if(eff) scLogPush("", eff);
       if(speaker){ nameTab.textContent=speaker; nameTab.style.display="inline-block"; }
       else { nameTab.style.display="none"; }
       // 3行に入りきらない台詞はページ送り(2026-12-14ユーザー指示)。効果の行も最後のページに入れて数える
-      const pages=scPaginate(textEl, text, eff);
+      const pages=scPaginate(textEl, d.plain, eff);
+      const starts=[]; pages.reduce((a,p)=>{ starts.push(a); return a+p.length; }, 0);
       const showPage=(i)=>{
         const last = i===pages.length-1;
         _scNextPage=null;
         tapCue.style.visibility="hidden";
         scAutoCancel();
-        scTypeText(textEl, pages[i], ()=>{
+        scTypeDeco(textEl, d.cs.slice(starts[i], starts[i]+pages[i].length), ()=>{
           if(last && eff){ const d=document.createElement("span"); d.className="sc-eff"; d.innerHTML=eff; textEl.appendChild(d); }
           tapCue.style.visibility="visible";
           if(!last){   // 次のページはタップ(または自動送り)で
@@ -2044,7 +2050,7 @@ function makeScenarioView(){
     },
     onSkip(){ if(!_scTyper && _scNextPage){ _scNextPage(); return; } scSkipTyping(); },   // ページの途中ならタップで次のページへ
     // スキップ中に飛ばした台詞もログには残す(あとで読み返せる)
-    onLog(speaker, text){ scLogPush(speaker, text); },
+    onLog(speaker, text, st){ scLogPush(speaker, scDecoHtml(scDeco(st ? scRawText(st) : text, !!(st && st.fx)).cs)); },
     onChoice(options, choose){
       // msgbox(台詞窓)はそのまま残し、選択肢ボタンを下に縦積み表示する
       choicesEl.style.display="flex";
@@ -2087,23 +2093,68 @@ function scPaginate(el, text, effHtml){
   pages.push(rest);
   return pages;
 }
-// パワプロ風の文字送り(既存typeTextと同型・シナリオ専用に軽量実装。タグは含まない前提のプレーンテキスト向け)。
+// ---- 台詞窓の文字の装飾(2026-12-16ユーザー決定・DESIGN Typography・CAST 量産時の共通書式/9) ----
+// 演出文字の行=青(.sc-fx) / 人名とコンビ名=オレンジ(.sc-nm) / 《 》で囲んだ文字=一字ずつゆっくり(《 》自体は出さない)
+const SC_SLOW_MS=300;   // 《 》の文字の間合い(1文字0.3秒・2026-12-16ユーザー決定)
+const SC_NAMES=["矢田","美咲","枚方ばいく","枚方","竹田スモーク","竹田","平成レトロ","小倉","新橋",
+  "梅田一志","梅田","ポートタウン","中津連二","中津家","中津","朝日","オールド阪急","島本伸一","島本","北村清彦","北村",
+  "アッチャンキタチャン","多摩川気らく","鵠沼美代子","鵠沼","綿貫正義","綿貫","景品","萬田ジュリア","萬田",
+  // M-1決勝のモブ(SCORING §7.6・2026-12-16ユーザー決定)
+  "国産牛","スーパークリローナ","おまえたち","ジョリジョリ","まさ香","キサイチ","ぎゃらくしー","みどり藻","ハム・グラタン",
+  "ドンキホーテ","ソーランズ","バッレリィナ","マルマルト","天空ですか","コメダ8000","エバンス","サナギカ","要石"]
+  .sort((a,b)=>b.length-a.length);
+const SC_NM_ON="\uE000", SC_NM_OFF="\uE001";
+// {player}を印つきで展開する(主人公の名前は1文字でも、その位置だけを確実に色付けするため)
+function scRawText(st){
+  const v=(FLAGS && FLAGS.vars) || {};
+  return String(st.text||"").replace(/\{player\}/g, SC_NM_ON+(v.playerName||"主人公")+SC_NM_OFF)
+    .replace(/\{([^{}\s]+)\}/g, (m,k)=> (v[k]!==undefined && v[k]!==null) ? String(v[k]) : m);
+}
+// 1文字ずつ {c, slow, cls} にする。plain=画面に出す文字(《 》と印を除いた本文)
+function scDeco(raw, fx){
+  const cs=[]; let slow=false, nm=false;
+  for(let i=0;i<raw.length;i++){
+    const c=raw[i];
+    if(c==="《"){ slow=true; continue; } if(c==="》"){ slow=false; continue; }
+    if(c===SC_NM_ON){ nm=true; continue; } if(c===SC_NM_OFF){ nm=false; continue; }
+    cs.push({c, slow, nm});
+  }
+  const plain=cs.map(o=>o.c).join("");
+  if(!fx) SC_NAMES.forEach(n=>{ let k=plain.indexOf(n); while(k>=0){ for(let j=k;j<k+n.length;j++) cs[j].nm=true; k=plain.indexOf(n,k+n.length); } });
+  cs.forEach(o=>{ o.cls = fx ? "sc-fx" : (o.nm ? "sc-nm" : ""); });
+  return {plain, cs};
+}
+function scEsc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function scDecoHtml(cs){   // ログ用(同じ色で残す)
+  let h="", run="", cur="";
+  const flush=()=>{ if(run) h+= cur ? `<span class="${cur}">${scEsc(run)}</span>` : scEsc(run); run=""; };
+  cs.forEach(o=>{ if(o.cls!==cur){ flush(); cur=o.cls; } run+=o.c; }); flush();
+  return h;
+}
+function scPutChar(el, o){
+  const last=el.lastChild;
+  if(last && last.nodeType===1 && last.dataset && last.dataset.cls===o.cls && !last.classList.contains("sc-eff")){ last.textContent+=o.c; return; }
+  const sp=document.createElement("span"); sp.dataset.cls=o.cls; if(o.cls) sp.className=o.cls; sp.textContent=o.c; el.appendChild(sp);
+}
+// パワプロ風の文字送り(シナリオ専用)。《 》の文字は前後の間を SC_SLOW_MS に延ばす(溜めの途中のタップは全文表示)
 let _scTyper=null;
-function scTypeText(el, text, onDone){
-  if(_scTyper){ clearInterval(_scTyper); _scTyper=null; }
+function scTypeDeco(el, cs, onDone){
+  if(_scTyper){ clearTimeout(_scTyper); _scTyper=null; }
   el.textContent=""; let i=0, fin=false;
-  el._scFullText=text; el._scDone=onDone;
+  el._scDeco=cs; el._scDone=onDone;
   const step=()=>{
+    _scTyper=null;
     if(fin) return;
-    if(i<text.length){ el.textContent+=text[i]; if(text[i].trim()) blip(); i++; }
-    if(i>=text.length){ fin=true; clearInterval(_scTyper); _scTyper=null; if(onDone) onDone(); }   // 完了は1回だけ(空・1文字の台詞で2回呼ばれていた)
+    if(i<cs.length){ scPutChar(el, cs[i]); if(cs[i].c.trim()) blip(); i++; }
+    if(i>=cs.length){ fin=true; if(onDone) onDone(); return; }   // 完了は1回だけ
+    const slow = cs[i].slow || cs[i-1].slow;   // 溜めの文字の前と、溜めの直後(名前が出る前)をゆっくり
+    _scTyper=setTimeout(step, slow ? SC_SLOW_MS : TYPE_MS);
   };
   step();
-  if(!fin) _scTyper=setInterval(step, TYPE_MS);
 }
 function scSkipTyping(){
   const el=document.getElementById("sc-text");
-  if(_scTyper){ clearInterval(_scTyper); _scTyper=null; el.textContent=el._scFullText||el.textContent; if(el._scDone) el._scDone(); }
+  if(_scTyper){ clearTimeout(_scTyper); _scTyper=null; el.textContent=""; (el._scDeco||[]).forEach(o=>scPutChar(el,o)); if(el._scDone) el._scDone(); }
 }
 
 // オーバーレイ全体タップ = 進行トリガー(選択肢表示中はボタンのみ反応=ここではonTapを呼ばない)
