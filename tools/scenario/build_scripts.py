@@ -38,6 +38,7 @@ BG_KEYS = [  # 場所のト書き → 背景ID(画像が無いので色。succes
     ('street', ['駅', '商店街', '陸橋', '劇場の前', '廊下']),
     ('backstage', ['楽屋', '稽古場', '予選会場', '会場']),
 ]
+FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
 
 
@@ -78,6 +79,8 @@ def parse_say(line):
         return ('', conv_text(body.replace('**', '')))
     if sp.startswith('モノローグ'):
         return ('', conv_text(body))
+    if sp.startswith('演出文字'):       # 効果音・場の空気を文字で見せる行(2026-12-16)。名前札なし・色を変える
+        return (FX, conv_text(body))
     sp = '{player}' + sp[3:] if sp.startswith('主人公') else sp
     return (sp, conv_text(body))
 
@@ -188,8 +191,8 @@ def lines_to_steps(lines, conv=None, eff_at=None):
                 for key, eff in eff_at.items():
                     if key in text:
                         steps.append({'eff': eff})
-            steps.append({'say': say, 'text': text})
-            says.append((line, say, text))
+            steps.append({'say': '', 'text': text, 'fx': 1} if say == FX else {'say': say, 'text': text})
+            says.append((line, '' if say == FX else say, text))
             continue
         # 上記以外の行(説明文)は台本ではないので無視
     return steps, says
