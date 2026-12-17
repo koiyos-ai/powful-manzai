@@ -19,7 +19,7 @@
 ### 0.2 作業の掟
 - **設計→md反映→実装**の順。仕様に迷ったら勝手に決めず、設計mdを確認→無ければユーザーに質問。
 - UIは `DESIGN.md` 準拠(100dvh・角丸四角・色トークン・ドット文字の使い分け)。
-- キャラ絵は `tools/PXART_PROCESS.md` 完全準拠。**生成AI(fal.ai等)は使わない。鼻と口は絶対に描かない。**
+- キャラ絵は `tools/dotart/README.md` と `ART_RULES.md` に準拠。**Claudeは生成AI(fal.ai等)を呼ばない。鼻と口は絶対に描かない。** 新キャラの原画はユーザーがGeminiで作る(2026-12-17ユーザー決定・`ART_RULES §6`)。
 - 画面間の本番往復プロトコル(`ARCHITECTURE §2`)を壊さない。localStorageスキーマ変更は必ず `migrate()` 追加+`ARCHITECTURE §3` 追記とセット。
 - 得点計算の配置原則(`ARCHITECTURE §5`): 舞台の上=manzai-play、舞台の外=success-play。同じ式を両側に書かない。
 - 一時ファイルは `_` 接頭辞(gitignore済)。使い捨て確認HTMLは役目を終えたら `_archive/` へ。

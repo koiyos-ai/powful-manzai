@@ -84,7 +84,7 @@
 ## 作業の掟(PLAYBOOK §0の要約・詳細はそちら)
 
 - 設計→md反映→実装の順。台詞・脚本は一字一句コピー(AIの創作で置換しない)。
-- UIは `DESIGN.md` 準拠。キャラ絵は `tools/PXART_PROCESS.md` 準拠(生成AI不可・鼻口は描かない)。
+- UIは `DESIGN.md` 準拠。キャラ絵は `tools/dotart/README.md` と `ART_RULES.md` 準拠(鼻口は描かない)。**Claudeは生成AIを呼ばない**。新キャラの原画はユーザーがGeminiで作る(2026-12-17ユーザー決定・`ART_RULES §6`)。
 - 採点は1箇所の原則(`ARCHITECTURE §5`): 舞台の上=manzai-play、舞台の外=success-play。同じ式を両側に書かない。
 - localStorageスキーマ変更は `migrate()` 追加+`ARCHITECTURE §3` 追記とセット。
 - 検証は静的サーバ経由(ポート8090慣例)+実機確認はcloudflaredトンネル。

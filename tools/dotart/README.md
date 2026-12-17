@@ -7,6 +7,11 @@
 python3 tools/dotart/build_hero.py     # 依存: Python3 / numpy / Pillow
 ```
 
+## 新キャラ(2026-12-17 ユーザー決定)
+
+原画はユーザーが Gemini で作り、ここでドット絵にする。体型が主人公と同じキャラは頭だけ差し替える(矢田と同じ)。
+手順は `ART_RULES.md §6`、プロンプトと見本は `GEMINI_PROMPTS.md` / `images/parts/gemini_ref_hero.png`。
+
 ## 構成(`ART_RULES.md §2` の「体N種 × 顔M種」方式の、体の側)
 
 | ファイル | 役割 |
