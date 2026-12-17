@@ -181,6 +181,8 @@ def lines_to_steps(lines, conv=None, eff_at=None):
         if line.startswith('【'):
             segs = re.findall(r'【([^】]*)】', line) or [line[1:]]   # 1行に【…】が複数あるときは1つずつ(07の「立ち絵:主人公、矢田】【立ち絵登場:…」)
             for inner in segs:
+                if '早口' in inner:   # 「スイッチが入って早口に」=次の台詞だけ文字送りを速くする(2026-12-17ユーザー指示)
+                    conv.fast = True
                 n = len(steps)
                 conv.togaki(steps, inner)
                 if any('say' in st for st in steps[n:]):   # 【間】の「・・・」も台詞の突き合わせ(verify)に入れる
@@ -197,7 +199,10 @@ def lines_to_steps(lines, conv=None, eff_at=None):
                 for key, eff in eff_at.items():
                     if key in text:
                         steps.append({'eff': eff})
-            steps.append({'say': '', 'text': text, 'fx': 1} if say == FX else {'say': say, 'text': text})
+            st = {'say': '', 'text': text, 'fx': 1} if say == FX else {'say': say, 'text': text}
+            if getattr(conv, 'fast', False) and say != FX:
+                st['fast'] = 1; conv.fast = False
+            steps.append(st)
             says.append((line, '' if say == FX else say, text))
             continue
         # 上記以外の行(説明文)は台本ではないので無視
@@ -305,6 +310,7 @@ def build():
     add('S-17', '12/25 美咲とのデート(1年目)', sec('# S-17.'), eff_at={'美咲と過ごして': {'hp': 20}})
     add('S-18', '12/25 美咲とのデート(2年目)', sec('# S-18.'), eff_at={'美咲と過ごして': {'hp': 20}})
     add('S-19', '美咲からの電話', sec('# S-19.'))
+    add('S-27', '小倉「二本目の形」', sec('# S-27.'))   # 2026-12-17
     # チュートリアルイベント(01 §5.1.2・2026-12-14確定)
     for sid, title in [('チ-01', '相方・矢田(ネタ合わせ)'), ('チ-02', '新橋さん(インプット)'), ('チ-03', '腕を磨く'),
                        ('チ-04', 'ネタ構成'), ('チ-05', '息抜き(遊び)'), ('チ-06', '家賃(バイト)'), ('チ-07', '体が資本(休む)')]:

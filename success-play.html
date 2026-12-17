@@ -2105,7 +2105,7 @@ function makeScenarioView(){
             scAutoCancel();
             _scAutoTimer=setTimeout(()=>{ _scAutoTimer=null; if(_scAuto && _scHandle) _scHandle.onTap(); }, SC_AUTO_MS);
           }
-        });
+        }, (st && st.fast) ? SC_FAST_MS : TYPE_MS);   // 早口の台詞は速く送る(2026-12-17)
       };
       showPage(0);
     },
@@ -2157,6 +2157,7 @@ function scPaginate(el, text, effHtml){
 // ---- 台詞窓の文字の装飾(2026-12-16ユーザー決定・DESIGN Typography・CAST 量産時の共通書式/9) ----
 // 演出文字の行=青(.sc-fx) / 人名とコンビ名=オレンジ(.sc-nm) / 《 》で囲んだ文字=一字ずつゆっくり(《 》自体は出さない)
 const SC_SLOW_MS=300;   // 《 》の文字の間合い(1文字0.3秒・2026-12-16ユーザー決定)
+const SC_FAST_MS=6;     // 早口の台詞(step.fast=ト書き「早口に」の次の台詞)の文字送り=通常TYPE_MSの3倍速(2026-12-17ユーザー決定)
 const SC_NAMES=["矢田","美咲","枚方ばいく","枚方","竹田スモーク","竹田","平成レトロ","小倉","新橋",
   "梅田一志","梅田","ポートタウン","中津連二","中津家","中津","朝日","オールド阪急","島本伸一","島本","北村清彦","北村",
   "アッチャンキタチャン","多摩川気らく","鵠沼美代子","鵠沼","綿貫正義","綿貫","景品","萬田ジュリア","萬田",
@@ -2199,7 +2200,7 @@ function scPutChar(el, o){
 }
 // パワプロ風の文字送り(シナリオ専用)。《 》の文字は前後の間を SC_SLOW_MS に延ばす(溜めの途中のタップは全文表示)
 let _scTyper=null;
-function scTypeDeco(el, cs, onDone){
+function scTypeDeco(el, cs, onDone, ms){
   if(_scTyper){ clearTimeout(_scTyper); _scTyper=null; }
   el.textContent=""; let i=0, fin=false;
   el._scDeco=cs; el._scDone=onDone;
@@ -2209,7 +2210,7 @@ function scTypeDeco(el, cs, onDone){
     if(i<cs.length){ scPutChar(el, cs[i]); if(cs[i].c.trim()) blip(); i++; }
     if(i>=cs.length){ fin=true; if(onDone) onDone(); return; }   // 完了は1回だけ
     const slow = cs[i].slow || cs[i-1].slow;   // 溜めの文字の前と、溜めの直後(名前が出る前)をゆっくり
-    _scTyper=setTimeout(step, slow ? SC_SLOW_MS : TYPE_MS);
+    _scTyper=setTimeout(step, slow ? SC_SLOW_MS : (ms || TYPE_MS));
   };
   step();
 }

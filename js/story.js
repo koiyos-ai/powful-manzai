@@ -140,6 +140,7 @@ function storyTheaterPlan(t){
   else if(y === 1 && w === 32 && storyOnce("S-02")) ids = ["S-02"];
   else if(y === 2 && w === 11 && storyOnce("S-03")) ids = ["S-03"];
   else if(y === 2 && w === 19 && storyOnce("S-04")) ids = ["S-04"];
+  else if(y === 2 && w === 35 && storyOnce("S-27")) ids = ["S-27"];                  // 小倉「二本目の形」(M-1 1回戦の前の最後の劇場出番・2026-12-17)
   else if(y === 3 && w === 6 && storyOnce("S-07")){                                   // 優勝祝い: 2年目のM-1結果で分岐
     const r = s.m1Reach[2] || 0;
     ids = ["S-07"]; if(r >= 5) ids.push("S-07-3"); else if(r >= 3) ids.push("S-07-2");
@@ -408,6 +409,7 @@ const STORY_JUMPS = [
   {label:"1年目 第52週(決勝観戦 S-05)→12/25(S-17)", y:1, w:52},
   {label:"2年目 第23週(演芸GPの打診 S-10①)", y:2, w:23},
   {label:"2年目 第27週(演芸GP S-10②)", y:2, w:27},
+  {label:"2年目 第35週(劇場出番→小倉 S-27)", y:2, w:35},
   {label:"2年目 第49週(準決勝→決勝進出者発表 S-25)", y:2, w:49, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 4; }},
   {label:"2年目 第51週(審査員発表 S-23)→決勝", y:2, w:51, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
   {label:"2年目 第52週 決勝に出場(S-24→審査員採点→S-06B)", y:2, w:52, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
