@@ -230,6 +230,9 @@
   .ico-l{font-size:10px;font-weight:900;color:#fff;
     background:rgba(10,17,48,.55);border-radius:999px;padding:1px 6px;letter-spacing:0;white-space:nowrap;
     box-shadow:0 1px 2px rgba(0,0,0,.3);}
+  .ico-btn{position:relative;}
+  .slump-p{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
+    font-size:8.5px;font-weight:900;color:#fff;background:#e0405a;border:2px solid var(--ink);border-radius:999px;padding:0 4px;white-space:nowrap;line-height:1.35;}
   .ico-btn:disabled{opacity:.4;cursor:not-allowed;}
   .ico-btn:disabled .ico-c{box-shadow:0 5px 0 var(--ink);transform:none;}
   .c-neta .ico-c{background:#ff5252;}
@@ -840,6 +843,12 @@ function render(){
       || (cmd==="neta" && !!S.slump)                      // スランプ中はネタ作り不可(01 §5.7)
       || (brokeLocked() && BROKE_LOCK[cmd] && !isXmasTurn(t)) // 資金マイナス中はバイトと休むだけ(01 §5.3.1。12/25の遊ぶ・新橋のツケS-22の後は例外)
       || tutorialCmdLocked(cmd, t);                       // チュートリアルの週は説明したコマンドだけ(01 §5.1.2)
+    if(cmd==="input"){                                    // 体力80以下: 次のインプットでスランプに陥る確率(消費後の体力で計算・01 §5.7)
+      let bd=b.querySelector(".slump-p");
+      const show = S.hp<=SLUMP_SHOW_HP && !S.slump;
+      if(show && !bd){ bd=document.createElement("span"); bd.className="slump-p"; b.appendChild(bd); }
+      if(bd){ bd.style.display = show ? "" : "none"; if(show) bd.textContent = `スランプ${Math.round(slumpChance(S.hp-INPUT_HP_COST)*100)}%`; }
+    }
   });
   saveGame();
 }
@@ -1001,7 +1010,7 @@ function doCommand(cmd){
     }
     case "input":{ // 発想力の種供給(主力・唯一の安定源)
       // 大喜利の自然増は取りやめ(2026-12-14ユーザー決定・01 §5.2)
-      S.hp-=10; const g=gainIdea(rint(31,44));   // 2026-12-17ユーザー決定で1割増(旧28〜40)
+      S.hp-=INPUT_HP_COST; const g=gainIdea(rint(31,44));   // 2026-12-17ユーザー決定で1割増(旧28〜40)
       setMsg(`映画や読書でインプット。発想力の種を仕入れた。<span class="lg">発想力+${g}</span>`);
       floatPop("発想力+"+g, "#b06bff"); reactHero("hero","warai");
       slumpNow = slumpCheck();   // 体力を使った後の体力で判定(01 §5.7)
@@ -1806,10 +1815,14 @@ function sickFollowUp(t, next){
 
 /* ---- 状態異常「スランプ」(01 §5.7・PARAMS §12-4・SCRIPTS ス-01〜04。2026-12-09確定) ---- */
 // 判定: インプットで体力を使った後、体力が50%以下なら。確率は直線(50%→0%、0%→100%)
+// 判定は体力の絶対値(2026-12-17ユーザー決定: 最大体力150に合わせて「50%以下」→「50以下」)。直線で 体力50=0% → 体力0=100%
+const SLUMP_HP = 50;         // これ以下でインプットをすると判定が入る(インプットで消費した後の体力)
+const SLUMP_SHOW_HP = 80;    // 体力がこれ以下になったら、インプットのボタンにスランプ確率を出す(2026-12-17ユーザー指示)
+const INPUT_HP_COST = 10;    // インプットの体力消費
+function slumpChance(hp){ return hp>SLUMP_HP ? 0 : Math.min(1, Math.max(0, (SLUMP_HP-hp)/SLUMP_HP)); }
 function slumpCheck(){
   if(S.slump) return false;
-  const r=S.hp/S.hpMax; if(r>0.5) return false;
-  return Math.random() < Math.min(1, Math.max(0, 1-2*r));
+  return Math.random() < slumpChance(S.hp);
 }
 // 陥る: 発想力を30〜(現発想力の1/3)失う(1/3が30未満なら30。0未満にはならない)・ランダムな能力1つが5〜15下がる・8〜10週
 function slumpOnset(done){
