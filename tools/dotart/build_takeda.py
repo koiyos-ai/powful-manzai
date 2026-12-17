@@ -6,9 +6,11 @@
 - 頭(髪・顔・あごひげ)だけ原画から取り、顔の大きさを主人公に合わせる。体は主人公の部位ラベルをそのまま使う
 - 服の色は原画に合わせる: 茶のスーツ・水色のシャツ・紺のネクタイ
 - 竹田はあごひげがあるので、あごの位置は「ひげの下端」で測る
+- 小太り(CHARACTERS 4.2): 胴と脚を横に10ドット広げる(2026-12-17 ユーザー仮決定。試作3案のうち一番太いもの)。
+  腕を上げたポーズでは、上げた側の脇腹を少しふくらませる。頭はそのまま
 出力: <出力フォルダ>/takeda_<pose>.png (192x192・既定は images/px2)
 """
-import os, sys, numpy as np
+import os, sys, math, numpy as np
 from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seg, layers, qc, build_hero as bh
@@ -110,7 +112,60 @@ def build_base():
     b = base.copy(); b[figH.P == layers.HEAD] = -1; b[head] = d[head]
     hol = qc.holes(b) & ~qc.holes(base)
     if hol.any(): b = layers.nearest_fill(b, hol, (b >= 0) & (b != seg.K))
-    return b, k
+    return b, k, head
+
+# --- 小太り(2026-12-17 ユーザー仮決定: 横幅+10ドット・腹のふくらみ2ドット)
+FAT_COLS = [108, 111, 114, 117, 120]   # 左半分で1列ずつ足す位置(右は鏡像 255-x)。上着の前身ごろ〜脚の中ほど。1か所に固めると影が四角い帯になる
+BULGE, BULGE_AT, BULGE_Y = 2, 108, (114, 160)   # 脇腹のふくらみ(最大ドット数・足す位置・胸〜上着の裾)
+
+def widen_row(row, bulge):
+    """1行を中心から外へたどり、決めた位置で1列ずつ足す。足す色は左右が同じならその色(縦の線や影を太らせない)。
+    bulge = {'L': 左の脇腹のふくらみ, 'R': 右}"""
+    out = np.full_like(row, -1)
+    for side in ('L', 'R'):
+        xs = list(range(127, -1, -1)) if side == 'L' else list(range(128, seg.CW))
+        mx = (lambda x: x) if side == 'L' else (lambda x: 255 - x)
+        ins = {}
+        for x in FAT_COLS: ins[mx(x)] = ins.get(mx(x), 0) + 1
+        ins[mx(BULGE_AT)] = ins.get(mx(BULGE_AT), 0) + bulge[side]
+        seq = []
+        for x in xs:
+            seq.append(row[x])
+            if ins.get(x):
+                l, r = row[x - 1], row[x + 1]
+                seq += [l if l == r else row[x]] * ins[x]
+        for i, x in enumerate(xs):
+            if i < len(seq): out[x] = seq[i]
+    return out
+
+def fatten(C, Pm, headmask, moved):
+    """胴(と脚)を横に広げ、腕はそのぶん肩ごと外へずらす。頭はそのまま。
+    脇腹のふくらみは腕を動かした側だけ(下ろした腕の側は袖が脇に重なっていて、ふくらませると脇の線が袖に隠れて途切れる)"""
+    n = len(FAT_COLS); out = np.full_like(C, -1)
+    head = (Pm == layers.HEAD) | (headmask & ~np.isin(Pm, moved))   # 竹田の頭は主人公より幅広く、端が胴や腕の扱いになっている
+    body = np.where((Pm == layers.BODY) & ~head, C, -1)
+    for y in range(C.shape[0]):
+        b = int(round(BULGE * math.sin(math.pi * (y - BULGE_Y[0]) / (BULGE_Y[1] - BULGE_Y[0])))) if BULGE_Y[0] < y < BULGE_Y[1] else 0
+        out[y] = widen_row(body[y], {'L': b if layers.ARM_L in moved else 0, 'R': b if layers.ARM_R in moved else 0})
+    out[head] = C[head]
+    for part in (layers.ARM_L, layers.ARM_R):
+        m = (Pm == part) & ~head
+        if not m.any(): continue
+        d = -n if part == layers.ARM_L else n
+        ys, xs = np.where(m); out[ys, xs + d] = C[ys, xs]
+    hol = qc.holes(out) & ~qc.holes(C)                              # 腕の付け根などにできた1ドットの隙間は周りの塗りで埋める
+    if hol.any(): out = layers.nearest_fill(out, hol, (out >= 0) & (out != seg.K))
+    return out
+
+def pose_parts(ctx, name, off):
+    """build_pose が選んだ拳のずらし量で組み直し、部位の図(どのドットが頭・胴・腕か)も得る"""
+    dl, dr = bh.POSES[name]; pose = {}
+    sl = bh.arm_spec(ctx, 'L', dl, off); sr = bh.arm_spec(ctx, 'R', None if dr is None else -dr, off)
+    if sl: pose['L'] = sl
+    if sr: pose['R'] = sr
+    C, Pm, src = layers.compose(ctx[3], pose)
+    moved = [p for p, d in ((layers.ARM_L, dl), (layers.ARM_R, dr)) if d is not None]
+    return C, Pm, moved
 
 def outline_hair(C, chin):
     """髪とひげの外周(背景に接するドット)を輪郭にする。毛先が背景に直接溶けないように"""
@@ -134,7 +189,7 @@ def finish(C, chin):
 
 if __name__ == '__main__':
     out_dir = sys.argv[1] if len(sys.argv) > 1 else bh.OUT
-    b, k = build_base()
+    b, k, headmask = build_base()
     print('竹田の頭: 顔の大きさを主人公に合わせる倍率 %.3f' % k)
     chin = face(b, beard=True)[3]
     ctx = bh.setup(base_override=b, drop_face_lines=True)
@@ -142,7 +197,12 @@ if __name__ == '__main__':
     for name in bh.POSES:
         ok, need, C, line, off = bh.build_pose(ctx, name, quiet=True)
         if not ok: ng.append(name); print(line); continue
-        r = seg.export(finish(C, chin), PAL, os.path.join(out_dir, 'takeda_%s.png' % name))
+        C2, Pm, moved = pose_parts(ctx, name, off)
+        assert (C2 == C).all()
+        F = fatten(C, Pm, headmask, moved)
+        bad = int((qc.holes(F) & ~qc.holes(C)).sum()) + int((qc.spurs(F) & ~qc.spurs(C)).sum())
+        if bad: ng.append(name); print('%-12s 太らせた後に穴・トゲ %d' % (name, bad)); continue
+        r = seg.export(finish(F, chin), PAL, os.path.join(out_dir, 'takeda_%s.png' % name))
         (done if r[0] else ng).append(name)
     print('--- 書き出し: ' + ', '.join(done))
     if ng: print('--- 不合格・はみ出し: ' + ', '.join(ng))
