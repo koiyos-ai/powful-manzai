@@ -74,12 +74,14 @@ index.html(タイトル)
     debtOk,                     // 新橋のツケ(S-22)を見た=資金マイナスでもコマンドを止めない(2026-12-15)
     // M-1決勝まわり(2026-12-16・js/judges.js / js/story.js)
     judges,                     // {年: [審査員id×5]} その年の審査員(発表順。S-23で発表・決勝の採点に使う)
-    finalRun,                   // {year,playerTotal,retroTotal,top3,rank} 決勝ファーストラウンドの結果(最終決戦の同点判定に使う)
+    finalRun,                   // {year,playerTotal,retroTotal,top3,rank,deki} 決勝ファーストラウンドの結果(最終決戦の同点判定に使う。deki=1本目の出来。2026-12-17: 最終決戦を戦えなかったときのエンディング表示用)
+    pendingHb,                  // 再開する出番(最終決戦の前にネタ構成画面へ行くときも先に保存する。2026-12-17)
     revival,                    // {year, state:"pending"/"won"/"lost"} 準決勝で落ちた年の敗者復活戦
     revived }                   // {年: true} 敗者復活から決勝に上がった年(1Rの開始温度+10・S-24を出さない・決勝のモブの顔ぶれ)
 }
 ```
 - **v3→v4 の移行**(`migrate()`): `payMult=1`・`slump=null` を足すだけ。ほかは欠けていれば未発生扱い。`pm_flags.seen` の旧イベントID(`EV_MISAKI_01`→`N-38`・`EV_JIKKA_01`→`N-30`)は `loadFlags()` で新IDにも付ける(1周1回の判定を引き継ぐ)。
+- **v4→v5 の移行**(`migrate()`・2026-12-17): 最大体力 `hpMax` を100→150にする(ユーザー決定。`HP_MAX`)。今の体力 `hp` はそのまま。
 
 ### 3.3 スキーマ拡張の規約(Phase 1 で導入)
 

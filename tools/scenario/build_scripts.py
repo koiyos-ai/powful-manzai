@@ -38,6 +38,7 @@ BG_KEYS = [  # 場所のト書き → 背景ID(画像が無いので色。succes
     ('street', ['駅', '商店街', '陸橋', '劇場の前', '廊下']),
     ('backstage', ['楽屋', '稽古場', '予選会場', '会場']),
 ]
+MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
 
@@ -115,7 +116,9 @@ class Conv:
             return
         if inner.startswith('SE'):
             steps.append({'se': 'blip'}); return
-        if inner.startswith('間') or inner.startswith('時間経過'):
+        if inner == '間':   # 【間】=「・・・」を一字ずつゆっくり出して間を作る(2026-12-17ユーザー指示。《》=1文字0.3秒)
+            steps.append({'say': '', 'text': MA_TEXT}); return
+        if inner.startswith('時間経過'):
             steps.append({'wait': 700}); return
         if inner.startswith('暗転'):
             steps.append({'bg': 'black'}); self.hide(steps, 'all'); return
@@ -178,7 +181,10 @@ def lines_to_steps(lines, conv=None, eff_at=None):
         if line.startswith('【'):
             segs = re.findall(r'【([^】]*)】', line) or [line[1:]]   # 1行に【…】が複数あるときは1つずつ(07の「立ち絵:主人公、矢田】【立ち絵登場:…」)
             for inner in segs:
+                n = len(steps)
                 conv.togaki(steps, inner)
+                if any('say' in st for st in steps[n:]):   # 【間】の「・・・」も台詞の突き合わせ(verify)に入れる
+                    says.append((line, '', MA_TEXT))
             continue
         if line.startswith('→'):          # 「→信頼度小ダウン」等の注記(表示しない。効果は eff_at で入れる)
             continue
@@ -289,6 +295,7 @@ def build():
     b = block(s16, '## B. 平成レトロとの対面', ('## ',))
     add('S-16-B', '最終決戦前の対面', block(b, '### 好敵手(S-08)を見ていない', ('### ',)))
     add('S-16-B-rival', '最終決戦前の対面(好敵手)', block(b, '### 好敵手(S-08)を見た', ('### ',)))
+    add('S-16-B2', '最終決戦の前のネタの調整', block(s16, '## B2.', ('## ',)))   # 2026-12-17
     add("S-16-B'", '最終決戦に残れなかった', block(s16, "## B'.", ('## ',)))
     c = block(s16, '## C. 最終決戦の結果', ('## ',))
     add('S-16-C-win', '最終決戦(勝った)', block(c, '### 勝った', ('### ',)))
@@ -612,6 +619,8 @@ def verify(out, srcs):
         if got != exp:
             bad += 1; print('NG', sid)
         for line, sp, tx in says:   # 書式の変換を戻すと元の行に一致すること
+            if tx == MA_TEXT and '【間】' in line:
+                continue
             body = tx.replace('{player}', '〇〇')
             if body not in line.replace('**', '') and tx not in line.replace('**', ''):   # 台本に{player}と直接書いた行(S-25)も可
                 bad += 1; print('本文不一致', sid, line[:60])

@@ -619,7 +619,7 @@ function saveStarterLineup(){
 function newGame(){
   // 開始資金40,000円(2026-12-12ユーザー決定・PARAMS §14)。payMult=劇場出番の出演料の倍率(EVENTS 07で×1.3を重ねる)
   // slump=状態異常スランプ(01 §5.7)。null=なし / {start,end,rollTurn,rolled}
-  S={ v:SAVE_V, turn:1, hp:100, hpMax:100, idea:20, money:40000, pop:10, trust:0, m1Alive:0, m1Best:-1, payMult:1, slump:null,
+  S={ v:SAVE_V, turn:1, hp:100, hpMax:HP_MAX, idea:20, money:40000, pop:10, trust:0, m1Alive:0, m1Best:-1, payMult:1, slump:null,
     kontoUnlocked:false, m1Fps:{year:0,fps:{}}, // コント形式解禁フラグ / M-1で使ったネタの指紋(ネタバレ減点用)
     abil:rollInitAbil(),
     parts:STARTER_NETA.map(partCopy), combos:[], tokusyu:[],
@@ -631,7 +631,8 @@ function newGame(){
 }
 // ===== セーブ/ロード(localStorage) = 3画面連携の土台 =====
 // スキーマ版数。フィールドを追加したらここを上げ、migrate()に順送りの変換stepを足す(ARCHITECTURE §3.3)。
-const SAVE_V = 4;
+const SAVE_V = 5;
+const HP_MAX = 150;   // 最大体力(2026-12-17ユーザー決定。旧100。開始時の体力は100のまま)
 function migrate(save){
   // v無し(旧v1)は暫定でv1扱いにしてから順送りする。壊れたデータはnullを返し、呼び出し側で新規扱いにする。
   if(!save || typeof save!=="object") return null;
@@ -659,6 +660,11 @@ function migrate(save){
         if(typeof save.payMult!=="number") save.payMult=1;
         if(save.slump===undefined) save.slump=null;
         save.v=4;
+        break;
+      case 4:
+        // v4→v5(2026-12-17): 最大体力 100→150(ユーザー決定)。今の体力はそのまま
+        if(!(save.hpMax>=HP_MAX)) save.hpMax=HP_MAX;
+        save.v=5;
         break;
       default:
         // 未知の版数はこれ以上進めない(無限ループ防止)
@@ -985,16 +991,17 @@ function doCommand(cmd){
   switch(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
       // 2026-12-09〜13ユーザー決定(PARAMS §12-3): 能力は30%でボケかツッコミのどちらかが+1(上がらない回もある)。
-      // 発想力は25%で15〜32、それ以外は1〜8。信頼度は+2〜4(2026-12-14ユーザー決定。旧+5〜8は上がりすぎ)
+      // 発想力は50%で17〜35、それ以外は5〜9で「はかどらなかった…」(2026-12-17ユーザー決定。旧25%で15〜32/1〜8)。信頼度は+2〜4(2026-12-14ユーザー決定。旧+5〜8は上がりすぎ)
       S.hp-=15; S.trust=clamp(S.trust+rint(2,4),0,100);
-      const g = gainIdea(Math.random()<0.25 ? rint(15,32) : rint(1,8));
+      const hi = Math.random()<0.50;
+      const g = gainIdea(hi ? rint(17,35) : rint(5,9));
       let up=""; if(Math.random()<0.30){ const a=ABILS[rint(0,1)]; S.abil[a]=clamp(S.abil[a]+1,0,100); up=` / ${a}+1`; }
-      setMsg(`相方と稽古。<span class="lg">信頼UP${up} / 発想力+${g}</span>`);
+      setMsg(`相方と稽古。${hi?"":"はかどらなかった…"}<span class="lg">信頼UP${up} / 発想力+${g}</span>`);
       floatPop("信頼度UP↑", "#ff9a3c"); reactHero("both","warai"); break;
     }
     case "input":{ // 発想力の種供給(主力・唯一の安定源)
       // 大喜利の自然増は取りやめ(2026-12-14ユーザー決定・01 §5.2)
-      S.hp-=10; const g=gainIdea(rint(28,40));
+      S.hp-=10; const g=gainIdea(rint(31,44));   // 2026-12-17ユーザー決定で1割増(旧28〜40)
       setMsg(`映画や読書でインプット。発想力の種を仕入れた。<span class="lg">発想力+${g}</span>`);
       floatPop("発想力+"+g, "#b06bff"); reactHero("hero","warai");
       slumpNow = slumpCheck();   // 体力を使った後の体力で判定(01 §5.7)
@@ -1560,13 +1567,13 @@ function applyAwardResult(res){
   }
 }
 
-function openEnding(finalScore, won, opts){
+function openEnding(finalScore, won, opts){   // opts.runnerUp: 最終決戦(2本目)で負けた=準優勝 / opts.bad: 解散
   const maxA=Math.max(...ABILS.map(a=>S.abil[a])); const maxName=ABILS.find(a=>S.abil[a]===maxA);
   let title,emoji,msg;
   S.busy=true; closeModal();
   if(opts && opts.bad){ title="解散(仮のエンド)"; emoji="🌧"; msg="相方は去り、コンビは解散した。(解散危機の最低ルート。エンディングの脚本は未作成のため仮の表示)"; }
   else if(won){ title="M-1 優勝!!"; emoji="👑"; msg="芸歴9年目、ついに頂点へ。約束を果たした!"; }
-  else if(finalScore!==undefined && finalScore>=62){ title="準優勝・ブレイク"; emoji="🌟"; msg="優勝は逃したが知名度が爆発。テレビからオファーが殺到する。"; }
+  else if(opts && opts.runnerUp){ title="準優勝・ブレイク"; emoji="🌟"; msg="優勝は逃したが知名度が爆発。テレビからオファーが殺到する。"; }
   else if(S.pop>=60){ title="バラエティ路線で生き残り"; emoji="📺"; msg="賞レースは届かなかったが、人気者として芸能界に居場所を得た。"; }
   else if(maxA>=80){ title=`${maxName}の鬼として伝説に`; emoji="🔥"; msg=`突出した${maxName}は語り草に。一部に熱狂的なファンを残した。`; }
   else { title="引退…そして次の道へ"; emoji="🌅"; msg="約束の期限が来た。芸人としての夢は終わったが、経験は無駄じゃない。"; }

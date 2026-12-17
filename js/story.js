@@ -188,6 +188,17 @@ function storyBeforeStage(hb, go){
   }
   if(hb.kind === "gp"){ playStory(["S-10"], () => go(ex)); return; }                   // 演芸グランプリ
   if(hb.kind === "award" && ex.stage === "revival"){ playStory(["S-26-1"], () => go(ex)); return; }   // 敗者復活戦(本番前)
+  if(hb.kind === "award" && ex.stage === "final2" && !lineupReady(ex.forceStyle)){                  // 最終決戦は1本目と別形式。その打線が無ければ戦えない(01 §6.1)
+    s.pendingHb = null; S.honbanPending = false; saveGame();
+    const score = (s.finalRun && s.finalRun.deki);
+    S.busy = true; render();
+    openModal(`<div class="m-emoji">😣</div><h2>最終決戦</h2>
+      <div class="m-detail">${ex.forceStyle === "konto" ? "コント" : "しゃべくり"}の打線がないため、最終決戦は戦えなかった。<br>(決勝は2本目が1本目と別の形式)</div>
+      <button class="modal-btn" id="fin-ok">続ける</button>`);
+    document.getElementById("fin-ok").addEventListener("click", () => {
+      closeModal(); playStory(["S-16-C-lose"], () => openEnding(score, false)); });
+    return;
+  }
   if(hb.kind === "award" && ex.round && ex.round.idx === M1_ROUNDS.length - 1 && !ex.stage){
     if(y === 2){ playStory(["S-24-y2"], () => go(Object.assign(ex, {stage:"final1"}))); return; }   // 2年目決勝・敗者復活の一行(S-24)
     if(y === 3){
@@ -223,7 +234,7 @@ function storyFinalResult(res, r, year, score){
   const stage = res.stage || "final1";
   if(stage === "final1"){
     const fr = finalFirstRound(year, score, judgeFeatures(res));
-    s.finalRun = {year, playerTotal: fr.player.total, retroTotal: fr.retro.total, top3: fr.top3, rank: fr.player.rank};
+    s.finalRun = {year, playerTotal: fr.player.total, retroTotal: fr.retro.total, top3: fr.top3, rank: fr.player.rank, deki: score};
     saveGame();
     showFirstRound(fr, () => {
       if(year < 3){                                                                     // 01 §6.5(2026-12-07確定)
@@ -236,24 +247,19 @@ function storyFinalResult(res, r, year, score){
       const abilLine = abilGainLine(m1AbilGain(M1_ROUNDS.length - 1));   // 決勝ファーストラウンド突破の能力ポイント(01 §6.1・2026-12-15)
       saveGame();
       playStory([s.s08Seen ? "S-16-B-rival" : "S-16-B"], () => {
-        if(lineupReady(other)){
-          const hb = {kind:"award", extra:{round:r, stage:"final2", forceStyle:other}};
-          const go = () => { s.pendingHb = hb; S.honbanPending = true; saveGame(); beginHonbanWait(hb); };
-          if(!abilLine){ go(); return; }
-          S.busy = true; render();
-          openModal(`<div class="m-emoji">🔥</div><h2>決勝ファーストラウンド</h2>
-            <div class="m-big" style="color:#1f9e54">突破!</div>
-            <div class="m-detail">${abilLine}</div>
-            <button class="modal-btn" id="f1-ok">最終決戦へ</button>`);
-          document.getElementById("f1-ok").addEventListener("click", () => { closeModal(); S.busy = false; go(); });
-        } else {
-          S.busy = true; render();
-          openModal(`<div class="m-emoji">😣</div><h2>最終決戦</h2>
-            <div class="m-detail">${other === "konto" ? "コント" : "しゃべくり"}の打線がないため、最終決戦は戦えなかった。<br>(決勝は2本目が1本目と別の形式)</div>
-            <button class="modal-btn" id="fin-ok">続ける</button>`);
-          document.getElementById("fin-ok").addEventListener("click", () => {
-            closeModal(); playStory(["S-16-C-lose"], () => openEnding(score, false)); });
-        }
+        // 最終決戦の前にネタ構成画面を挟む(2026-12-17ユーザー指示・SCRIPTS S-16 B2)。
+        // 出番(final2)を先に保存してから行くので、戻ると(再読み込みでも)最終決戦の出番のタップ待ちになる。
+        // 別形式の打線があるかは出番の直前に見る(storyBeforeStage)
+        const hb = {kind:"award", extra:{round:r, stage:"final2", forceStyle:other}};
+        const go = () => { s.pendingHb = hb; S.honbanPending = true; saveGame();
+          playStory(["S-16-B2"], () => { beginHonbanWait(hb); enterKousei(); }); };
+        if(!abilLine){ go(); return; }
+        S.busy = true; render();
+        openModal(`<div class="m-emoji">🔥</div><h2>決勝ファーストラウンド</h2>
+          <div class="m-big" style="color:#1f9e54">突破!</div>
+          <div class="m-detail">${abilLine}</div>
+          <button class="modal-btn" id="f1-ok">最終決戦へ</button>`);
+        document.getElementById("f1-ok").addEventListener("click", () => { closeModal(); S.busy = false; go(); });
       });
     });
     return;
@@ -262,7 +268,7 @@ function storyFinalResult(res, r, year, score){
   const fr = s.finalRun || {playerTotal: 0, retroTotal: 0};
   const vr = finalVote(year, score, judgeFeatures(res), {player: {total: fr.playerTotal}, retro: {total: fr.retroTotal}});
   saveGame();
-  showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => openEnding(score, vr.won)));
+  showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => openEnding(score, vr.won, {runnerUp: !vr.won})));
 }
 
 /* ---- 演芸グランプリ(S-10)の結果: 審査員5人(新橋+審査員A〜D)の合計が優勝ライン以上で優勝(SCORING §7.6) ----
