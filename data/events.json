@@ -477,6 +477,30 @@
       "flag": "oguraJoined"
     }
   },
+  "日-27": {
+    "id": "日-27",
+    "pool": "random",
+    "script": "日-27",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-29": {
+    "id": "日-29",
+    "pool": "random",
+    "script": "日-29",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-30": {
+    "id": "日-30",
+    "pool": "random",
+    "script": "日-30",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "倉-1": {
     "id": "倉-1",
     "pool": "random",
