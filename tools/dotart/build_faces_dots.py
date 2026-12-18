@@ -16,6 +16,9 @@
 - 列ごとに並べ直す(竹田・枚方): 眉の各列の縦の並び(縁取り・中の色・太さ)をそのまま、列の中心が「眉頭が下がった線」に乗るよう上下に動かす。
   元の山なりは keep の割合だけ残す
 - 上下に返す(矢田): 眉の形をそのまま上下に返す。矢田の眉は眉頭が高く眉尻が低い斜めの帯なので、返すと眉頭の太い所が下がる
+竹田:
+- いけず(ikezu。京言葉モードの不敵な笑み): 黒目の白い光を消して真っ黒に+顔の上半分(目のすぐ下まで)に影をかける。
+  2026-12-18 ユーザー指示「黒目のハイライトをなしに真っ黒に。顔の上半分を影がかかったように色を変え、不敵な笑みを演出する」
 笑顔は ‿ と ∩ の両方を使う方向(2026-12-18 ユーザー「両方採用する方向で」)。どの場面でどちらを出すかは未決。
 """
 import os, sys, numpy as np
@@ -143,9 +146,15 @@ def lower_lid(L, box, n):
             if y >= min(y1, ytop + LID_MAX + n) or L0[y, x] not in (WH, WHS, EYE, K, H, SK): continue
             if eye[y, x0:x].any() and eye[y, x + 1:x1].any(): L[y, x] = K
 
+# 竹田のいけずの影の色(肌・肌の影・頬の赤み に影がかかった色。紫寄りに暗くする)。竹田の色の並びの後ろに足す
+TK_SHADE = [(150, 112, 124), (116, 82, 100), (160, 92, 108)]
+TK_PAL = list(bt.PAL) + TK_SHADE
+
 # --- 各キャラの目と眉の位置(書き出し画像 192x192 の座標。build_hirakata / build_takeda の出力に合わせて実測)
 CH = {
-    'takeda': dict(pal=bt.PAL, body='takeda_base.png',
+    'takeda': dict(pal=TK_PAL, body='takeda_base.png', exprs=('warai', 'warai_arch', 'shinken', 'ikezu'),
+                   ikezu=dict(shade_to=69,                                          # この行より上の肌に影(目の下端の2行下まで。頬の赤みは明るいまま)
+                              shade={SK: len(bt.PAL), seg.SKS: len(bt.PAL) + 1, seg.CHEEK: len(bt.PAL) + 2}),
                    eyes={'L': (57, 69, 67, 90), 'R': (57, 69, 102, 127)},          # (y0,y1,x0,x1)
                    brows={'L': (46, 56, 66, 91), 'R': (46, 56, 101, 125)},
                    inner={'L': 88, 'R': 104}, outer={'L': 68, 'R': 124},
@@ -177,7 +186,12 @@ def eye_geom(L, box):
 
 def make(src_dir, name, d, expr, arcs):
     L0 = load(os.path.join(src_dir, d['body']), d['pal']); L = L0.copy()
-    if expr in ('warai', 'warai_arch'):
+    if expr == 'ikezu':
+        for box in d['serious']['catch'].values():                    # 黒目の白い光を消す(真っ黒に)
+            y0, y1, x0, x1 = box; sub = L[y0:y1, x0:x1]; sub[np.isin(sub, (WH, WHS))] = K
+        iz = d['ikezu']; top = L0[:iz['shade_to']]                    # 顔の上半分の肌に影(この高さに手は無い。耳も含む)
+        for lab, sh in iz['shade'].items(): L[:iz['shade_to']][top == lab] = sh
+    elif expr in ('warai', 'warai_arch'):
         for s in ('L', 'R'):
             ty, by, cx = eye_geom(L0, d['eyes'][s])
             erase(L, d['eyes'][s], EYE_LABELS)
