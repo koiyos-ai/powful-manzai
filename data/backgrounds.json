@@ -1,0 +1,45 @@
+{
+ "_note": "tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/",
+ "pixel": true,
+ "images": {
+  "room": {
+   "day": "images/bg/mc/room_day.png",
+   "evening": "images/bg/mc/room_evening.png",
+   "night": "images/bg/mc/room_night.png"
+  },
+  "apartment": {
+   "day": "images/bg/mc/apartment_day.png",
+   "evening": "images/bg/mc/apartment_evening.png",
+   "night": "images/bg/mc/apartment_night.png"
+  },
+  "street": {
+   "day": "images/bg/mc/street_day.png",
+   "evening": "images/bg/mc/street_evening.png",
+   "night": "images/bg/mc/street_night.png"
+  },
+  "shopping": {
+   "day": "images/bg/mc/shopping_day.png",
+   "evening": "images/bg/mc/shopping_evening.png",
+   "night": "images/bg/mc/shopping_night.png"
+  },
+  "river": {
+   "day": "images/bg/mc/river_day.png",
+   "evening": "images/bg/mc/river_evening.png",
+   "night": "images/bg/mc/river_night.png"
+  },
+  "izakaya": {
+   "day": "images/bg/mc/izakaya_day.png"
+  },
+  "famires": {
+   "day": "images/bg/mc/famires_day.png",
+   "evening": "images/bg/mc/famires_evening.png",
+   "night": "images/bg/mc/famires_night.png"
+  },
+  "office": {
+   "day": "images/bg/mc/office_day.png"
+  },
+  "conbini": {
+   "day": "images/bg/mc/conbini_day.png"
+  }
+ }
+}

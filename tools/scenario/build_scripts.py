@@ -12,7 +12,7 @@
 - 効果(eff)の量は PARAMS §11(2026-12-08 ユーザー承認のテスト用の仮の値)。
 """
 import glob
-import json, os, re, sys
+import copy, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCRIPTS_MD = os.path.join(ROOT, 'SCRIPTS.md')
@@ -39,15 +39,25 @@ FACE_KEYS = [
                 '答えない', '動かない', '無言', '止まる', '見送', 'ひとり', '目を細', '引く']),
     ('shinken', ['真剣', '決意', 'まっすぐ', '引き締', '拳を握', '見返', '身構え', '見据え', '息を呑']),
 ]
-BG_KEYS = [  # 場所のト書き → 背景ID(画像が無いので色。success-play の BG_COLORS と対応)
-    ('street', ['アパートの前', 'アパートの外']), ('room', ['アパート']),   # アパート(2026-12-14・チュートリアル)
+BG_KEYS = [  # 場所のト書き → 背景ID(上から順に見て最初に当たったもの)。2026-12-18 13か所にまとめた(ユーザー指示「似た景色を一つの背景にまとめられないか」)
+    # 一般的な場所の絵はみんちりえ(tools/bg/build_bg.py → data/backgrounds.json)。絵の無いIDは success-play の BG_COLORS の色
     ('black', ['暗転']), ('sepia_flashback', ['回想']),
-    ('river_night', ['河川敷']), ('room', ['部屋']), ('studio', ['スタジオ', 'テレビ局']),
-    ('stage', ['ステージ', '舞台袖', '舞台上', '最終決戦', '決勝会場のステージ']),
-    ('office', ['事務所', '打ち合わせ']), ('restaurant', ['料理店', 'ファミレス', '居酒屋']),
-    ('street', ['駅', '商店街', '陸橋', '劇場の前', '廊下']),
-    ('backstage', ['楽屋', '稽古場', '予選会場', '会場']),
+    ('keiko', ['稽古']),                                                    # 劇場の稽古場・貸し稽古スタジオ(固有・絵は未作成)
+    ('office', ['事務所', '打ち合わせ', '会議室']),                           # 平成レトロの事務所も
+    ('studio', ['テレビ局', 'スタジオ', 'テレビ収録', '深夜番組', '収録']),     # 局の廊下も(固有・絵は未作成)
+    ('backstage', ['楽屋', '大部屋', '予選会場', 'オーディション会場', '劇場の廊下']),   # 固有・絵は未作成
+    ('shopping', ['商店街', '古本屋', 'テーラー', '銭湯', '特設ステージ']),
+    ('stage', ['舞台袖', 'ステージ袖', '舞台上', '舞台に並ぶ', '客席', '最終決戦', '決勝会場', '演芸グランプリ', '敗者復活']),   # 固有
+    ('conbini', ['コンビニ']),
+    ('famires', ['ファミレス', '喫茶店']),
+    ('izakaya', ['居酒屋', '料理店', '焼き鳥', 'ラーメン', '定食', 'お好み焼き']),
+    ('apartment', ['アパートの前', 'アパートの外', '外階段', '玄関', 'ポスト']),
+    ('room', ['アパート', '部屋', 'ワンルーム']),                              # 矢田の部屋も
+    ('river', ['河川敷', '土手', '公園', 'ネタ合わせの場所']),
+    ('street', ['駅', '街中', '通り', '劇場の前', '劇場前', '劇場の外', '陸橋', '駐輪場', '線路', '電車',
+                'ゲームセンター', 'バッティングセンター', 'コインランドリー', '帰り道', '広場']),
 ]
+BG_TIME = [('night', ('深夜', '夜', '明け方')), ('evening', ('夕方', '夕暮れ', '夕焼け', '夕日', '夕陽'))]   # 場所のト書きの時間帯 → 背景IDの後ろ(_night/_evening)。無ければ昼
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
@@ -160,8 +170,14 @@ def face_of(text, faces=None):
 
 
 def bg_of(text):
+    text = re.split(r'または| or ', text)[0]   # 「居酒屋、または劇場の楽屋」は先に書いた場所
     for bg, keys in BG_KEYS:
         if any(k in text for k in keys):
+            if bg in ('black', 'sepia_flashback'):
+                return bg
+            for t, words in BG_TIME:
+                if any(w in text for w in words):
+                    return bg + '_' + t
             return bg
     return None
 
@@ -286,7 +302,7 @@ class Conv:
         if inner.startswith('時間経過'):
             steps.append({'wait': 700}); return
         if inner.startswith('暗転'):
-            steps.append({'bg': 'black'}); self.hide(steps, 'all'); return
+            steps.append({'bg': 'black'}); self.hide(steps, 'all'); self.bg = 'black'; return
         if inner.startswith(SKIP_TOGAKI):
             return
         loc, chara_part = inner, ''
@@ -295,7 +311,10 @@ class Conv:
             loc, chara_part = inner[:i], inner[i:]
         if loc.strip('。、 '):
             bg = bg_of(loc)
+            if bg and bg == getattr(self, 'bg', None) and not chara_part:
+                bg = None   # 同じ場所の言い直し(「オーディションで、…」等)は背景を出し直さない
             if bg:
+                self.bg = bg
                 before = dict(self.on) or dict(getattr(self, 'last', {}))
                 steps.append({'bg': bg}); self.hide(steps, 'all')
                 if not chara_part and bg != 'black':   # 場所だけ変わる=同じ顔ぶれのまま続く
@@ -525,9 +544,10 @@ def build():
     pre = until(tv2, '【プレイヤーへ:選択】')
     c1 = block(tv2, '## ◆選択1', ('## ',))
     c2 = block(tv2, '## ◆選択2', ('## ',))
-    st_pre, says_pre = lines_to_steps(pre)
-    st1, says1 = lines_to_steps(c1)
-    st2, says2 = lines_to_steps(c2)
+    tv2c = Conv()
+    st_pre, says_pre = lines_to_steps(pre, tv2c)
+    st1, says1 = lines_to_steps(c1, copy.deepcopy(tv2c))
+    st2, says2 = lines_to_steps(c2, copy.deepcopy(tv2c))
     out['TV-2'] = {'title': '舞い込む仕事', 'steps': st_pre + [
         {'choice': [{'label': '全部受ける', 'goto': 'ALL'}, {'label': '劇場とネタを優先する', 'goto': 'STAGE'}]},
         {'label': 'ALL'}] + st1 + [{'eff': {'flag.tvChoice': 'A'}}, {'jump': 'END'}, {'label': 'STAGE'}] + st2 +
@@ -589,9 +609,14 @@ def build_events(out, srcs, S, E):
         if m:
             title_of[m.group(1)] = m.group(2)
 
+    # 1本の台本の区切り(選択肢の後の分岐)は、最初の区切り(選択肢の前)を読み終えた時点の顔ぶれから読む
+    # =分岐の中でも誰が立っているか分かる(場所が変わっても消さない)。兄弟の分岐どうしは影響し合わない
+    seg_conv = [None]
+
     def put(sid, steps, says, title=None):
         out[sid] = {'title': title or title_of.get(sid, sid), 'steps': steps}
         srcs[sid] = says
+        seg_conv[0] = None   # 次の台本は新しく
 
     def linear(sid, effs=None):
         st, sa = _seg(ev(sid), effs)
@@ -645,7 +670,11 @@ def build_events(out, srcs, S, E):
         return st, sa
 
     def S_(lines, effs=None):
-        st, sa = _seg(lines, effs)
+        first = seg_conv[0] is None
+        conv = Conv() if first else copy.deepcopy(seg_conv[0])
+        st, sa = _seg(lines, effs, conv)
+        if first:
+            seg_conv[0] = conv
         return ('steps', st, sa)
 
     R = lambda *x: ('raw', list(x))

@@ -340,6 +340,11 @@
     background:#0a1130;flex-direction:column;overflow:hidden;}
   #scenario-overlay.show{display:flex;}
   #sc-bg{position:absolute;inset:0;background:#0a1130 center/cover no-repeat;transition:background-color .25s;}
+  /* 場所の絵(data/backgrounds.json)。立ち絵レイヤーと同じ上の領域だけに出す=暗転・回想の色は今まで通り全面(2026-12-18) */
+  #sc-bg-img{position:absolute;left:0;right:0;top:0;bottom:calc(100dvh - var(--sc-msg-top,58dvh));
+    background:center/cover no-repeat;opacity:0;transition:opacity .25s;}
+  #sc-bg-img.on{opacity:1;}
+  #sc-bg-img.px{image-rendering:pixelated;}
   /* 立ち絵レイヤーの下端=台詞帯の上端(--sc-msg-topはplayScenarioが本編#msgboxの実座標から設定) */
   #sc-chara-layer{position:absolute;left:0;right:0;top:0;bottom:calc(100dvh - var(--sc-msg-top,58dvh));
     display:flex;align-items:flex-end;pointer-events:none;}
@@ -555,6 +560,7 @@
 <!-- シナリオエンジン(紙芝居)オーバーレイ: P1-02。画面全体タップが進行トリガー(タップ処理はjs側) -->
 <div id="scenario-overlay">
   <div id="sc-bg"></div>
+  <div id="sc-bg-img"></div>
   <div id="sc-chara-layer"></div>
   <div id="sc-msgbox">
     <span id="sc-name-tab" style="display:none"></span>
@@ -1641,14 +1647,15 @@ function showPartModal(part){
    エンジン本体はlocalStorage/S/FLAGSに触れない設計なので、ここでctxを組み立てて渡す。
    参照: ARCHITECTURE §4.1、PLAYBOOK P1-02
    ========================================================================= */
-let SCRIPTS_DATA=null, CHARAS_DATA=null, EVENTS_DATA=null;
+let SCRIPTS_DATA=null, CHARAS_DATA=null, EVENTS_DATA=null, BG_DATA=null;
 // 起動時にdata/scripts.json・data/charas.json・data/events.jsonをfetch。失敗してもゲーム本体は動かす(防御的)。
 Promise.all([
   fetch("data/scripts.json").then(r=>r.ok?r.json():null).catch(()=>null),
   fetch("data/charas.json").then(r=>r.ok?r.json():null).catch(()=>null),
   fetch("data/events.json").then(r=>r.ok?r.json():null).catch(()=>null),
-]).then(([scripts,charas,events])=>{
-  SCRIPTS_DATA=scripts||{}; CHARAS_DATA=charas||{}; EVENTS_DATA=events||null;
+  fetch("data/backgrounds.json").then(r=>r.ok?r.json():null).catch(()=>null),   // 場所の絵(無ければ色だけ)
+]).then(([scripts,charas,events,bgs])=>{
+  SCRIPTS_DATA=scripts||{}; CHARAS_DATA=charas||{}; EVENTS_DATA=events||null; BG_DATA=bgs||null;
   if(!scripts) console.warn("[scenario] data/scripts.json の読込に失敗(シナリオ再生は無効)");
   if(!charas) console.warn("[scenario] data/charas.json の読込に失敗(立ち絵はフォールバック表示)");
   if(!events) console.warn("[events] data/events.json の読込に失敗(イベント抽選は無効)");
@@ -2078,26 +2085,40 @@ function scTrioLayout(){
 }
 function makeScenarioView(){
   const bgEl=document.getElementById("sc-bg");
+  const bgImg=document.getElementById("sc-bg-img");
   const charaLayer=document.getElementById("sc-chara-layer");
   const nameTab=document.getElementById("sc-name-tab");
   const textEl=document.getElementById("sc-text");
   const tapCue=document.getElementById("sc-tapcue");
   const choicesEl=document.getElementById("sc-choices");
-  // 背景IDと実際の色の対応(専用画像until用意がないため色替えで代用。bgが無ければ暗転のまま)。
-  // S-00で使用: river_dusk(河川敷夕暮れ)/backstage(楽屋)/sepia_flashback(回想セピア)/black(暗転)。
+  // 背景ID = 場所[_時間帯](台本変換 build_scripts.py の BG_KEYS/BG_TIME。dusk は evening と同じ)。
+  // 絵は data/backgrounds.json の images[場所][時間帯](無い時間帯は昼の絵)。絵の無い場所・暗転・回想は色だけ。
+  // 色は台詞窓の後ろと、絵が読めないときの代わり。S-00で使用: river_dusk/backstage/sepia_flashback/black
   const BG_COLORS={
     street_night:"#0a1130",
     river_dusk:"#4a3a5c",
     backstage:"#241c30",
     river_night:"#1c2742", room:"#2e2a3a", studio:"#1f2f4a", stage:"#3a1f2a",
     office:"#2a3340", restaurant:"#3b2a22", street:"#2c3b4a",
+    keiko:"#2b2a33", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
+    river:"#2c3b4a", conbini:"#2e3540",
     sepia_flashback:"#6b5a3e",
     black:"#000000",
     default:"#0a1130",
   };
+  const bgShow=(bgId)=>{
+    const m=/^(.+?)_(day|evening|dusk|night)$/.exec(bgId||"");
+    const place=m?m[1]:bgId, time=m?(m[2]==="dusk"?"evening":m[2]):"day";
+    bgEl.style.backgroundColor = BG_COLORS[bgId] || BG_COLORS[place] || BG_COLORS.default;
+    const set=BG_DATA && BG_DATA.images && BG_DATA.images[place];
+    const src=set && (set[time] || set.day);
+    if(src){ bgImg.style.backgroundImage='url("'+src+'")'; bgImg.classList.toggle("px", !!BG_DATA.pixel); bgImg.classList.add("on"); }
+    else bgImg.classList.remove("on");
+  };
+  bgShow(null);   // 前のイベントの場所を持ち越さない
   let sayDoneCb=null;
   return {
-    onBg(bgId){ bgEl.style.backgroundColor = BG_COLORS[bgId] || BG_COLORS.default; },
+    onBg(bgId){ bgShow(bgId); },
     onChara(charaId, face, pos){
       // 同じposに既にいるキャラを一旦除去してから差替(1pos=1体)。同じキャラが別のposにいたら、そちらも除く(並び替えで動くとき)
       if(_scCharaEls[pos]){ _scCharaEls[pos].remove(); delete _scCharaEls[pos]; }

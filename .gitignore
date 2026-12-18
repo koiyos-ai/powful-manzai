@@ -23,3 +23,6 @@ _archive/
 
 # Python
 __pycache__/
+
+# みんちりえの背景(tools/bg/build_bg.py が作る)。規約で素材の再配布が禁止のため、リポジトリが公開のあいだは入れない(2026-12-18)
+images/bg/mc/
