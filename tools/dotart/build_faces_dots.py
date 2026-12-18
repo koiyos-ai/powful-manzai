@@ -6,10 +6,16 @@
 枚方・竹田(build_hirakata.py / build_takeda.py の体):
 - 笑顔(warai): 目を閉じた弧 ‿(主人公の笑顔の目の形をそのまま写す)+眉を上げる
 - 笑顔(warai_arch): 同じ弧を上下に返した ∩ 型の目+眉を上げる
-- 真剣(shinken): 眉の内側を下げる(主人公の真剣と同じ「への字」)+上まぶたを下ろして目を細める+眉間の皺。
+- 真剣(shinken): 元の眉の形のまま眉頭を下げる+上まぶたを下ろして目を細める+眉間の皺。
   黒目の白い光は消さずにまぶたと同じだけ下へずらす
 主人公・矢田(build_faces.py の笑顔プレートから):
 - 笑顔(warai_arch): 今の笑顔(‿)の閉じた目を、その場で上下に返して ∩ 型にする。眉などほかの所は今の笑顔のまま
+矢田:
+- 真剣(shinken): 元の眉を上下に返して眉頭を下げる(目は通常のまま)+眉間の皺。build_newexpr.py の真剣(ツッコミの眉を重ねたもの)の作り直し
+真剣の眉は、ただの直線ではなく元の眉の形から作る(2026-12-18 ユーザー指示「元の眉毛を参考に形を作って」):
+- 列ごとに並べ直す(竹田・枚方): 眉の各列の縦の並び(縁取り・中の色・太さ)をそのまま、列の中心が「眉頭が下がった線」に乗るよう上下に動かす。
+  元の山なりは keep の割合だけ残す
+- 上下に返す(矢田): 眉の形をそのまま上下に返す。矢田の眉は眉頭が高く眉尻が低い斜めの帯なので、返すと眉頭の太い所が下がる
 笑顔は ‿ と ∩ の両方を使う方向(2026-12-18 ユーザー「両方採用する方向で」)。どの場面でどちらを出すかは未決。
 """
 import os, sys, numpy as np
@@ -77,24 +83,46 @@ def tail_to_rim(L, L0, box, rows, rim):
                 if cand[y + a, x + b] and not seen[y + a, x + b]: seen[y + a, x + b] = True; todo.append((y + a, x + b))
     L[seen] = rim
 
-def draw_brow(L, x_outer, x_inner, top_outer, drop, thick=4):
-    """斜めの眉を描く(外側の端の上端 top_outer から、内側の端で drop ドット下がる)。上下の縁と両端は輪郭色、中は髪の色"""
-    step = 1 if x_inner > x_outer else -1
-    for x in range(x_outer, x_inner + step, step):
-        t = (x - x_outer) / float(x_inner - x_outer); top = top_outer + int(round(drop * t))
-        for r in range(thick):
-            edge = r in (0, thick - 1) or x in (x_outer, x_inner)
-            L[top + r, x] = K if edge else H
+def brow_mask(L0, box, labels):
+    y0, y1, x0, x1 = box; m = np.zeros(L0.shape, bool); m[y0:y1, x0:x1] = np.isin(L0[y0:y1, x0:x1], labels)
+    return m
 
-def furrow(L, x_inner, top, bottom, inward, crease):
+def recentre_brow(L, L0, m, x_outer, x_inner, drop, inner_down, keep):
+    """眉の各列を上下に動かして、眉頭が下がった形にする。列の中の並び(縁取り・中の色・太さ)はそのまま。
+    動かす量は、元の眉の中心線をなめらかな弓なり(2次式)で近似し、それを「外側の端から内側の端へ drop ドット下がる直線」
+    (元の眉頭の位置から inner_down ドット下)に移す量。元の弓なりは keep の割合だけ残す。
+    なめらかな式で動かすので、眉の上下の縁の細かい凹凸は隣の列とずれない。返り値: 動かしたあとの眉の位置"""
+    xs = sorted(set(np.where(m)[1])); cols = {x: [(y, L0[y, x]) for y in np.where(m[:, x])[0]] for x in xs}
+    X = np.array(xs, float); C = np.array([(cols[x][0][0] + cols[x][-1][0]) / 2 for x in xs])
+    q = np.polyval(np.polyfit(X, C, 2), X); a, b = np.polyfit(X, C, 1); lin = a * X + b
+    anchor = a * x_inner + b + inner_down
+    L[m] = SK; out = np.zeros_like(m)
+    for x, qx, lx in zip(xs, q, lin):
+        t = (x - x_outer) / float(x_inner - x_outer)
+        sft = int(np.floor(anchor - drop * (1 - t) + keep * (qx - lx) - qx + 0.5))
+        for y, v in cols[x]: L[y + sft, x] = v; out[y + sft, x] = True
+    return out
+
+def flip_brow(L, L0, m, dy):
+    """眉の形を上下に返し(外接する箱の中で)、dy ドット動かす。返り値: 動かしたあとの眉の位置"""
+    ys, xs = np.where(m); vals = L0[ys, xs]; ny = ys.min() + ys.max() - ys + dy
+    L[m] = SK; L[ny, xs] = vals; out = np.zeros_like(m); out[ny, xs] = True
+    return out
+
+def furrow(L, brow, inward, crease):
     """眉間の皺(主人公の真剣の眉頭と同じ作り。2026-12-18 ユーザー指示「主人公の真剣顔を参考に眉間の皺を入れる」):
     眉頭の上の角を肌の影に、眉頭の下へ輪郭色の曲がり2ドット+その外側に肌の影。inward は眉頭から顔の中心へ向かう向き(+1/-1)。
-    crease>0 なら、眉頭の内側に肌の影の縦線を crease ドット足す(眉頭が眼鏡の縁に重なって曲がりが見えにくい枚方用)"""
-    L[top, x_inner] = seg.SKS
+    crease>0 なら、眉頭の内側に肌の影の縦線を crease ドット足す(眉頭が眼鏡の縁に重なって曲がりが見えにくい枚方用)。
+    眉頭 = 眉のいちばん内側の列(brow は眉の位置)"""
+    xs = np.where(brow.any(0))[0]; xi = xs.max() if inward > 0 else xs.min()
+    col = np.where(brow[:, xi])[0]
+    bottom = max(np.where(brow[:, x])[0].max() for x in (xi, xi - inward))   # 眉頭の2列の下端(とがった眉頭でも曲がりが眉の下に出るように)
+    if len(col) >= 3: L[col.min(), xi] = seg.SKS                                # 眉頭の上の角(太い眉頭だけ)
     for r in (1, 2):
-        L[bottom + r, x_inner - inward] = K; L[bottom + r, x_inner - 2 * inward] = seg.SKS
+        L[bottom + r, xi - inward] = K
+        if L[bottom + r, xi - 2 * inward] == SK: L[bottom + r, xi - 2 * inward] = seg.SKS
     for r in range(crease):
-        L[bottom - 1 - r, x_inner + 3 * inward] = seg.SKS
+        L[bottom - 1 - r, xi + 3 * inward] = seg.SKS
 
 LID_MAX = 3      # まぶたの線の太さの上限(黒目とつながって下まで黒い列で、目の下側まで塗らないため)
 
@@ -121,14 +149,21 @@ CH = {
                    eyes={'L': (57, 69, 67, 90), 'R': (57, 69, 102, 127)},          # (y0,y1,x0,x1)
                    brows={'L': (46, 56, 66, 91), 'R': (46, 56, 101, 125)},
                    inner={'L': 88, 'R': 104}, outer={'L': 68, 'R': 124},
-                   serious=dict(erase={'L': (46, 56, 66, 91), 'R': (46, 56, 101, 125)}, top=47, drop=6, lid=2,
-                                catch={'L': (60, 63, 77, 79), 'R': (61, 64, 108, 110)}, crease=0)),   # 黒目の白い光(右目の光は build_takeda が足す)
+                   serious=dict(boxes={'L': (47, 56, 64, 90), 'R': (47, 56, 102, 128)}, labels=(K, H),
+                                outer={'L': 69, 'R': 122}, inner={'L': 86, 'R': 105},
+                                brow=('recentre', 6, 2, 0.5), lid=2, crease=0,
+                                catch={'L': (60, 63, 77, 79), 'R': (61, 64, 108, 110)})),   # 黒目の白い光(右目の光は build_takeda が足す)
     'hirakata': dict(pal=bk.PAL, body='hirakata_base.png',
                      eyes={'L': (62, 74, 71, 91), 'R': (62, 74, 103, 123)},
                      brows={'L': (52, 59, 72, 91), 'R': (52, 59, 101, 122)}, brow_tail=2,
                      inner={'L': 89, 'R': 104}, outer={'L': 73, 'R': 120},
-                     serious=dict(erase={'L': (51, 60, 74, 92), 'R': (51, 60, 101, 120)}, top=51, drop=7, lid=2,
-                                  catch={'L': (66, 68, 79, 80), 'R': (66, 69, 109, 110)}, crease=3)),
+                     serious=dict(boxes={'L': (52, 59, 73, 91), 'R': (52, 59, 101, 122)}, labels=(K, H, HH),
+                                  outer={'L': 73, 'R': 121}, inner={'L': 89, 'R': 103},
+                                  brow=('recentre', 7, 0, 0.5), lid=2, crease=3,
+                                  catch={'L': (66, 68, 79, 80), 'R': (66, 69, 109, 110)})),
+    'yada': dict(pal=seg.PAL['yada'], body='yada_base.png', exprs=('shinken',),           # 矢田の笑顔は HY(主人公の笑顔プレートから)
+                 serious=dict(boxes={'L': (55, 67, 64, 90), 'R': (55, 67, 104, 129)}, labels=(K,),
+                              brow=('flip', -2), lid=0, crease=0)),
 }
 # 主人公・矢田: 笑顔プレートの閉じた目がある行と列(書き出し画像の座標。顔の輪郭は含まない)
 HY = {'hero': dict(pal=seg.PAL['hero'], rows=(72, 82), cols=(62, 130)),
@@ -156,10 +191,13 @@ def make(src_dir, name, d, expr, arcs):
     else:
         sr = d['serious']
         for s in ('L', 'R'):
-            erase(L, sr['erase'][s], (K, H, HH))
-            draw_brow(L, d['outer'][s], d['inner'][s], sr['top'], sr['drop'])
-            bottom = sr['top'] + sr['drop'] + 3                         # 眉頭の下端(draw_brow の太さ4)
-            furrow(L, d['inner'][s], bottom - 3, bottom, 1 if s == 'L' else -1, sr['crease'])
+            m = brow_mask(L0, sr['boxes'][s], sr['labels'])
+            if sr['brow'][0] == 'flip':
+                brow = flip_brow(L, L0, m, sr['brow'][1])
+            else:
+                brow = recentre_brow(L, L0, m, sr['outer'][s], sr['inner'][s], *sr['brow'][1:])
+            furrow(L, brow, 1 if s == 'L' else -1, sr['crease'])
+            if not sr['lid']: continue
             hl = []
             if s in sr.get('catch', {}):
                 y0, y1, x0, x1 = sr['catch'][s]
@@ -191,7 +229,7 @@ if __name__ == '__main__':
     os.makedirs(out_dir, exist_ok=True)
     arcs = hero_closed_eyes()
     for name, d in CH.items():
-        for expr in ('warai', 'warai_arch', 'shinken'):
+        for expr in d.get('exprs', ('warai', 'warai_arch', 'shinken')):
             L0, L = make(src_dir, name, d, expr, arcs)
             n = save_plate(L0, L, d['pal'], os.path.join(out_dir, 'face_%s_%s.png' % (name, expr)))
             print(name, expr, '変えたドット', n)
