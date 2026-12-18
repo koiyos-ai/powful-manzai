@@ -16,6 +16,9 @@
 - 列ごとに並べ直す(竹田・枚方): 眉の各列の縦の並び(縁取り・中の色・太さ)をそのまま、列の中心が「眉頭が下がった線」に乗るよう上下に動かす。
   元の山なりは keep の割合だけ残す
 - 上下に返す(矢田): 眉の形をそのまま上下に返す。矢田の眉は眉頭が高く眉尻が低い斜めの帯なので、返すと眉頭の太い所が下がる
+新橋(build_shinbashi.py の体):
+- 笑顔(warai): ‿ 型の閉じた目(2026-12-18 ユーザー指示「新橋の笑顔も作成。新橋はＵ型で」)+眉頭を上げて眉をやわらげる+眉間の皺を消す。
+  新橋の眉尻は目頭と斜めに接しているので、目は「白目と上下左右でつながる所」として眉と分ける
 竹田:
 - いけず(ikezu。京言葉モードの不敵な笑み): 黒目の白い光を消して真っ黒に+顔の上半分(目のすぐ下まで)に影をかける。
   2026-12-18 ユーザー指示「黒目のハイライトをなしに真っ黒に。顔の上半分を影がかかったように色を変え、不敵な笑みを演出する」
@@ -25,7 +28,7 @@
 import os, sys, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import seg, qc, build_hero as bh, build_hirakata as bk, build_takeda as bt
+import seg, qc, build_hero as bh, build_hirakata as bk, build_takeda as bt, build_shinbashi as bs
 
 K, H, HH, SK, WH, WHS, EYE = seg.K, seg.HAIR, seg.HAIRHI, seg.SK, seg.WH, seg.WHS, seg.EYE
 
@@ -171,6 +174,10 @@ CH = {
                                   outer={'L': 73, 'R': 121}, inner={'L': 89, 'R': 103},
                                   brow=('recentre', 7, 0, 0.5), lid=2, crease=3,
                                   catch={'L': (66, 68, 79, 80), 'R': (66, 69, 109, 110)})),
+    'shinbashi': dict(pal=bs.PAL, body='shinbashi_base.png', exprs=('warai',), warai_arc='U',   # 新橋の笑顔は ‿ 型
+                      split=dict(box=(56, 84, 60, 132), eye_top=70),                  # 目と眉がある範囲・目の上端の行
+                      clear_sks=(58, 85, 62, 127),                                     # 眉間の皺と目のまわりの影を消す範囲
+                      smile_brow=(2, -5, 0.5)),                                        # 眉: 外→内へ2ドット下がる線・眉頭を5ドット上げる・弓なりを半分残す
     'yada': dict(pal=seg.PAL['yada'], body='yada_base.png', exprs=('shinken',),           # 矢田の笑顔は HY(リラックスのプレートから)
                  serious=dict(boxes={'L': (55, 67, 64, 90), 'R': (55, 67, 104, 129)}, labels=(K,),
                               brow=('flip', -2), lid=0, crease=0)),
@@ -185,8 +192,37 @@ def eye_geom(L, box):
     y0, y1, x0, x1 = box; ys, xs = np.where(np.isin(L[y0:y1, x0:x1], (K, WH, WHS, EYE)))
     return y0 + ys.min(), y0 + ys.max(), x0 + (xs.min() + xs.max()) / 2
 
+def eye_brow_split(L0, box, eye_top):
+    """目と眉が斜めに接しているキャラ(新橋)用: 左右それぞれ (眉, 目) の位置。
+    目=白目から上下左右(4方向)にたどれる所(eye_top 行より下)。眉尻と目頭は斜めにしか接しないので分かれる"""
+    y0, y1, x0, x1 = box; feat = np.zeros(L0.shape, bool)
+    feat[y0:y1, x0:x1] = np.isin(L0[y0:y1, x0:x1], (K, H, HH, WH, WHS))
+    out = {}
+    for c in qc._components(feat, 1):
+        if len(c) < 100: continue                                         # 髪の端などの小片
+        m = np.zeros(L0.shape, bool)
+        for p in c: m[p] = True
+        eye = m & np.isin(L0, (WH, WHS)); todo = list(zip(*np.where(eye)))
+        while todo:
+            y, x = todo.pop()
+            for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                q = (y + a, x + b)
+                if m[q] and not eye[q] and q[0] >= eye_top: eye[q] = True; todo.append(q)
+        out['L' if np.where(m)[1].mean() < 96 else 'R'] = (m & ~eye, eye)
+    return out
+
 def make(src_dir, name, d, expr, arcs):
     L0 = load(os.path.join(src_dir, d['body']), d['pal']); L = L0.copy()
+    if expr in ('relax', 'warai') and 'split' in d:
+        y0, y1, x0, x1 = d['clear_sks']; sub = L[y0:y1, x0:x1]; sub[sub == seg.SKS] = SK
+        for s, (brow, eye) in eye_brow_split(L0, d['split']['box'], d['split']['eye_top']).items():
+            L[eye] = SK; ys, xs = np.where(eye)
+            a = arcs[s] if (expr == 'relax' or d.get('warai_arc') == 'U') else flip(arcs[s])
+            h = -min(dy for dy, dx in a[0]) + 1
+            stamp(L, a, ys.max() if a is arcs[s] else int(round((ys.min() + ys.max()) / 2 + (h - 1) / 2)), (xs.min() + xs.max()) / 2)
+            bx = np.where(brow)[1]; outer, inner = (bx.min(), bx.max()) if s == 'L' else (bx.max(), bx.min())
+            recentre_brow(L, L0, brow, outer, inner, *d['smile_brow'])
+        return L0, L
     if expr == 'ikezu':
         for box in d['serious']['catch'].values():                    # 黒目の白い光を消す(真っ黒に)
             y0, y1, x0, x1 = box; sub = L[y0:y1, x0:x1]; sub[np.isin(sub, (WH, WHS))] = K
