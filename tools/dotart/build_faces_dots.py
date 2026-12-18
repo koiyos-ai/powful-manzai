@@ -4,12 +4,12 @@
 体の画像(<キャラ>_base.png)の目と眉をドット単位で描き替え、変わったドットだけを顔プレート face_<キャラ>_<表情>.png
 として書き出す(ART_RULES §2 の紙芝居方式。どのポーズにも同じ座標で重なる)。
 枚方・竹田(build_hirakata.py / build_takeda.py の体):
-- 笑顔(warai): 目を閉じた弧 ‿(主人公の笑顔の目の形をそのまま写す)+眉を上げる
-- 笑顔(warai_arch): 同じ弧を上下に返した ∩ 型の目+眉を上げる
+- リラックス(relax): 目を閉じた弧 ‿(主人公のリラックスの目の形をそのまま写す)+眉を上げる
+- 笑顔(warai): 同じ弧を上下に返した ∩ 型の目+眉を上げる
 - 真剣(shinken): 元の眉の形のまま眉頭を下げる+上まぶたを下ろして目を細める+眉間の皺。
   黒目の白い光は消さずにまぶたと同じだけ下へずらす
-主人公・矢田(build_faces.py の笑顔プレートから):
-- 笑顔(warai_arch): 今の笑顔(‿)の閉じた目を、その場で上下に返して ∩ 型にする。眉などほかの所は今の笑顔のまま
+主人公・矢田(build_faces.py のリラックスのプレートから):
+- 笑顔(warai): リラックス(‿)の閉じた目を、その場で上下に返して ∩ 型にする。眉などほかの所はリラックスのまま
 矢田:
 - 真剣(shinken): 元の眉を上下に返して眉頭を下げる(目は通常のまま)+眉間の皺。build_newexpr.py の真剣(ツッコミの眉を重ねたもの)の作り直し
 真剣の眉は、ただの直線ではなく元の眉の形から作る(2026-12-18 ユーザー指示「元の眉毛を参考に形を作って」):
@@ -19,7 +19,8 @@
 竹田:
 - いけず(ikezu。京言葉モードの不敵な笑み): 黒目の白い光を消して真っ黒に+顔の上半分(目のすぐ下まで)に影をかける。
   2026-12-18 ユーザー指示「黒目のハイライトをなしに真っ黒に。顔の上半分を影がかかったように色を変え、不敵な笑みを演出する」
-笑顔は ‿ と ∩ の両方を使う方向(2026-12-18 ユーザー「両方採用する方向で」)。どの場面でどちらを出すかは未決。
+笑顔は ∩ 型を「笑顔(warai)」、‿ 型を「リラックス(relax)」とする(2026-12-18 ユーザー指示
+「主人公らの笑顔も凸型にして、今のＵ型は(リラックス)という表情にし、適宜使用して」)。4人とも同じ。
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -42,9 +43,9 @@ def save_plate(L0, L1, pal, path):
     Image.fromarray(out, 'RGBA').save(path)
     return int(ch.sum())
 
-def hero_closed_eyes():
-    """主人公の笑顔プレートから、閉じた目の弧(輪郭色のドット)を左右別に取り出す。返り値: 左右それぞれ (下端からの行・左端からの列の並び, 幅)"""
-    p = np.asarray(Image.open(os.path.join(bh.OUT, 'face_hero_warai.png')).convert('RGBA')).astype(int)
+def hero_closed_eyes(src_dir):
+    """主人公のリラックスのプレートから、閉じた目の弧(輪郭色のドット)を左右別に取り出す。返り値: 左右それぞれ (下端からの行・左端からの列の並び, 幅)"""
+    p = np.asarray(Image.open(os.path.join(src_dir, 'face_hero_relax.png')).convert('RGBA')).astype(int)
     dark = (p[..., 3] > 0) & (p[..., :3].sum(2) < 150)
     dark[:72] = False; dark[82:] = False                      # 目の高さだけ(眉は除く)
     res = {}
@@ -152,7 +153,7 @@ TK_PAL = list(bt.PAL) + TK_SHADE
 
 # --- 各キャラの目と眉の位置(書き出し画像 192x192 の座標。build_hirakata / build_takeda の出力に合わせて実測)
 CH = {
-    'takeda': dict(pal=TK_PAL, body='takeda_base.png', exprs=('warai', 'warai_arch', 'shinken', 'ikezu'),
+    'takeda': dict(pal=TK_PAL, body='takeda_base.png', exprs=('relax', 'warai', 'shinken', 'ikezu'),
                    ikezu=dict(shade_to=69,                                          # この行より上の肌に影(目の下端の2行下まで。頬の赤みは明るいまま)
                               shade={SK: len(bt.PAL), seg.SKS: len(bt.PAL) + 1, seg.CHEEK: len(bt.PAL) + 2}),
                    eyes={'L': (57, 69, 67, 90), 'R': (57, 69, 102, 127)},          # (y0,y1,x0,x1)
@@ -170,11 +171,11 @@ CH = {
                                   outer={'L': 73, 'R': 121}, inner={'L': 89, 'R': 103},
                                   brow=('recentre', 7, 0, 0.5), lid=2, crease=3,
                                   catch={'L': (66, 68, 79, 80), 'R': (66, 69, 109, 110)})),
-    'yada': dict(pal=seg.PAL['yada'], body='yada_base.png', exprs=('shinken',),           # 矢田の笑顔は HY(主人公の笑顔プレートから)
+    'yada': dict(pal=seg.PAL['yada'], body='yada_base.png', exprs=('shinken',),           # 矢田の笑顔は HY(リラックスのプレートから)
                  serious=dict(boxes={'L': (55, 67, 64, 90), 'R': (55, 67, 104, 129)}, labels=(K,),
                               brow=('flip', -2), lid=0, crease=0)),
 }
-# 主人公・矢田: 笑顔プレートの閉じた目がある行と列(書き出し画像の座標。顔の輪郭は含まない)
+# 主人公・矢田: リラックスのプレートの閉じた目がある行と列(書き出し画像の座標。顔の輪郭は含まない)
 HY = {'hero': dict(pal=seg.PAL['hero'], rows=(72, 82), cols=(62, 130)),
       'yada': dict(pal=seg.PAL['yada'], rows=(70, 80), cols=(62, 130))}
 EYE_LABELS = (K, WH, WHS, EYE, H)
@@ -191,11 +192,11 @@ def make(src_dir, name, d, expr, arcs):
             y0, y1, x0, x1 = box; sub = L[y0:y1, x0:x1]; sub[np.isin(sub, (WH, WHS))] = K
         iz = d['ikezu']; top = L0[:iz['shade_to']]                    # 顔の上半分の肌に影(この高さに手は無い。耳も含む)
         for lab, sh in iz['shade'].items(): L[:iz['shade_to']][top == lab] = sh
-    elif expr in ('warai', 'warai_arch'):
+    elif expr in ('relax', 'warai'):
         for s in ('L', 'R'):
             ty, by, cx = eye_geom(L0, d['eyes'][s])
             erase(L, d['eyes'][s], EYE_LABELS)
-            if expr == 'warai':
+            if expr == 'relax':
                 stamp(L, arcs[s], by, cx)                                     # ‿ は目の下端にそろえる
             else:
                 a = flip(arcs[s]); h = -min(dy for dy, dx in a[0]) + 1
@@ -227,10 +228,10 @@ def make(src_dir, name, d, expr, arcs):
         L[g] = bk.GL
     return L0, L
 
-def arch_from_warai(src_dir, name, d):
-    """主人公・矢田: 今の笑顔(体+笑顔プレート)の閉じた目 ‿ を、左右それぞれその場で上下に返して ∩ にする"""
+def arch_from_relax(src_dir, name, d):
+    """主人公・矢田: リラックス(体+リラックスのプレート)の閉じた目 ‿ を、左右それぞれその場で上下に返して ∩ にする"""
     L0 = load(os.path.join(src_dir, '%s_base.png' % name), d['pal']); L = L0.copy()
-    P = load(os.path.join(src_dir, 'face_%s_warai.png' % name), d['pal']); L[P >= 0] = P[P >= 0]
+    P = load(os.path.join(src_dir, 'face_%s_relax.png' % name), d['pal']); L[P >= 0] = P[P >= 0]
     (y0, y1), (x0, x1) = d['rows'], d['cols']
     for xa, xb in ((x0, 96), (96, x1)):
         m = np.zeros(L.shape, bool); m[y0:y1, xa:xb] = L[y0:y1, xa:xb] == K
@@ -241,13 +242,13 @@ if __name__ == '__main__':
     src_dir = sys.argv[1] if len(sys.argv) > 1 else bh.OUT
     out_dir = sys.argv[2] if len(sys.argv) > 2 else bh.OUT
     os.makedirs(out_dir, exist_ok=True)
-    arcs = hero_closed_eyes()
+    arcs = hero_closed_eyes(src_dir)
     for name, d in CH.items():
-        for expr in d.get('exprs', ('warai', 'warai_arch', 'shinken')):
+        for expr in d.get('exprs', ('relax', 'warai', 'shinken')):
             L0, L = make(src_dir, name, d, expr, arcs)
             n = save_plate(L0, L, d['pal'], os.path.join(out_dir, 'face_%s_%s.png' % (name, expr)))
             print(name, expr, '変えたドット', n)
     for name, d in HY.items():
-        L0, L = arch_from_warai(src_dir, name, d)
-        n = save_plate(L0, L, d['pal'], os.path.join(out_dir, 'face_%s_warai_arch.png' % name))
-        print(name, 'warai_arch', '変えたドット', n)
+        L0, L = arch_from_relax(src_dir, name, d)
+        n = save_plate(L0, L, d['pal'], os.path.join(out_dir, 'face_%s_warai.png' % name))
+        print(name, 'warai', '変えたドット', n)

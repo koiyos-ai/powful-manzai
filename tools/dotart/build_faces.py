@@ -2,6 +2,8 @@
 """表情の顔プレート(ART_RULES §2)。体の画像に同じ座標で重ねる、目・眉まわりだけの画像。
   python3 tools/dotart/build_faces.py
 出力: images/px2/face_<キャラ>_<表情>.png (192x192・体と同じキャンバス。変わる部分だけ不透明)
+      目を閉じた ‿ の素材(eyes_warai)は「リラックス」として face_<キャラ>_relax.png に書き出す
+      (2026-12-18 ユーザー指示。∩ 型の笑顔 face_<キャラ>_warai.png は build_faces_dots.py がこれを返して作る)
 
 素材: images/parts/<キャラ>_noeyes.png(目と眉を消した素顔) + <キャラ>_eyes_<表情>.png(目と眉だけ)。
       いずれも原画と同じキャンバス(主人公=hero.png、矢田=yada_source.png)なので、体と同じ枠でドット化すれば位置が合う。
@@ -13,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seg, layers, qc, build_hero as bh, build_yada as by
 
 EXPRS = ['warai', 'suberi', 'tsukkomi', 'odoroki']           # 素材がある表情(通常=base は体の顔そのもの)
+OUT_NAME = {'warai': 'relax'}                                 # 書き出す名前(素材の名前と違うもの)
 PARTS = os.path.join(bh.IMG, 'parts')
 TMP = os.environ.get('DOTART_PREVIEW', '/tmp')
 
@@ -85,7 +88,7 @@ if __name__ == '__main__':
             probs, comp = check(char, pl, poses, pal)
             ok = not probs
             print('%-5s %-9s %s  %s' % (char, e, '合格' if ok else '不合格', ' / '.join(probs) if probs else '変わる範囲 %dドット' % int((pl >= 0).sum())))
-            if ok: seg.export(pl, pal, os.path.join(bh.OUT, 'face_%s_%s.png' % (char, e)))
+            if ok: seg.export(pl, pal, os.path.join(bh.OUT, 'face_%s_%s.png' % (char, OUT_NAME.get(e, e))))
             results[(char, e)] = (pl, ok)
         results[(char, '_poses')] = poses
     np.save(os.path.join(TMP, 'faces.npy'), {('%s|%s' % k): (v if k[1] == '_poses' else v[0]) for k, v in results.items()}, allow_pickle=True)

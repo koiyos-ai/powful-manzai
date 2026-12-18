@@ -35,7 +35,7 @@ def build():
             face = out[k]; plate = em.to_plate(face, base, inner)
             probs, _ = bf.check(ch, plate, {p: F[ch + '|_poses'][p] for p in bh.POSES}, pal)
             print('%-5s %-9s %s  変わる範囲 %dドット' % (ch, k[1], '合格' if not probs else '不合格: ' + ' / '.join(probs), int((plate >= 0).sum())))
-            if not probs:
+            if not probs and k != ('yada', 'shinken'):   # 矢田の真剣は build_faces_dots.py の作り直しを使う(2026-12-18)
                 seg.export(by.to_yada_colors(plate) if ch == 'yada' else plate, pal,
                            os.path.join(bh.OUT, 'face_%s_%s.png' % k))
             out[k] = (face, plate)

@@ -360,6 +360,15 @@
   #sc-chara-layer.trio .sc-chara.pos-R,#sc-chara-layer.trio .sc-sil-shape.pos-R{left:83.3%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.trio .sc-sil-shape{width:22%;}
   #sc-chara-layer.trio .sc-sil-shape .sil-body{height:15dvh;max-height:112px;}
+  /* 4人並ぶ場面(主人公・矢田・枚方・竹田。最終決戦の袖など)は、さらに小さくして画面を4等分した位置に並べる(2026-12-18)。
+     位置は L / LC(左寄りの中央)/ RC(右寄りの中央)/ R。data/scripts.json の pos は build_scripts.py が決める */
+  #sc-chara-layer.quad .sc-chara{height:clamp(104px,17dvh,150px);}
+  #sc-chara-layer.quad .sc-chara.pos-L,#sc-chara-layer.quad .sc-sil-shape.pos-L{left:12.5%!important;right:auto!important;transform:translateX(-50%);}
+  #sc-chara-layer.quad .sc-chara.pos-LC,#sc-chara-layer.quad .sc-sil-shape.pos-LC{left:37.5%!important;right:auto!important;transform:translateX(-50%);}
+  #sc-chara-layer.quad .sc-chara.pos-RC,#sc-chara-layer.quad .sc-sil-shape.pos-RC{left:62.5%!important;right:auto!important;transform:translateX(-50%);}
+  #sc-chara-layer.quad .sc-chara.pos-R,#sc-chara-layer.quad .sc-sil-shape.pos-R{left:87.5%!important;right:auto!important;transform:translateX(-50%);}
+  #sc-chara-layer.quad .sc-sil-shape{width:20%;}
+  #sc-chara-layer.quad .sc-sil-shape .sil-body{height:13dvh;max-height:100px;}
   .sc-chara.sil{background:#0d1533;border-radius:18px 18px 0 0;width:28%;
     -webkit-mask-image:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06);}
   /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する */
@@ -884,9 +893,10 @@ function evResultMsg(append, skipped){
 }
 // 表情差分(主人公=赤/矢田=青、パワプロ準拠/口なし)。リアクションで顔を切替→一定時間で基本に戻す
 // 表情(2026-12-08 実機テスト版): 体は基本ポーズのまま、表情プレート(images/px2/face_*)を重ねて切り替える。
-// 表情プレートがあるのは warai / suberi / tsukkomi / odoroki(主人公・矢田とも)。base はプレートなし
+// 表情プレートがあるのは warai / relax / suberi / tsukkomi / odoroki(主人公・矢田とも)。base はプレートなし
+// 2026-12-18: warai=∩型の目の笑顔、relax=‿型の目(リラックス。旧 warai の絵)。休む・遊びのリアクションは relax
 const FACE_PLATE={ hero:"hero", partner:"yada" };
-const FACE_EXPRS=["warai","suberi","tsukkomi","odoroki"];
+const FACE_EXPRS=["warai","relax","suberi","tsukkomi","odoroki"];
 Object.values(FACE_PLATE).forEach(c=>FACE_EXPRS.forEach(e=>{ const im=new Image(); im.src=`images/px2/face_${c}_${e}.png`; })); // 先読み
 const _faceTimer={hero:null,partner:null};
 function setFace(id, expr, ms){
@@ -897,7 +907,7 @@ function setFace(id, expr, ms){
   if(_faceTimer[id]){ clearTimeout(_faceTimer[id]); _faceTimer[id]=null; }
   if(expr && expr!=="base"){ _faceTimer[id]=setTimeout(()=>show(null), ms||1600); }
 }
-function reactHero(who, expr){ // who:'hero'|'partner'|'both' / expr:'warai'|'tsukkomi'|'suberi'(任意)
+function reactHero(who, expr){ // who:'hero'|'partner'|'both' / expr:'warai'|'relax'|'tsukkomi'|'suberi'(任意)
   [["hero",who==="hero"||who==="both"],["partner",who==="partner"||who==="both"]].forEach(([id,on])=>{
     if(!on) return; const el=document.getElementById(id);
     el.classList.remove("bounce"); void el.offsetWidth; el.classList.add("bounce");
@@ -1030,11 +1040,11 @@ function doCommand(cmd){
       else if(r<0.80){ S.money+=3000; extra=` / 臨時収入¥3,000`; }
       else none=true;
       setMsg(`出かけて気分転換。<span class="lg">体力+15${extra}</span>${none?"　…今日は特に何もなかった。":""}`);
-      floatPop("おでかけ♪", "#f5b400"); reactHero("both","warai"); break;
+      floatPop("おでかけ♪", "#f5b400"); reactHero("both","relax"); break;
     }
     case "rest":{
       S.hp=clamp(S.hp+50,0,S.hpMax);
-      setMsg(`ゆっくり休んだ。<span class="lg">体力+50</span>`); floatPop("体力+50", "#3ccf6e"); break;
+      setMsg(`ゆっくり休んだ。<span class="lg">体力+50</span>`); floatPop("体力+50", "#3ccf6e"); reactHero("hero","relax"); break;
     }
   }
   render();
@@ -2002,7 +2012,10 @@ function scCharaImgSrc(charaId, face){
 // 左・中央・右の3人がそろったら、3等分の並びに切り替える(CSS #sc-chara-layer.trio)
 function scTrioLayout(){
   const layer=document.getElementById("sc-chara-layer");
-  if(layer) layer.classList.toggle("trio", !!(_scCharaEls.L && _scCharaEls.C && _scCharaEls.R));
+  if(!layer) return;
+  const quad=!!(_scCharaEls.LC || _scCharaEls.RC);   // 4人並び(LC/RC を使うのは4人の場面だけ)
+  layer.classList.toggle("quad", quad);
+  layer.classList.toggle("trio", !quad && !!(_scCharaEls.L && _scCharaEls.C && _scCharaEls.R));
 }
 function makeScenarioView(){
   const bgEl=document.getElementById("sc-bg");
@@ -2027,13 +2040,14 @@ function makeScenarioView(){
   return {
     onBg(bgId){ bgEl.style.backgroundColor = BG_COLORS[bgId] || BG_COLORS.default; },
     onChara(charaId, face, pos){
-      // 同じposに既にいるキャラを一旦除去してから差替(1pos=1体)
+      // 同じposに既にいるキャラを一旦除去してから差替(1pos=1体)。同じキャラが別のposにいたら、そちらも除く(並び替えで動くとき)
       if(_scCharaEls[pos]){ _scCharaEls[pos].remove(); delete _scCharaEls[pos]; }
+      Object.keys(_scCharaEls).forEach(p=>{ const el=_scCharaEls[p]; if(el && el.dataset && el.dataset.chara===charaId){ el.remove(); delete _scCharaEls[p]; } });
       const def=(CHARAS_DATA&&CHARAS_DATA[charaId])||null;
       if(def && def.silhouette){
         const wrap=document.createElement("div");
         wrap.className="sc-sil-shape pos-"+pos;
-        wrap.style.left = pos==="L"?"4%":(pos==="R"?"auto":"33%");
+        wrap.style.left = pos==="L"?"4%":(pos==="R"?"auto":(pos==="LC"?"25%":(pos==="RC"?"50%":"33%")));
         wrap.style.right = pos==="R"?"4%":"auto";
         wrap.dataset.chara=charaId;
         wrap.innerHTML='<div class="sil-head"></div><div class="sil-body"></div>';

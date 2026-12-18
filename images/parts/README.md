@@ -17,7 +17,7 @@
 | `yada_outline2.png` | head | 頭＋髪＋耳＋素顔（目+眉なし。首から上、y<=412で輪郭線にて頭部とカット） | 固定 |
 | `yada_noeyes.png` | — | フルボディで目+眉だけ肌色消去（表情合成の中間素材。`tools/make_expression.ps1`が参照） | 中間生成物 |
 | `yada_eyes_base.png` | eyes | 目+眉（標準・master由来） | 表情キー `base` |
-| `yada_eyes_warai.png` | eyes | 目+眉（閉じ笑顔。fal.ai生成→整列抽出） | 表情キー `warai` |
+| `yada_eyes_warai.png` | eyes | 目+眉（閉じ笑顔。fal.ai生成→整列抽出） | 表情キー `relax`（2026-12-18 に warai から改名。∩型の笑顔 `warai` はこれを返して作る） |
 | `yada_eyes_tsukkomi.png` | eyes | 目+眉（怒り・吊り眉。fal.ai生成） | 表情キー `tsukkomi` |
 | `yada_eyes_odoroki.png` | eyes | 目+眉（驚き・見開き。fal.ai生成） | 表情キー `odoroki`（ゲーム未使用・予備） |
 | `yada_eyes_suberi.png` | eyes | 目+眉（困り・八の字眉。fal.ai生成） | 表情キー `suberi` |

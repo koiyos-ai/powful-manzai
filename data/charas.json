@@ -6,6 +6,7 @@
       "facePrefix": "images/px2/face_hero_",
       "faces": [
         "warai",
+        "relax",
         "suberi",
         "tsukkomi",
         "odoroki",
@@ -21,6 +22,7 @@
       "facePrefix": "images/px2/face_yada_",
       "faces": [
         "warai",
+        "relax",
         "suberi",
         "tsukkomi",
         "odoroki",
@@ -38,11 +40,28 @@
   },
   "hirakata": {
     "name": "枚方",
-    "silhouette": true
+    "sprite": {
+      "body": "images/px2/hirakata_base.png",
+      "facePrefix": "images/px2/face_hirakata_",
+      "faces": [
+        "warai",
+        "relax",
+        "shinken"
+      ]
+    }
   },
   "takeda": {
     "name": "竹田",
-    "silhouette": true
+    "sprite": {
+      "body": "images/px2/takeda_base.png",
+      "facePrefix": "images/px2/face_takeda_",
+      "faces": [
+        "warai",
+        "relax",
+        "shinken",
+        "ikezu"
+      ]
+    }
   },
   "shinbashi": {
     "name": "新橋",

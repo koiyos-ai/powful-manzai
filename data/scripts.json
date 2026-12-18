@@ -421,7 +421,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "base"
+    "face": "relax"
    },
    {
     "chara": "partner",
@@ -439,6 +439,21 @@
    {
     "say": "枚方(声だけ)",
     "text": "「あれ? ……もしかして、{player}くん?」"
+   },
+   {
+    "chara": "hirakata",
+    "pos": "RC",
+    "face": "warai"
+   },
+   {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "relax"
+   },
+   {
+    "chara": "partner",
+    "pos": "LC",
+    "face": "base"
    },
    {
     "say": "枚方",
@@ -474,22 +489,12 @@
     "text": "「ぼちぼちって。オレ、{player}くんのネタ好きなんだよなあ。卒業ライブの時のやつとか、今でも覚えてるよ」"
    },
    {
-    "chara": "hero",
-    "pos": "L",
-    "face": "suberi"
-   },
-   {
     "say": "矢田",
     "text": "「……あの時は、平成レトロが一位でげしたね」"
    },
    {
     "say": "枚方",
     "text": "「あー、そうだったっけ? もう覚えてないや、そんなの」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "warai"
    },
    {
     "say": "スタッフ(声)",
@@ -504,9 +509,15 @@
     "text": "「じゃ、またね{player}くん! お互いがんばろう〜!」"
    },
    {
-    "chara": "hero",
-    "pos": "L",
-    "face": "suberi"
+    "hide": "hirakata"
+   },
+   {
+    "hide": "takeda"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "",
@@ -523,7 +534,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "relax"
    },
    {
     "say": "{player}",
@@ -565,11 +576,18 @@
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "LC",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -625,7 +643,15 @@
     "text": "「またね〜! お互いがんばろう!」"
    },
    {
-    "hide": "hero"
+    "hide": "hirakata"
+   },
+   {
+    "hide": "takeda"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "",
@@ -638,11 +664,6 @@
    {
     "say": "{player}",
     "text": "「……せやな。スタートからして、差があったってことや」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "base"
    }
   ]
  },
@@ -671,11 +692,18 @@
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "LC",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -702,6 +730,11 @@
     "text": "「……地道しか、取り柄がないだけや」"
    },
    {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "ikezu"
+   },
+   {
     "say": "竹田",
     "text": "「{player}さん。……あんまり、根詰めはらへんようにね」"
    },
@@ -719,11 +752,24 @@
     "text": "「竹田〜、行くよ〜」"
    },
    {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "base"
+   },
+   {
     "say": "竹田",
     "text": "「……はい、今行きます。では、{player}さん。失礼します」"
    },
    {
-    "hide": "hero"
+    "hide": "hirakata"
+   },
+   {
+    "hide": "takeda"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "",
@@ -736,11 +782,6 @@
    {
     "say": "{player}",
     "text": "「……ああ。なんや、背筋がひやっとしたわ」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "base"
    }
   ]
  },
@@ -777,11 +818,18 @@
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "LC",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -817,7 +865,15 @@
     "text": "「お、行かなきゃ。{player}くん、次の出番もがんばって! また見るからさ!」"
    },
    {
-    "hide": "hero"
+    "hide": "hirakata"
+   },
+   {
+    "hide": "takeda"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "",
@@ -834,11 +890,6 @@
    {
     "say": "{player}",
     "text": "「正しいから……悔しいんや」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "base"
    }
   ]
  },
@@ -881,7 +932,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "relax"
    },
    {
     "say": "",
@@ -890,7 +941,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "suberi"
    },
    {
     "say": "",
@@ -979,11 +1030,6 @@
    {
     "say": "矢田",
     "text": "「来年、ラストイヤーでげすね」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "suberi"
    }
   ]
  },
@@ -1016,22 +1062,12 @@
     "fx": 1
    },
    {
-    "chara": "hero",
-    "pos": "L",
-    "face": "suberi"
-   },
-   {
     "say": "矢田",
     "text": "「……すごい、でげすね。あいつら」"
    },
    {
     "say": "矢田",
     "text": "「……オイラたち、同じ舞台に立ったのに」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "suberi"
    },
    {
     "say": "枚方",
@@ -1057,7 +1093,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "tsukkomi"
+    "face": "shinken"
    }
   ]
  },
@@ -1121,6 +1157,11 @@
     "text": "「平成レトロの優勝祝いに行くでげす! ほら、オイラ あの二人とも仲ええから、声かけてもらって」"
    },
    {
+    "chara": "hero",
+    "pos": "L",
+    "face": "relax"
+   },
+   {
     "say": "{player}",
     "text": "「ああ、なるほどな。お前、ほんま顔広いなあ」"
    },
@@ -1163,6 +1204,11 @@
    {
     "say": "{player}",
     "text": "「……さて。ほな俺は、ちょっとネタでも練っとくか」"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "relax"
    }
   ]
  },
@@ -1217,16 +1263,18 @@
    },
    {
     "chara": "partner",
-    "pos": "R",
+    "pos": "L",
     "face": "base"
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "枚方",
@@ -1294,7 +1342,7 @@
    },
    {
     "chara": "partner",
-    "pos": "R",
+    "pos": "L",
     "face": "suberi"
    },
    {
@@ -1321,7 +1369,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "base"
+    "face": "relax"
    },
    {
     "chara": "partner",
@@ -1347,11 +1395,18 @@
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "LC",
+    "face": "warai"
    },
    {
     "say": "{player}",
@@ -1364,16 +1419,11 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "tsukkomi"
+    "face": "shinken"
    },
    {
     "say": "枚方",
     "text": "「……正直、やられたわ。今日のあの会場、完全に{player}くんが持ってった」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "tsukkomi"
    },
    {
     "say": "枚方",
@@ -1388,6 +1438,11 @@
     "text": "「{player}さん。……一つ、訂正させてください」"
    },
    {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "shinken"
+   },
+   {
     "say": "竹田",
     "text": "「僕らはこれまで、お二人のネタを……きちんと見たことが、ありませんでした。見なくても困らないと、どこかで思っていた。失礼な話です。でも、今日はっきり分かりました」"
    },
@@ -1398,11 +1453,6 @@
    {
     "say": "",
     "text": "……何年、待っただろう。この二人に、そう言ってもらえる日を。"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "tsukkomi"
    },
    {
     "say": "{player}",
@@ -1427,6 +1477,11 @@
     "hide": "takeda"
    },
    {
+    "chara": "partner",
+    "pos": "R",
+    "face": "warai"
+   },
+   {
     "say": "",
     "text": "《・・・》"
    },
@@ -1437,11 +1492,6 @@
    {
     "say": "矢田",
     "text": "「今の……あの二人に、認めさせたんでげすよ。{player}くんが」"
-   },
-   {
-    "chara": "hero",
-    "pos": "L",
-    "face": "tsukkomi"
    },
    {
     "say": "{player}",
@@ -1512,7 +1562,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "relax"
    },
    {
     "say": "{player}",
@@ -1576,7 +1626,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "tsukkomi"
+    "face": "shinken"
    },
    {
     "say": "{player}",
@@ -1728,7 +1778,7 @@
    {
     "chara": "partner",
     "pos": "R",
-    "face": "warai"
+    "face": "relax"
    },
    {
     "say": "矢田",
@@ -1791,7 +1841,7 @@
    {
     "chara": "partner",
     "pos": "R",
-    "face": "tsukkomi"
+    "face": "shinken"
    },
    {
     "say": "矢田",
@@ -2033,11 +2083,6 @@
     "text": "「答え、言いに来たでげす」"
    },
    {
-    "chara": "partner",
-    "pos": "R",
-    "face": "warai"
-   },
-   {
     "say": "矢田",
     "text": "「その前に……ちょっとだけ、オイラの話、聞いてほしいでげす」"
    },
@@ -2094,11 +2139,6 @@
    {
     "say": "{player}",
     "text": "「……矢田」"
-   },
-   {
-    "chara": "partner",
-    "pos": "R",
-    "face": "suberi"
    },
    {
     "say": "{player}",
@@ -2402,11 +2442,13 @@
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "L",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "竹田",
@@ -2415,6 +2457,11 @@
    {
     "say": "枚方",
     "text": "「へえ。断ったんだ」"
+   },
+   {
+    "chara": "hirakata",
+    "pos": "L",
+    "face": "relax"
    },
    {
     "say": "枚方",
@@ -2427,6 +2474,16 @@
    {
     "say": "",
     "text": "《・・・》"
+   },
+   {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "relax"
+   },
+   {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "ikezu"
    },
    {
     "say": "竹田",
@@ -2443,6 +2500,11 @@
    {
     "say": "枚方",
     "text": "「ま、来てくれたら楽しいよね。決勝」"
+   },
+   {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "relax"
    },
    {
     "say": "竹田",
@@ -2465,11 +2527,13 @@
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "L",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "竹田",
@@ -2496,6 +2560,11 @@
     "text": "「……ふうん」"
    },
    {
+    "chara": "hirakata",
+    "pos": "L",
+    "face": "shinken"
+   },
+   {
     "say": "枚方",
     "text": "「竹田。……今日、このあと空いてる?」"
    },
@@ -2506,6 +2575,11 @@
    {
     "say": "枚方",
     "text": "「ネタ合わせしよ。……なんか急に、稽古したくなった」"
+   },
+   {
+    "chara": "takeda",
+    "pos": "R",
+    "face": "relax"
    },
    {
     "say": "竹田",
@@ -2587,7 +2661,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "relax"
    },
    {
     "say": "{player}",
@@ -2763,16 +2837,18 @@
    },
    {
     "chara": "partner",
-    "pos": "R",
+    "pos": "LC",
     "face": "base"
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "枚方",
@@ -2809,6 +2885,11 @@
     "hide": "takeda"
    },
    {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
     "say": "{player}",
     "text": "「……今度は、忘れさせへんで」"
    },
@@ -2834,16 +2915,18 @@
    },
    {
     "chara": "partner",
-    "pos": "R",
+    "pos": "LC",
     "face": "base"
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "枚方",
@@ -2872,15 +2955,6 @@
    {
     "say": "枚方",
     "text": "「させないよ」"
-   },
-   {
-    "chara": "partner",
-    "pos": "R",
-    "face": "base"
-   },
-   {
-    "chara": "takeda",
-    "pos": "R"
    }
   ]
  },
@@ -2965,16 +3039,18 @@
    },
    {
     "chara": "partner",
-    "pos": "R",
+    "pos": "LC",
     "face": "base"
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "司会(声だけ)",
@@ -3014,11 +3090,6 @@
     "text": "「……おおきに」"
    },
    {
-    "chara": "partner",
-    "pos": "R",
-    "face": "base"
-   },
-   {
     "say": "矢田",
     "text": "「……十年でげす」"
    },
@@ -3052,16 +3123,18 @@
    },
    {
     "chara": "partner",
-    "pos": "R",
+    "pos": "LC",
     "face": "base"
    },
    {
     "chara": "hirakata",
-    "pos": "C"
+    "pos": "RC",
+    "face": "base"
    },
    {
     "chara": "takeda",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "司会(声だけ)",
@@ -3096,6 +3169,11 @@
    },
    {
     "hide": "takeda"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "矢田",
@@ -4580,12 +4658,12 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "base"
+    "face": "relax"
    },
    {
     "chara": "partner",
     "pos": "R",
-    "face": "base"
+    "face": "relax"
    },
    {
     "say": "姉さん",
@@ -5078,6 +5156,11 @@
     "text": "「無理だけはせんとってな。あんたが倒れたら、うちが大阪から怒りに行くからね。……ほな、また。あんたの漫才、楽しみにしてるから」"
    },
    {
+    "chara": "hero",
+    "pos": "L",
+    "face": "relax"
+   },
+   {
     "say": "{player}",
     "text": "「……相変わらず、あいつは。……こっちの気も知らんと、簡単に人の胸ん中、揺らしてきよる」"
    },
@@ -5188,7 +5271,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "tsukkomi"
+    "face": "shinken"
    }
   ]
  },
@@ -5718,6 +5801,11 @@
     "text": "「……ん〜。まあ、オイラ、こう見えて苦労人でげすから」"
    },
    {
+    "chara": "partner",
+    "pos": "R",
+    "face": "relax"
+   },
+   {
     "say": "矢田",
     "text": "「……実はオイラ、すんごい大家族の長男でげしてね。兄弟いっぱいで、うち、けっこう貧乏だったんでげす」"
    },
@@ -5745,7 +5833,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "tsukkomi"
+    "face": "shinken"
    },
    {
     "say": "{player}",
@@ -6900,7 +6988,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "tsukkomi"
+    "face": "shinken"
    },
    {
     "say": "放送作家",
@@ -6988,7 +7076,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "relax"
    },
    {
     "say": "{player}",
@@ -8030,7 +8118,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "relax"
    },
    {
     "say": "客",
@@ -8058,7 +8146,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "base"
+    "face": "relax"
    },
    {
     "say": "{player}",

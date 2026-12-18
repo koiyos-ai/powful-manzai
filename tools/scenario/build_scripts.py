@@ -23,11 +23,18 @@ NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田
          '美咲': 'misaki', '新橋': 'shinbashi', '先輩芸人': 'senpai', 'マネージャー': 'manager'}
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
        'shinbashi': 'C', 'senpai': 'C', 'manager': 'C'}
-FACE_KEYS = [  # 立ち絵のト書きの言葉 → 表情(絵がある表情だけ: base/warai/suberi/tsukkomi)
+QUAD = {'hero': 'L', 'partner': 'LC', 'hirakata': 'RC', 'takeda': 'R'}   # 4人そろう場面(最終決戦の袖・結果発表)
+SPRITE = ('hero', 'partner', 'hirakata', 'takeda')   # 表情の絵があるキャラ(data/charas.json の sprite)
+STAGE_NAMES = ('ばいく', 'スモーク')   # 「枚方ばいく」「竹田スモーク」(芸名)は名前として読む
+# 立ち絵のト書きの言葉 → 表情。上から順に見る(2026-12-18: ∩型=笑顔 warai、‿型=リラックス relax。
+# relax は穏やかな笑み・ふっと緩む顔なので warai より先に見る。旧 tsukkomi の組は真剣の絵ができたので shinken へ)
+FACE_KEYS = [
+    ('relax', ['穏やか', 'ふっと笑', '表情が緩', '和らぐ', 'ほころ', '苦笑', '愛想笑', '笑顔の裏', '小さく笑', '充実',
+               'のんびり', 'もたれ', '微笑', '笑み']),
     ('warai', ['笑', '吹き出', '高揚', '喜', '照れ', '胸を張', 'おどけ', 'にこやか', '拍手を送る', '感極ま']),
     ('suberi', ['伏せ', '詰まる', '固ま', '曇', '落ち込', '悔', '涙', '泣', 'うつむ', '硬い', '疲労', '震え',
                 '答えない', '動かない', '無言', '止まる', '見送', 'ひとり', '目を細', '引く']),
-    ('tsukkomi', ['真剣', '決意', 'まっすぐ', '引き締', '拳を握', '見返', '身構え', '見据え', '息を呑']),
+    ('shinken', ['真剣', '決意', 'まっすぐ', '引き締', '拳を握', '見返', '身構え', '見据え', '息を呑']),
 ]
 BG_KEYS = [  # 場所のト書き → 背景ID(画像が無いので色。success-play の BG_COLORS と対応)
     ('street', ['アパートの前', 'アパートの外']), ('room', ['アパート']),   # アパート(2026-12-14・チュートリアル)
@@ -43,12 +50,17 @@ FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
 
 
-NEG_SMILE = ['笑顔が消', '笑みが', '笑顔とは、少し違う']   # 「笑」を含むが笑っていない言い方
+NEG_SMILE = [('笑顔が消', 'suberi'), ('笑みが', 'shinken'),   # 「笑」を含むが笑っていない言い方(先に見る)
+             ('笑顔とは、少し違う', 'base'), ('目は笑っていない', 'base')]
+KYO = re.compile(r'はらへん|まへん|らはる|やし、|やろね|ほな|ましょか')   # 竹田の京言葉(この台詞の間は「いけず」の顔)
 
 
 def face_of(text):
-    if any(k in text for k in NEG_SMILE):
-        return 'suberi'
+    for k, f in NEG_SMILE:
+        if k in text:
+            return f
+    if 'ではなく' in text:   # 「いつもの余裕の笑みではなく、引き締まった表情」=後ろが今の表情
+        text = text.split('ではなく')[-1]
     for face, keys in FACE_KEYS:
         if any(k in text for k in keys):
             return face
@@ -86,30 +98,77 @@ def parse_say(line):
     return (sp, conv_text(body))
 
 
+def split_outside(s, sep):
+    """かっこ()の外にある sep で分ける(「竹田スモーク(小綺麗な御曹司、穏やかな笑み)」を1つに保つ)"""
+    out, cur, depth = [], '', 0
+    for ch in s:
+        if ch in '(（':
+            depth += 1
+        elif ch in ')）':
+            depth = max(0, depth - 1)
+        if ch == sep and depth == 0:
+            out.append(cur); cur = ''
+        else:
+            cur += ch
+    out.append(cur)
+    return [t for t in out if t.strip()]
+
+
+def pos_of(chara, members):
+    """立ち位置。members=その場にいる全員(並び替えはこの関数だけで決める)"""
+    if set(QUAD) <= members:
+        return QUAD.get(chara, 'C')
+    if chara == 'partner' and 'takeda' in members:
+        return 'C' if 'hero' in members else 'L'   # 主人公がいない(祝勝会の矢田・枚方・竹田)ときは矢田が左
+    if chara == 'hirakata' and not members & {'hero', 'partner'}:
+        return 'L'   # 平成レトロの二人だけの場面(S-15)は枚方が左・竹田が右(中央と右では重なる)
+    return POS.get(chara, 'C')
+
+
 class Conv:
     def __init__(self):
         self.on = {}    # chara -> pos
+        self.face = {}  # chara -> 今の表情(表情の絵があるキャラだけ)
 
-    def show(self, steps, chara, face=None):
-        pos = POS.get(chara, 'C')
-        if chara == 'partner' and 'takeda' in self.on:
-            pos = 'C' if 'hirakata' not in self.on else 'R'
-        for c, p in list(self.on.items()):   # 同じ位置の別キャラは置き換わる
-            if p == pos and c != chara:
-                del self.on[c]
+    def show(self, steps, chara, face=None, members=None):
+        members = set(members if members is not None else self.on) | {chara}
+        pos = pos_of(chara, members)
+        for c, p in list(self.on.items()):   # 同じ位置の別キャラは置き換わる(並び替えで動くだけの人は残す)
+            if p == pos and c != chara and (c not in members or pos_of(c, members) == pos):
+                del self.on[c]; self.face.pop(c, None)
         st = {'chara': chara, 'pos': pos}
-        if chara in ('hero', 'partner'):
+        if chara in SPRITE:
             st['face'] = face or 'base'
+            self.face[chara] = st['face']
         steps.append(st)
         self.on[chara] = pos
+
+    def relayout(self, steps):
+        """顔ぶれが変わって立ち位置が変わる人を、今の表情のまま動かす(4人並び⇔2人並び)"""
+        members = set(self.on)
+        for c, p in list(self.on.items()):
+            if c in self.on and pos_of(c, members) != p:
+                self.show(steps, c, self.face.get(c), members)
 
     def hide(self, steps, chara):
         if chara == 'all':
             if self.on:
                 self.last = dict(self.on)   # 暗転・場面転換の前の顔ぶれ(場所だけ変わるときに戻す)
-            steps.append({'hide': 'all'}); self.on.clear(); return
+            steps.append({'hide': 'all'}); self.on.clear(); self.face.clear(); return
         if chara in self.on:
-            steps.append({'hide': chara}); del self.on[chara]
+            steps.append({'hide': chara}); del self.on[chara]; self.face.pop(chara, None)
+
+    def kyo(self, steps, text):
+        """竹田の台詞: 京言葉なら「いけず」の顔に、標準語に戻ったら元の顔に(2026-12-18ユーザー指示)"""
+        if 'takeda' not in self.on:
+            return
+        cur = self.face.get('takeda', 'base')
+        if KYO.search(text):
+            if cur != 'ikezu':
+                self.before_ikezu = cur
+                self.show(steps, 'takeda', 'ikezu')
+        elif cur == 'ikezu':
+            self.show(steps, 'takeda', getattr(self, 'before_ikezu', 'base'))
 
     def togaki(self, steps, inner):
         if inner.startswith('→'):
@@ -135,39 +194,64 @@ class Conv:
                 steps.append({'bg': bg}); self.hide(steps, 'all')
                 if not chara_part and bg != 'black':   # 場所だけ変わる=同じ顔ぶれのまま続く
                     for c in before:
-                        self.show(steps, c)
+                        self.show(steps, c, None, set(before))
         if chara_part:
             self.charas(steps, chara_part)
+
+    def group_of(self, word):
+        """ト書きの主語 → キャラの並び(キャラでなければ None)"""
+        base = re.split(r'[(（。]', word)[0].strip()
+        for sn in STAGE_NAMES:
+            if base.endswith(sn) and base[:-len(sn)] in NAMES:
+                base = base[:-len(sn)]
+        if base in NAMES: return [NAMES[base]]
+        if base.startswith('平成レトロの二人') or base == '枚方と竹田': return ['hirakata', 'takeda']
+        if base.startswith('主人公と矢田'): return ['hero', 'partner']
+        if base == '二人':   # 平成レトロがいる場面の「二人、去る」は平成レトロの二人
+            return ['hirakata', 'takeda'] if {'hirakata', 'takeda'} <= set(self.on) else ['hero', 'partner']
+        if base == '四人': return ['hero', 'partner', 'hirakata', 'takeda']
+        return None
 
     def charas(self, steps, part):
         entering = part.startswith('立ち絵登場')
         body = part.split(':', 1)[1] if ':' in part else part.split('：', 1)[-1]
-        tokens = [t for t in re.split(r'、', body) if t]
-        names, hints = [], []
-        for tok in tokens:
-            base = re.split(r'[(（。]', tok)[0].strip()   # 「矢田。皿に…」のように句点で続く書き方も拾う(2026-12-14)
-            group = None
-            if base in NAMES: group = [NAMES[base]]
-            elif base.startswith('平成レトロの二人') or base == '枚方と竹田': group = ['hirakata', 'takeda']
-            elif base.startswith('主人公と矢田') or base == '二人': group = ['hero', 'partner']
-            elif base == '四人': group = ['hero', 'partner', 'hirakata', 'takeda']
-            if group:
-                names.append((group, tok))
-            else:
-                hints.append(tok)
-        hint = '、'.join(hints)
-        leave = any(k in hint for k in ('去っていく', '去る', '去り', '出ていく', '奥へ', '戻っていく'))
-        alone = 'ひとり' in hint
-        if alone and names:
-            self.hide(steps, 'all')
-        for group, tok in names:
-            for c in group:
-                if leave:
-                    self.hide(steps, c); continue
-                f = face_of(tok) or face_of(hint) if c in ('hero', 'partner') else None
-                if c in self.on and not entering and f is None:
-                    continue           # 表情の変化なし=そのまま
-                self.show(steps, c, f)
+        # 文(。)ごとに読む。1文目=「名前、名前(説明)、説明」。2文目からは
+        #   「名前は…」「名前、…」 → その人の説明(主人公、見送る / 枚方は…悪気ゼロの笑顔)
+        #   ほかの物が主語の文(テレビの中の平成レトロは…) → 読まない。表情・目・顔などが主語の文と主語のない文 → 前の説明に足す
+        clauses = []   # [names=[(group, own)], shared] … shared=名前以外の説明(その文の全員に掛かる)
+        for k, sen in enumerate(split_outside(body, '。')):
+            if k == 0:
+                names, hints = [], []
+                for tok in split_outside(sen, '、'):
+                    g = self.group_of(tok)
+                    if g: names.append((g, tok))
+                    else: hints.append(tok)
+                clauses.append([names, '、'.join(hints)])
+                continue
+            m = re.match(r'^([^、。はが]+?)[は、](.*)$', sen)
+            g = self.group_of(m.group(1)) if m else None
+            if g:
+                clauses.append([[(g, '')], m.group(2)])   # 2文目からの「名前、…」は、その文がその人の説明
+                continue
+            subj = re.match(r'^([^、。]{1,14}?)は', sen)
+            if subj and not any(w in subj.group(1) for w in ('表情', '目', '顔', '拳', '手', '声')):
+                continue
+            clauses[-1][1] += '。' + sen
+        for names, shared in clauses:
+            leave = any(k in shared for k in ('去っていく', '去る', '去り', '出ていく', '奥へ', '戻っていく'))
+            alone = 'ひとり' in shared
+            if alone and names:
+                self.hide(steps, 'all')
+            members = set(self.on) if leave else set(self.on) | {c for g, _ in names for c in g}
+            for group, own in names:
+                for c in group:
+                    if leave:
+                        self.hide(steps, c); continue
+                    f = (face_of(own) or face_of(shared)) if c in SPRITE else None
+                    if c in self.on and not entering and (f is None or f == self.face.get(c)):
+                        continue           # 表情の変化なし=そのまま
+                    self.show(steps, c, f, members)
+            self.relayout(steps)
 
 
 def lines_to_steps(lines, conv=None, eff_at=None):
@@ -199,6 +283,8 @@ def lines_to_steps(lines, conv=None, eff_at=None):
                 for key, eff in eff_at.items():
                     if key in text:
                         steps.append({'eff': eff})
+            if say.startswith('竹田'):
+                conv.kyo(steps, text)
             st = {'say': '', 'text': text, 'fx': 1} if say == FX else {'say': say, 'text': text}
             if getattr(conv, 'fast', False) and say != FX:
                 st['fast'] = 1; conv.fast = False
