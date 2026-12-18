@@ -12,6 +12,18 @@
         "odoroki",
         "shinken",
         "kuyashii"
+      ],
+      "posePrefix": "images/px2/hero_",
+      "poses": [
+        "upL",
+        "upR",
+        "banzai",
+        "reachL",
+        "reachR",
+        "sideL",
+        "sideR",
+        "lowL",
+        "lowR"
       ]
     }
   },
@@ -27,6 +39,18 @@
         "tsukkomi",
         "odoroki",
         "shinken"
+      ],
+      "posePrefix": "images/px2/yada_",
+      "poses": [
+        "upL",
+        "upR",
+        "banzai",
+        "reachL",
+        "reachR",
+        "sideL",
+        "sideR",
+        "lowL",
+        "lowR"
       ]
     }
   },
@@ -47,6 +71,15 @@
         "warai",
         "relax",
         "shinken"
+      ],
+      "posePrefix": "images/px2/hirakata_",
+      "poses": [
+        "reachL",
+        "reachR",
+        "sideL",
+        "sideR",
+        "lowL",
+        "lowR"
       ]
     }
   },
@@ -60,6 +93,15 @@
         "relax",
         "shinken",
         "ikezu"
+      ],
+      "posePrefix": "images/px2/takeda_",
+      "poses": [
+        "reachL",
+        "reachR",
+        "sideL",
+        "sideR",
+        "lowL",
+        "lowR"
       ]
     }
   },

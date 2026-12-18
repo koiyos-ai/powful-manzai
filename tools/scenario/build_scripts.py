@@ -53,6 +53,85 @@ FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
 
 
+# ---- 腕のポーズ(2026-12-18ユーザー承認。パワポケRの画面に倣い、腕は「ここ一番」だけ) ----
+# say の step に pose={キャラ: up/banzai/reach/low} を付ける。その台詞の間だけ体の絵を差し替え、次の台詞で base に戻る。
+# 左右(upL/upR など)は画面側(success-play の scApplyPoses)が相手のいる側に決める。絵の無いポーズは画面側で斜め上に代える
+SAY_CHARA = {'{player}': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田': 'takeda', '新橋': 'shinbashi'}
+POSE_SAY = [   # 話す人のポーズ。上から順に見て最初に当たったもの
+    ('up', re.compile(r'^(よっしゃ|よーし|よし[、。!！ ]|やったる|やるで|燃えてきた)')),   # 決意・気合(台詞の頭)
+    ('banzai', re.compile(r'やった[!！〜ー]|やったでげす')),                              # 自分たちの成果への「やった!」
+    ('reach', re.compile(r'見てください|これ見る|見てみ|おーい')),                        # 呼びかけ・見せる(相手に腕を伸ばす)
+    ('low', re.compile(r'なんでやねん')),                                                  # ツッコミの手
+]
+POSE_TOGAKI = [('up', ('拳を振り上げ', '手を上げ', '手を振'))]   # 立ち絵のト書き → 次の台詞の間のポーズ
+# 言葉では拾えないもの(台本ID → [(台詞の一部, {キャラ: ポーズ})])。台本が変わって当たらなくなったら止まる
+_OCHO = lambda *frags: [(f, {'partner': 'banzai'}) for f in frags]
+POSE_PICK = {
+    # 矢田のお調子者な発言 → バンザイ(2026-12-18ユーザー指示)
+    'S-00': _OCHO('や〜だ』。……なんちゃって'),
+    'S-07': _OCHO('ゲスゲス! こういうの、断ったら失礼', 'ゲスゲス! ……ほな、お先でげす'),
+    'S-07-3': _OCHO('お茶くみくらいしか能がない'),
+    'S-14-mid': _OCHO('オイラは『や〜だ』', '十年スベってるでげす'),
+    'S-16-A-mid': _OCHO('オイラは『や〜だ』'),
+    'S-16-C-win': _OCHO('ゲスゲス! 今すぐするでげす', '勝ったでげす!!'),   # 後者は優勝の歓喜(「やった!」と同じ扱い)
+    'S-26-pass': _OCHO('オイラたちでげす!!'),                               # 敗者復活の歓喜(同上)
+    'TV-2': _OCHO('三つもでげすか', 'ゲスゲス! そうこなくっちゃ'),           # 前者は驚き
+    'N-06': _OCHO('運勢ランキング堂々', 'でも１位は１位でげす'),
+    '20': _OCHO('現役バリバリでげすよ'),
+    '05': _OCHO('景気よく行くでげす'),
+    '10': _OCHO('すっごい儲け話を掴んだ', '大当たりでげす〜!!'),
+    '12': _OCHO('深夜番組から、声がかかった', 'オイラ、矢田でげす!'),
+    '日-04': _OCHO('褒められたでげす! ゲスゲス'),
+    '日-19': _OCHO('仕事は取れるでげす。ゲスゲス'),
+    '日-27': _OCHO('読まれたでげす!! ゲスゲス'),
+    '日-29': _OCHO('これから知られるってことでげす'),
+    'S-27': _OCHO('語尾以外は、完璧でげす'),
+    '倉-4': _OCHO('今のは小倉さんの一番のボケでげす'),
+    'N-22': _OCHO('オイラのせいにされたでげす'),
+    '遊-10': _OCHO('のど自慢、二人でエントリー'),
+    '24': _OCHO('姉さんの手作りカレーでげす'),
+    '07': _OCHO('で、出るに決まってるでげす'),
+    '日-13': _OCHO('今夜はもやし祭りでげす'),
+    'S-21': _OCHO('動きやすいでげす! これなら', '家賃、大丈夫でげすか'),   # 後者は驚き
+    '19': _OCHO('さっきのオイラのツイート', 'ピンチをチャンスに変えた'),   # 前者は驚き
+    # コミカルな場での驚き → バンザイ(主人公・矢田。2026-12-18ユーザー指示)
+    'TV-1': _OCHO('バ、バラエティでげすか'),
+    '03': _OCHO('オイラたちにでげすか'),
+    '09': _OCHO('オイラたちのこと知ってくれてる'),
+    '13': _OCHO('ネタ帳でげすか!?'),
+    '18': _OCHO('あの大御所がいたらしい'),
+    '劇-01': _OCHO('スーツのボタン、取れてる'),
+    '日-18': [('今ですか!?', {'hero': 'banzai'})],
+}
+
+
+def add_poses(out):
+    """全台本の say に pose を付ける(ト書き由来は lines_to_steps で付いている)。
+    舞台にいないキャラの分は画面側が無視する(S-25 の読み上げなど、立ち絵を別の台本で出して実行時につなぐ場面があるため)"""
+    used = set()
+    for sid, sc in out.items():
+        for st in (sc.get('steps', []) if isinstance(sc, dict) else []):
+            if 'say' in st and not st.get('fx'):
+                pose = dict(st.get('pose', {}))
+                c = SAY_CHARA.get(st['say'])
+                if c:
+                    t = st['text'].strip('「」').lstrip('…・ 　')
+                    for p, rx in POSE_SAY:
+                        if rx.search(t):
+                            pose[c] = p
+                            break
+                for k, (frag, pz) in enumerate(POSE_PICK.get(sid, [])):
+                    if frag in st['text']:
+                        pose.update(pz); used.add((sid, k))
+                if pose:
+                    st['pose'] = pose
+                else:
+                    st.pop('pose', None)
+    miss = [(sid, f) for sid, lst in POSE_PICK.items() for k, (f, _) in enumerate(lst) if (sid, k) not in used]
+    if miss:
+        raise SystemExit('POSE_PICK が当たらない: %s' % miss)
+
+
 NEG_SMILE = [('笑顔が消', 'suberi'), ('笑みが', 'shinken'),   # 「笑」を含むが笑っていない言い方(先に見る)
              ('笑顔とは、少し違う', 'base'), ('目は笑っていない', 'base')]
 KYO = re.compile(r'はらへん|まへん|らはる|やし、|やろね|ほな|ましょか')   # 竹田の京言葉(この台詞の間は「いけず」の顔)
@@ -141,6 +220,8 @@ class Conv:
     def __init__(self):
         self.on = {}    # chara -> pos
         self.face = {}  # chara -> 今の表情(表情の絵があるキャラだけ)
+        self.pose_next = {}  # chara -> 次の台詞の間のポーズ(立ち絵のト書きから)
+        self.pose_hold = {}  # chara -> 次のト書きまで続くポーズ(「〜たまま」)
 
     def show(self, steps, chara, face=None, members=None):
         members = set(members if members is not None else self.on) | {chara}
@@ -259,6 +340,11 @@ class Conv:
                 for c in group:
                     if leave:
                         self.hide(steps, c); continue
+                    for p, keys in POSE_TOGAKI:   # 「拳を振り上げ」「手を上げ」→ 次の台詞の間だけそのポーズ
+                        if any(k in own + shared for k in keys):
+                            self.pose_next[c] = p
+                            if 'まま' in own + shared:   # 「拳を振り上げたまま止まる」= 次のト書きまで上げたまま
+                                self.pose_hold[c] = p
                     f = (face_of(own, FACES[c]) or face_of(shared, FACES[c])) if c in SPRITE else None
                     if c in self.on and not entering and (f is None or f == self.face.get(c)):
                         continue           # 表情の変化なし=そのまま
@@ -275,6 +361,7 @@ def lines_to_steps(lines, conv=None, eff_at=None):
         if not line or line.startswith('---') or line.startswith('#') or line.startswith('**'):
             continue
         if line.startswith('【'):
+            conv.pose_hold = {}   # 「〜たまま」のポーズは次のト書きで下ろす
             segs = re.findall(r'【([^】]*)】', line) or [line[1:]]   # 1行に【…】が複数あるときは1つずつ(07の「立ち絵:主人公、矢田】【立ち絵登場:…」)
             for inner in segs:
                 if '早口' in inner:   # 「スイッチが入って早口に」=次の台詞だけ文字送りを速くする(2026-12-17ユーザー指示)
@@ -300,6 +387,8 @@ def lines_to_steps(lines, conv=None, eff_at=None):
             st = {'say': '', 'text': text, 'fx': 1} if say == FX else {'say': say, 'text': text}
             if getattr(conv, 'fast', False) and say != FX:
                 st['fast'] = 1; conv.fast = False
+            if (conv.pose_next or conv.pose_hold) and say != FX:
+                st['pose'] = {**conv.pose_hold, **conv.pose_next}; conv.pose_next = {}
             steps.append(st)
             says.append((line, '' if say == FX else say, text))
             continue
@@ -742,10 +831,15 @@ if __name__ == '__main__':
     print('台本 %d 本 / 台詞 %d 行 / 不一致 %d' % (len(out), n, bad))
     if bad:
         sys.exit(1)
+    data = json.load(open(OUT, encoding='utf-8'))
+    for k in [k for k in data if k.startswith('EV_')]:
+        del data[k]   # 2026-12-13: 旧P1-05の台本はイベントIDの台本に置き換えた
+    for k, sc in data.items():   # この変換で作らない台本(S-00 など手書き)は前回の pose を消してから付け直す
+        if k not in out and isinstance(sc, dict):
+            for st in sc.get('steps', []):
+                st.pop('pose', None)
+    data.update(out)
+    add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
     if '--check' not in sys.argv:
-        data = json.load(open(OUT, encoding='utf-8'))
-        for k in [k for k in data if k.startswith('EV_')]:
-            del data[k]   # 2026-12-13: 旧P1-05の台本はイベントIDの台本に置き換えた
-        data.update(out)
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('書き込み:', OUT)

@@ -132,6 +132,7 @@ index.html(タイトル)
 - **効果(`eff`)の適用先**は `pm_save` のフィールド名と一致させる(`{pop:+3, money:-2000}`)。
 - 文字送り・話者名表示・SEは既存の `typeText`/`blip` 系を再利用。
 - **表情指定は表情差分の実アセット名と一致**(`data/charas.json` の `sprite.faces`。2026-12-18時点: 主人公 `warai/relax/suberi/tsukkomi/odoroki/shinken/kuyashii`・矢田 `warai/relax/suberi/tsukkomi/odoroki/shinken`・枚方 `warai/relax/shinken`・竹田 `warai/relax/shinken/ikezu`。`base` はプレートなし=体の顔)。
+- **腕のポーズ**(2026-12-18): `say` の step に `pose: {キャラID: "up"|"banzai"|"reach"|"low"}` を付けると、その台詞の間だけ体の絵を差し替える(pose の無い台詞で全員 base に戻る)。左右(`upL`/`upR` など)は画面側が決める(左半分に立つ人は右腕=中央側)。使える絵は `data/charas.json` の `sprite.poses`・`sprite.posePrefix`。無い絵は banzai→up→reach、up→reach の順に代える。舞台にいないキャラの pose は無視する。付け方の規則は `CAST`。
 - **立ち位置**: 1つの pos に1人。同じキャラを別の pos で出すと元の pos からは消える(並び替え)。L・C・R がそろうと3等分、LC/RC があると4等分、L と C だけのときは C を右へ寄せる(立ち絵はバストアップ。`DESIGN` Layout)。pos は `tools/scenario/build_scripts.py` の `pos_of` が顔ぶれから決める。
 
 ### 4.2 イベントエンジン(抽選)
