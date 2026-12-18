@@ -347,34 +347,39 @@
      元画像は横長透過余白付きのため、配置は中央基準+transformでずらす(L/R端に寄せると余白分だけ視覚位置がずれる) */
   .sc-chara{position:absolute;bottom:0;height:clamp(150px,25dvh,224px);width:auto;left:50%;
     filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transition:opacity .15s;}
-  .sc-chara.pos-L,.sc-sil-shape.pos-L{transform:translateX(-72%);}
-  .sc-chara.pos-C,.sc-sil-shape.pos-C{transform:translateX(-50%);}
-  .sc-chara.pos-R,.sc-sil-shape.pos-R{transform:translateX(-28%);}
-  /* ドット絵(px2・正方形)は横長イラストより幅が狭いので、左右の寄せを広げる */
-  .sc-chara.spr.pos-L{transform:translateX(-92%);}
-  .sc-chara.spr.pos-R{transform:translateX(-8%);}
+  .sc-chara.pos-L{transform:translateX(-72%);}
+  .sc-chara.pos-C{transform:translateX(-50%);}
+  .sc-chara.pos-R{transform:translateX(-28%);}
+  /* ドット絵(px2)はバストアップで見せる(2026-12-18ユーザー指示「イベント中はフルサイズではなくバストアップでいい」)。
+     体の画像(192x192)のうち 横42〜150・上から136行(頭〜胸)だけを窓で切り出す。窓の高さは全身のときと同じなので顔が約1.4倍になる。
+     左右は画面の1/4・3/4を中心に置く */
+  .sc-chara.spr{overflow:hidden;aspect-ratio:108/136;}
+  .sc-chara.spr img{position:absolute;top:0;left:-38.889%;width:177.778%;height:auto;}
+  .sc-chara.spr.pos-L,.sc-sil-shape.pos-L{left:25%;transform:translateX(-50%);}
+  .sc-chara.spr.pos-C,.sc-sil-shape.pos-C{left:50%;transform:translateX(-50%);}
+  .sc-chara.spr.pos-R,.sc-sil-shape.pos-R{left:75%;transform:translateX(-50%);}
+  /* 2人で左と中央(主人公+小倉・新橋など)のときは、中央の人を右(3/4)へ。バストアップは幅が広く、中央だと左の人と重なる */
+  #sc-chara-layer.duo .sc-chara.pos-C,#sc-chara-layer.duo .sc-sil-shape.pos-C{left:75%;}
   /* 3人並ぶ場面(左・中央・右がそろったとき)は、少し小さくして画面を3等分した位置に並べる(重なり防止・2026-12-14) */
   #sc-chara-layer.trio .sc-chara{height:clamp(110px,18dvh,160px);}
   #sc-chara-layer.trio .sc-chara.pos-L,#sc-chara-layer.trio .sc-sil-shape.pos-L{left:16.7%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.trio .sc-chara.pos-C,#sc-chara-layer.trio .sc-sil-shape.pos-C{left:50%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.trio .sc-chara.pos-R,#sc-chara-layer.trio .sc-sil-shape.pos-R{left:83.3%!important;right:auto!important;transform:translateX(-50%);}
-  #sc-chara-layer.trio .sc-sil-shape{width:22%;}
-  #sc-chara-layer.trio .sc-sil-shape .sil-body{height:15dvh;max-height:112px;}
+  #sc-chara-layer.trio .sc-sil-shape{height:clamp(110px,18dvh,160px);}
   /* 4人並ぶ場面(主人公・矢田・枚方・竹田。最終決戦の袖など)は、さらに小さくして画面を4等分した位置に並べる(2026-12-18)。
      位置は L / LC(左寄りの中央)/ RC(右寄りの中央)/ R。data/scripts.json の pos は build_scripts.py が決める */
-  #sc-chara-layer.quad .sc-chara{height:clamp(104px,17dvh,150px);}
+  #sc-chara-layer.quad .sc-chara{height:clamp(96px,15dvh,122px);}   /* バストアップの幅が画面の1/4に収まる高さ */
   #sc-chara-layer.quad .sc-chara.pos-L,#sc-chara-layer.quad .sc-sil-shape.pos-L{left:12.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-chara.pos-LC,#sc-chara-layer.quad .sc-sil-shape.pos-LC{left:37.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-chara.pos-RC,#sc-chara-layer.quad .sc-sil-shape.pos-RC{left:62.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-chara.pos-R,#sc-chara-layer.quad .sc-sil-shape.pos-R{left:87.5%!important;right:auto!important;transform:translateX(-50%);}
-  #sc-chara-layer.quad .sc-sil-shape{width:20%;}
-  #sc-chara-layer.quad .sc-sil-shape .sil-body{height:13dvh;max-height:100px;}
+  #sc-chara-layer.quad .sc-sil-shape{height:clamp(96px,15dvh,122px);}
   .sc-chara.sil{background:#0d1533;border-radius:18px 18px 0 0;width:28%;
     -webkit-mask-image:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06);}
-  /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する */
-  .sc-sil-shape{position:absolute;bottom:0;left:50%;width:26%;display:flex;flex-direction:column;align-items:center;}
-  .sc-sil-shape .sil-head{width:46%;aspect-ratio:1/1;border-radius:50%;background:#0d1533;border:3px solid var(--ink);margin-bottom:-6%;}
-  .sc-sil-shape .sil-body{width:100%;height:20dvh;max-height:150px;border-radius:26px 26px 0 0;background:#0d1533;border:3px solid var(--ink);}
+  /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する。ドット絵のバストアップと同じ大きさの窓に、頭と肩(2026-12-18) */
+  .sc-sil-shape{position:absolute;bottom:0;left:50%;height:clamp(150px,25dvh,224px);aspect-ratio:108/136;display:flex;flex-direction:column;align-items:center;}
+  .sc-sil-shape .sil-head{width:72%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:3px solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
+  .sc-sil-shape .sil-body{width:100%;flex:1;border-radius:26px 26px 0 0;background:#0d1533;border:3px solid var(--ink);border-bottom:none;box-sizing:border-box;}
   /* 台詞帯: 本編のメッセージ窓(#msgbox)と同じ位置・同じ見た目に固定する(テキスト位置が変わると目が滑るため) */
   #sc-msgbox{position:absolute;left:0;right:0;top:var(--sc-msg-top,58dvh);margin:0;
     background:linear-gradient(180deg,#fffdf4,#fff1cf);
@@ -2016,6 +2021,7 @@ function scTrioLayout(){
   const quad=!!(_scCharaEls.LC || _scCharaEls.RC);   // 4人並び(LC/RC を使うのは4人の場面だけ)
   layer.classList.toggle("quad", quad);
   layer.classList.toggle("trio", !quad && !!(_scCharaEls.L && _scCharaEls.C && _scCharaEls.R));
+  layer.classList.toggle("duo", !quad && !!(_scCharaEls.L && _scCharaEls.C && !_scCharaEls.R));
 }
 function makeScenarioView(){
   const bgEl=document.getElementById("sc-bg");
@@ -2046,9 +2052,7 @@ function makeScenarioView(){
       const def=(CHARAS_DATA&&CHARAS_DATA[charaId])||null;
       if(def && def.silhouette){
         const wrap=document.createElement("div");
-        wrap.className="sc-sil-shape pos-"+pos;
-        wrap.style.left = pos==="L"?"4%":(pos==="R"?"auto":(pos==="LC"?"25%":(pos==="RC"?"50%":"33%")));
-        wrap.style.right = pos==="R"?"4%":"auto";
+        wrap.className="sc-sil-shape pos-"+pos;   // 位置はCSS(.sc-sil-shape.pos-*)
         wrap.dataset.chara=charaId;
         wrap.innerHTML='<div class="sil-head"></div><div class="sil-body"></div>';
         charaLayer.appendChild(wrap);

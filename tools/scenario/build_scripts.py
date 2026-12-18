@@ -24,11 +24,14 @@ NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
        'shinbashi': 'C', 'senpai': 'C', 'manager': 'C'}
 QUAD = {'hero': 'L', 'partner': 'LC', 'hirakata': 'RC', 'takeda': 'R'}   # 4人そろう場面(最終決戦の袖・結果発表)
-SPRITE = ('hero', 'partner', 'hirakata', 'takeda')   # 表情の絵があるキャラ(data/charas.json の sprite)
+_CHARAS = json.load(open(os.path.join(ROOT, 'data', 'charas.json'), encoding='utf-8'))
+FACES = {c: set(d['sprite']['faces']) for c, d in _CHARAS.items() if 'sprite' in d}   # キャラごとの表情の絵(base は体の顔)
+SPRITE = tuple(FACES)   # 表情の絵があるキャラ
 STAGE_NAMES = ('ばいく', 'スモーク')   # 「枚方ばいく」「竹田スモーク」(芸名)は名前として読む
 # 立ち絵のト書きの言葉 → 表情。上から順に見る(2026-12-18: ∩型=笑顔 warai、‿型=リラックス relax。
 # relax は穏やかな笑み・ふっと緩む顔なので warai より先に見る。旧 tsukkomi の組は真剣の絵ができたので shinken へ)
 FACE_KEYS = [
+    ('odoroki', ['驚', 'はっと', 'ハッと', '見開', '目を丸', '呆然', '唖然', 'ぎょっ']),   # 2026-12-18 ユーザー指示(驚きの言葉→驚き顔)
     ('relax', ['穏やか', 'ふっと笑', '表情が緩', '和らぐ', 'ほころ', '苦笑', '愛想笑', '笑顔の裏', '小さく笑', '充実',
                'のんびり', 'もたれ', '微笑', '笑み']),
     ('warai', ['笑', '吹き出', '高揚', '喜', '照れ', '胸を張', 'おどけ', 'にこやか', '拍手を送る', '感極ま']),
@@ -55,15 +58,24 @@ NEG_SMILE = [('笑顔が消', 'suberi'), ('笑みが', 'shinken'),   # 「笑」
 KYO = re.compile(r'はらへん|まへん|らはる|やし、|やろね|ほな|ましょか')   # 竹田の京言葉(この台詞の間は「いけず」の顔)
 
 
-def face_of(text):
+def face_of(text, faces=None):
+    """ト書きの言葉 → 表情。faces=そのキャラにある表情(無い表情は飛ばして次を見る)"""
+    ok = lambda f: faces is None or f == 'base' or f in faces
     for k, f in NEG_SMILE:
         if k in text:
-            return f
+            return f if ok(f) else 'base'
     if 'ではなく' in text:   # 「いつもの余裕の笑みではなく、引き締まった表情」=後ろが今の表情
         text = text.split('ではなく')[-1]
     for face, keys in FACE_KEYS:
-        if any(k in text for k in keys):
-            return face
+        hit = [text.find(k) for k in keys if k in text]
+        if not hit or not ok(face):
+            continue
+        if face == 'odoroki':   # 驚いたあとに別の表情が続くとき(「ハッとして、気を引き締める」「驚き、照れる」)は後ろの表情
+            for part in re.split(r'、|それから', text[min(hit):])[1:]:
+                g = face_of(part, faces)
+                if g and g != 'odoroki':
+                    return g
+        return face
     return None
 
 
@@ -247,7 +259,7 @@ class Conv:
                 for c in group:
                     if leave:
                         self.hide(steps, c); continue
-                    f = (face_of(own) or face_of(shared)) if c in SPRITE else None
+                    f = (face_of(own, FACES[c]) or face_of(shared, FACES[c])) if c in SPRITE else None
                     if c in self.on and not entering and (f is None or f == self.face.get(c)):
                         continue           # 表情の変化なし=そのまま
                     self.show(steps, c, f, members)

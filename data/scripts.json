@@ -441,6 +441,11 @@
     "text": "「あれ? ……もしかして、{player}くん?」"
    },
    {
+    "chara": "hero",
+    "pos": "L",
+    "face": "odoroki"
+   },
+   {
     "chara": "hirakata",
     "pos": "RC",
     "face": "warai"
@@ -5211,6 +5216,11 @@
     "text": "「よお、{player}。……俺さ、今月で辞めるんだ」"
    },
    {
+    "chara": "hero",
+    "pos": "L",
+    "face": "odoroki"
+   },
+   {
     "say": "{player}",
     "text": "「……え。辞めるって……芸人を、っすか」"
    },
@@ -5842,6 +5852,11 @@
    {
     "say": "{player}",
     "text": "「……ほんなら、絶対売れよな。お前の家族に、いい思いさせたろうやないか。……二人で、てっぺん獲って」"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "odoroki"
    },
    {
     "say": "矢田",
@@ -9290,7 +9305,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "base"
+    "face": "odoroki"
    },
    {
     "chara": "partner",
@@ -11151,7 +11166,7 @@
    {
     "chara": "hero",
     "pos": "L",
-    "face": "warai"
+    "face": "odoroki"
    },
    {
     "say": "{player}",

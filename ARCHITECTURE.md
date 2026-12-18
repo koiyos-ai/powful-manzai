@@ -132,7 +132,7 @@ index.html(タイトル)
 - **効果(`eff`)の適用先**は `pm_save` のフィールド名と一致させる(`{pop:+3, money:-2000}`)。
 - 文字送り・話者名表示・SEは既存の `typeText`/`blip` 系を再利用。
 - **表情指定は表情差分の実アセット名と一致**(`data/charas.json` の `sprite.faces`。2026-12-18時点: 主人公 `warai/relax/suberi/tsukkomi/odoroki/shinken/kuyashii`・矢田 `warai/relax/suberi/tsukkomi/odoroki/shinken`・枚方 `warai/relax/shinken`・竹田 `warai/relax/shinken/ikezu`。`base` はプレートなし=体の顔)。
-- **立ち位置**: 1つの pos に1人。同じキャラを別の pos で出すと元の pos からは消える(並び替え)。L・C・R がそろうと3等分、LC/RC があると4等分に並べる(主人公・矢田・枚方・竹田の4人の場面)。pos は `tools/scenario/build_scripts.py` の `pos_of` が顔ぶれから決める。
+- **立ち位置**: 1つの pos に1人。同じキャラを別の pos で出すと元の pos からは消える(並び替え)。L・C・R がそろうと3等分、LC/RC があると4等分、L と C だけのときは C を右へ寄せる(立ち絵はバストアップ。`DESIGN` Layout)。pos は `tools/scenario/build_scripts.py` の `pos_of` が顔ぶれから決める。
 
 ### 4.2 イベントエンジン(抽選)
 
