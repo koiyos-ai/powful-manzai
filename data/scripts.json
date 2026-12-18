@@ -1649,7 +1649,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -4947,7 +4948,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -6432,7 +6434,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -6559,7 +6562,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -6884,7 +6888,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -6925,7 +6930,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -6978,7 +6984,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -7027,7 +7034,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -8542,7 +8550,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "roll": [
@@ -8774,7 +8783,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -9126,7 +9136,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -9748,7 +9759,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -9863,7 +9875,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -9912,7 +9925,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -10196,7 +10210,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",
@@ -10483,7 +10498,8 @@
    },
    {
     "chara": "shinbashi",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "新橋",

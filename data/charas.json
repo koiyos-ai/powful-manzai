@@ -107,7 +107,25 @@
   },
   "shinbashi": {
     "name": "新橋",
-    "silhouette": true
+    "sprite": {
+      "body": "images/px2/shinbashi_base.png",
+      "facePrefix": "images/px2/face_shinbashi_",
+      "faces": [
+        "warai"
+      ],
+      "posePrefix": "images/px2/shinbashi_",
+      "poses": [
+        "upL",
+        "upR",
+        "banzai",
+        "reachL",
+        "reachR",
+        "sideL",
+        "sideR",
+        "lowL",
+        "lowR"
+      ]
+    }
   },
   "senpai": {
     "name": "先輩芸人",
