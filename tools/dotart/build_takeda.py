@@ -105,6 +105,10 @@ def head_of(base):
             for pt in comp: d[pt] = seg.HAIR
     return d, head, k
 
+# 右目(画面の右)の黒目の白い光。原画の右目には無いので、左目と同じ形(横2×縦3)を黒目の同じ側(左上・まぶたのすぐ下)に足す
+# (2026-12-18 ユーザー指示「竹田の基本表情の片目がホワイトない。修正」)。作業キャンバスの座標(書き出し画像では x-32)
+CATCH_R = [(y, x) for y in (61, 62, 63) for x in (140, 141)]
+
 def build_base():
     base, frame, hi = seg.segment(os.path.join(bh.IMG, 'hero.png'), seg.PAL['hero'])
     figH = layers.Figure(base)
@@ -112,6 +116,8 @@ def build_base():
     b = base.copy(); b[figH.P == layers.HEAD] = -1; b[head] = d[head]
     hol = qc.holes(b) & ~qc.holes(base)
     if hol.any(): b = layers.nearest_fill(b, hol, (b >= 0) & (b != seg.K))
+    assert all(b[pt] == seg.K for pt in CATCH_R), '右目の白い光の位置が黒目から外れている(頭の位置が変わったら直す)'
+    for pt in CATCH_R: b[pt] = seg.WH
     return b, k, head
 
 # --- 小太り(2026-12-17 ユーザー仮決定: 横幅+10ドット・腹のふくらみ2ドット)

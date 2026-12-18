@@ -1,11 +1,16 @@
 # -*- coding: utf-8 -*-
-"""枚方・竹田の表情の顔プレート(笑顔 warai・真剣 shinken)。2026-12-17 試作(ユーザー指示「二人とも笑顔と真剣を作ってみて」)
-  python3 tools/dotart/build_faces_rival.py [体の画像のフォルダ] [出力フォルダ]   (どちらも既定は images/px2)
-体の画像(<キャラ>_base.png。build_hirakata.py / build_takeda.py の出力)の目と眉をドット単位で描き替え、
-変わったドットだけを顔プレート face_<キャラ>_<表情>.png として書き出す(ART_RULES §2 の紙芝居方式。どのポーズにも同じ座標で重なる)。
-- 笑顔(warai): 目を閉じた弧 ‿(主人公の笑顔の目の形をそのまま写す=主人公・矢田と形をそろえる)+眉を上げる
-- 笑顔の別案(warai_arch): 同じ弧を上下に返した ∩ 型の目。2026-12-17 ユーザー指示「笑顔は∩型の目も試してみて」。どちらを使うかは未決
-- 真剣(shinken): 眉の内側を下げる(主人公の真剣と同じ「への字」)+上まぶたを下ろして目を細める。黒目の白い光は消さずにまぶたと同じだけ下へずらす
+"""ドット単位で描き替える顔プレート。2026-12-17〜18 試作(ユーザー指示「二人とも笑顔と真剣を作ってみて」ほか)
+  python3 tools/dotart/build_faces_dots.py [体の画像のフォルダ] [出力フォルダ]   (どちらも既定は images/px2)
+体の画像(<キャラ>_base.png)の目と眉をドット単位で描き替え、変わったドットだけを顔プレート face_<キャラ>_<表情>.png
+として書き出す(ART_RULES §2 の紙芝居方式。どのポーズにも同じ座標で重なる)。
+枚方・竹田(build_hirakata.py / build_takeda.py の体):
+- 笑顔(warai): 目を閉じた弧 ‿(主人公の笑顔の目の形をそのまま写す)+眉を上げる
+- 笑顔(warai_arch): 同じ弧を上下に返した ∩ 型の目+眉を上げる
+- 真剣(shinken): 眉の内側を下げる(主人公の真剣と同じ「への字」)+上まぶたを下ろして目を細める+眉間の皺。
+  黒目の白い光は消さずにまぶたと同じだけ下へずらす
+主人公・矢田(build_faces.py の笑顔プレートから):
+- 笑顔(warai_arch): 今の笑顔(‿)の閉じた目を、その場で上下に返して ∩ 型にする。眉などほかの所は今の笑顔のまま
+笑顔は ‿ と ∩ の両方を使う方向(2026-12-18 ユーザー「両方採用する方向で」)。どの場面でどちらを出すかは未決。
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -59,6 +64,19 @@ def shift_up(L, box, labels, n, fill=SK):
     y0, y1, x0, x1 = box; m = np.zeros(L.shape, bool); m[y0:y1, x0:x1] = np.isin(L[y0:y1, x0:x1], labels)
     vals = L[m]; ys, xs = np.where(m); L[m] = fill; L[ys - n, xs] = vals
 
+def tail_to_rim(L, L0, box, rows, rim):
+    """眉の箱のすぐ下 rows 行で、眉とつながっている輪郭色のドット(眉頭が眼鏡の縁に重なっていた所)を縁の色にする。
+    眉を上げたあと、ここが黒いまま残ると眉が切れて見えるため(2026-12-18 ユーザー指摘「枚方の笑顔で眉毛が切れている」)"""
+    y0, y1, x0, x1 = box
+    cand = np.zeros(L.shape, bool); cand[y1:y1 + rows, x0:x1] = L0[y1:y1 + rows, x0:x1] == K
+    seen = np.zeros_like(cand); todo = [(y1 - 1, x) for x in range(x0, x1) if L0[y1 - 1, x] == K]
+    while todo:
+        y, x = todo.pop()
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                if cand[y + a, x + b] and not seen[y + a, x + b]: seen[y + a, x + b] = True; todo.append((y + a, x + b))
+    L[seen] = rim
+
 def draw_brow(L, x_outer, x_inner, top_outer, drop, thick=4):
     """斜めの眉を描く(外側の端の上端 top_outer から、内側の端で drop ドット下がる)。上下の縁と両端は輪郭色、中は髪の色"""
     step = 1 if x_inner > x_outer else -1
@@ -67,6 +85,16 @@ def draw_brow(L, x_outer, x_inner, top_outer, drop, thick=4):
         for r in range(thick):
             edge = r in (0, thick - 1) or x in (x_outer, x_inner)
             L[top + r, x] = K if edge else H
+
+def furrow(L, x_inner, top, bottom, inward, crease):
+    """眉間の皺(主人公の真剣の眉頭と同じ作り。2026-12-18 ユーザー指示「主人公の真剣顔を参考に眉間の皺を入れる」):
+    眉頭の上の角を肌の影に、眉頭の下へ輪郭色の曲がり2ドット+その外側に肌の影。inward は眉頭から顔の中心へ向かう向き(+1/-1)。
+    crease>0 なら、眉頭の内側に肌の影の縦線を crease ドット足す(眉頭が眼鏡の縁に重なって曲がりが見えにくい枚方用)"""
+    L[top, x_inner] = seg.SKS
+    for r in (1, 2):
+        L[bottom + r, x_inner - inward] = K; L[bottom + r, x_inner - 2 * inward] = seg.SKS
+    for r in range(crease):
+        L[bottom - 1 - r, x_inner + 3 * inward] = seg.SKS
 
 LID_MAX = 3      # まぶたの線の太さの上限(黒目とつながって下まで黒い列で、目の下側まで塗らないため)
 
@@ -94,14 +122,17 @@ CH = {
                    brows={'L': (46, 56, 66, 91), 'R': (46, 56, 101, 125)},
                    inner={'L': 88, 'R': 104}, outer={'L': 68, 'R': 124},
                    serious=dict(erase={'L': (46, 56, 66, 91), 'R': (46, 56, 101, 125)}, top=47, drop=6, lid=2,
-                                catch={'L': (60, 63, 77, 79)})),                     # 黒目の白い光(右目は元の絵に無い)
+                                catch={'L': (60, 63, 77, 79), 'R': (61, 64, 108, 110)}, crease=0)),   # 黒目の白い光(右目の光は build_takeda が足す)
     'hirakata': dict(pal=bk.PAL, body='hirakata_base.png',
                      eyes={'L': (62, 74, 71, 91), 'R': (62, 74, 103, 123)},
-                     brows={'L': (52, 59, 72, 91), 'R': (52, 59, 101, 122)},
+                     brows={'L': (52, 59, 72, 91), 'R': (52, 59, 101, 122)}, brow_tail=2,
                      inner={'L': 89, 'R': 104}, outer={'L': 73, 'R': 120},
                      serious=dict(erase={'L': (51, 60, 74, 92), 'R': (51, 60, 101, 120)}, top=51, drop=7, lid=2,
-                                  catch={'L': (66, 68, 79, 80), 'R': (66, 69, 109, 110)})),
+                                  catch={'L': (66, 68, 79, 80), 'R': (66, 69, 109, 110)}, crease=3)),
 }
+# 主人公・矢田: 笑顔プレートの閉じた目がある行と列(書き出し画像の座標。顔の輪郭は含まない)
+HY = {'hero': dict(pal=seg.PAL['hero'], rows=(72, 82), cols=(62, 130)),
+      'yada': dict(pal=seg.PAL['yada'], rows=(70, 80), cols=(62, 130))}
 EYE_LABELS = (K, WH, WHS, EYE, H)
 
 def eye_geom(L, box):
@@ -121,11 +152,14 @@ def make(src_dir, name, d, expr, arcs):
                 a = flip(arcs[s]); h = -min(dy for dy, dx in a[0]) + 1
                 stamp(L, a, int(round((ty + by) / 2 + (h - 1) / 2)), cx)      # ∩ は目の上下の真ん中にそろえる
             shift_up(L, d['brows'][s], (K, H, HH), 2)
+            if d.get('brow_tail'): tail_to_rim(L, L0, d['brows'][s], d['brow_tail'], bk.GL)
     else:
         sr = d['serious']
         for s in ('L', 'R'):
             erase(L, sr['erase'][s], (K, H, HH))
             draw_brow(L, d['outer'][s], d['inner'][s], sr['top'], sr['drop'])
+            bottom = sr['top'] + sr['drop'] + 3                         # 眉頭の下端(draw_brow の太さ4)
+            furrow(L, d['inner'][s], bottom - 3, bottom, 1 if s == 'L' else -1, sr['crease'])
             hl = []
             if s in sr.get('catch', {}):
                 y0, y1, x0, x1 = sr['catch'][s]
@@ -141,6 +175,16 @@ def make(src_dir, name, d, expr, arcs):
         L[g] = bk.GL
     return L0, L
 
+def arch_from_warai(src_dir, name, d):
+    """主人公・矢田: 今の笑顔(体+笑顔プレート)の閉じた目 ‿ を、左右それぞれその場で上下に返して ∩ にする"""
+    L0 = load(os.path.join(src_dir, '%s_base.png' % name), d['pal']); L = L0.copy()
+    P = load(os.path.join(src_dir, 'face_%s_warai.png' % name), d['pal']); L[P >= 0] = P[P >= 0]
+    (y0, y1), (x0, x1) = d['rows'], d['cols']
+    for xa, xb in ((x0, 96), (96, x1)):
+        m = np.zeros(L.shape, bool); m[y0:y1, xa:xb] = L[y0:y1, xa:xb] == K
+        ys, xs = np.where(m); L[m] = SK; L[ys.min() + ys.max() - ys, xs] = K
+    return L0, L
+
 if __name__ == '__main__':
     src_dir = sys.argv[1] if len(sys.argv) > 1 else bh.OUT
     out_dir = sys.argv[2] if len(sys.argv) > 2 else bh.OUT
@@ -151,3 +195,7 @@ if __name__ == '__main__':
             L0, L = make(src_dir, name, d, expr, arcs)
             n = save_plate(L0, L, d['pal'], os.path.join(out_dir, 'face_%s_%s.png' % (name, expr)))
             print(name, expr, '変えたドット', n)
+    for name, d in HY.items():
+        L0, L = arch_from_warai(src_dir, name, d)
+        n = save_plate(L0, L, d['pal'], os.path.join(out_dir, 'face_%s_warai_arch.png' % name))
+        print(name, 'warai_arch', '変えたドット', n)
