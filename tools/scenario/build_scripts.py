@@ -135,6 +135,7 @@ def add_poses(out):
 NEG_SMILE = [('笑顔が消', 'suberi'), ('笑みが', 'shinken'),   # 「笑」を含むが笑っていない言い方(先に見る)
              ('笑顔とは、少し違う', 'base'), ('目は笑っていない', 'base')]
 KYO = re.compile(r'はらへん|まへん|らはる|やし、|やろね|ほな|ましょか')   # 竹田の京言葉(この台詞の間は「いけず」の顔)
+SAY_FACE = [('shinbashi', 'warai', re.compile(r'^ふっ'))]   # 台詞の頭の言葉 → その台詞の間だけの表情(新橋の「ふっ」=笑顔。2026-12-18ユーザー承認)
 
 
 def face_of(text, faces=None):
@@ -263,6 +264,18 @@ class Conv:
         elif cur == 'ikezu':
             self.show(steps, 'takeda', getattr(self, 'before_ikezu', 'base'))
 
+    def say_face(self, steps, chara, text):
+        """SAY_FACE に当たる台詞の前に表情を変える。台詞のあとで戻すための (キャラ, 元の表情) を返す"""
+        t = text.strip('「」').lstrip('…・ 　')
+        for c, f, rx in SAY_FACE:
+            # 分岐の中(新しい Conv で舞台の顔ぶれを知らない)では、話している本人がいるとみなす
+            if c == chara and (c in self.on or not self.on) and f in FACES.get(c, ()) and rx.search(t):
+                prev = self.face.get(c, 'base')
+                if prev != f:
+                    self.show(steps, c, f)
+                    return (c, prev)
+        return None
+
     def togaki(self, steps, inner):
         if inner.startswith('→'):
             return
@@ -384,12 +397,15 @@ def lines_to_steps(lines, conv=None, eff_at=None):
                         steps.append({'eff': eff})
             if say.startswith('竹田'):
                 conv.kyo(steps, text)
+            back = conv.say_face(steps, SAY_CHARA.get(say), text)
             st = {'say': '', 'text': text, 'fx': 1} if say == FX else {'say': say, 'text': text}
             if getattr(conv, 'fast', False) and say != FX:
                 st['fast'] = 1; conv.fast = False
             if (conv.pose_next or conv.pose_hold) and say != FX:
                 st['pose'] = {**conv.pose_hold, **conv.pose_next}; conv.pose_next = {}
             steps.append(st)
+            if back:   # その台詞の間だけの表情を元に戻す(次のタップで)
+                conv.show(steps, back[0], back[1])
             says.append((line, '' if say == FX else say, text))
             continue
         # 上記以外の行(説明文)は台本ではないので無視

@@ -1666,8 +1666,18 @@
     "text": "「……! ……はい。望むところっす」"
    },
    {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "warai"
+   },
+   {
     "say": "新橋",
     "text": "「ふっ。……いい目だ。……さあ、見せてみろ。お前らの漫才を」"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "",
@@ -9804,8 +9814,18 @@
     "label": "SUC"
    },
    {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "warai"
+   },
+   {
     "say": "新橋",
     "text": "「……ふっ。くだらねえ。でも、とっさに出たのは悪くねえ」"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
    },
    {
     "eff": {
