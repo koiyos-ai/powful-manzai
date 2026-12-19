@@ -124,12 +124,14 @@
     width:74%;height:64%;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse 50% 60% at 50% 100%,rgba(255,244,210,.5),transparent 72%);}
   /* ホーム画面の背景(2026-12-19ユーザー決定「ホーム画面(サクセスコマンド選択時)は主人公の家にする」)。ふだんは主人公の部屋、
-     ネタ合わせの後は公園・河川敷・喫茶店のどれか(homeBgApply)。絵は data/backgrounds.json(イベントと同じ絵の昼)。
+     ネタ合わせの後は公園・河川敷・喫茶店のどれか、バイトの後はコンビニ(homeBgApply)。絵は data/backgrounds.json(イベントと同じ絵の昼)。
      読めたら #stage に .has-pic を付け、舞台の小道具(緞帳・スポット・床・マイク)を隠す。読めなければ今まで通りの舞台 */
   #home-bg{position:absolute;inset:0;background:center/cover no-repeat;display:none;}
   #stage.has-pic #home-bg{display:block;}
   #stage.has-pic #home-bg.px{image-rendering:pixelated;}
   #stage.has-pic #curtain,#stage.has-pic #spotlight,#stage.has-pic #stage-floor,#stage.has-pic #mic{display:none !important;}
+  /* 主人公の部屋では主人公を左手前に(2026-12-19ユーザー指示「ホーム画面で主人公の家では左側手前に主人公を置いて」) */
+  #stage.has-pic.at-room #duo{justify-content:flex-start;padding-left:14px;}
   /* 出番/イベント表示 */
   #event-hint{position:absolute;top:38px;left:8px;z-index:6;
     font-size:10px;font-weight:900;color:#fff;
@@ -371,6 +373,11 @@
      基本ポーズの体は横42〜150に収まっているので、見た目は窓で切っていたときと同じ */
   .sc-chara.spr img{position:absolute;top:0;left:-38.889%;width:177.778%;height:auto;clip-path:inset(0 0 29.1667% 0);}
   .sc-chara.spr.posing{z-index:2;}   /* 腕を伸ばした人は隣の人より手前に */
+  /* コンビの重ね(2026-12-19ユーザー指示「主人公らコンビと平成レトロコンビが話すときなどは二人を重ねてもOK。しゃべっている方を手前にする。
+     基本は主人公が手前、枚方が手前」)。3人以上の場面で、そろっているコンビ(主人公+矢田 / 枚方+竹田)を1か所に重ねて置く。
+     横位置は scTrioLayout が要素に直接書く。大きさは2人のときと同じ(縮めない)。手前の人に .front */
+  #sc-chara-layer.pairs .sc-chara,#sc-chara-layer.pairs .sc-sil-shape{transform:translateX(-50%);z-index:1;}
+  #sc-chara-layer.pairs .sc-chara.front,#sc-chara-layer.pairs .sc-sil-shape.front{z-index:3;}
   .sc-chara.spr.pos-L,.sc-sil-shape.pos-L{left:25%;transform:translateX(-50%);}
   .sc-chara.spr.pos-C,.sc-sil-shape.pos-C{left:50%;transform:translateX(-50%);}
   .sc-chara.spr.pos-R,.sc-sil-shape.pos-R{left:75%;transform:translateX(-50%);}
@@ -1021,7 +1028,7 @@ function doCommand(cmd){
   if(cmd==="kousei"){ enterKousei(); return; }   // ネタ構成へ(即時・週を消費しない)
   if(S.busy) return;
   // 12/25(第53ターン)は「遊ぶ」のみ=美咲とのデート(01 §5.1・04 §2.10)
-  if(isXmasTurn(S.turn)){ if(cmd!=="asobi") return; S.partnerVisible=false; storyDate(); return; }
+  if(isXmasTurn(S.turn)){ if(cmd!=="asobi") return; S.partnerVisible=false; _cmdPlace=null; storyDate(); return; }
   const _st=S.story||{};
   if(tutorialCmdLocked(cmd, S.turn)) return;    // チュートリアルの週は説明したコマンドだけ(01 §5.1.2)
   if(cmd==="awase" && _st.silence) return;      // 解散危機の沈黙中(04 §2.6)
@@ -1032,7 +1039,7 @@ function doCommand(cmd){
   if(cmd==="train"){ openGrow(); return; }   // 腕を磨く(即時・週を消費しない)
   if(cmd==="mixer"){ openMixer(); return; }  // ミキサー(即時・発想力不要・パーツ消費)
   if(cmd==="neta"){                           // ネタ作り=ガチャ(即時・週を消費しない)
-    S.partnerVisible=false;
+    S.partnerVisible=false; _cmdPlace=null;
     if(S.idea<GACHA_COST){ floatPop("発想力不足!", "#b06bff"); setMsg(`<span class="lh">発想力が足りない(必要${GACHA_COST})。稽古や本番で稼ごう。</span>`); reactHero("hero","suberi"); render(); return; }
     S.idea-=GACHA_COST; const part=rollPart(); S.parts.push(part);
     setMsg(`新ネタ! <span class="lh">${part.kind}【${part.pow}】(${part.tag}・${fmtLabel(part)})</span> を思いついた!(発想力-${GACHA_COST})`);
@@ -1044,7 +1051,9 @@ function doCommand(cmd){
     if(hb){ S.honbanPending=true; beginHonbanWait(hb); } else { advanceTurn(); }
   }
   S.partnerVisible = (cmd==="awase"); // ネタ合わせ時のみ矢田が登場
-  if(cmd==="awase") _awasePlace=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)];   // ネタ合わせの場所は毎回くじ(公園・河川敷・喫茶店)
+  _cmdPlace = cmd==="awase" ? AWASE_PLACES[rint(0,AWASE_PLACES.length-1)]   // ネタ合わせの場所は毎回くじ(公園・河川敷・喫茶店)
+            : cmd==="baito" ? "conbini"                                       // バイト先(台本 B-01〜03・01 §5 はコンビニ)
+            : null;                                                           // ほかは主人公の部屋
   let slumpNow=false;
   switch(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
@@ -2089,24 +2098,81 @@ function scPreloadPoses(id, sp){
   if(_scPosePreloaded[id]) return; _scPosePreloaded[id]=1;
   (sp.poses||[]).forEach(q=>{ const im=new Image(); im.src=sp.posePrefix+q+".png"; });
 }
+// コンビの重ね(2026-12-19ユーザー指示): 3人以上いる場面では、そろっているコンビを1か所に重ねる。
+// コンビごとに1つの組にして、組が2つなら画面の1/4と3/4に置く。組の中の2人は元の並び順のまま少しずらして重ねる。
+// 手前はしゃべった人(コンビの誰かがしゃべるまでは主人公・枚方)。組が3つ以上になる場面は今までどおり3等分・4等分
+const SC_PAIRS=[["hero","partner"],["hirakata","takeda"]];   // 先頭=基本で手前の人
+const SC_POS_ORDER=["L","LC","C","RC","R"];
+const SC_PAIR_SHIFT=10;   // 組の中心から左右にずらす量(画面幅の%)
+let _scPairFront={};
+function scPairGroups(){
+  const at={};   // キャラID → pos
+  Object.keys(_scCharaEls).forEach(p=>{ const el=_scCharaEls[p]; if(el && el.dataset && el.dataset.chara) at[el.dataset.chara]=p; });
+  const ids=Object.keys(at);
+  if(ids.length<3) return null;
+  const used={}, groups=[];
+  SC_PAIRS.forEach(pr=>{ if(pr.every(id=>at[id])){ groups.push(pr.slice()); pr.forEach(id=>used[id]=1); } });
+  if(!groups.length) return null;
+  ids.forEach(id=>{ if(!used[id]) groups.push([id]); });
+  if(groups.length!==2) return null;
+  const ix=id=>SC_POS_ORDER.indexOf(at[id]);
+  groups.forEach(g=>g.sort((a,b)=>ix(a)-ix(b)));
+  groups.sort((a,b)=>Math.min(...a.map(ix))-Math.min(...b.map(ix)));
+  return {groups, at};
+}
+function scPairFront(){
+  SC_PAIRS.forEach(pr=>{
+    const front=_scPairFront[pr[0]] || pr[0];
+    pr.forEach(id=>{ const el=Object.values(_scCharaEls).find(e=>e && e.dataset && e.dataset.chara===id); if(el) el.classList.toggle("front", id===front); });
+  });
+}
+// しゃべった人をコンビの手前にする(台本の話者名 → キャラID。「枚方(声だけ)」などのかっこ書きは外して見る)
+function scPairSpeaker(say){
+  if(!say) return;
+  const name=String(say).replace(/[(（].*$/,"");
+  const id = name==="{player}" ? "hero"
+    : Object.keys(CHARAS_DATA||{}).find(k=>CHARAS_DATA[k] && CHARAS_DATA[k].name===name);
+  const pr=id && SC_PAIRS.find(p=>p.includes(id));
+  if(!pr) return;
+  _scPairFront[pr[0]]=id;
+  scPairFront();
+}
 // 左・中央・右の3人がそろったら、3等分の並びに切り替える(CSS #sc-chara-layer.trio)
 function scTrioLayout(){
   const layer=document.getElementById("sc-chara-layer");
   if(!layer) return;
+  const pg=scPairGroups();
+  layer.classList.toggle("pairs", !!pg);
+  Object.values(_scCharaEls).forEach(el=>{ if(el && el.style) el.style.left=""; });
+  if(pg){
+    ["quad","trio","duo"].forEach(c=>layer.classList.remove(c));
+    pg.groups.forEach((g,gi)=>{
+      const c = gi===0 ? 25 : 75;
+      g.forEach((id,mi)=>{
+        const el=_scCharaEls[pg.at[id]];
+        if(el) el.style.left = (g.length===2 ? c + (mi===0 ? -SC_PAIR_SHIFT : SC_PAIR_SHIFT) : c) + "%";
+      });
+    });
+    scPairFront();
+    return;
+  }
   const quad=!!(_scCharaEls.LC || _scCharaEls.RC);   // 4人並び(LC/RC を使うのは4人の場面だけ)
   layer.classList.toggle("quad", quad);
   layer.classList.toggle("trio", !quad && !!(_scCharaEls.L && _scCharaEls.C && _scCharaEls.R));
   layer.classList.toggle("duo", !quad && !!(_scCharaEls.L && _scCharaEls.C && !_scCharaEls.R));
 }
 // ホーム画面の背景: ふだんは主人公の部屋(2026-12-19ユーザー決定)。ネタ合わせの後(矢田が並んでいる間)は
-// 公園・河川敷・喫茶店のどれか(2026-12-19ユーザー指示「ネタ合わせの背景は公園、河川敷、喫茶店がランダムで出るように」)。どれも昼の絵。
+// 公園・河川敷・喫茶店のどれか(2026-12-19ユーザー指示「ネタ合わせの背景は公園、河川敷、喫茶店がランダムで出るように」)。
+// バイトの後はバイト先のコンビニ(2026-12-19ユーザー指示「バイトの絵がない」)。場所は次のコマンドまで続く(_cmdPlace)。どれも昼の絵。
+// 部屋のときは主人公を左手前に置く(2026-12-19ユーザー指示・#stage.at-room)。
 // 絵が読めたときだけ舞台の見た目から切り替える(読めなければ前の絵のまま)
 const AWASE_PLACES=["park","river","cafe"];
-let _awasePlace=null, _homeBgSrc=null;
+let _cmdPlace=null, _homeBgSrc=null, _homeBgPlace=null;
 function homeBgApply(){
-  const place=(S && S.partnerVisible) ? (_awasePlace || (_awasePlace=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)])) : "room";
+  if(S && S.partnerVisible && !AWASE_PLACES.includes(_cmdPlace)) _cmdPlace=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)];
   const imgs=BG_DATA && BG_DATA.images;
-  const set=imgs && (imgs[place] || imgs.room);
+  const place=(_cmdPlace && imgs && imgs[_cmdPlace]) ? _cmdPlace : "room";
+  const set=imgs && imgs[place];
   const src=set && (set.day || Object.values(set)[0]);
   if(!src || src===_homeBgSrc) return;
   _homeBgSrc=src;
@@ -2116,6 +2182,7 @@ function homeBgApply(){
     const el=document.getElementById("home-bg"), st=document.getElementById("stage");
     if(!el || !st) return;
     el.style.backgroundImage='url("'+src+'")'; el.classList.toggle("px", !!BG_DATA.pixel); st.classList.add("has-pic");
+    st.classList.toggle("at-room", place==="room");
   };
   img.src=src;
 }
@@ -2138,7 +2205,7 @@ function makeScenarioView(){
     office:"#2a3340", restaurant:"#3b2a22", street:"#2c3b4a",
     keiko:"#2b2a33", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
     river:"#2c3b4a", conbini:"#2e3540", park:"#2c3b4a", cafe:"#3b2a22",
-    wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a",
+    wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a", sento:"#2f4048",
     sepia_flashback:"#6b5a3e",
     black:"#000000",
     default:"#0a1130",
@@ -2153,6 +2220,7 @@ function makeScenarioView(){
     else bgImg.classList.remove("on");
   };
   bgShow(null);   // 前のイベントの場所を持ち越さない
+  _scPairFront={};   // コンビの手前は主人公・枚方から始める
   let sayDoneCb=null;
   return {
     onBg(bgId){ bgShow(bgId); },
@@ -2214,6 +2282,7 @@ function makeScenarioView(){
       if(speaker){ nameTab.textContent=speaker; nameTab.style.display="inline-block"; }
       else { nameTab.style.display="none"; }
       scApplyPoses(st && st.pose);   // 腕のポーズはこの台詞の間だけ(pose の無い台詞で全員 base に戻る)
+      scPairSpeaker(st && st.say);   // コンビを重ねているときは、しゃべった人を手前に
       // 3行に入りきらない台詞はページ送り(2026-12-14ユーザー指示)。効果の行も最後のページに入れて数える
       const pages=scPaginate(textEl, d.plain, eff);
       const starts=[]; pages.reduce((a,p)=>{ starts.push(a); return a+p.length; }, 0);
