@@ -2140,7 +2140,7 @@ function scCharaImgSrc(charaId, face){
 // 腕のポーズ(2026-12-18ユーザー承認): 台詞の step.pose={キャラ: up/banzai/reach/low} をその台詞の間だけ体の絵に出す。
 // 次の台詞で base に戻る(pose が無い台詞は全員 base)。腕は相手のいる側=画面の中央側に出す(左寄りの人は右腕 *R)。
 // 絵の無いポーズは代わりを探す(枚方・竹田は片手上げ・バンザイが無い → 斜め上)
-const SC_POSE_TRY={ banzai:["banzai","up*","reach*"], up:["up*","reach*"], reach:["reach*"], low:["low*"] };
+const SC_POSE_TRY={ banzai:["banzai","up*","reach*"], up:["up*","reach*"], reach:["reach*"], low:["low*"], side:["side*"] };   // side(横)は表情・ポーズ決めページで選べるポーズ(2026-12-20 確定記録の反映で追加)
 function scPoseFile(sp, pose, side){
   for(const t of (SC_POSE_TRY[pose]||[])){
     const q=t.replace("*", side);
@@ -2285,7 +2285,7 @@ function makeScenarioView(carry){
     office:"#2a3340", restaurant:"#3b2a22", street:"#2c3b4a",
     keiko:"#2b2a33", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
     river:"#2c3b4a", conbini:"#2e3540", park:"#2c3b4a", cafe:"#3b2a22",
-    wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a", sento:"#2f4048", osaka:"#3c5a78",
+    wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a", sento:"#2f4048", osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",
     sepia_flashback:"#6b5a3e",
     black:"#000000",
     default:"#0a1130",
@@ -2346,6 +2346,19 @@ function makeScenarioView(carry){
         _scCharaEls[pos]=img;
       }
       scTrioLayout();
+    },
+    // 表情・ポーズ決めページで確定した表情(台詞の step.faces={キャラ: 表情})。いる人の表情プレートだけ差し替える(次の記録まで続く)
+    onFaces(map){
+      Object.keys(_scCharaEls).forEach(p=>{
+        const el=_scCharaEls[p], id=el && el.dataset && el.dataset.chara;
+        if(!id || map[id]===undefined) return;
+        const sp=CHARAS_DATA && CHARAS_DATA[id] && CHARAS_DATA[id].sprite, plate=el.querySelector && el.querySelector(".spr-face");
+        if(!sp || !plate) return;
+        const f=map[id];
+        el.dataset.face=f||"base";
+        if(f && f!=="base" && (sp.faces||[]).includes(f)){ const src=sp.facePrefix+f+".png"; if(plate.getAttribute("src")!==src) plate.src=src; plate.classList.add("on"); }
+        else plate.classList.remove("on");
+      });
     },
     onHide(target){
       if(target==="all"){ Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; }); scTrioLayout(); return; }

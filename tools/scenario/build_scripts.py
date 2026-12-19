@@ -47,6 +47,7 @@ BG_KEYS = [  # 場所のト書き → 背景ID(上から順に見て最初に当
     ('keiko', ['稽古']),                                                    # 劇場の稽古場・貸し稽古スタジオ(固有・絵は未作成)
     ('office', ['事務所', '打ち合わせ', '会議室']),                           # 平成レトロの事務所も
     ('studio', ['テレビ局', 'スタジオ', 'テレビ収録', '深夜番組', '収録']),     # 局の廊下も(固有・絵は未作成)
+    ('announce', ['準決勝の会場']),   # 2026-12-20 ユーザーの原画「決勝進出者発表のイラスト」(S-25 の「M-1準決勝の会場。…大部屋」)
     ('backstage', ['楽屋', '大部屋', '予選会場', 'オーディション会場', '劇場の廊下']),   # 固有・絵は未作成
     ('sento', ['銭湯']),                                                     # 2026-12-19 商店街から分けた(ユーザー指摘「銭湯が商店街になってる」)。絵は未作成
     ('osaka', ['大阪', '地元の']),   # 2026-12-19 ユーザーの原画「美咲との大阪のシーン用」。S-17 の「大阪、地元の駅前」「地元の商店街」
@@ -62,13 +63,19 @@ BG_KEYS = [  # 場所のト書き → 背景ID(上から順に見て最初に当
     ('yada_room', ['矢田の部屋']),
     ('room', ['アパート', '部屋', 'ワンルーム']),
     ('river', ['河川敷', '土手', 'ネタ合わせの場所']), ('park', ['公園']),
-    ('street', ['駅', '街中', '通り', '劇場の前', '劇場前', '劇場の外', '陸橋', '駐輪場', '線路', '電車',
+    ('theater_front', ['劇場の前', '劇場前', '劇場の外']),   # 2026-12-20 ユーザーの原画「劇場前のイラスト」(それまでは街中 street)
+    ('street', ['駅', '街中', '通り', '陸橋', '駐輪場', '線路', '電車',
                 'ゲームセンター', 'バッティングセンター', 'コインランドリー', '帰り道', '広場']),
 ]
 BG_TIME = [('night', ('深夜', '夜', '明け方')), ('evening', ('夕方', '夕暮れ', '夕焼け', '夕日', '夕陽'))]   # 場所のト書きの時間帯 → 背景IDの後ろ(_night/_evening)。無ければ昼
 # 電話の相手を画面の右4割に出す(2026-12-19ユーザー指示「美咲との電話イベントは画面を6:4くらいで区切って左側に主人公の家背景で主人公、
 # 右側四割に大阪背景の美咲を入れて」)。話者名 → (立ち絵ID, 右側の背景ID)。その話者の最初の台詞の前に phone step を入れる
 PHONE = {'美咲(電話)': ('misaki', 'osaka')}
+# イベントごとの背景の指定(ト書きの場所より優先)。台本 → {ト書きの場所から決まった背景ID: 使う背景ID}
+BG_EVENT = {
+    '日-22': {'studio': 'backstage'},   # 2026-12-20 ユーザー指示「新橋のテレビ見学イベントは楽屋背景で」(ト書きは「テレビ局の廊下」)
+    '小-03': {'keiko': 'wings'},        # 2026-12-20 ユーザー指示「小倉の新喜劇観覧イベントは舞台裏で」(ト書きは「劇場の稽古場」)
+}
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
@@ -147,6 +154,48 @@ def add_phone(out):
         if x is not None:
             c, bg = PHONE[x['say']]
             x['phone'] = {'chara': c, 'bg': bg}
+
+
+def apply_bg_event(out):
+    """BG_EVENT の背景に置き換える(step の数は変えない)"""
+    for sid, m in BG_EVENT.items():
+        hit = 0
+        for x in out[sid]['steps']:
+            if x.get('bg') in m:
+                x['bg'] = m[x['bg']]; hit += 1
+        assert hit, (sid, '置き換える背景がない')
+
+
+def apply_face_records(data):
+    """表情・ポーズ決めページで確定した記録(data/face_records.json)を台詞の step に付ける。
+    faces={キャラ: 表情}(その台詞から変える。次に記録のある台詞まで続く)/pose={キャラ: ポーズ}(その台詞の間だけ。記録では「なし」も決めたもの)。
+    記録の話す人と台本の話す人が違うときは付けない(台本を直して行がずれた記録を別の台詞に当てないため)。文だけ違うのは承認済みの台詞の直しなので付ける。
+    2026-12-20 ユーザー指示「表情・ポーズ案も八割近く確定しました。いったんプッシュで」"""
+    path = os.path.join(os.path.dirname(OUT), 'face_records.json')
+    for sc in data.values():
+        for st in (sc.get('steps', []) if isinstance(sc, dict) else []):
+            st.pop('faces', None)
+    if not os.path.exists(path):
+        return
+    recs = json.load(open(path, encoding='utf-8'))
+    ok, bad, edited = 0, [], []
+    for key, r in recs.items():
+        if key.startswith('_'):
+            continue
+        sid, i = key.rsplit('|', 1)
+        st = data.get(sid, {}).get('steps', [])
+        x = st[int(i)] if int(i) < len(st) else None
+        spk = r['speaker'].replace('母(', 'オカン(')   # 2026-12-19 名前札「母」→「オカン」(記録はその前に確定したもの)
+        if not x or 'say' not in x or x['say'] != spk:
+            bad.append(key); continue
+        if (x.get('text') or '')[:80] != r['text']:
+            edited.append(key)   # 同じ行・同じ話す人で、文だけ直したもの(承認済みの台詞の直し)。記録はそのまま使う
+        x['faces'] = {c: v['face'] for c, v in r['chars'].items()}
+        pose = {c: v['pose'] for c, v in r['chars'].items() if v['pose']}
+        if pose: x['pose'] = pose
+        else: x.pop('pose', None)
+        ok += 1
+    print('表情・ポーズの確定記録: %d 件を反映(うち文を直した台詞 %d 件) / 話す人が合わず外した記録 %d 件%s' % (ok, len(edited), len(bad), (' ' + ' '.join(bad[:20])) if bad else ''))
 
 
 def add_poses(out):
@@ -934,7 +983,9 @@ if __name__ == '__main__':
     data.update(out)
     exit_after_last_word(out)   # 去り際の一言は、言い終えてから立ち絵を消す
     add_phone(out)   # 2026-12-19: 電話の相手を右4割に
+    apply_bg_event(out)   # 2026-12-20: イベントごとの背景の指定
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
+    apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(ポーズは自動の付け方より優先)
     if '--check' not in sys.argv:
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('書き込み:', OUT)

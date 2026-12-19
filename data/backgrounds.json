@@ -67,6 +67,12 @@
   },
   "osaka": {
    "day": "images/bg/own/osaka_day.png"
+  },
+  "theater_front": {
+   "day": "images/bg/own/theater_front_day.png"
+  },
+  "announce": {
+   "day": "images/bg/own/announce_day.png"
   }
  }
 }
