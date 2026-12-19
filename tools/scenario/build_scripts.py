@@ -49,6 +49,7 @@ BG_KEYS = [  # 場所のト書き → 背景ID(上から順に見て最初に当
     ('studio', ['テレビ局', 'スタジオ', 'テレビ収録', '深夜番組', '収録']),     # 局の廊下も(固有・絵は未作成)
     ('backstage', ['楽屋', '大部屋', '予選会場', 'オーディション会場', '劇場の廊下']),   # 固有・絵は未作成
     ('sento', ['銭湯']),                                                     # 2026-12-19 商店街から分けた(ユーザー指摘「銭湯が商店街になってる」)。絵は未作成
+    ('osaka', ['大阪', '地元の']),   # 2026-12-19 ユーザーの原画「美咲との大阪のシーン用」。S-17 の「大阪、地元の駅前」「地元の商店街」
     ('shopping', ['商店街', '古本屋', 'テーラー', '特設ステージ']),
     # 舞台は3つに分けた(2026-12-19 劇場の舞台袖の絵が来たため): 賞レースの決勝会場 / いつもの劇場の舞台袖 / 客席・舞台の上
     ('final', ['最終決戦', '決勝会場', '演芸グランプリ', '敗者復活', 'ファーストラウンド', '舞台に並ぶ']),
@@ -65,6 +66,9 @@ BG_KEYS = [  # 場所のト書き → 背景ID(上から順に見て最初に当
                 'ゲームセンター', 'バッティングセンター', 'コインランドリー', '帰り道', '広場']),
 ]
 BG_TIME = [('night', ('深夜', '夜', '明け方')), ('evening', ('夕方', '夕暮れ', '夕焼け', '夕日', '夕陽'))]   # 場所のト書きの時間帯 → 背景IDの後ろ(_night/_evening)。無ければ昼
+# 電話の相手を画面の右4割に出す(2026-12-19ユーザー指示「美咲との電話イベントは画面を6:4くらいで区切って左側に主人公の家背景で主人公、
+# 右側四割に大阪背景の美咲を入れて」)。話者名 → (立ち絵ID, 右側の背景ID)。その話者の最初の台詞の前に phone step を入れる
+PHONE = {'美咲(電話)': ('misaki', 'osaka')}
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
@@ -132,6 +136,16 @@ def exit_after_last_word(out):
             h, nx = st[i], st[i + 1]
             if set(h) == {'hide'} and 'say' in nx and re.split(r'[(（]', nx['say'])[0] == who.get(h['hide']):
                 st[i], st[i + 1] = nx, h
+
+
+def add_phone(out):
+    """電話の相手の最初の台詞の前に {phone:{chara, bg}} を入れる(画面を左6:右4に分ける。success-play の onPhone)"""
+    for sid, sc in out.items():
+        st = sc.get('steps', []) if isinstance(sc, dict) else []
+        i = next((k for k, x in enumerate(st) if x.get('say') in PHONE), None)
+        if i is not None:
+            c, bg = PHONE[st[i]['say']]
+            st.insert(i, {'phone': {'chara': c, 'bg': bg}})
 
 
 def add_poses(out):
@@ -916,6 +930,7 @@ if __name__ == '__main__':
                 st.pop('pose', None)
     data.update(out)
     exit_after_last_word(out)   # 去り際の一言は、言い終えてから立ち絵を消す
+    add_phone(out)   # 2026-12-19: 電話の相手を右4割に
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
     if '--check' not in sys.argv:
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -61,6 +61,12 @@
    "day": "images/bg/own/room_day.png",
    "evening": "images/bg/own/room_evening.png",
    "night": "images/bg/own/room_night.png"
+  },
+  "stage": {
+   "day": "images/bg/own/stage_day.png"
+  },
+  "osaka": {
+   "day": "images/bg/own/osaka_day.png"
   }
  }
 }

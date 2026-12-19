@@ -3358,7 +3358,7 @@
   "title": "12/25 美咲とのデート(1年目)",
   "steps": [
    {
-    "bg": "street_evening"
+    "bg": "osaka_evening"
    },
    {
     "hide": "all"
@@ -3415,7 +3415,7 @@
     "text": "「ふふ。……その前に、ちょっと歩かへん?」"
    },
    {
-    "bg": "shopping"
+    "bg": "osaka"
    },
    {
     "hide": "all"
@@ -3760,6 +3760,12 @@
     "say": "",
     "text": "（ブーッ、ブーッ）",
     "fx": 1
+   },
+   {
+    "phone": {
+     "chara": "misaki",
+     "bg": "osaka"
+    }
    },
    {
     "say": "美咲(電話)",
@@ -9344,6 +9350,12 @@
     "say": "",
     "text": "（ブーッ、ブーッ）",
     "fx": 1
+   },
+   {
+    "phone": {
+     "chara": "misaki",
+     "bg": "osaka"
+    }
    },
    {
     "say": "美咲(電話)",

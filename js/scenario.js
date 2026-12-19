@@ -19,7 +19,7 @@
 (function(global){
   "use strict";
 
-  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait / roll / when ----
+  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait / roll / when / panel / phone ----
   //   roll : {roll:[{w,goto},...]}         重みつきの抽選で goto のラベルへ(イベントの確率分岐。2026-12-13)
   //   when : {when:{条件}, goto}            条件が真なら goto へ、偽なら次のstepへ
   //   choice の各選択肢に cond:{条件} があれば、偽のものは出さない(例: 手持ちの資金が足りない)
@@ -68,6 +68,7 @@
    *   view.onChara(charaId, face, pos)       立ち絵表示/差替
    *   view.onHide(charaId|"all")             立ち絵を隠す
    *   view.onPanel(panel|null)               画面上部のパネル(S-23 審査員: {row:[id…]}=横一列 / {up:id}=アップ / null=消す)
+   *   view.onPhone({chara,bg,face?}|null)    電話の相手を画面の右4割に、その場所の背景で出す(左6割は今の背景と立ち絵)/ null=戻す
    *   view.onSay(speakerName, text, face, done, step) 台詞窓表示。文字送り完了でdone()を呼ぶこと(step.fx=演出文字の行)
    *   view.onChoice(options, choose)         選択肢表示。optionsは[{label,goto}]。選んだら choose(goto) を呼ぶ
    *   view.onWait(ms, done)                  待機。doneで再開
@@ -169,6 +170,11 @@
 
       if(st.panel!==undefined){
         if(view && view.onPanel) view.onPanel(st.panel);
+        pc++; runStep(); return;
+      }
+
+      if(st.phone!==undefined){
+        if(view && view.onPhone) view.onPhone(st.phone);
         pc++; runStep(); return;
       }
 

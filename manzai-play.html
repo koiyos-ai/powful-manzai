@@ -52,6 +52,9 @@
   #title::after{content:"";position:absolute;inset:0;
     background:radial-gradient(ellipse 90% 60% at 50% 42%, transparent 30%, rgba(10,17,48,.88) 100%);}
   #title>*{position:relative;z-index:2;}
+  /* 劇場出番の舞台(2026-12-19ユーザー指示「劇場出番の舞台を一枚目で」): ユーザーの原画をドット化した絵(tools/bg/build_bg.py → images/bg/own/stage_day.png)。
+     M-1・演芸グランプリは今まで通り stage_yose(決勝会場の絵は未作成) */
+  body.st-theater #title::before,body.st-theater #result::before{background-image:url("images/bg/own/stage_day.png");image-rendering:pixelated;}
   #title .logo-mic{font-size:44px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5));margin-bottom:-10px;}
   #title h1{
     font-size:44px;letter-spacing:.03em;text-align:center;color:var(--yellow);line-height:1.05;
@@ -628,6 +631,10 @@ function trustMult(){
   return 1.0;
 }
 (function(){
+  if(HONBAN && HONBAN.kind==="theater"){
+    document.body.classList.add("st-theater");
+    const bi=document.querySelector(".stage .bgimg"); if(bi){ bi.src="images/bg/own/stage_day.png"; bi.classList.add("px-sprite"); }
+  }
   const back=document.getElementById("mzBack");
   if(HONBAN){ if(back) back.style.display="none"; }   // 本番は強制プレイ(戻る無効)
   else if(back) back.addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="index.html"; });

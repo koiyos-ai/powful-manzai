@@ -49,6 +49,8 @@ OWN = {
     'wings':     {'day': 'images/bg/src/wings_day.jpg'},       # 劇場の舞台袖(2026-12-19ユーザー提供)
     'room':      {'day': 'images/bg/src/room_day.jpg',         # 主人公の部屋=古い木造アパートの六畳一間(2026-12-19ユーザー提供。みんちりえの部屋は「きれいすぎる」)
                   'evening': 'images/bg/src/room_evening.jpg', 'night': 'images/bg/src/room_night.jpg'},   # 夕方・夜(照明あり)も2026-12-19
+    'stage':     {'day': 'images/bg/src/stage_day.jpg'},       # 劇場の舞台(黒い幕・スポットライト・スタンドマイク)。2026-12-19ユーザー指示「劇場出番の舞台を一枚目で」=漫才プレイの劇場出番の舞台にも使う
+    'osaka':     {'day': 'images/bg/src/osaka_day.png'},       # 大阪(通天閣の見える商店街)。2026-12-19ユーザー提供「美咲との大阪のシーン用」=S-17 の大阪の場面と、美咲の電話の右側
 }
 
 # ドット化: キャラのドット(画面で約1.24px)と同じ粗さ。背景の窓(高さ約387px)に cover で出すと 1px≒1.24px になる高さ

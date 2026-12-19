@@ -355,6 +355,15 @@
     background:center/cover no-repeat;opacity:0;transition:opacity .25s;}
   #sc-bg-img.on{opacity:1;}
   #sc-bg-img.px{image-rendering:pixelated;}
+  /* 電話の場面(2026-12-19ユーザー指示「美咲との電話イベントは画面を6:4くらいで区切って左側に主人公の家背景で主人公、右側四割に大阪背景の美咲を入れて」):
+     場所の絵の枠を 左6割=今の場所 / 右4割=電話の相手の場所 に分け、境目に ink の線。立ち絵は 左の人=左6割の中央、相手=右4割の中央 */
+  #sc-bg-split{position:absolute;left:60%;right:0;top:var(--sc-bg-top,0px);bottom:calc(100dvh - var(--sc-msg-top,58dvh));
+    background:center/cover no-repeat;border-left:3px solid var(--ink);display:none;}
+  #sc-bg-split.on{display:block;}
+  #sc-bg-split.px{image-rendering:pixelated;}
+  #scenario-overlay.phone #sc-bg-img{right:40%;}
+  #scenario-overlay.phone .sc-chara.pos-L,#scenario-overlay.phone .sc-chara.pos-C{left:30%;}
+  #scenario-overlay.phone .sc-chara.pos-R{left:80%;}
   /* 立ち絵レイヤーの下端=台詞帯の上端(--sc-msg-topはplayScenarioが本編#msgboxの実座標から設定) */
   #sc-chara-layer{position:absolute;left:0;right:0;top:0;bottom:calc(100dvh - var(--sc-msg-top,58dvh));
     display:flex;align-items:flex-end;pointer-events:none;}
@@ -604,6 +613,7 @@
 <div id="scenario-overlay">
   <div id="sc-bg"></div>
   <div id="sc-bg-img"></div>
+  <div id="sc-bg-split"></div>
   <div id="sc-chara-layer"></div>
   <div id="sc-panel"></div>
   <div id="sc-msgbox">
@@ -2275,7 +2285,7 @@ function makeScenarioView(carry){
     office:"#2a3340", restaurant:"#3b2a22", street:"#2c3b4a",
     keiko:"#2b2a33", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
     river:"#2c3b4a", conbini:"#2e3540", park:"#2c3b4a", cafe:"#3b2a22",
-    wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a", sento:"#2f4048",
+    wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a", sento:"#2f4048", osaka:"#3c5a78",
     sepia_flashback:"#6b5a3e",
     black:"#000000",
     default:"#0a1130",
@@ -2292,6 +2302,8 @@ function makeScenarioView(carry){
   let curBg=null;
   bgShow(null);   // 前のイベントの場所を持ち越さない(続きの台本は下で carry から戻す)
   { const pn=document.getElementById("sc-panel"); pn.innerHTML=""; pn.classList.remove("on"); }   // 上部パネルも持ち越さない
+  document.getElementById("scenario-overlay").classList.remove("phone"); document.getElementById("sc-bg-split").classList.remove("on");   // 電話の分割も
+  let phoneChara=null;
   _scPairFront={};   // コンビの手前は主人公・枚方から始める
   let sayDoneCb=null;
   const view={
@@ -2422,9 +2434,25 @@ function makeScenarioView(carry){
         pic.style.height=Math.max(90, Math.min(210, Math.floor(limit-top-chrome)))+"px";
       }
     },
+    // 電話の場面: {chara, bg, face?}=相手を右4割に、その場所の絵(左と同じ時間帯。無ければ昼)で出す / null=戻す
+    onPhone(p){
+      const ov=document.getElementById("scenario-overlay"), sp=document.getElementById("sc-bg-split");
+      if(!p){
+        ov.classList.remove("phone"); sp.classList.remove("on"); sp.style.backgroundImage="";
+        if(phoneChara) view.onHide(phoneChara);
+        phoneChara=null; return;
+      }
+      const m=/_(day|evening|dusk|night)$/.exec(curBg||""), time=m?(m[1]==="dusk"?"evening":m[1]):"day";
+      const set=BG_DATA && BG_DATA.images && BG_DATA.images[p.bg], src=set && (set[time] || set.day);
+      sp.style.backgroundColor = BG_COLORS[p.bg] || BG_COLORS.default;
+      sp.style.backgroundImage = src ? 'url("'+src+'")' : "";
+      sp.classList.toggle("px", !!(BG_DATA && BG_DATA.pixel));
+      sp.classList.add("on"); ov.classList.add("phone");
+      phoneChara=p.chara; view.onChara(p.chara, p.face||"base", "R");
+    },
     onWait(ms, done){ setTimeout(done, ms); },
     onEnd(){
-      view.onPanel(null);
+      view.onPanel(null); view.onPhone(null);
       _scLastScene={bg:curBg, charas:Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; })};
       _scNextPage=null;
       Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; });
