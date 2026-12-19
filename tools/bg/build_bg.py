@@ -30,9 +30,11 @@ BG = {
     'apartment': ('apartment',            {'day': 1, 'evening': 2, 'night': 3}),   # アパート(前・外階段・玄関・ポスト)
     'street':    ('urban_street',         {'day': 1, 'evening': 2, 'night': 3}),   # 都会の街中(駅前・劇場の前・陸橋 等)
     'shopping':  ('shopping_arcade',      {'day': 1, 'evening': 2, 'night': 3}),   # アーケード商店街(特設ステージ・古本屋・テーラー・銭湯)
-    'river':     ('levee_trail',          {'day': 1, 'evening': 2, 'night': 3}),   # 川沿いの土手の遊歩道(河川敷・公園)
+    'river':     ('levee_trail',          {'day': 1, 'evening': 2, 'night': 3}),   # 川沿いの土手の遊歩道(河川敷・土手)
+    'park':      ('small_playground',     {'day': 1, 'evening': 2, 'night': 3}),   # 住宅街の公園(2026-12-19 ネタ合わせの場所に公園を足すため河川敷から分けた)
+    'cafe':      ('cafe',                 {'day': 1, 'evening': 2, 'night': 3}),   # 喫茶店(2026-12-19 同上。ファミレスから分けた)
     'izakaya':   ('izakaya_table',        {'day': 1}),                             # 居酒屋のテーブル席(居酒屋・料理店・カウンターの店)
-    'famires':   ('casual_restaurant',    {'day': 1, 'evening': 2, 'night': 3}),   # 飲食店の店内(ファミレス・喫茶店)
+    'famires':   ('casual_restaurant',    {'day': 1, 'evening': 2, 'night': 3}),   # 飲食店の店内(ファミレス)
     'office':    ('office',               {'day': 1}),                             # 事務所(会議室・平成レトロの事務所)
     'conbini':   ('in_convenience_store', {'day': 1}),                             # コンビニの店内
 }

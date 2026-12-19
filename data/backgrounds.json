@@ -27,6 +27,16 @@
    "evening": "images/bg/mc/river_evening.png",
    "night": "images/bg/mc/river_night.png"
   },
+  "park": {
+   "day": "images/bg/mc/park_day.png",
+   "evening": "images/bg/mc/park_evening.png",
+   "night": "images/bg/mc/park_night.png"
+  },
+  "cafe": {
+   "day": "images/bg/mc/cafe_day.png",
+   "evening": "images/bg/mc/cafe_evening.png",
+   "night": "images/bg/mc/cafe_night.png"
+  },
   "izakaya": {
    "day": "images/bg/mc/izakaya_day.png"
   },

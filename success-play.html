@@ -123,12 +123,13 @@
   #spotlight{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);
     width:74%;height:64%;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse 50% 60% at 50% 100%,rgba(255,244,210,.5),transparent 72%);}
-  /* 主人公の部屋(2026-12-19ユーザー決定「ホーム画面(サクセスコマンド選択時)は主人公の家にする」)。
-     絵は data/backgrounds.json の room(イベントの自室と同じ絵)。読めたら #stage に .room を付け、舞台の小道具(緞帳・スポット・床・マイク)を隠す。読めなければ今まで通りの舞台 */
+  /* ホーム画面の背景(2026-12-19ユーザー決定「ホーム画面(サクセスコマンド選択時)は主人公の家にする」)。ふだんは主人公の部屋、
+     ネタ合わせの後は公園・河川敷・喫茶店のどれか(homeBgApply)。絵は data/backgrounds.json(イベントと同じ絵の昼)。
+     読めたら #stage に .has-pic を付け、舞台の小道具(緞帳・スポット・床・マイク)を隠す。読めなければ今まで通りの舞台 */
   #home-bg{position:absolute;inset:0;background:center/cover no-repeat;display:none;}
-  #stage.room #home-bg{display:block;}
-  #stage.room #home-bg.px{image-rendering:pixelated;}
-  #stage.room #curtain,#stage.room #spotlight,#stage.room #stage-floor,#stage.room #mic{display:none !important;}
+  #stage.has-pic #home-bg{display:block;}
+  #stage.has-pic #home-bg.px{image-rendering:pixelated;}
+  #stage.has-pic #curtain,#stage.has-pic #spotlight,#stage.has-pic #stage-floor,#stage.has-pic #mic{display:none !important;}
   /* 出番/イベント表示 */
   #event-hint{position:absolute;top:38px;left:8px;z-index:6;
     font-size:10px;font-weight:900;color:#fff;
@@ -862,6 +863,7 @@ function render(){
   else { pw.style.display="none"; pw.classList.remove("enter"); }
   // マイクは二人並ぶ時だけ表示(通常は主人公を中央に)
   document.getElementById("mic").style.display = S.partnerVisible ? "block" : "none";
+  homeBgApply();   // ホーム画面の背景(部屋 / ネタ合わせの場所)
 
   document.querySelectorAll(".ico-btn[data-cmd]").forEach(b=>{
     const cmd=b.dataset.cmd; if(cmd==="status"){ b.disabled=false; return; }
@@ -1041,6 +1043,7 @@ function doCommand(cmd){
     if(hb){ S.honbanPending=true; beginHonbanWait(hb); } else { advanceTurn(); }
   }
   S.partnerVisible = (cmd==="awase"); // ネタ合わせ時のみ矢田が登場
+  if(cmd==="awase") _awasePlace=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)];   // ネタ合わせの場所は毎回くじ(公園・河川敷・喫茶店)
   let slumpNow=false;
   switch(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
@@ -2091,16 +2094,24 @@ function scTrioLayout(){
   layer.classList.toggle("trio", !quad && !!(_scCharaEls.L && _scCharaEls.C && _scCharaEls.R));
   layer.classList.toggle("duo", !quad && !!(_scCharaEls.L && _scCharaEls.C && !_scCharaEls.R));
 }
-// ホーム画面の背景=主人公の部屋(昼の絵)。絵が読めたときだけ舞台の見た目から切り替える
+// ホーム画面の背景: ふだんは主人公の部屋(2026-12-19ユーザー決定)。ネタ合わせの後(矢田が並んでいる間)は
+// 公園・河川敷・喫茶店のどれか(2026-12-19ユーザー指示「ネタ合わせの背景は公園、河川敷、喫茶店がランダムで出るように」)。どれも昼の絵。
+// 絵が読めたときだけ舞台の見た目から切り替える(読めなければ前の絵のまま)
+const AWASE_PLACES=["park","river","cafe"];
+let _awasePlace=null, _homeBgSrc=null;
 function homeBgApply(){
-  const set=BG_DATA && BG_DATA.images && BG_DATA.images.room;
+  const place=(S && S.partnerVisible) ? (_awasePlace || (_awasePlace=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)])) : "room";
+  const imgs=BG_DATA && BG_DATA.images;
+  const set=imgs && (imgs[place] || imgs.room);
   const src=set && (set.day || Object.values(set)[0]);
-  if(!src) return;
+  if(!src || src===_homeBgSrc) return;
+  _homeBgSrc=src;
   const img=new Image();
   img.onload=()=>{
+    if(_homeBgSrc!==src) return;   // 読んでいる間に別の場所に変わった
     const el=document.getElementById("home-bg"), st=document.getElementById("stage");
     if(!el || !st) return;
-    el.style.backgroundImage='url("'+src+'")'; el.classList.toggle("px", !!BG_DATA.pixel); st.classList.add("room");
+    el.style.backgroundImage='url("'+src+'")'; el.classList.toggle("px", !!BG_DATA.pixel); st.classList.add("has-pic");
   };
   img.src=src;
 }
@@ -2122,7 +2133,7 @@ function makeScenarioView(){
     river_night:"#1c2742", room:"#2e2a3a", studio:"#1f2f4a", stage:"#3a1f2a",
     office:"#2a3340", restaurant:"#3b2a22", street:"#2c3b4a",
     keiko:"#2b2a33", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
-    river:"#2c3b4a", conbini:"#2e3540",
+    river:"#2c3b4a", conbini:"#2e3540", park:"#2c3b4a", cafe:"#3b2a22",
     sepia_flashback:"#6b5a3e",
     black:"#000000",
     default:"#0a1130",

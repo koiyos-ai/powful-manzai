@@ -5187,7 +5187,7 @@
   "title": "矢田の占い好き",
   "steps": [
    {
-    "bg": "river"
+    "bg": "park"
    },
    {
     "hide": "all"
@@ -6302,7 +6302,7 @@
   "title": "公園の即興",
   "steps": [
    {
-    "bg": "river"
+    "bg": "park"
    },
    {
     "hide": "all"
@@ -6343,7 +6343,7 @@
   "title": "喫茶店のマスター",
   "steps": [
    {
-    "bg": "famires"
+    "bg": "cafe"
    },
    {
     "hide": "all"
