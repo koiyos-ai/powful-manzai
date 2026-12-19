@@ -20,9 +20,10 @@ EVENTS_DIR = os.path.join(ROOT, 'events')   # 分類ごとのイベント台本(
 OUT = os.path.join(ROOT, 'data', 'scripts.json')
 
 NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田': 'takeda', '小倉': 'ogura',
-         '美咲': 'misaki', '新橋': 'shinbashi', '先輩芸人': 'senpai', 'マネージャー': 'manager'}
+         '美咲': 'misaki', '新橋': 'shinbashi', '先輩芸人': 'senpai', 'マネージャー': 'manager',
+         '梅田': 'umeda'}   # 梅田一志=18 の来場(2026-12-19 名無しの超大物から。立ち絵は審査員のバストアップ・表情なし)
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
-       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C'}
+       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'umeda': 'C'}
 QUAD = {'hero': 'L', 'partner': 'LC', 'hirakata': 'RC', 'takeda': 'R'}   # 4人そろう場面(最終決戦の袖・結果発表)
 _CHARAS = json.load(open(os.path.join(ROOT, 'data', 'charas.json'), encoding='utf-8'))
 FACES = {c: set(d['sprite']['faces']) for c, d in _CHARAS.items() if 'sprite' in d}   # キャラごとの表情の絵(base は体の顔)
@@ -109,7 +110,7 @@ POSE_PICK = {
     '07': _OCHO('で、出るに決まってるでげす'),
     '日-13': _OCHO('今夜はもやし祭りでげす'),
     'S-21': _OCHO('動きやすいでげす! これなら', '家賃、大丈夫でげすか'),   # 後者は驚き
-    '19': _OCHO('さっきのオイラのツイート', 'ピンチをチャンスに変えた'),   # 前者は驚き
+    '19': _OCHO('さっきのオイラの投稿', 'ピンチをチャンスに変えた'),   # 前者は驚き
     # コミカルな場での驚き → バンザイ(主人公・矢田。2026-12-18ユーザー指示)
     'TV-1': _OCHO('バ、バラエティでげすか'),
     '03': _OCHO('オイラたちにでげすか'),
@@ -119,6 +120,18 @@ POSE_PICK = {
     '劇-01': _OCHO('スーツのボタン、取れてる'),
     '日-18': [('今ですか!?', {'hero': 'banzai'})],
 }
+
+
+def exit_after_last_word(out):
+    """「【立ち絵:〇〇、去っていく】」のすぐ後に〇〇本人の台詞があるとき(去り際の一言)は、その台詞を言い終えてから消す。
+    2026-12-19: 18 の梅田「……精進せえ。次に会う時は、テレビでな」が、立ち絵が消えた後に出ていたため"""
+    who = {v: k for k, v in NAMES.items()}
+    for sc in out.values():
+        st = sc.get('steps', []) if isinstance(sc, dict) else []
+        for i in range(len(st) - 1):
+            h, nx = st[i], st[i + 1]
+            if set(h) == {'hide'} and 'say' in nx and re.split(r'[(（]', nx['say'])[0] == who.get(h['hide']):
+                st[i], st[i + 1] = nx, h
 
 
 def add_poses(out):
@@ -894,6 +907,7 @@ if __name__ == '__main__':
             for st in sc.get('steps', []):
                 st.pop('pose', None)
     data.update(out)
+    exit_after_last_word(out)   # 去り際の一言は、言い終えてから立ち絵を消す
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
     if '--check' not in sys.argv:
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
