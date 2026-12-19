@@ -59,6 +59,10 @@ select,button{font:inherit;color:inherit}
 .chip .th img{position:absolute;width:88px;left:-22px;top:-2px;image-rendering:pixelated}
 .chip:focus-visible,.nb:focus-visible,#ok:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .note{font-size:12px;color:var(--sub);margin:6px 0}
+.ph{font-size:13px;font-weight:700;margin:10px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--sub)}
+.ph.ok{color:var(--ok-line)}
+.ph.sug{color:var(--blue)}
+.ph button{font-size:12px;min-height:32px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);padding:0 10px;cursor:pointer}
 .empty{padding:14px;border:2px dashed var(--line);border-radius:12px;color:var(--sub);text-align:center;margin:10px 0}
 /* 確定ボタン(下に固定) */
 #bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,transparent,var(--bg) 30%);padding:14px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));z-index:9}
@@ -80,7 +84,7 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
   <div id="nav"><button class="nb" id="prev" aria-label="前のページ">◀</button><div id="pg">-</div><button class="nb" id="next" aria-label="次のページ">▶</button></div>
   <div id="dots" aria-label="ページ一覧"></div>
   <div id="ctl"></div>
-  <p class="note">「今」= いまのゲームでの表情・ポーズ。確定すると、このページの全員の表情とポーズを記録して次のページへ進みます。表情は前のページで選んだものを引き継ぎます(台本で表情が変わる行は台本の表情)。腕は相手のいる側(画面の中央側)に出ます。</p>
+  <p class="note">「今」= いまのゲームでの表情・ポーズ。まだ確定していないページには、確定済みのページから学んだ Claude の案が入っています(青い見出し)。確定すると、このページの全員の表情とポーズを記録して次のページへ進みます。腕は相手のいる側(画面の中央側)に出ます。</p>
 </div>
 <div id="bar"><div class="in"><button id="reset" type="button">今に戻す</button><button id="undo" type="button" hidden>確定を取り消す</button><button id="ok" type="button">確定</button></div></div>
 
@@ -95,7 +99,7 @@ const ORDER=["L","LC","C","RC","R"];
 // 絵の無い場所の色(success-play の BG_COLORS と同じ)
 const BG_COLORS={street_night:"#0a1130",river_dusk:"#4a3a5c",backstage:"#241c30",river_night:"#1c2742",room:"#2e2a3a",studio:"#1f2f4a",stage:"#3a1f2a",office:"#2a3340",restaurant:"#3b2a22",street:"#2c3b4a",keiko:"#2b2a33",izakaya:"#3b2a22",famires:"#33302c",shopping:"#3a3226",apartment:"#2f3438",river:"#2c3b4a",conbini:"#2e3540",park:"#2c3b4a",cafe:"#3b2a22",wings:"#1a1620",final:"#3a1f2a",yada_room:"#2e2a3a",sento:"#2f4048",sepia_flashback:"#6b5a3e",black:"#000000",default:"#0a1130"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let SCRIPTS={}, CH={}, BG={}, IDS=[];
+let SCRIPTS={}, CH={}, BG={}, IDS=[], SUG={};   // SUG = Claudeの案(data/face_suggest.json・まだ確定していないページの下書き)
 let cur={id:null, pages:[], i:0}, sel={}, recs=new Map(), store=null, dirty=false;
 
 /* ---- 保存先: この artifact のデータベース(なければこの端末だけ) ---- */
@@ -125,9 +129,31 @@ async function openStore(){
 function setSt(t, warn){ const e=$("st"); e.textContent=t; e.classList.toggle("warn", !!warn); }
 
 /* ---- 台本 → ページ(台詞1つ=1ページ)。選択肢・分岐の先もたどって、各ページの立ち絵の並びを出す(js/scenario.js と同じ流れ) ---- */
-function pagesOf(steps){
+// 続きの場面の台本(頭に場所と立ち絵が無い)は、前の台本が終わったときの場面から始める。
+// ゲームでは playStory の2本目から前の場面を引き継ぐ(S-10の締め・S-14の各ルート)か、1本につないで流す(S-23/S-25/S-26)
+function contOf(id){
+  if(id==="S-10-end") return "S-10-win";
+  if(/^S-14-/.test(id)) return "S-14";
+  if(id==="S-06C") return "S-06A";
+  if(/^S-23-(J|3)-/.test(id) || id==="S-23-4") return "S-23-1";
+  if(/^S-25-(read|r[23])-/.test(id)) return "S-25-1";
+  if(/^S-26-(pass|fail|r[23])/.test(id)) return "S-26-2";
+  return null;
+}
+function endState(id){
+  const par=contOf(id), st=par&&SCRIPTS[par] ? endState(par) : {vis:{}, bg:null};
+  let vis=JSON.parse(JSON.stringify(st.vis)), bg=st.bg;
+  (SCRIPTS[id].steps||[]).forEach(s=>{
+    if(s.bg!==undefined) bg=s.bg;
+    else if(s.chara!==undefined){ Object.keys(vis).forEach(p=>{ if(vis[p].id===s.chara) delete vis[p]; }); vis[s.pos||"C"]={id:s.chara, face:s.face||"base"}; }
+    else if(s.hide!==undefined){ if(s.hide==="all") vis={}; else Object.keys(vis).forEach(p=>{ if(vis[p].id===s.hide) delete vis[p]; }); }
+  });
+  return {vis, bg};
+}
+function pagesOf(steps, id){
   const lab={}; steps.forEach((s,i)=>{ if(s.label!==undefined) lab[s.label]=i; });
-  const out=new Map(), stack=[{pc:0, vis:{}, bg:null}];
+  const par=id && contOf(id), init=par&&SCRIPTS[par] ? endState(par) : {vis:{}, bg:null};
+  const out=new Map(), stack=[{pc:0, vis:init.vis, bg:init.bg}];
   while(stack.length){
     let {pc, vis, bg}=stack.pop(); vis=JSON.parse(JSON.stringify(vis));
     let guard=0;
@@ -175,6 +201,8 @@ function initialOf(i){
   const pgs=cur.pages, pg=pgs[i], rec=recs.get(docId(cur.id, pg.idx));
   const a=autoOf(pg);
   if(rec && rec.chars){ const o={}; Object.keys(a).forEach(id=>{ o[id]=rec.chars[id] ? {face:rec.chars[id].face||"base", pose:rec.chars[id].pose||""} : {...a[id]}; }); return o; }
+  const sg=sugOf(i);
+  if(sg){ const o={}; Object.keys(a).forEach(id=>{ o[id]=sg[id] ? {face:sg[id].face||"base", pose:sg[id].pose||""} : {...a[id]}; }); return o; }
   const o={}; Object.keys(a).forEach(id=>o[id]={...a[id]});
   for(let j=i-1;j>=0;j--){
     const pp=pgs[j], pa=autoOf(pp), pr=recs.get(docId(cur.id, pp.idx));
@@ -188,6 +216,8 @@ function initialOf(i){
   Object.values(o).forEach(v=>delete v._done);
   return o;
 }
+// Claudeの案(確定した記録から学んだ下書き)。同じページの確定があればそちらが優先
+function sugOf(i){ const pg=cur.pages[i]; const s=pg && SUG[docId(cur.id, pg.idx)]; return s && s.chars || null; }
 // コンビの手前(ゲームと同じ: そのコンビで最後にしゃべった人。最初は主人公・枚方)
 function frontOf(i){
   const f={}; for(let j=0;j<=i;j++){ const id=speakerId(cur.pages[j].say); const pr=PAIRS.find(p=>p.includes(id)); if(pr) f[pr[0]]=id; }
@@ -244,7 +274,11 @@ function drawCtl(){
   const a=autoOf(pg), spk=speakerId(pg.say);
   const ids=Object.values(pg.vis).map(v=>v.id).sort((x,y)=>ORDER.indexOf(Object.keys(pg.vis).find(p=>pg.vis[p].id===x))-ORDER.indexOf(Object.keys(pg.vis).find(p=>pg.vis[p].id===y)));
   if(!ids.length){ box.innerHTML='<div class="empty">このページは立ち絵がいません</div>'; return; }
-  box.innerHTML=ids.map(id=>{
+  const rec=recs.get(docId(cur.id, pg.idx)), sg=sugOf(cur.i);
+  const head = rec ? '<div class="ph ok">確定済み</div>'
+    : sg ? '<div class="ph sug">Claudeの案(まだ確定していません)'+(sameSel(sg)?'':' <button type="button" id="tosug">案に戻す</button>')+'</div>'
+    : '<div class="ph">まだ確定していません</div>';
+  box.innerHTML=head+ids.map(id=>{
     const def=CH[id]||{name:id}, sp=def.sprite;
     const head='<h3>'+esc(def.name||id)+(spk===id?' <span class="spk">しゃべる人</span>':'')+(sp?'':' <small>シルエット(選べません)</small>')+'</h3>';
     if(!sp) return '<div class="cc">'+head+'</div>';
@@ -256,6 +290,7 @@ function drawCtl(){
   }).join("");
 }
 function same(x,y){ return JSON.stringify(x)===JSON.stringify(y); }
+function sameSel(sg){ return Object.keys(sel).every(id=>!sg[id] || (sel[id].face===(sg[id].face||"base") && sel[id].pose===(sg[id].pose||""))); }
 function drawBar(){
   const pg=cur.pages[cur.i]; const ok=$("ok"), undo=$("undo");
   if(!pg || !pg.sprites){ ok.disabled=true; ok.textContent= pg ? "決めるものがありません" : "確定"; ok.classList.remove("done"); undo.hidden=true; return; }
@@ -264,7 +299,7 @@ function drawBar(){
   const mine={}; Object.keys(sel).forEach(id=>mine[id]={face:sel[id].face, pose:sel[id].pose});
   const recC={}; if(rec&&rec.chars) Object.keys(mine).forEach(id=>{ const r=rec.chars[id]||{}; recC[id]={face:r.face||"base", pose:r.pose||""}; });
   if(rec && same(mine, recC)){ ok.textContent="確定済み ✓(次へ)"; ok.classList.add("done"); }
-  else { ok.textContent= rec ? "変更を確定" : "確定"; ok.classList.remove("done"); }
+  else { const sg=!rec && sugOf(cur.i); ok.textContent= rec ? "変更を確定" : (sg && sameSel(sg)) ? "この案で確定" : "確定"; ok.classList.remove("done"); }
   undo.hidden=!rec;
 }
 function drawNav(){
@@ -285,7 +320,7 @@ function goPage(i){
   render(); window.scrollTo({top:0});
 }
 function openEvent(id, i){
-  cur={id, pages:pagesOf(SCRIPTS[id].steps||[]), i:0};
+  cur={id, pages:pagesOf(SCRIPTS[id].steps||[], id), i:0};
   const vis=visibleIdx();
   goPage(typeof i==="number" ? i : (vis.find(k=>!recs.has(docId(id, cur.pages[k].idx))) ?? vis[0] ?? 0));
 }
@@ -296,10 +331,11 @@ function refreshProgress(){
     o.textContent=id+" "+(SCRIPTS[id].title||"")+"("+done+"/"+need.length+")"+(need.length && done===need.length?" ✓":"");
   });
 }
-const _pc={}; function pagesOfCache(id){ return _pc[id] || (_pc[id]=pagesOf(SCRIPTS[id].steps||[])); }
+const _pc={}; function pagesOfCache(id){ return _pc[id] || (_pc[id]=pagesOf(SCRIPTS[id].steps||[], id)); }
 
 /* ---- 操作 ---- */
 $("ctl").addEventListener("click", e=>{
+  if(e.target.id==="tosug"){ const sg=sugOf(cur.i); if(sg) Object.keys(sel).forEach(id=>{ if(sg[id]) sel[id]={face:sg[id].face||"base", pose:sg[id].pose||""}; }); dirty=true; render(); return; }
   const b=e.target.closest(".chip"); if(!b) return;
   const id=b.dataset.c; if(!sel[id]) return;
   if(b.dataset.f!==undefined) sel[id].face=b.dataset.f; else sel[id].pose=b.dataset.p;
@@ -338,6 +374,7 @@ $("ok").onclick=async()=>{
   try{
     const [s,c,b]=await Promise.all(["data/scripts.json","data/charas.json","data/backgrounds.json"].map(u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u); return r.json(); })));
     SCRIPTS=s; CH=c; BG=b||{};
+    try{ const r=await fetch("data/face_suggest.json"); if(r.ok) SUG=await r.json(); }catch(e){ SUG={}; }
   }catch(e){ $("tx").textContent="台本を読み込めませんでした: "+e.message; setSt("読み込み失敗", true); return; }
   IDS=Object.keys(SCRIPTS);
   // イベントの並び: 種類ごと(EVENTS.md の分類。番号だけのイベントは表の分類で振り分け)

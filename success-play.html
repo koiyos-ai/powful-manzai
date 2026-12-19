@@ -2015,7 +2015,7 @@ function global_EventEngine(){ return (typeof EventEngine!=="undefined") ? Event
 // se: 既存の文字送りSE(blip)を流用。名前は将来の拡張用に受け取るだけで現状はblip固定。
 function scenarioSe(name){ blip(); }
 
-// opt.noGate: 読み待ちをしない / opt.effLog: 始める前に効果の控えへ入れておく行(台本の外で変えた数値)
+// opt.noGate: 読み待ちをしない / opt.effLog: 始める前に効果の控えへ入れておく行(台本の外で変えた数値) / opt.carry: 前の台本の場面の続き(playStory の2本目から)
 function playScenario(id, onEnd, opt){
   if(!SCRIPTS_DATA){ console.warn("[scenario] SCRIPTS_DATA未読込のため再生できません:", id); return; }
   // 基本画面にまだ読まれていない結果があれば、タップを待ってから始める(台詞窓がメッセージ窓に重なって隠れるため)
@@ -2033,7 +2033,7 @@ function playScenario(id, onEnd, opt){
   overlay.classList.add("show");   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
   ensureAudio();
   _scLog=[]; _scEffLog=(opt && opt.effLog) ? opt.effLog.slice() : []; _scEffPending=_scEffLog.slice(); _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
-  const view=makeScenarioView();
+  const view=makeScenarioView(opt && opt.carry ? _scLastScene : null);
   _scHandle=ScenarioEngine.playScript(id, SCRIPTS_DATA, ctx, ()=>{
     const skipped=_scSkipped; _scLastSkipped=skipped;
     overlay.classList.remove("show");
@@ -2219,7 +2219,10 @@ function homeBgApply(){
   };
   img.src=src;
 }
-function makeScenarioView(){
+// 続けて再生する台本(playStory の2本目から)は、前の台本が終わったときの場所と立ち絵から始める(2026-12-19ユーザー指摘
+// 「立ち絵と背景が設定されていないのがある」: S-14の各ルート・S-10の締めは、前の台本の続きの場面で、頭に場所と立ち絵が無い)
+let _scLastScene=null;
+function makeScenarioView(carry){
   const bgEl=document.getElementById("sc-bg");
   const bgImg=document.getElementById("sc-bg-img");
   const charaLayer=document.getElementById("sc-chara-layer");
@@ -2252,11 +2255,12 @@ function makeScenarioView(){
     if(src){ bgImg.style.backgroundImage='url("'+src+'")'; bgImg.classList.toggle("px", !!BG_DATA.pixel); bgImg.classList.add("on"); }
     else bgImg.classList.remove("on");
   };
-  bgShow(null);   // 前のイベントの場所を持ち越さない
+  let curBg=null;
+  bgShow(null);   // 前のイベントの場所を持ち越さない(続きの台本は下で carry から戻す)
   _scPairFront={};   // コンビの手前は主人公・枚方から始める
   let sayDoneCb=null;
-  return {
-    onBg(bgId){ bgShow(bgId); },
+  const view={
+    onBg(bgId){ curBg=bgId; bgShow(bgId); },
     onChara(charaId, face, pos){
       // 同じposに既にいるキャラを一旦除去してから差替(1pos=1体)。同じキャラが別のposにいたら、そちらも除く(並び替えで動くとき)
       if(_scCharaEls[pos]){ _scCharaEls[pos].remove(); delete _scCharaEls[pos]; }
@@ -2265,7 +2269,7 @@ function makeScenarioView(){
       if(def && def.silhouette){
         const wrap=document.createElement("div");
         wrap.className="sc-sil-shape pos-"+pos;   // 位置はCSS(.sc-sil-shape.pos-*)
-        wrap.dataset.chara=charaId;
+        wrap.dataset.chara=charaId; wrap.dataset.face=face||"base";
         wrap.innerHTML='<div class="sil-head"></div><div class="sil-body"></div>';
         charaLayer.appendChild(wrap);
         _scCharaEls[pos]=wrap;
@@ -2274,7 +2278,7 @@ function makeScenarioView(){
         const sp=def.sprite;
         const wrap=document.createElement("div");
         wrap.className="sc-chara spr pos-"+pos;
-        wrap.dataset.chara=charaId;
+        wrap.dataset.chara=charaId; wrap.dataset.face=face||"base";
         const body=document.createElement("img");
         body.className="spr-body px-sprite"; body.src=sp.body; body.alt=(def&&def.name)||charaId;
         const plate=document.createElement("img");
@@ -2290,7 +2294,7 @@ function makeScenarioView(){
         img.className="sc-chara pos-"+pos;
         img.src = src || "images/px2/hero_base.png";
         img.alt = (def&&def.name)||charaId;
-        img.dataset.chara=charaId;
+        img.dataset.chara=charaId; img.dataset.face=face||"base";
         charaLayer.appendChild(img);
         _scCharaEls[pos]=img;
       }
@@ -2358,11 +2362,17 @@ function makeScenarioView(){
     },
     onWait(ms, done){ setTimeout(done, ms); },
     onEnd(){
+      _scLastScene={bg:curBg, charas:Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; })};
       _scNextPage=null;
       Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; });
       nameTab.style.display="none"; textEl.textContent=""; choicesEl.style.display="none"; choicesEl.innerHTML="";
     }
   };
+  if(carry){
+    if(carry.bg) view.onBg(carry.bg);
+    (carry.charas||[]).forEach(c=>{ if(c.id) view.onChara(c.id, c.face, c.pos); });
+  }
+  return view;
 }
 
 // ページ送り(2026-12-14): 台詞窓の幅で3行に収まるところまでを1ページにする。句読点・閉じかっこの後で切れるなら少し手前で切る

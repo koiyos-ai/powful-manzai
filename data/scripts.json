@@ -1637,6 +1637,16 @@
     "hide": "all"
    },
    {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
     "say": "矢田",
     "text": "「{player}くん、見てくださいでげす! 審査員に、新橋さんがいるでげす!」",
     "pose": {
@@ -1697,6 +1707,27 @@
   "title": "演芸グランプリ(優勝)",
   "steps": [
    {
+    "bg": "final"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
     "say": "",
     "text": "（ワァァ…！ パチパチパチ）",
     "fx": 1
@@ -1737,6 +1768,27 @@
  "S-10-lose": {
   "title": "演芸グランプリ(優勝を逃す)",
   "steps": [
+   {
+    "bg": "final"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
    {
     "say": "新橋",
     "text": "「……惜しかったな。けど、今のお前らの実力は、こんなもんじゃないはずだ。……この経験、来年の本番に活かせ」"
@@ -4103,6 +4155,11 @@
     "text": "《・・・》"
    },
    {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
     "say": "新橋",
     "text": "「おう。今日のネタ、よかったな」"
    },
@@ -4113,6 +4170,9 @@
    {
     "say": "新橋",
     "text": "「前より、ボケの置き方が丁寧になった。……地力がついてきたんだろ。テレビはな、地力があるやつのとこに、また来るよ」"
+   },
+   {
+    "hide": "shinbashi"
    },
    {
     "say": "矢田",
@@ -4448,6 +4508,11 @@
    },
    {
     "wait": 700
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "矢田",
@@ -5147,6 +5212,11 @@
     "hide": "all"
    },
    {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
     "say": "{player}",
     "text": "「オカンからか。なんやろ、このぎっしり詰まった感じ…」"
    },
@@ -5191,6 +5261,16 @@
    },
    {
     "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "矢田",
@@ -6857,6 +6937,26 @@
    },
    {
     "wait": 700
+   },
+   {
+    "bg": "keiko_night"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "ogura",
+    "pos": "C"
    },
    {
     "say": "矢田",
@@ -8672,6 +8772,16 @@
    {
     "chara": "shinbashi",
     "pos": "C",
+    "face": "base"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
     "face": "base"
    },
    {

@@ -30,6 +30,7 @@ function storyOnce(id){ return !(FLAGS.seen && FLAGS.seen[id]); }
 // 台本を順に再生する。データの読込が終わっていなければ待つ。再生中は操作を止める
 function playStory(ids, done){
   const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
+  let first = true;
   S.busy = true; render();
   const next = () => {
     if(!list.length){ S.busy = false; saveGame(); render(); if(done) done(); return; }
@@ -37,7 +38,8 @@ function playStory(ids, done){
     const id = list.shift();
     if(!SCRIPTS_DATA[id]){ console.warn("[story] 台本が見つからない:", id); next(); return; }
     FLAGS.seen[id] = 1; saveFlags();
-    playScenario(id, next);
+    playScenario(id, next, first ? undefined : {carry: true});   // 2本目からは前の台本の場面の続き(場所と立ち絵を引き継ぐ)
+    first = false;
   };
   next();
 }

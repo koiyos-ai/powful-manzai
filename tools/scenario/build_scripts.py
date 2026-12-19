@@ -305,7 +305,10 @@ class Conv:
         if inner == '間':   # 【間】=「・・・」を一字ずつゆっくり出して間を作る(2026-12-17ユーザー指示。《》=1文字0.3秒)
             steps.append({'say': '', 'text': MA_TEXT}); return
         if inner.startswith('時間経過'):
-            steps.append({'wait': 700}); return
+            steps.append({'wait': 700})
+            rest = inner[len('時間経過'):].lstrip('。、 ')
+            if rest: self.togaki(steps, rest)   # 「時間経過。立ち絵登場:矢田」の立ち絵も読む(劇-03・2026-12-19)
+            return
         if inner.startswith('暗転'):
             steps.append({'bg': 'black'}); self.hide(steps, 'all'); self.bg = 'black'; return
         if inner.startswith(SKIP_TOGAKI):
@@ -331,6 +334,7 @@ class Conv:
     def group_of(self, word):
         """ト書きの主語 → キャラの並び(キャラでなければ None)"""
         base = re.split(r'[(（。]', word)[0].strip()
+        if base.endswith('さん') and base[:-2] in NAMES: base = base[:-2]   # 「立ち絵登場:新橋さん」(TV-3B・2026-12-19)
         for sn in STAGE_NAMES:
             if base.endswith(sn) and base[:-len(sn)] in NAMES:
                 base = base[:-len(sn)]
