@@ -8,7 +8,9 @@
   ドット化は「一度試して、合わなければそのまま使う」(--raw に切り替える)。
 - 規約(各素材ページ): 商用OK・加工OK・クレジット任意・素材としての再配布と販売は禁止(加工の有無に関わらず)。
   リポジトリが公開のあいだは画像を git に入れない(.gitignore の images/bg/mc/)。元画像は tools/bg/_cache/ に置く(同じく git に入れない)。
-- 劇場・舞台などゲーム固有の場所はここに無い(シナリオの bg は色のまま。success-play の BG_COLORS)。
+- 劇場・舞台などゲーム固有の場所はみんちりえに無い。ユーザーが Gemini で作った原画(images/bg/src/)を OWN に足す
+  (2026-12-19〜。プロンプトは tools/bg/GEMINI_PROMPTS.md)。こちらは自前の絵なので、出力 images/bg/own/ も git に入れる。
+- 絵の無い場所は色のまま(success-play の BG_COLORS)。
 """
 import json
 import os
@@ -20,6 +22,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CACHE = os.path.join(ROOT, 'tools', 'bg', '_cache')
 OUT_DIR = os.path.join(ROOT, 'images', 'bg', 'mc')
+OWN_DIR = os.path.join(ROOT, 'images', 'bg', 'own')
 OUT_JSON = os.path.join(ROOT, 'data', 'backgrounds.json')
 URL = 'https://min-chi.material.jp/mc/materials/background-c/{slug}/{slug}_{n}.jpg'
 
@@ -32,11 +35,17 @@ BG = {
     'shopping':  ('shopping_arcade',      {'day': 1, 'evening': 2, 'night': 3}),   # アーケード商店街(特設ステージ・古本屋・テーラー・銭湯)
     'river':     ('levee_trail',          {'day': 1, 'evening': 2, 'night': 3}),   # 川沿いの土手の遊歩道(河川敷・土手)
     'park':      ('small_playground',     {'day': 1, 'evening': 2, 'night': 3}),   # 住宅街の公園(2026-12-19 ネタ合わせの場所に公園を足すため河川敷から分けた)
-    'cafe':      ('cafe',                 {'day': 1, 'evening': 2, 'night': 3}),   # 喫茶店(2026-12-19 同上。ファミレスから分けた)
+    'cafe':      ('cafe',                 {'day': 1, 'evening': 2, 'night': 3},    # 喫茶店(2026-12-19 同上。ファミレスから分けた)
+                  (0.42, 0.08, 1.0, 0.73)),   # 手前の丸テーブルを外してカウンター側を切り抜く(2026-12-19ユーザー指摘「テーブルの上に立っているように見える」)
     'izakaya':   ('izakaya_table',        {'day': 1}),                             # 居酒屋のテーブル席(居酒屋・料理店・カウンターの店)
     'famires':   ('casual_restaurant',    {'day': 1, 'evening': 2, 'night': 3}),   # 飲食店の店内(ファミレス)
     'office':    ('office',               {'day': 1}),                             # 事務所(会議室・平成レトロの事務所)
     'conbini':   ('in_convenience_store', {'day': 1}),                             # コンビニの店内
+}
+
+# ユーザーが Gemini で作った原画 背景ID → {時間帯: 原画のパス(ROOT から)}
+OWN = {
+    'backstage': {'day': 'images/bg/src/backstage_day.jpg'},   # 劇場の楽屋(2026-12-19ユーザー採用「ドット絵加工して採用」)
 }
 
 # ドット化: キャラのドット(画面で約1.24px)と同じ粗さ。背景の窓(高さ約387px)に cover で出すと 1px≒1.24px になる高さ
@@ -51,22 +60,36 @@ def fetch(slug, n):
     return path
 
 
+def make(im, crop, out_dir, bg, t, raw):
+    """原画 → 画面用の絵。crop=(左,上,右,下)は原画に対する割合。高さはどれも同じ(ドット化なら PX_H)にして、画面での点の大きさをそろえる"""
+    if crop:
+        w, h = im.size
+        im = im.crop((round(crop[0] * w), round(crop[1] * h), round(crop[2] * w), round(crop[3] * h)))
+    if raw:
+        name = '%s_%s.jpg' % (bg, t)
+        im.resize((round(1080 * im.width / im.height), 1080), Image.LANCZOS).save(os.path.join(out_dir, name), quality=85)
+    else:
+        name = '%s_%s.png' % (bg, t)
+        small = im.resize((round(PX_H * im.width / im.height), PX_H), Image.LANCZOS)
+        small.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(out_dir, name), optimize=True)
+    return name
+
+
 def main():
     raw = '--raw' in sys.argv
     os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(OWN_DIR, exist_ok=True)
     images = {}
-    for bg, (slug, times) in BG.items():
+    for bg, (slug, times, *opt) in BG.items():
+        crop = opt[0] if opt else None
         for t, n in times.items():
-            im = Image.open(fetch(slug, n)).convert('RGB')
-            if raw:
-                name = '%s_%s.jpg' % (bg, t)
-                im.resize((1920, 1080), Image.LANCZOS).save(os.path.join(OUT_DIR, name), quality=85)
-            else:
-                name = '%s_%s.png' % (bg, t)
-                small = im.resize((PX_W, PX_H), Image.LANCZOS)
-                small.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(OUT_DIR, name), optimize=True)
+            name = make(Image.open(fetch(slug, n)).convert('RGB'), crop, OUT_DIR, bg, t, raw)
             images.setdefault(bg, {})[t] = 'images/bg/mc/' + name
-    data = {'_note': 'tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/',
+    for bg, times in OWN.items():
+        for t, src in times.items():
+            name = make(Image.open(os.path.join(ROOT, src)).convert('RGB'), None, OWN_DIR, bg, t, raw)
+            images.setdefault(bg, {})[t] = 'images/bg/own/' + name
+    data = {'_note': 'tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/ (images/bg/mc)・ユーザーが Gemini で作った原画 (images/bg/own)',
             'pixel': not raw, 'images': images}
     with open(OUT_JSON, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)

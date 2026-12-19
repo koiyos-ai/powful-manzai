@@ -1,5 +1,5 @@
 {
- "_note": "tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/",
+ "_note": "tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/ (images/bg/mc)・ユーザーが Gemini で作った原画 (images/bg/own)",
  "pixel": true,
  "images": {
   "room": {
@@ -50,6 +50,9 @@
   },
   "conbini": {
    "day": "images/bg/mc/conbini_day.png"
+  },
+  "backstage": {
+   "day": "images/bg/own/backstage_day.png"
   }
  }
 }

@@ -347,8 +347,9 @@
     background:#0a1130;flex-direction:column;overflow:hidden;}
   #scenario-overlay.show{display:flex;}
   #sc-bg{position:absolute;inset:0;background:#0a1130 center/cover no-repeat;transition:background-color .25s;}
-  /* 場所の絵(data/backgrounds.json)。立ち絵レイヤーと同じ上の領域だけに出す=暗転・回想の色は今まで通り全面(2026-12-18) */
-  #sc-bg-img{position:absolute;left:0;right:0;top:0;bottom:calc(100dvh - var(--sc-msg-top,58dvh));
+  /* 場所の絵(data/backgrounds.json)。ホーム画面の絵(#stage)と同じ枠に出す: 上端=#stage の上端(--sc-bg-top)、下端=台詞窓の上端
+     (2026-12-19ユーザー指示「ホーム画面のサイズに合わせてイベント時も上部カットして」)。暗転・回想の色は今まで通り全面(2026-12-18) */
+  #sc-bg-img{position:absolute;left:0;right:0;top:var(--sc-bg-top,0px);bottom:calc(100dvh - var(--sc-msg-top,58dvh));
     background:center/cover no-repeat;opacity:0;transition:opacity .25s;}
   #sc-bg-img.on{opacity:1;}
   #sc-bg-img.px{image-rendering:pixelated;}
@@ -1985,6 +1986,9 @@ function playScenario(id, onEnd, opt){
   // 台詞帯を本編のメッセージ窓と同じ画面位置に固定(視線移動を無くす)
   const mb=document.getElementById("msgbox");
   if(mb){ const r=mb.getBoundingClientRect(); if(r.top>0){ overlay.style.setProperty("--sc-msg-top", Math.round(r.top)+"px"); overlay.style.setProperty("--sc-msg-h", Math.round(r.height)+"px"); } }
+  // 場所の絵の上端=ホーム画面の絵(#stage)の上端(上のシステム欄の分をカット)
+  const sg=document.getElementById("stage");
+  if(sg){ const r=sg.getBoundingClientRect(); if(r.height>0) overlay.style.setProperty("--sc-bg-top", Math.max(0,Math.round(r.top))+"px"); }
   overlay.classList.add("show");   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
   ensureAudio();
   _scLog=[]; _scEffLog=(opt && opt.effLog) ? opt.effLog.slice() : []; _scEffPending=_scEffLog.slice(); _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
