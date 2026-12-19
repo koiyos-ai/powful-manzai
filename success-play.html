@@ -462,6 +462,10 @@
   @keyframes honbanTapCue{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
   /* タップ受け用の全画面シールド(disabledボタン上でもタップを拾う) */
   #honban-shield{position:fixed;inset:0;z-index:59;background:transparent;}
+  /* 【デバッグ・一時的】劇場出番スキップのボタン(2026-12-19ユーザー指示) */
+  #dbg-skip{position:fixed;right:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:61;
+    font-family:inherit;font-size:11px;font-weight:900;color:#fff;background:#555b70;
+    border:2px dashed #fff;border-radius:8px;padding:6px 10px;cursor:pointer;}
   /* メッセージの読み待ち(2026-12-14): 数値の増減が続くとき、前の結果を読んでから次へ進む */
   #tap-shield{position:fixed;inset:0;z-index:59;background:transparent;}
   #msgbox{position:relative;}
@@ -1457,9 +1461,22 @@ function beginHonbanWait(hb){
   const b=document.createElement("div"); b.id="honban-tap";
   b.textContent=`▼ タップして ${label} へ ▼`;
   document.body.appendChild(b);
+  // 【デバッグ・一時的】劇場出番スキップ(2026-12-19ユーザー指示)。舞台は今の打線を全部ピタッ!で演じたウケ量の90%で固定(manzai-play の debugSkipStage)。
+  // 出番の前後のイベントはふだんどおり。ゲームを仕上げるときはこのボタンと manzai-play の debugSkipStage を消す
+  let dbg=null;
+  if(hb.kind==="theater"){
+    dbg=document.createElement("button"); dbg.id="dbg-skip"; dbg.textContent="DEBUG ⏩ 出番スキップ(90%)";
+    document.body.appendChild(dbg);
+  }
+  const go=(skip)=>{ ensureAudio(); shield.remove(); b.remove(); if(dbg) dbg.remove();
+    storyBeforeStage(hb, ex=>{
+      const ex2 = skip ? Object.assign({}, ex||{}, {debugSkip:0.9}) : ex;
+      if(hb.kind==="theater") theaterPreEvent(()=>startHonban(hb.kind, ex2)); else startHonban(hb.kind, ex2); }); };
   // 直前の操作のタップを誤って拾わないよう少し待ってから受付開始
-  setTimeout(()=>{ shield.addEventListener("pointerdown", ()=>{ ensureAudio(); shield.remove(); b.remove();
-    storyBeforeStage(hb, ex=>{ if(hb.kind==="theater") theaterPreEvent(()=>startHonban(hb.kind, ex)); else startHonban(hb.kind, ex); }); }, {once:true}); }, 350);
+  setTimeout(()=>{
+    shield.addEventListener("pointerdown", ()=>go(false), {once:true});
+    if(dbg) dbg.addEventListener("click", e=>{ e.stopPropagation(); go(true); }, {once:true});
+  }, 350);
 }
 /* 本番の出来(0〜100)
    【2026-07-25方式変更】品質計算(威力×判定×能力×信頼×温度)は**舞台側で完結**し、

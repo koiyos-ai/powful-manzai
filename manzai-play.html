@@ -816,6 +816,30 @@ let G=null; // ゲーム状態
 const LANE_TRAVEL_BEATS=3.5; // ノーツが流れてくる拍数(4→3.5: 札間隔を広げ重なり軽減+速度アップ 2026-07-11)
 let userOffsetMs=0;
 
+function stageStartTemp(){ return (HONBAN&&HONBAN.freezeTemp)?0:(HONBAN&&typeof HONBAN.startTemp==="number")?Math.max(0,Math.min(100,HONBAN.startTemp)):0; }
+function partNotesOf(chart){ const pn={}; chart.forEach(c=>{ if(c.partIdx>=0) pn[c.partIdx]=(pn[c.partIdx]||0)+1; }); return pn; }
+// 1回の舞台の状態(採点に使うもの)。startGame と、デバッグの出番スキップ(debugSkipStage)が同じものを使う
+function newGState(songKey, neta, chart, startTemp, partNotes){
+  return {
+      songKey, chart,
+      notes: chart.map((c,i)=>({...c, id:i, dom:null, judged:false, rollCount:0, holding:false})),
+      score:0, combo:0, maxCombo:0,
+      counts:{perfect:0,good:0,bad:0,miss:0},
+      totalNotes: chart.length,
+      finished:false,
+      // 会場温度。基本0(ユーザー決定・ツカミで温める設計)だが、本番は客入り(人気)で開始温度が変わる(pm_honban.startTemp, P2-01)
+      temp:startTemp, tsukamiHit:false, maxTemp:startTemp,
+      // 温度の1枚あたり単位: ネタ構成で総ノーツ数が変わっても
+      // 「全ピタッ!で110%相当(MAX100で頭打ち)」が常に成り立つよう自動スケール(2026-07-11傾斜変更)
+      tempUnit: 110/chart.length,
+      countShown:{},
+      // ネタコンボ(03_NETA §3.5): 候補・パーツ進行・成立記録
+      comboCands: analyzeCombos(neta, songKey),
+      partNotes, partJudged:{}, partAlive:{}, partEarned:{}, partMult:{}, partYaku:{},
+      partAll: Object.keys(partNotes).map(Number),
+      firedCombos:[],
+  };
+}
 function startGame(songKey){
   if(!actx) initAudio();
   if(actx.state==="suspended") actx.resume();
@@ -824,10 +848,8 @@ function startGame(songKey){
   const spb=60/song.bpm;
   const neta=getNeta(songKey); // songKey=形式("shab"/"konto")。形式ごとの打線で譜面を組む
   const chart=buildChart(neta);
-  const _startTemp=(HONBAN&&HONBAN.freezeTemp)?0:(HONBAN&&typeof HONBAN.startTemp==="number")?Math.max(0,Math.min(100,HONBAN.startTemp)):0;
-  // パーツごとのノーツ数(コンボ成立=パーツ完了の検出に使う)
-  const partNotes={};
-  chart.forEach(c=>{ if(c.partIdx>=0) partNotes[c.partIdx]=(partNotes[c.partIdx]||0)+1; });
+  const _startTemp=stageStartTemp();
+  const partNotes=partNotesOf(chart);   // パーツごとのノーツ数(コンボ成立=パーツ完了の検出に使う)
 
   // 画面切替（ロード中表示）
   document.getElementById("title").style.display="none";
@@ -848,27 +870,10 @@ function startGame(songKey){
     src.connect(masterGain);
     src.start(playStart);
 
-    G={
-      songKey, song, spb, t0,
-      chart, src, playStart,
+    G=Object.assign(newGState(songKey, neta, chart, _startTemp, partNotes), {
+      song, spb, t0, src, playStart,
       songDuration: buffer.duration,
-      notes: chart.map((c,i)=>({...c, id:i, dom:null, judged:false, rollCount:0, holding:false})),
-      score:0, combo:0, maxCombo:0,
-      counts:{perfect:0,good:0,bad:0,miss:0},
-      totalNotes: chart.length,
-      finished:false,
-      // 会場温度。基本0(ユーザー決定・ツカミで温める設計)だが、本番は客入り(人気)で開始温度が変わる(pm_honban.startTemp, P2-01)
-      temp:_startTemp, tsukamiHit:false, maxTemp:_startTemp,
-      // 温度の1枚あたり単位: ネタ構成で総ノーツ数が変わっても
-      // 「全ピタッ!で110%相当(MAX100で頭打ち)」が常に成り立つよう自動スケール(2026-07-11傾斜変更)
-      tempUnit: 110/chart.length,
-      countShown:{},
-      // ネタコンボ(03_NETA §3.5): 候補・パーツ進行・成立記録
-      comboCands: analyzeCombos(neta, songKey),
-      partNotes, partJudged:{}, partAlive:{}, partEarned:{}, partMult:{}, partYaku:{},
-      partAll: Object.keys(partNotes).map(Number),
-      firedCombos:[],
-    };
+    });
     renderHeat();
     document.getElementById("comboFly").innerHTML="";
 
@@ -1564,6 +1569,34 @@ document.getElementById("offMinus50").addEventListener("click",()=>{userOffsetMs
 document.getElementById("offMinus").addEventListener("click",()=>{userOffsetMs-=10;updateOffsetDisp();});
 document.getElementById("offPlus").addEventListener("click",()=>{userOffsetMs+=10;updateOffsetDisp();});
 document.getElementById("offPlus50").addEventListener("click",()=>{userOffsetMs+=50;updateOffsetDisp();});
+
+/* =========================================================================
+   【デバッグ・一時的】劇場出番スキップ(2026-12-19ユーザー指示「デバッガー用に劇場出番スキップボタンを一時的に作って。
+   出番結果は今の能力と打線のうち90%の出来で固定」)。育成側のボタンが pm_honban.debugSkip(=0.9)を入れて来たときだけ動く。
+   今の打線(しゃべくり/コントのうち出来の高い方)を、ふだんと同じ採点(judgeNote)で全部「ピタッ!」で演じたことにし、
+   そのウケ量の debugSkip 倍を出来として結果を返す(採点は舞台側の1か所のまま・ARCHITECTURE §5)。音と演出は出さない。
+   ゲームを仕上げるときはこのブロックと育成側の DEBUG ボタンを消す。
+   ========================================================================= */
+function debugSkipStage(rate){
+  const noop=()=>{};
+  ["sfxMiss","sfxTap","sfxLaugh","flashTarget","spawnSparks","bounceAudience","actBoke","showJudge","showBurst",
+   "spawnLaughPops","showCombo","showComboBanner","renderHeat"].forEach(n=>{ if(typeof window[n]==="function") window[n]=noop; });
+  if(!actx) actx={currentTime:0};
+  const play=(songKey)=>{
+    const neta=getNeta(songKey), chart=buildChart(neta);
+    G=newGState(songKey, neta, chart, stageStartTemp(), partNotesOf(chart));
+    G.notes.slice().sort((a,b)=>a.beat-b.beat).forEach(nt=>judgeNote(nt, "perfect"));
+    return G;
+  };
+  const styles=["shab"].concat(hasLineup("konto") ? ["konto"] : []);
+  let best=null;
+  styles.forEach(k=>{ const g=play(k); if(!best || g.score/g.totalNotes > best.score/best.totalNotes) best=g; });
+  G=best;
+  G.score=G.score*rate;   // 全部ピタッ!のウケ量の rate 倍=出来(finishGame が満点基準で割る)
+  finishGame();
+  location.replace("success-play.html");
+}
+if(HONBAN && HONBAN.kind==="theater" && typeof HONBAN.debugSkip==="number") debugSkipStage(HONBAN.debugSkip);
 </script>
 </body>
 </html>
