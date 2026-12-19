@@ -4450,7 +4450,8 @@
    },
    {
     "eff": {
-     "stage.temp": 25
+     "stage.temp": 25,
+     "stage.pop": 50
     }
    },
    {

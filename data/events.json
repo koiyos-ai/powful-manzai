@@ -115,6 +115,16 @@
       "flag": "oguraJoined"
     }
   },
+  "劇-02": {
+    "id": "劇-02",
+    "pool": "theater-post",
+    "script": "劇-02",
+    "once": false,
+    "weight": 10,
+    "cond": {
+      "verdict": "suberi"
+    }
+  },
   "劇-04": {
     "id": "劇-04",
     "pool": "theater-cond",
@@ -126,18 +136,6 @@
     },
     "chance": 0.3,
     "prio": 1
-  },
-  "劇-02": {
-    "id": "劇-02",
-    "pool": "theater-cond",
-    "script": "劇-02",
-    "once": false,
-    "weight": 10,
-    "cond": {
-      "verdict": "suberi"
-    },
-    "chance": 1.0,
-    "prio": 2
   },
   "日-02": {
     "id": "日-02",

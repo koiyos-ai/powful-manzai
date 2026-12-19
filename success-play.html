@@ -1517,11 +1517,15 @@ function theaterHint(base, perf, capped, acc, res){
 function applyTheaterResult(res){
   const acc = clamp(Math.round(res.acc||0), 0, 100);
   const base = honbanPerf(res);                // 舞台側で確定した出来(再計算しない)
+  // 劇場大入り(EVENTS 28)の出番は、評価のときだけ人気+50(上限100)。使うのは客入りの上限・「ウケない…」の判定・出演料。
+  // 人気の増減と満点基準は本当の人気のまま(2026-12-19ユーザー決定・PARAMS §13)
+  const st=storyState();
+  const popBoost = (st.stagePop && st.stagePop.turn===S.turn) ? (st.stagePop.v|0) : 0;
+  const popHouse = Math.min(100, S.pop + popBoost);   // 客入りに使う人気
   // 人気=客入り→ウケ量の上限。人気が低い(客が少ない・温まらない)とさらに頭打ち
-  const popCap = Math.round(50 + S.pop*0.5);   // 人気0→上限50 / 100→上限100
+  const popCap = Math.round(50 + popHouse*0.5);   // 人気0→上限50 / 100→上限100
   const perf = Math.min(base, popCap);
   const capped = base > perf;
-  const popAtShow = S.pop;                     // 客入り計算に使った人気(増減反映前の値を表示に使う)
   let r,popDelta,emoji,color;
   // 解散危機の沈黙中の出番(3年目第14週)は「スべった…」に固定。人気も通常どおり下がる(PARAMS §12-2)。発想力・出演料は出来から通常どおり
   const forced = !!res.forceSuberi || (!!(S.story&&S.story.silence) && yearOf(S.turn)===3 && weekInYear(S.turn)===14);
@@ -1532,18 +1536,18 @@ function applyTheaterResult(res){
   else{r="スべった…";popDelta=-rint(2,4);emoji="😨";color="#5a6aa8";}
   // 人気20以下の「スべった…」は「ウケない…」と表示し、理由は客入りの悪さと書く(2026-12-15ユーザー決定)。
   // 表示だけの違いで、中身はスべったと同じ(劇-02・劇-04の条件に数える)。喧嘩中の舞台(§12-2)は人気に関係なく「スべった…」
-  const ukenai = (!forced && r==="スべった…" && popAtShow<=20);
+  const ukenai = (!forced && r==="スべった…" && popHouse<=20);
   if(ukenai){ r="ウケない…"; emoji="😶"; }
   // 劇場でスべっても人気20未満では減らず、20以上からは20で止まる(2026-12-14ユーザー決定・01 §5.5.1。イベントの人気減は対象外)
   if(popDelta<0) popDelta = (S.pop<20 ? S.pop : Math.max(20, S.pop+popDelta)) - S.pop;
   S.pop=clamp(S.pop+popDelta,0,100);
   // 劇場評価の記録: 劇-02(その日がスべった…)・劇-04(4回以上続いている)の条件に使う
-  const st=storyState(); const sub=(r==="スべった…" || ukenai);
+  const sub=(r==="スべった…" || ukenai);
   st.lastVerdict = sub ? "suberi" : "ok"; st.suberiStreak = sub ? (st.suberiStreak|0)+1 : 0;
   st.lastStyle = res.style || "shab";   // EVENTS 18(今の打線)に使う
   const score = abilAvg()*0.6 + perf*0.4;
   // 出演料 = 3,000×(1+人気/60)、出来80以上で×1.1、EVENTS 07で×1.3を重ねる(PARAMS §14・2026-12-12〜13)
-  const pay=Math.round(3000*(1+S.pop/60)*(perf>=80?1.1:1)*(S.payMult||1)); S.money+=pay;
+  const pay=Math.round(3000*(1+Math.min(100, S.pop+popBoost)/60)*(perf>=80?1.1:1)*(S.payMult||1)); S.money+=pay;   // 大入りの回は人気+50で計算
   const ideaGain=gainIdea(Math.round(8 + Math.max(0,score)*0.5));
   // コンボ習得はランダム発見ではなく、イベント習得 or 自力組み立て(名称マスク)→本番披露で開示、が正(03_NETA §3.6)。
   // 開示処理は P1-09(コンボ発見・図鑑)で pm_result.combos(成立コンボ名)を使って実装する。
@@ -1772,12 +1776,14 @@ function scenarioApplyEff0(effObj){
   if(!effObj) return;
   // テスト版の拡張(2026-12-08): flag.X=物語の記録(表示しない) / abil.random=ランダムな能力1つ / abil.all=全能力
   // 2026-12-13(イベントの実装・PARAMS §13): stage.temp=この出番の開始温度 / payMult=出演料の倍率(掛け算で重ねる)
+  //   stage.pop=この出番の評価(客入りの上限・ウケない…・出演料)に足す人気(2026-12-19)
   //   parts.gain/parts.lose=パーツを得る・失う(打線のパーツも対象) / parts.max9=今の打線のパーツ1つの威力を9に
   //   mark.sick=「体調を崩す」(次の週の始まりに日-05) / slump.end=スランプを抜ける
   effObj=Object.assign({}, effObj);
   Object.keys(effObj).forEach(key=>{
     const v=effObj[key];
     if(key==="stage.temp"){ storyState().stageTemp={turn:S.turn, v}; delete effObj[key]; }
+    else if(key==="stage.pop"){ storyState().stagePop={turn:S.turn, v}; delete effObj[key]; }   // EVENTS 28: その出番の評価だけ人気+v
     else if(key==="payMult"){ S.payMult=(S.payMult||1)*v; delete effObj[key]; }
     else if(key==="mark.sick"){ storyState().sickNext=S.turn; delete effObj[key]; }
     else if(key==="slump.end"){ S.slump=null; delete effObj[key]; }
@@ -1866,7 +1872,9 @@ function theaterPreEvent(done){
   const s=storyState(), t=S.turn;
   if(!(s.thEv && s.thEv.turn===t)){
     const fixed=storyTheaterPlanned(t);
-    const ev=(!fixed && EVENTS_DATA && global_EventEngine()) ? EventEngine.pickEvent(["theater-pre","theater-post"], S, FLAGS, EVENTS_DATA, evEnv()) : null;
+    // その日の劇場評価で決まるもの(劇-02=スべった…の日)は、出番の前には選ばない(前の出番の評価が残っているため)
+    const env=evEnv(), ex0=env.exclude; env.exclude=(e)=>ex0(e) || !!(e.cond && e.cond.verdict);
+    const ev=(!fixed && EVENTS_DATA && global_EventEngine()) ? EventEngine.pickEvent(["theater-pre","theater-post"], S, FLAGS, EVENTS_DATA, env) : null;
     s.thEv={turn:t, id:ev?ev.id:null, side:ev?(ev.pool==="theater-pre"?"pre":"post"):null};
     saveGame();
   }
@@ -1877,7 +1885,8 @@ function theaterPreEvent(done){
   }
   done();
 }
-// 劇場イベント(出番の後): 出番の前に起きていれば無し。条件つき(劇-04→劇-02)を優先、無ければ出番の前に決めた1本
+// 劇場イベント(出番の後): 出番の前に起きていれば無し。条件つき(劇-04)を優先、無ければ出番の前に決めた1本。
+// 「スべった…」(ウケない…を含む)の日は、劇-02を出番の後の候補に足して同じ重みで引き直す(優先しない・2026-12-19ユーザー決定)
 function theaterPostEvent(done){
   const s=storyState(), t=S.turn;
   const th=(s.thEv && s.thEv.turn===t) ? s.thEv : {};
@@ -1885,8 +1894,9 @@ function theaterPostEvent(done){
   if(th.side==="pre" || !EVENTS_DATA || !global_EventEngine() || _scHandle) return false;
   const env=evEnv();
   let ev=EventEngine.pickConditional("theater-cond", S, FLAGS, EVENTS_DATA, env);
-  if(!ev && th.side==="post"){ const d=EVENTS_DATA[th.id]; if(d && !(d.once && FLAGS.seen[d.id]) && !env.exclude(d)) ev=d; }
-  if(!ev) ev=EventEngine.pickEvent("theater-post", S, FLAGS, EVENTS_DATA, env);   // 決めていなかった回(固定シナリオが流れなかった等)
+  const suberi = storyState().lastVerdict==="suberi";
+  if(!ev && th.side==="post" && !suberi){ const d=EVENTS_DATA[th.id]; if(d && !(d.once && FLAGS.seen[d.id]) && !env.exclude(d)) ev=d; }
+  if(!ev) ev=EventEngine.pickEvent("theater-post", S, FLAGS, EVENTS_DATA, env);   // スべった日(劇-02が候補に入る)・決めていなかった回
   if(!ev) return false;
   playEventScript(ev, done);
   return true;

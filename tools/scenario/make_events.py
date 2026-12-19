@@ -17,9 +17,10 @@ add("劇-03","theater-pre",once=True)
 for i in ["02","03","04","05","17","24","25","劇-05"]: add(i,"theater-post")
 add("18","theater-post",w=RARE,once=True)
 for i in ["小-01","小-02"]: add(i,"theater-post",cond=OG)
+# 劇-02はスべった…(ウケない…を含む)の日だけ出番の後の候補に入り、ほかと同じ重みで抽選(優先しない・2026-12-19ユーザー決定)
+add("劇-02","theater-post",cond={"verdict":"suberi"})
 # ---- 劇場イベント(条件つき=優先。prioの小さい順に判定) ----
 add("劇-04","theater-cond",cond={"minSuberiStreak":4},chance=0.3,prio=1)
-add("劇-02","theater-cond",cond={"verdict":"suberi"},chance=1.0,prio=2)
 # ---- ランダムイベント ----
 for i in ["日-02","日-03","日-04","N-05","N-06","13","19","20","10","11","26","14"]: add(i,"random")   # 14はインプットから移した(2026-12-14)
 for i in ["日-06","日-07","日-08","日-11","日-12","日-13","日-14","日-15","日-16","日-17","日-18","日-19","日-20"]: add(i,"random")   # 2026-12-14確定の追加分(日-09・日-10は欠番)
