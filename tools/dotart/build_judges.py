@@ -18,7 +18,10 @@
   服は「朝日はストライプのスーツ。島本は黒スーツで」(2026-12-19 ユーザー指示): 赤いスーツの色を塗り替え、
   朝日は上着に縦のストライプ(STRIPE ドットおき)を入れる。
   縮小で消える細い線(朝日のしわ・眼鏡のふち、島本の眉間のしわ)は原画の線の芯を1ドットの線として写し、
-  島本の瞳のハイライト(白い点)は1ドットの白で戻す。
+  島本の瞳のハイライト(白い点)は横2ドットの白で戻す。服の色は「島本はネクタイ黒、朝日はブラウン」(2026-12-19 ユーザー指示)。
+- 多摩川気らく・北村清彦(2026-12-19 ユーザーの原画・同じ型の全身の絵): 服は原画のまま。
+- 梅田の体: 「梅田の体の縮尺がおかしい。主人公ボディの色違いにして。色構成は今のままで」(2026-12-19 ユーザー指示)。
+  頭は原画のドット、体は主人公の立ち姿の部位ラベルを梅田の色で塗る(hero_body)。
 出力: <出力フォルダ>/judge_<id>.png (192x192・既定は images/px2)
 """
 import os, sys, numpy as np
@@ -37,6 +40,7 @@ BOTTOM_FULL = 134             # 全身の原画の切る行(その下に袖口�
 STRIPE = 4                    # 朝日のスーツのストライプの間隔(ドット)
 NEAR, LUM_DARK = 5, 110       # 細い線を写すとき: 太い線・髪の際から除く幅(原画px)/ 濃い線(眼鏡のふち)とみなす明るさ
 OPEN_K, MIN_PX, MIN_DOTS = 9, 30, 3   # 太い線とみなす太さ(原画px)/ ごみとして捨てる線の大きさ(原画px・ドット)
+HOLE_PX = 400                 # 線に囲まれたこの大きさ(原画px)までのすき間は線の中として埋める(筆の形のしわ)
 
 # 色(原画の k-means の代表色)。名前が k で始まるものは線(K)として扱う
 JUDGES = {
@@ -50,7 +54,14 @@ JUDGES = {
              ('hairhi', (253, 234, 189)), ('shirt', (229, 239, 252)), ('wh', (252, 252, 250))],
         # ほうれい線: 原画で線のある範囲(x0, y0, x1, y1)と、広げる中心(線の上の端=目頭側)
         folds=[((330, 628, 380, 662), (372, 637)), ((488, 628, 532, 662), (495, 638))],
-        fold_color=(222, 122, 88)),
+        fold_color=(222, 122, 88),
+        # 体は主人公の立ち姿の色違い(2026-12-19 ユーザー指示「梅田の体の縮尺がおかしい。主人公ボディの色違いにして。
+        # 色構成は今のままで」)。主人公の部位ラベル -> 梅田の色の名前。ネクタイの柄(tiehi)は斜めの線で入れる
+        hero_body=dict(chin=104, neck=2, map={seg.K: 'k', seg.SUIT: 'suit', seg.SUITSH: 'suitdk', seg.SHOESH: 'suitdk',
+                                      seg.WH: 'shirt', seg.WHS: 'shirtsh', seg.TIE: 'tie', seg.TIESH: 'tiedk',
+                                      seg.SK: 'sk', seg.SKS: 'sks', seg.CHEEK: 'sks'},
+                       body=('suitdk', 'suit', 'tiedk', 'tie', 'tiehi', 'shirtsh', 'shirt'), pattern='tiehi'),
+        bottom=BOTTOM_FULL),
     'kugenuma': dict(
         name='鵠沼美代子', src='kugenuma_source.jpg', cx=428, top=120,
         pal=[('k', (4, 1, 2)), ('k', (23, 2, 2)), ('innerdk', (26, 25, 25)), ('hairdk', (57, 15, 9)), ('inner', (51, 49, 48)),
@@ -71,8 +82,9 @@ JUDGES = {
              ('tie', (244, 202, 40)), ('sks', (248, 158, 116)), ('hairhi3', (178, 176, 177)), ('cheek', (252, 160, 138)),
              ('skmid', (223, 192, 163)), ('sk', (254, 205, 164)), ('sk', (254, 206, 166)), ('sk2', (249, 207, 172)),
              ('whs', (205, 203, 228)), ('wh', (252, 252, 250))],
-        # 黒いスーツ(線の黒と見分けがつくよう、少し明るい黒)
-        recolor={'suit': (58, 60, 68), 'suitm': (48, 50, 58), 'suitsh': (38, 40, 46), 'suitdk': (28, 28, 34)},
+        # 黒いスーツ(線の黒と見分けがつくよう、少し明るい黒)・黒のネクタイ(2026-12-19 ユーザー指示)
+        recolor={'suit': (58, 60, 68), 'suitm': (48, 50, 58), 'suitsh': (38, 40, 46), 'suitdk': (28, 28, 34),
+                 'tie': (30, 30, 36)},
         # 細い線: (原画の範囲, 薄い線の色, 濃い線の色[, 残す線の最短ドット数])。眉間のしわ(短い1本)
         lines=[((395, 440, 440, 500), (200, 130, 100), (90, 52, 40), 2)],
         eye_hi=(400, 600),    # 瞳のハイライト(白い点)を探す原画の行の範囲
@@ -86,12 +98,39 @@ JUDGES = {
              ('sks2', (248, 167, 127)), ('cheek', (254, 152, 138)), ('hairmid', (222, 195, 160)), ('sk2', (249, 183, 146)),
              ('whs', (197, 194, 205)), ('sk', (254, 204, 164)), ('sk', (254, 206, 166)), ('sk', (252, 208, 172)),
              ('hair', (248, 232, 194)), ('hairhi', (252, 244, 225)), ('wh', (252, 252, 250))],
-        # グレーのスーツに白っぽい縦のストライプ
-        recolor={'suit': (118, 120, 130), 'suitm': (102, 104, 114), 'suitsh': (80, 82, 92), 'suitdk': (58, 60, 68)},
+        # グレーのスーツに白っぽい縦のストライプ・ブラウンのネクタイ(2026-12-19 ユーザー指示)
+        recolor={'suit': (118, 120, 130), 'suitm': (102, 104, 114), 'suitsh': (80, 82, 92), 'suitdk': (58, 60, 68),
+                 'tie': (122, 74, 42)},
         stripe={'suit': (178, 180, 190), 'suitm': (162, 164, 174), 'suitsh': (124, 126, 136), 'suitdk': (96, 98, 108)},
         # 細い線: 顔のしわ(額・眉間・目の下・目尻・ほうれい線)と眼鏡のふち(濃い線)
         lines=[((165, 320, 605, 670), (172, 120, 98), (110, 108, 118))],
         bottom=BOTTOM_FULL),
+    'tamagawa': dict(
+        name='多摩川気らく', src='tamagawa_source.jpg', cx=383, chin=693, s=S_FULL,
+        pal=[('k', (3, 1, 2)), ('k', (10, 4, 5)), ('k', (23, 4, 3)), ('k', (27, 17, 16)), ('kframe', (46, 23, 18)),
+             ('hairdk', (42, 31, 27)), ('haoridk', (45, 34, 43)), ('hairdk2', (57, 42, 38)), ('himodk', (89, 33, 37)),
+             ('hair', (71, 51, 44)), ('hair', (73, 53, 46)), ('haori', (67, 54, 64)), ('hairmid', (91, 69, 60)),
+             ('himo', (128, 56, 62)), ('mid', (104, 86, 89)), ('haorihi', (119, 105, 121)), ('hairhi', (138, 109, 97)),
+             ('skline', (192, 139, 114)), ('robe', (162, 149, 163)), ('sks', (247, 156, 117)), ('cheek', (247, 157, 138)),
+             ('skmid', (237, 184, 153)), ('whs', (203, 198, 215)), ('sk', (254, 206, 169)), ('sk2', (253, 208, 174)),
+             ('whc', (251, 233, 215)), ('wh', (252, 252, 250))],
+        # 細い線: 丸眼鏡のふち(縮小で切れた所を濃い線で)・ほうれい線
+        lines=[((150, 440, 620, 680), (196, 136, 108), (46, 23, 18))],
+        eye_hi=(400, 620), bottom=139),   # 羽織紐の房まで(その下の行から手が出る)
+    'kitamura': dict(
+        name='北村清彦', src='kitamura_source.jpg', cx=383, chin=701, s=S_FULL,
+        pal=[('k', (3, 2, 2)), ('k', (8, 5, 5)), ('k', (25, 5, 2)), ('hairdk', (16, 16, 16)), ('hair', (26, 26, 25)),
+             ('hair2', (36, 34, 34)), ('hair3', (47, 46, 44)), ('hair3', (51, 50, 49)), ('hair3', (54, 50, 47)),
+             ('skl', (90, 48, 33)), ('hairhi', (70, 68, 66)), ('hairhi2', (98, 90, 85)), ('hairhi3', (115, 111, 108)),
+             ('suitsh', (144, 146, 155)), ('skline2', (178, 137, 117)), ('suitm', (171, 169, 170)), ('sks', (237, 159, 123)),
+             ('cheek', (247, 165, 143)), ('suit', (193, 194, 193)), ('suit', (197, 198, 198)), ('suit', (201, 202, 201)),
+             ('whs', (204, 203, 222)), ('sk', (254, 206, 169)), ('sk', (252, 207, 171)), ('sk2', (246, 211, 180)),
+             ('suithi', (226, 225, 224)), ('skhi', (254, 234, 211)), ('wh', (252, 252, 250))],
+        # しわの先の濃い茶(skl)は縮小で茶色の塊になるので、しわの薄い茶にする
+        recolor={'skl': (178, 137, 117)},
+        # 細い線: 目尻のしわ・笑いじわ(ほうれい線)。1色(濃い所も薄い線の色)
+        lines=[((170, 440, 600, 680), (196, 140, 112), (196, 140, 112))],
+        eye_hi=(400, 620), bottom=BOTTOM_FULL),
 }
 
 def palette(cfg):
@@ -194,6 +233,13 @@ def thin_lines(a, lab, names, cfg, fr, box, min_dots=None):
         line &= ~_grow(_open(lab == names['cheek'], 15), 2 * NEAR + 1)
     for comp in qc._components(line, 1):          # ごみ(小さな点)は捨てる
         if len(comp) < MIN_PX: line[tuple(np.array(comp).T)] = False
+    # 筆の形のしわ(中が薄い色で、縁だけが線として拾われる)は、縁に囲まれた中を埋めて1本にする
+    sub = ~line[y0:y1, x0:x1]
+    for comp in qc._components(sub, 1):
+        c = np.array(comp)
+        if len(c) <= HOLE_PX and c[:, 0].min() > 0 and c[:, 1].min() > 0 and \
+                c[:, 0].max() < sub.shape[0] - 1 and c[:, 1].max() < sub.shape[1] - 1:
+            line[c[:, 0] + y0, c[:, 1] + x0] = True
     core = _thin(_grow(_grow(line, 5), 5, ImageFilter.MinFilter) | line)   # すき間を閉じてから芯
     ys, xs = np.where(core); cy = ((ys - oy) / s).astype(int); cx = ((xs - ox) / s).astype(int)
     on = np.zeros((seg.CH, seg.CW), bool); on[cy, cx] = True
@@ -213,11 +259,37 @@ def thin_lines(a, lab, names, cfg, fr, box, min_dots=None):
         ix = tuple(np.array(comp).T); dark[ix] = dark[ix].mean() >= 0.5
     return on, dark
 
+HERO_CHIN = 103   # 主人公の立ち姿のあご(顔の中心の列で肌が終わる行)
+
+def hero_body(F, names, cfg):
+    """頭(あごとその下の首の影 neck 行まで)は原画のドットのまま、体を主人公の立ち姿の体(部位ラベル)に差し替えて、
+    梅田の色で塗る。主人公の体はあごが梅田のあごの行にくるよう縦にずらす(主人公も首の影が2行ある)。
+    頭と体のすき間は近い色で埋める"""
+    hb = cfg['hero_body']; base = seg.segment(os.path.join(bh.IMG, 'hero.png'), seg.PAL['hero'])[0]
+    P = layers.Figure(base).P; dy = hb['chin'] - HERO_CHIN
+    lab_of = {k: (0 if v == 'k' else names[v]) for k, v in hb['map'].items()}
+    yy = np.mgrid[0:F.shape[0], 0:F.shape[1]][0]
+    # 主人公の体 + 主人公のあごの下の線(頭の部品だが、梅田の首の影の下の線になる)
+    body = np.full_like(F, -1); src = (base >= 0) & ((P != layers.HEAD) | ((base == seg.K) & (yy > HERO_CHIN + hb['neck'])))
+    ys, xs = np.where(src); keep = ys + dy < F.shape[0]
+    body[ys[keep] + dy, xs[keep]] = [lab_of.get(v, -1) for v in base[ys[keep], xs[keep]]]
+    if hb.get('pattern'):     # ネクタイの柄: 斜めの線(原画の柄の線の向き)
+        yy, xx = np.mgrid[0:F.shape[0], 0:F.shape[1]]
+        body[(body == names['tie']) & ((xx + yy) % 3 == 0)] = names[hb['pattern']]
+    head = (F >= 0) & ~np.isin(F, [names[n] for n in hb['body']]) & (yy <= hb['chin'] + hb['neck'])   # 頭+首の影
+    comps = qc._components(head, 1); head = np.zeros_like(head)
+    for pt in max(comps, key=len): head[pt] = True
+    out = body.copy(); out[head] = F[head]
+    hol = qc.holes(out)
+    if hol.any(): out = layers.nearest_fill(out, hol, (out >= 0) & (out != seg.K))
+    return out
+
 def build_one(jid):
     cfg = JUDGES[jid]; fr = frame(cfg)
     lab, a, pal, names = labels_src(cfg)
     if jid == 'kugenuma': lab = lift_body(lab, names)
     F = seg.despeckle(seg.down(lab, fr, npal=len(pal)))
+    if 'hero_body' in cfg: F = hero_body(F, names, cfg)
     bot = cfg.get('bottom', BOTTOM); F[bot + 1:] = -1
     # ほうれい線(肌の上だけに置く)
     skin = np.isin(F, [names[n] for n in ('sk', 'sk2', 'skmid', 'sks') if n in names])
