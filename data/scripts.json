@@ -1549,7 +1549,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -4051,7 +4052,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -4209,7 +4211,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -4254,7 +4257,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -4299,7 +4303,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -4340,7 +4345,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -6567,7 +6573,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -6703,7 +6710,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -6790,7 +6798,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -6851,7 +6860,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -6909,7 +6919,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -6956,7 +6967,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "矢田",
@@ -7007,7 +7019,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -10261,7 +10274,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -10306,7 +10320,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -10847,7 +10862,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",
@@ -11715,7 +11731,8 @@
    },
    {
     "chara": "ogura",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "小倉",

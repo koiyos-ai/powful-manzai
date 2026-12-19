@@ -24,6 +24,8 @@ python3 tools/dotart/build_hero.py     # 依存: Python3 / numpy / Pillow
 | `build_hirakata.py` | 枚方(型A・2026-12-17)。主人公の体+Geminiで作った原画 `images/parts/hirakata_source.png` の頭。紫スーツ・銀縁眼鏡・ネクタイを外して白いTシャツ。挙手系の3ポーズは髪と腕の線が重なり不合格(未対応) |
 | `build_takeda.py` | 竹田(型A・2026-12-17)。主人公の体+Geminiの絵のスクリーンショットから切り出した `images/parts/takeda_source.png` の頭(紫の背景と縁のにじみは自動で除く)。あごの位置はひげの下端で合わせる。茶のスーツ・水色のシャツ・紺のネクタイ。小太り(胴と脚を横に10ドット広げる・2026-12-17ユーザー仮決定)。右目の黒目の白い光は原画に無いので、左目と同じ形を足す(2026-12-18)。ゲームでは立ち絵(base)固定で使う予定。挙手系の3ポーズは不合格(未対応) |
 | `build_shinbashi.py` | 新橋(型A・2026-12-18)。主人公の体+Geminiで作った原画 `images/parts/shinbashi_source.jpg` の頭(白い背景は自動で除く。髪の毛先の間の白い点は白目として数えない)。紺のスーツ・黒のシャツ・青のネクタイ(ユーザー指示)、体型は普通。髪は原画の焦げ茶。10ポーズすべて合格。2026-12-18 シナリオに組み込み(表情は笑顔 warai だけ) |
+| `build_ogura.py` | 小倉(2026-12-19)。ユーザーが Gemini で作った原画 `images/parts/ogura_source.jpg`(黒いキャップ・黒縁の眼鏡・グレーのコート・クリーム色のセーター・黒いズボン)。原画の体の輪郭は主人公と同じ(Gemini が主人公の体のまま服を描き替えた)なので、**主人公の体で10ポーズを組んでから、動かない所(頭・胴・脚・下ろしたままの腕)を原画のドットに置き換える**。動かした腕は主人公の腕の形のまま袖をコートの色にし、袖口の白とその線を消す(原画のコートに袖口は無い)。上げた腕の下に見える胴はまわりのコートの色で埋め、シルエットは主人公の体の線のまま。Gemini の原画の枠からドットへの対応 `FRAME_G` は、主人公の表情原画(同じ枠)を主人公のドットに重ねて測った値(体の一致率98%)。10ポーズすべて合格。表情は「ふつう」だけ |
+| `build_katamayu.py` | 主人公の表情「片眉」katamayu(右の眉を上げる。2026-12-19 ユーザーの原画 `images/parts/hero_mayu_source.png`)。原画の頭を新橋と同じ合わせ方(顔の幅と目〜あごの高さ)で読み、顔の中の眉と目だけを主人公の顔に置く。目も原画のまま(上げた眉の反対側の目が細い)。原画の眉は目と離れていて1本99ドットなので、`expr_mix.split_features` の最小の大きさ(100)に届かない分をこのスクリプトで拾う。全10ポーズで検査に合格 |
 | `build_faces_dots.py` | ドット単位で描き替える顔プレート(2026-12-17〜18。2026-12-18 ゲームに組み込み)。**笑顔 warai=∩型の目、リラックス relax=‿型の目**(2026-12-18 ユーザー指示「主人公らの笑顔も凸型にして、今のＵ型は(リラックス)という表情にし、適宜使用して」)。枚方・竹田: リラックス relax(‿)・笑顔 warai(∩)・真剣 shinken。主人公・矢田: 笑顔 warai(リラックスの閉じた目をその場で上下に返す)。竹田: いけず ikezu(京言葉モードの不敵な笑み。黒目の白い光を消して真っ黒に+目のすぐ下までの肌に紫寄りの暗い影。頬の赤みは明るいまま。2026-12-18)。新橋: 笑顔 warai は ‿ 型(2026-12-18 ユーザー指示「新橋はＵ型で」)。眉尻が目頭と斜めに接しているので、目は白目から上下左右にたどれる所として眉と分け、眉頭を上げて眉をやわらげ、眉間の皺を消す。矢田: 真剣 shinken(build_newexpr.py の真剣=ツッコミの眉を重ねたものの作り直し。build_newexpr は矢田の真剣を書き出さない)。読むのは体の画像と `face_hero_relax.png`・`face_yada_relax.png`(build_faces.py の出力)なので、build_faces.py の後に実行する。真剣の眉は、ただの直線ではなく元の眉の形から作る(2026-12-18 ユーザー指示): 竹田・枚方は眉の各列の並び(縁取り・中の色・太さ)をそのまま上下に動かして眉頭を下げる(元の弓なりは半分残す)、矢田は眉の形を上下に返す(眉頭が高い斜めの眉なので、返すと眉頭が下がる)。竹田・枚方は上まぶたも2ドット下ろす(黒目の白い光はまぶたと同じだけ下へずらして残す)。3人とも眉間の皺(主人公の真剣の眉頭と同じ作り。枚方は眉頭が眼鏡の縁に重なるので、眉間に肌の影の縦線も足す)。枚方の笑顔は、眉を上げたあと眼鏡の縁に残る眉頭の黒を縁の色にする。目と眉の位置は書き出し画像の座標で実測した値なので、体を作り直して頭の位置が変わったら直す |
 | `build_faces.py` | 表情の顔プレート(下記)。閉じ目の素材 `eyes_warai` は「リラックス」`face_<キャラ>_relax.png` として書き出す(2026-12-18) |
 | `verify_combos.py` | 体ポーズ×表情の全組み合わせ(2キャラ×10×5=100通り)を、**書き出したPNGそのもの**で検証 |
@@ -79,6 +81,7 @@ python3 tools/dotart/build_hero.py     # 依存: Python3 / numpy / Pillow
 | odoroki | 見開き(驚き) | ✅ | ✅ | | | | build_faces |
 | shinken | 真剣 | ✅ | ✅ | ✅ | ✅ | | 主人公=build_newexpr / ほか=build_faces_dots |
 | kuyashii | 悔しい | ✅ | | | | | build_newexpr |
+| katamayu | 片眉(右の眉を上げる。2026-12-19) | ✅ | | | | | build_katamayu |
 | ikezu | いけず(京言葉モードの不敵な笑み) | | | | ✅ | | build_faces_dots |
 
 ゲームで使う表情の一覧は `data/charas.json` の `sprite.faces`。シナリオでどの表情を出すかは、台本の立ち絵のト書きの言葉から `tools/scenario/build_scripts.py` が決める(`FACE_KEYS`)。竹田の京言葉の台詞の間は自動で ikezu になる。
@@ -91,6 +94,7 @@ python3 tools/dotart/build_hero.py && python3 tools/dotart/build_yada.py && pyth
 python3 tools/dotart/build_newexpr.py      # 主人公の真剣・悔しい(build_faces.py の後)
 python3 tools/dotart/build_hirakata.py && python3 tools/dotart/build_takeda.py && python3 tools/dotart/build_faces_dots.py
 python3 tools/dotart/build_shinbashi.py
+python3 tools/dotart/build_ogura.py && python3 tools/dotart/build_katamayu.py
 python3 tools/dotart/verify_combos.py     # 全組み合わせ
 python3 tools/dotart/test_verify.py       # 検査が欠陥を見逃さないこと(数分かかる)
 ```

@@ -16,7 +16,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seg, qc, build_hero as bh
 
-EXPRS = ['base', 'warai', 'suberi', 'tsukkomi', 'odoroki', 'shinken', 'kuyashii']   # base = 顔プレートなし(体の顔のまま)
+EXPRS = ['base', 'warai', 'suberi', 'tsukkomi', 'odoroki', 'shinken', 'kuyashii', 'katamayu']   # base = 顔プレートなし(体の顔のまま)
 CHARS = ('hero', 'yada')
 
 def load(path):
