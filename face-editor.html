@@ -169,9 +169,9 @@ function pagesOf(steps, id){
         Object.keys(vis).forEach(p=>{ if(vis[p].id===s.chara) delete vis[p]; });
         vis[s.pos||"C"]={id:s.chara, face:s.face||"base"}; pc++; continue;
       }
-      if(s.phone!==undefined){   // 電話の相手(ゲームでは右4割に出る。ここでは右の立ち位置で見せる)
-        if(s.phone){ Object.keys(vis).forEach(p=>{ if(vis[p].id===s.phone.chara) delete vis[p]; }); vis.R={id:s.phone.chara, face:s.phone.face||"base"}; }
-        pc++; continue;
+      if(s.phone){   // 電話の相手(台詞に付いてくる。ゲームでは右4割に出る。ここでは右の立ち位置で見せる)
+        Object.keys(vis).forEach(p=>{ if(vis[p].id===s.phone.chara) delete vis[p]; }); vis.R={id:s.phone.chara, face:s.phone.face||"base"};
+        if(s.say===undefined){ pc++; continue; }
       }
       if(s.hide!==undefined){
         if(s.hide==="all") vis={}; else Object.keys(vis).forEach(p=>{ if(vis[p].id===s.hide) delete vis[p]; });

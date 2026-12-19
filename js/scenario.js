@@ -69,6 +69,7 @@
    *   view.onHide(charaId|"all")             立ち絵を隠す
    *   view.onPanel(panel|null)               画面上部のパネル(S-23 審査員: {row:[id…]}=横一列 / {up:id}=アップ / null=消す)
    *   view.onPhone({chara,bg,face?}|null)    電話の相手を画面の右4割に、その場所の背景で出す(左6割は今の背景と立ち絵)/ null=戻す
+   *     panel / phone は台詞の step のキーとして付く(step を増やさない=表情・ポーズ決めの記録の位置をずらさない)。台詞の前に呼ぶ
    *   view.onSay(speakerName, text, face, done, step) 台詞窓表示。文字送り完了でdone()を呼ぶこと(step.fx=演出文字の行)
    *   view.onChoice(options, choose)         選択肢表示。optionsは[{label,goto}]。選んだら choose(goto) を呼ぶ
    *   view.onWait(ms, done)                  待機。doneで再開
@@ -116,6 +117,11 @@
     function gotoIndex(i){
       pc = i;
       runStep();
+    }
+
+    function stageExtras(st){
+      if(st.panel!==undefined && view && view.onPanel) view.onPanel(st.panel);
+      if(st.phone!==undefined && view && view.onPhone) view.onPhone(st.phone);
     }
 
     function runStep(){
@@ -168,13 +174,9 @@
         pc++; runStep(); return;
       }
 
-      if(st.panel!==undefined){
-        if(view && view.onPanel) view.onPanel(st.panel);
-        pc++; runStep(); return;
-      }
-
-      if(st.phone!==undefined){
-        if(view && view.onPhone) view.onPhone(st.phone);
+      // panel / phone は台詞の step に付いてくる(台詞の前に画面を整える)。台詞の無い step 単独でも使える
+      if(st.say===undefined && (st.panel!==undefined || st.phone!==undefined)){
+        stageExtras(st);
         pc++; runStep(); return;
       }
 
@@ -202,6 +204,7 @@
       }
 
       if(st.say!==undefined){
+        stageExtras(st);   // 台詞に付いたパネル・電話(スキップ中も画面の状態は合わせる)
         // スキップ中は台詞を飛ばす。ログには残す(あとで読み返せるように)
         if(fast){
           if(view && view.onLog){
