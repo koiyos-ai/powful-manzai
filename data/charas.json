@@ -175,5 +175,45 @@
       "faces": [],
       "poses": []
     }
+  },
+  "asahi": {
+    "name": "オールド阪急・朝日",
+    "sprite": {
+      "body": "images/px2/judge_asahi.png",
+      "faces": [],
+      "poses": []
+    }
+  },
+  "shimamoto": {
+    "name": "島本伸一",
+    "sprite": {
+      "body": "images/px2/judge_shimamoto.png",
+      "faces": [],
+      "poses": []
+    }
+  },
+  "tamagawa": {
+    "name": "多摩川気らく",
+    "sprite": {
+      "body": "images/px2/judge_tamagawa.png",
+      "faces": [],
+      "poses": []
+    }
+  },
+  "kugenuma": {
+    "name": "鵠沼美代子",
+    "sprite": {
+      "body": "images/px2/judge_kugenuma.png",
+      "faces": [],
+      "poses": []
+    }
+  },
+  "kitamura": {
+    "name": "北村清彦",
+    "sprite": {
+      "body": "images/px2/judge_kitamura.png",
+      "faces": [],
+      "poses": []
+    }
   }
 }

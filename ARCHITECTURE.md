@@ -121,7 +121,7 @@ index.html(タイトル)
   ] }
 ```
 
-- **step語彙(初期セット)**: `bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait`。
+- **step語彙(初期セット)**: `bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait`(のちに `roll / when / panel` を追加。下記)。
   足りない演出はまず既存語彙の組合せで表現し、増やすときは本書に追記。
 - **追加した語彙(2026-12-13・イベントの実装)**:
   - `{roll:[{w:3, goto:"FOUND"}, {w:7, goto:"LOST"}]}` … 重みつきの抽選で分岐(EVENTS 13 見つかる3:見つからない7 など)。スキップ中も同じく抽選する。
@@ -135,6 +135,7 @@ index.html(タイトル)
 - **表情指定は表情差分の実アセット名と一致**(`data/charas.json` の `sprite.faces`。2026-12-19時点: 主人公 `warai/relax/suberi/tsukkomi/odoroki/shinken/kuyashii/katamayu`(片眉=右の眉を上げる。2026-12-19)・矢田 `warai/relax/suberi/tsukkomi/odoroki/shinken`・枚方 `warai/relax/shinken`・竹田 `warai/relax/shinken/ikezu`・新橋 `warai`(‿型)・小倉 `warai/relax/shinken/suberi/odoroki`(2026-12-19)・美咲 `warai/relax/shinken`(2026-12-19。腕のポーズは無い=`poses: []`)。`base` はプレートなし=体の顔)。
 - **腕のポーズ**(2026-12-18): `say` の step に `pose: {キャラID: "up"|"banzai"|"reach"|"low"}` を付けると、その台詞の間だけ体の絵を差し替える(pose の無い台詞で全員 base に戻る)。左右(`upL`/`upR` など)は画面側が決める(左半分に立つ人は右腕=中央側)。使える絵は `data/charas.json` の `sprite.poses`・`sprite.posePrefix`。無い絵は banzai→up→reach、up→reach の順に代える。舞台にいないキャラの pose は無視する。付け方の規則は `CAST`。
 - **続きの台本**(2026-12-19・ユーザー指摘「立ち絵と背景が設定されていないのがある」): `playStory(ids)` で続けて流す2本目からは、前の台本の終わりの背景と立ち絵(表情・位置)から始める(`playScenario(id, done, {carry:true})` → `makeScenarioView(_scLastScene)`。`_scLastScene` は台本の終わりに記録)。S-10-win/lose→S-10-end、S-06A→S-06C など。1本目は今まで通り何もない画面から。表情・ポーズ決めページ(`face-editor.html`)も同じ続き(S-14-*←S-14 等。`contOf`)と、S-23/S-25/S-26 の部品をつないだ形で読む。
+- **上部パネル `panel`**(2026-12-19・S-23 審査員発表): `{panel:{row:[id…]}}`=審査員を小さく横一列 / `{panel:{up:id}}`=1人を中央の写真パネルで / `{panel:null}`=消す。画面側は `view.onPanel`。絵は `data/charas.json` の `sprite.body`(審査員のバストアップ `images/px2/judge_<id>.png`)、無い人は影(頭と肩)。名前は `JUDGE_POOL`(並びは短い名前、アップは名前)。台本変換(`build_scripts.py`)が S-23 の【演出:今年の審査員5人のドット絵が並ぶ】の位置に `row:[]`、各審査員の分岐の頭(【演出:〇〇のドット絵(アップ)】)に `up`、③の頭に `null` を入れ、`composeS23`(`js/story.js`)が `row` に今年の5人(発表順)を入れる。台本の終わりと次の台本の始まりで消す。見た目は `DESIGN` Layout。
 - **立ち位置**: 1つの pos に1人。同じキャラを別の pos で出すと元の pos からは消える(並び替え)。L・C・R がそろうと3等分、LC/RC があると4等分、L と C だけのときは C を右へ寄せる(立ち絵はバストアップ。`DESIGN` Layout)。pos は `tools/scenario/build_scripts.py` の `pos_of` が顔ぶれから決める。
 
 ### 4.2 イベントエンジン(抽選)

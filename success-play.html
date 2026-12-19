@@ -403,6 +403,29 @@
   .sc-sil-shape{position:absolute;bottom:0;left:50%;height:clamp(120px,20dvh,179px);aspect-ratio:108/136;display:flex;flex-direction:column;align-items:center;}
   .sc-sil-shape .sil-head{width:72%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:3px solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
   .sc-sil-shape .sil-body{width:100%;flex:1;border-radius:26px 26px 0 0;background:#0d1533;border:3px solid var(--ink);border-bottom:none;box-sizing:border-box;}
+  /* 画面上部のパネル(SCRIPTS S-23 審査員発表・2026-12-19ユーザー決定): 【演出:今年の審査員5人のドット絵が並ぶ】=小さく横一列、
+     【演出:〇〇のドット絵(アップ)】=中央の写真パネル。下に名前。絵の無い審査員は影(頭と肩)。立ち絵の上の空いた所に出す。
+     絵は審査員のバストアップ(192x192)の 横30〜162・上から142行 を窓で切り出す */
+  #sc-panel{position:absolute;left:8px;right:8px;top:calc(var(--sc-bg-top,0px) + 8px);display:none;justify-content:center;align-items:flex-start;
+    gap:5px;pointer-events:none;z-index:1;}
+  #sc-panel.on{display:flex;}
+  #sc-panel.up{top:max(8px, env(safe-area-inset-top));}   /* アップは場所の絵の上の空き帯から。高さは立ち絵の頭の上まで(onPanelで計る) */
+  .scp-card{flex:none;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#fffdf4,#fff1cf);
+    border:3px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink);padding:4px 4px 3px;box-sizing:border-box;
+    animation:scpIn .25s ease-out;}
+  @keyframes scpIn{0%{transform:scale(.85);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  .scp-pic{position:relative;overflow:hidden;aspect-ratio:132/142;background:linear-gradient(180deg,#3a4a7a,#1c2442);
+    border:2px solid var(--ink);border-radius:4px;box-sizing:border-box;}
+  .scp-pic img{position:absolute;top:0;left:-22.727%;width:145.455%;height:auto;image-rendering:pixelated;}
+  .scp-sil{position:absolute;left:12%;right:12%;bottom:0;top:12%;display:flex;flex-direction:column;align-items:center;}
+  .scp-sil .sil-head{width:66%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:2px solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
+  .scp-sil .sil-body{width:100%;flex:1;border-radius:18px 18px 0 0;background:#0d1533;border:2px solid var(--ink);border-bottom:none;box-sizing:border-box;}
+  .scp-name{margin-top:3px;font-size:10px;font-weight:900;color:#fff;background:var(--pop-red);border:2px solid var(--ink);border-radius:6px;
+    padding:0 5px;line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;}
+  .scp-card.up .scp-pic{height:150px;}
+  .scp-card.up .scp-name{font-size:12px;padding:0 8px;}
+  .scp-card.row{width:calc((100% - 20px) / 5);max-width:96px;padding:3px 3px 2px;border-width:2px;border-radius:6px;box-shadow:0 2px 0 var(--ink);}
+  .scp-card.row .scp-pic{width:100%;}
   /* 台詞帯: 本編のメッセージ窓(#msgbox)と同じ位置・同じ見た目に固定する(テキスト位置が変わると目が滑るため) */
   #sc-msgbox{position:absolute;left:0;right:0;top:var(--sc-msg-top,58dvh);margin:0;
     background:linear-gradient(180deg,#fffdf4,#fff1cf);
@@ -582,6 +605,7 @@
   <div id="sc-bg"></div>
   <div id="sc-bg-img"></div>
   <div id="sc-chara-layer"></div>
+  <div id="sc-panel"></div>
   <div id="sc-msgbox">
     <span id="sc-name-tab" style="display:none"></span>
     <div id="sc-text"></div>
@@ -2267,6 +2291,7 @@ function makeScenarioView(carry){
   };
   let curBg=null;
   bgShow(null);   // 前のイベントの場所を持ち越さない(続きの台本は下で carry から戻す)
+  { const pn=document.getElementById("sc-panel"); pn.innerHTML=""; pn.classList.remove("on"); }   // 上部パネルも持ち越さない
   _scPairFront={};   // コンビの手前は主人公・枚方から始める
   let sayDoneCb=null;
   const view={
@@ -2370,8 +2395,36 @@ function makeScenarioView(carry){
         choicesEl.appendChild(b);
       });
     },
+    // 画面上部のパネル(S-23 審査員): {row:[id…]}=5人を小さく横一列 / {up:id}=1人を中央の写真パネルで / null=消す
+    onPanel(p){
+      const el=document.getElementById("sc-panel"); el.innerHTML="";
+      if(!p || (!p.row && !p.up)){ el.classList.remove("on"); return; }
+      const card=(id, kind)=>{
+        const def=(CHARAS_DATA&&CHARAS_DATA[id])||null, pool=(typeof JUDGE_POOL!=="undefined")?JUDGE_POOL.find(j=>j.id===id):null;
+        const c=document.createElement("div"); c.className="scp-card "+kind;
+        const pic=document.createElement("div"); pic.className="scp-pic";
+        if(def && def.sprite){ const img=document.createElement("img"); img.src=def.sprite.body; img.alt=""; pic.appendChild(img); }
+        else { pic.innerHTML='<div class="scp-sil"><div class="sil-head"></div><div class="sil-body"></div></div>'; }   // 絵がまだ無い人は影
+        const nm=document.createElement("div"); nm.className="scp-name";
+        nm.textContent = kind==="row" ? ((pool&&pool.short)||(def&&def.name)||id) : ((pool&&pool.name)||(def&&def.name)||id);
+        c.appendChild(pic); c.appendChild(nm); return c;
+      };
+      el.classList.toggle("up", !p.row);
+      if(p.row) p.row.forEach(id=>el.appendChild(card(id, "row")));
+      else el.appendChild(card(p.up, "up"));
+      el.classList.add("on");
+      if(!p.row){
+        // 写真の高さ = 立ち絵の頭の上で止まる分(顔を隠さない)。90〜210px
+        const c=el.firstChild, pic=c.querySelector(".scp-pic");
+        const heads=[...charaLayer.children].map(e=>e.getBoundingClientRect().top).filter(t=>t>0);
+        const limit=(heads.length?Math.min(...heads):charaLayer.getBoundingClientRect().bottom)-6;
+        const chrome=c.offsetHeight-pic.offsetHeight, top=el.getBoundingClientRect().top;   // カードは出だしに拡大の動きがあるので、枠(#sc-panel)の上端で計る
+        pic.style.height=Math.max(90, Math.min(210, Math.floor(limit-top-chrome)))+"px";
+      }
+    },
     onWait(ms, done){ setTimeout(done, ms); },
     onEnd(){
+      view.onPanel(null);
       _scLastScene={bg:curBg, charas:Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; })};
       _scNextPage=null;
       Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; });

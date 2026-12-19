@@ -302,9 +302,12 @@ function composeScript(id, title, parts, rep){
 // S-23 審査員発表: ①共通 → 選ばれた5人の分だけ(発表順) → ③傾向(3分岐) → ④締め
 function composeS23(y){
   const js = ensureJudges(y);
-  return composeScript("S-23-run", "審査員発表",
+  const id = composeScript("S-23-run", "審査員発表",
     ["S-23-1"].concat(js.map(j => "S-23-J-" + j.id), ["S-23-3-" + judgesLean(js), "S-23-4"]),
     [["（今年の審査員5人の名前を表示）", "（" + js.map(j => j.name).join("／") + "）"]]);
+  // ①の「5人のドット絵が並ぶ」: 今年の5人(発表順)を入れる
+  SCRIPTS_DATA[id].steps.forEach(st => { if(st.panel && st.panel.row) st.panel = {row: js.map(j => j.id)}; });
+  return id;
 }
 // S-25 決勝進出者発表: エントリーナンバー(1〜9999の完全乱数)の小さい順に9組を読み上げ → 年×合否のリアクション
 function composeS25(y, pass){

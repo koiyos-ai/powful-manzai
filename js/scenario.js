@@ -67,6 +67,7 @@
    *   view.onBg(bgId)                        背景切替
    *   view.onChara(charaId, face, pos)       立ち絵表示/差替
    *   view.onHide(charaId|"all")             立ち絵を隠す
+   *   view.onPanel(panel|null)               画面上部のパネル(S-23 審査員: {row:[id…]}=横一列 / {up:id}=アップ / null=消す)
    *   view.onSay(speakerName, text, face, done, step) 台詞窓表示。文字送り完了でdone()を呼ぶこと(step.fx=演出文字の行)
    *   view.onChoice(options, choose)         選択肢表示。optionsは[{label,goto}]。選んだら choose(goto) を呼ぶ
    *   view.onWait(ms, done)                  待機。doneで再開
@@ -163,6 +164,11 @@
 
       if(st.hide!==undefined){
         if(view && view.onHide) view.onHide(st.hide);
+        pc++; runStep(); return;
+      }
+
+      if(st.panel!==undefined){
+        if(view && view.onPanel) view.onPanel(st.panel);
         pc++; runStep(); return;
       }
 

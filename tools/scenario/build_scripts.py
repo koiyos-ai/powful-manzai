@@ -819,7 +819,11 @@ def build_events(out, srcs, S, E):
     # ---- 2026-12-16 審査員発表・敗者復活・決勝進出者発表(S-23〜S-26)・審査員の一言(審-01) ----
     # 分岐(選ばれた審査員・年・合否)と読み上げの組み立ては実行時に js/story.js が行う。ここでは部品だけ作る
     b = sec('# S-23.')
-    st, sa = _seg(block(b, '## ① 共通', ('## ',))); put('S-23-1', st, sa, '審査員発表(共通)')
+    # 審査員のドット絵(2026-12-19ユーザー決定): ①【演出:今年の審査員5人のドット絵が並ぶ】=5人を小さく横一列(絵の無い人は影)、
+    # ②【演出:〇〇のドット絵(アップ)】=中央の写真パネル。③の頭でパネルを消す。5人の顔ぶれは実行時に composeS23 が入れる
+    st, sa = _seg(block(b, '## ① 共通', ('## ',)))
+    i = next(k for k, x in enumerate(st) if x.get('text', '').startswith('今年のM-1決勝の審査員が発表された'))
+    st.insert(i, {'panel': {'row': []}}); put('S-23-1', st, sa, '審査員発表(共通)')
     jb = block(b, '## ②', ('## ',))
     JID = {'梅田一志': 'umeda', 'オールド阪急・朝日': 'asahi', '島本伸一': 'shimamoto', '多摩川気らく': 'tamagawa',
            '鵠沼美代子': 'kugenuma', '綿貫正義': 'watanuki', '北村清彦': 'kitamura', '景品': 'keihin',
@@ -832,9 +836,13 @@ def build_events(out, srcs, S, E):
                                       S_(seg[i + 1:k]), R({'label': 'H3END'}), S_(seg[k + 1:])), '審査員発表(%s)' % name)
         else:
             st, sa = _seg(seg); put('S-23-J-' + jid, st, sa, '審査員発表(%s)' % name)
+        if not any(l.startswith('【演出:') and 'ドット絵(アップ)' in l for l in seg):
+            raise SystemExit('S-23 %s のアップの演出が見つからない' % name)
+        out['S-23-J-' + jid]['steps'].insert(0, {'panel': {'up': jid}})
     tb = block(b, '## ③', ('## ',))
     for key, head in (('shab', '**しゃべくり寄りの審査員が多い**'), ('konto', '**コント寄りの審査員が多い**'), ('even', '**形式の好みは五分**')):
         st, sa = _seg(_between(tb, head, '**')); put('S-23-3-' + key, st, sa, '審査員発表(傾向)')
+        out['S-23-3-' + key]['steps'].insert(0, {'panel': None})
     st, sa = _seg(block(b, '## ④ 共通の締め', ('## ',))); put('S-23-4', st, sa, '審査員発表(締め)')
     # 審-01: 表をそのまま(台詞は一字一句)。行=審査員×軸
     jl = []
