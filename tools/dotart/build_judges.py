@@ -5,13 +5,20 @@
   台本の【演出:〇〇のドット絵(アップ)】(SCRIPTS S-23 審査員発表)に使う絵。
 - 原画は Gemini で作った胸から上の絵(864x1152・白い背景)。頭の大きさ(髪の上端〜あご)を立ち絵の主人公と
   同じ約102ドットにそろえ(1ドット=原画の6.5px)、頭のてっぺんを y=4、顔の中心を体の中心(書き出し x=96)に置く。
-  下は全員 y=BOTTOM で水平に切る(切り口には線を引かない)。
+  下は y=BOTTOM で水平に切る(切り口には線を引かない)。
 - 梅田一志: ほうれい線(目頭の下の薄い橙の短い線)を「やや濃く大きく」(2026-12-19 ユーザー指示)。
   形は原画の線をそのまま使い、上の端(目頭側)を中心に FOLD_SCALE 倍に広げ、色を濃くする。
 - 鵠沼美代子: 「首も短く。短くというより他のキャラのように肩からすぐ顔に」(2026-12-19 ユーザー指示)。
   あごの下(原画 y=NECK_CUT)で絵を上下に分け、体の側を NECK_UP px 持ち上げて肩をあごの高さに。
   あごの下に残る首の肌は、中に着ている黒い服の色で埋める。ほうれい線(細い茶色の線)は縮小で消えるので、
   原画の線をそのままドットに写す。
+- 島本伸一・オールド阪急・朝日(2026-12-19 ユーザーの原画): 原画は主人公と同じ型の全身の絵(768x1290・赤いスーツ)。
+  1ドット=原画の S_FULL px(耳から耳が主人公の立ち絵とほぼ同じ幅)、あご(肌の最後の行)を y=CHIN_FULL にそろえる
+  (朝日は髪が薄く頭のてっぺんが低いので、てっぺんではなくあごでそろえる)。
+  服は「朝日はストライプのスーツ。島本は黒スーツで」(2026-12-19 ユーザー指示): 赤いスーツの色を塗り替え、
+  朝日は上着に縦のストライプ(STRIPE ドットおき)を入れる。
+  縮小で消える細い線(朝日のしわ・眼鏡のふち、島本の眉間のしわ)は原画の線の芯を1ドットの線として写し、
+  島本の瞳のハイライト(白い点)は1ドットの白で戻す。
 出力: <出力フォルダ>/judge_<id>.png (192x192・既定は images/px2)
 """
 import os, sys, numpy as np
@@ -25,6 +32,11 @@ BOTTOM = 141       # この行まで描く(その下は切る。鵠沼の原画�
 CX = 128           # 顔の中心(作業座標。書き出しでは x=96)
 FOLD_SCALE = 1.5   # 梅田のほうれい線を広げる倍率
 NECK_CUT, NECK_UP = 805, 39   # 鵠沼: あごの下で分ける行(原画)/ 体を持ち上げる量(原画px=6ドット)
+S_FULL, CHIN_FULL = 6.0, 107  # 全身の原画(島本・朝日): 原画px / ドット と、あごの行
+BOTTOM_FULL = 134             # 全身の原画の切る行(その下に袖口と手が出るので、その上で切る)
+STRIPE = 4                    # 朝日のスーツのストライプの間隔(ドット)
+NEAR, LUM_DARK = 5, 110       # 細い線を写すとき: 太い線・髪の際から除く幅(原画px)/ 濃い線(眼鏡のふち)とみなす明るさ
+OPEN_K, MIN_PX, MIN_DOTS = 9, 30, 3   # 太い線とみなす太さ(原画px)/ ごみとして捨てる線の大きさ(原画px・ドット)
 
 # 色(原画の k-means の代表色)。名前が k で始まるものは線(K)として扱う
 JUDGES = {
@@ -49,6 +61,37 @@ JUDGES = {
              ('sk', (254, 221, 193)), ('wh', (251, 250, 248))],
         folds_copy=((320, 660, 545, 745), 170),   # ほうれい線: 範囲と、線とみなす明るさの上限
         fold_color=(130, 74, 54)),
+    # 全身の原画(主人公と同じ型)。chin=原画のあご(顔の中心の列で肌が終わる行)。同じ名前の色は同じラベル
+    'shimamoto': dict(
+        name='島本伸一', src='shimamoto_source.jpg', cx=383, chin=708, s=S_FULL,
+        pal=[('k', (6, 2, 2)), ('suitdk', (47, 2, 1)), ('hairdk', (24, 24, 24)), ('suitsh', (100, 3, 4)),
+             ('hair', (46, 45, 45)), ('hair', (49, 48, 48)), ('suitsh', (153, 5, 9)), ('suitm', (181, 1, 4)),
+             ('hairhi', (82, 76, 73)), ('suitm', (205, 10, 16)), ('suit', (229, 11, 18)), ('suit', (243, 8, 15)),
+             ('suit', (244, 10, 17)), ('skline', (144, 104, 71)), ('hairhi2', (115, 115, 115)), ('skline2', (177, 143, 124)),
+             ('tie', (244, 202, 40)), ('sks', (248, 158, 116)), ('hairhi3', (178, 176, 177)), ('cheek', (252, 160, 138)),
+             ('skmid', (223, 192, 163)), ('sk', (254, 205, 164)), ('sk', (254, 206, 166)), ('sk2', (249, 207, 172)),
+             ('whs', (205, 203, 228)), ('wh', (252, 252, 250))],
+        # 黒いスーツ(線の黒と見分けがつくよう、少し明るい黒)
+        recolor={'suit': (58, 60, 68), 'suitm': (48, 50, 58), 'suitsh': (38, 40, 46), 'suitdk': (28, 28, 34)},
+        # 細い線: (原画の範囲, 薄い線の色, 濃い線の色[, 残す線の最短ドット数])。眉間のしわ(短い1本)
+        lines=[((395, 440, 440, 500), (200, 130, 100), (90, 52, 40), 2)],
+        eye_hi=(400, 600),    # 瞳のハイライト(白い点)を探す原画の行の範囲
+        bottom=BOTTOM_FULL),
+    'asahi': dict(
+        name='オールド阪急・朝日', src='asahi_source.png', cx=383, chin=693, s=S_FULL,
+        pal=[('k', (18, 3, 3)), ('k', (37, 13, 11)), ('suitdk', (69, 4, 3)), ('brow', (82, 60, 50)),
+             ('brow2', (121, 94, 77)), ('suitsh', (130, 3, 5)), ('skline', (168, 131, 113)), ('suitm', (182, 1, 3)),
+             ('suitm', (205, 6, 11)), ('suit', (228, 9, 16)), ('suit', (243, 8, 14)), ('suit', (246, 7, 14)),
+             ('suit', (245, 9, 16)), ('tie', (243, 195, 33)), ('hairsh', (207, 179, 138)), ('sks', (249, 160, 117)),
+             ('sks2', (248, 167, 127)), ('cheek', (254, 152, 138)), ('hairmid', (222, 195, 160)), ('sk2', (249, 183, 146)),
+             ('whs', (197, 194, 205)), ('sk', (254, 204, 164)), ('sk', (254, 206, 166)), ('sk', (252, 208, 172)),
+             ('hair', (248, 232, 194)), ('hairhi', (252, 244, 225)), ('wh', (252, 252, 250))],
+        # グレーのスーツに白っぽい縦のストライプ
+        recolor={'suit': (118, 120, 130), 'suitm': (102, 104, 114), 'suitsh': (80, 82, 92), 'suitdk': (58, 60, 68)},
+        stripe={'suit': (178, 180, 190), 'suitm': (162, 164, 174), 'suitsh': (124, 126, 136), 'suitdk': (96, 98, 108)},
+        # 細い線: 顔のしわ(額・眉間・目の下・目尻・ほうれい線)と眼鏡のふち(濃い線)
+        lines=[((165, 320, 605, 670), (172, 120, 98), (110, 108, 118))],
+        bottom=BOTTOM_FULL),
 }
 
 def palette(cfg):
@@ -56,7 +99,8 @@ def palette(cfg):
     pal = [cfg['pal'][0][1]]; lab_of = []; names = {}
     for nm, c in cfg['pal']:
         if nm.startswith('k'): lab_of.append(0); continue
-        names[nm] = len(pal); lab_of.append(len(pal)); pal.append(c)
+        if nm not in names: names[nm] = len(pal); pal.append(c)
+        lab_of.append(names[nm])
     return pal, np.array(lab_of), names
 
 def labels_src(cfg):
@@ -73,6 +117,8 @@ def labels_src(cfg):
     return lab, a, pal, names
 
 def frame(cfg):
+    if 'chin' in cfg:   # 全身の原画: あごを CHIN_FULL の行に
+        s = cfg['s']; return (s, cfg['cx'] - CX * s, cfg['chin'] - CHIN_FULL * s)
     return (S, cfg['cx'] - CX * S, cfg['top'] - TOP * S)
 
 def lift_body(lab, names):
@@ -110,24 +156,112 @@ def fold_mask_copy(a, cfg, fr):
     np.add.at(cov, (((ys - oy) / s).astype(int), ((xs - ox) / s).astype(int)), 1)
     return cov >= s * s * 0.15
 
+def _thin(m):
+    """Zhang-Suen の細線化(1px の芯にする)"""
+    m = np.pad(m.astype(np.uint8), 1)
+    while True:
+        changed = False
+        for step in (0, 1):
+            P = [np.roll(np.roll(m, -dy, 0), -dx, 1) for dy, dx in
+                 ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))]   # p2..p9
+            B = sum(P); A = sum(((P[i] == 0) & (P[(i + 1) % 8] == 1)).astype(int) for i in range(8))
+            c = (P[0] * P[2] * P[4] == 0) & (P[2] * P[4] * P[6] == 0) if step == 0 else \
+                (P[0] * P[2] * P[6] == 0) & (P[0] * P[4] * P[6] == 0)
+            rm = (m == 1) & (B >= 2) & (B <= 6) & (A == 1) & c
+            if rm.any(): m[rm] = 0; changed = True
+        if not changed: return m[1:-1, 1:-1].astype(bool)
+
+def _open(m, k):
+    im = Image.fromarray(m.astype(np.uint8) * 255)
+    return np.asarray(im.filter(ImageFilter.MinFilter(k)).filter(ImageFilter.MaxFilter(k))) > 0
+
+def _grow(m, k, op=ImageFilter.MaxFilter):
+    return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).filter(op(k))) > 0
+
+def thin_lines(a, lab, names, cfg, fr, box, min_dots=None):
+    """原画の細い線(しわ・眼鏡のふち・眉間のしわ)を、縮小で途切れないよう1ドットの線としてドットへ写す。
+    線=まわり(21px の中央値)より暗い画素。太い線(輪郭・眉・目)と髪の固まりの際 NEAR px 以内は除く
+    (輪郭を太らせないため。細い線は太さ OPEN_K 未満なので除外の対象にならない)。
+    近い線(眼鏡のふちの両側の線)はつないでから芯を取り、芯の通るドットを線にする。
+    返り値: 線を置くドット / そのドットの線が濃い(LUM_DARK より暗い=眼鏡のふち)か"""
+    s, ox, oy = fr; x0, y0, x1, y1 = box
+    L = (a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11).astype(np.uint8)
+    med = np.asarray(Image.fromarray(L).filter(ImageFilter.MedianFilter(21))).astype(int)
+    line = np.zeros(L.shape, bool); line[y0:y1, x0:x1] = (med - L.astype(int) > 22)[y0:y1, x0:x1]
+    thick = _open(np.isin(lab, [0] + [names[n] for n in names if n.startswith(('hair', 'brow'))]), OPEN_K)
+    line &= ~_grow(thick, 2 * NEAR + 1)
+    if 'cheek' in names:   # 頬の赤み(大きな丸)の縁は線ではない。眉の下の細い影は除かない
+        line &= ~_grow(_open(lab == names['cheek'], 15), 2 * NEAR + 1)
+    for comp in qc._components(line, 1):          # ごみ(小さな点)は捨てる
+        if len(comp) < MIN_PX: line[tuple(np.array(comp).T)] = False
+    core = _thin(_grow(_grow(line, 5), 5, ImageFilter.MinFilter) | line)   # すき間を閉じてから芯
+    ys, xs = np.where(core); cy = ((ys - oy) / s).astype(int); cx = ((xs - ox) / s).astype(int)
+    on = np.zeros((seg.CH, seg.CW), bool); on[cy, cx] = True
+    # 角(L 字)の余分なドットを1つずつ取って1ドットの線にし(斜めでつながる)、短すぎる線(MIN_DOTS 未満)は捨てる
+    for y, x in zip(*np.where(on)):
+        u, d, l, r = (int(on[y + dy, x + dx]) for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+        if u + d + l + r == 2 and (u or d) and (l or r) and not on[y + (1 if d else -1), x + (1 if r else -1)]:
+            on[y, x] = False
+    comps = qc._components(on, 1)
+    for comp in comps:
+        if len(comp) < (min_dots or MIN_DOTS): on[tuple(np.array(comp).T)] = False
+    ly, lx = np.where(line); cnt = np.zeros(on.shape); lum = np.zeros(on.shape)
+    np.add.at(cnt, (((ly - oy) / s).astype(int), ((lx - ox) / s).astype(int)), 1)
+    np.add.at(lum, (((ly - oy) / s).astype(int), ((lx - ox) / s).astype(int)), L[ly, lx])
+    dark = lum / np.maximum(cnt, 1) < LUM_DARK
+    for comp in comps:          # 濃い/薄いは1本の線ごとに多数決で決める(線の途中で色が変わらないように)
+        ix = tuple(np.array(comp).T); dark[ix] = dark[ix].mean() >= 0.5
+    return on, dark
+
 def build_one(jid):
     cfg = JUDGES[jid]; fr = frame(cfg)
     lab, a, pal, names = labels_src(cfg)
     if jid == 'kugenuma': lab = lift_body(lab, names)
     F = seg.despeckle(seg.down(lab, fr, npal=len(pal)))
-    F[BOTTOM + 1:] = -1
+    bot = cfg.get('bottom', BOTTOM); F[bot + 1:] = -1
     # ほうれい線(肌の上だけに置く)
-    FOLD = len(pal); pal = pal + [cfg['fold_color']]
-    fm = fold_mask_umeda(a, cfg, fr) if 'folds' in cfg else fold_mask_copy(a, cfg, fr)
     skin = np.isin(F, [names[n] for n in ('sk', 'sk2', 'skmid', 'sks') if n in names])
-    F[fm & skin] = FOLD
+    if 'fold_color' in cfg:
+        FOLD = len(pal); pal = pal + [cfg['fold_color']]
+        fm = fold_mask_umeda(a, cfg, fr) if 'folds' in cfg else fold_mask_copy(a, cfg, fr)
+        F[fm & skin] = FOLD
+    else:
+        fm = np.zeros_like(skin)
+    # 細い線(朝日のしわと眼鏡のふち・島本の眉間のしわ)。肌と頬の上だけに置く
+    for box, col, dcol, *mn in cfg.get('lines', []):
+        on, dark = thin_lines(a, lab, names, cfg, fr, box, *mn)
+        put = on & np.isin(F, [names[n] for n in ('sk', 'sk2', 'skmid', 'sks', 'sks2', 'cheek') if n in names])
+        F[put & ~dark] = len(pal); pal = pal + [col]
+        if dcol: F[put & dark] = len(pal); pal = pal + [dcol]
+        fm = fm | put
+    # 瞳のハイライト: 原画で黒目に囲まれた小さな白い点を、黒目の上に横2ドットの白で置く(縮小で消える・片方だけ残るため)
+    if 'eye_hi' in cfg:
+        s, ox, oy = fr; y0, y1 = cfg['eye_hi']; w = np.zeros(lab.shape, bool)
+        w[y0:y1] = a[y0:y1].min(2) > 225
+        for comp in qc._components(w, 1):
+            c = np.array(comp); (ya, xa), (yb, xb) = c.min(0), c.max(0)
+            if not 40 <= len(c) <= 200 or a[max(0, ya - 4):yb + 5, max(0, xa - 4):xb + 5].mean() > 120: continue
+            cy, cx = (c.mean(0) - (oy, ox)) / s - 0.5      # ドット座標(中心)
+            # 横2ドット(原画の点の大きさ)。両側が黒目になる位置のうち、中心に一番近いところ
+            ok = lambda y, x: F[y, x - 1] == seg.K and F[y, x + 2] == seg.K and \
+                np.isin(F[y, x:x + 2], [seg.K, names['wh']]).all()
+            cand = [(abs(y - cy) + abs(x + 0.5 - cx), y, x) for y in range(int(cy) - 1, int(cy) + 3)
+                    for x in range(int(cx) - 2, int(cx) + 3) if ok(y, x)]
+            if cand: _, y, x = min(cand); F[y, x:x + 2] = names['wh']
+    # スーツの塗り替え(島本=黒・朝日=グレー)と、朝日の縦のストライプ
+    pal = list(pal)
+    for nm, c in cfg.get('recolor', {}).items(): pal[names[nm]] = c
+    xx = np.mgrid[0:F.shape[0], 0:F.shape[1]][1]
+    for nm, c in cfg.get('stripe', {}).items():
+        on = (F == names[nm]) & (xx % STRIPE == CX % STRIPE)
+        F[on] = len(pal); pal.append(c)
     # 透明に接する塗りは線に(下の切り口は除く)。縁から1ドット飛び出したトゲは取る
     t = F < 0; n = np.zeros_like(t)
     n[1:] |= t[:-1]; n[:, 1:] |= t[:, :-1]; n[:, :-1] |= t[:, 1:]
-    below = np.zeros_like(t); below[:-1] = t[1:]; below[BOTTOM] = False        # 切り口の下は数えない
+    below = np.zeros_like(t); below[:-1] = t[1:]; below[bot] = False        # 切り口の下は数えない
     F[(F >= 0) & (F != seg.K) & (n | below)] = seg.K
     for _ in range(3):
-        sp = qc.spurs(F); sp[BOTTOM] = False
+        sp = qc.spurs(F); sp[bot] = False
         if not sp.any(): break
         F[sp] = -1
     # 髪・耳飾りの鎖・服に囲まれた1〜2ドットの透明(縮小で閉じたすき間)は、まわりの多い色で埋める
@@ -138,19 +272,19 @@ def build_one(jid):
             F[y, x] = max(set(nb), key=nb.count)
     return F, pal, int(fm.sum()), int((fm & skin).sum())
 
-def bare(F):
-    """線の途切れ(透明に接する塗り)。下の切り口の下側は数えない"""
+def bare(F, bot):
+    """線の途切れ(透明に接する塗り)。下の切り口(bot 行)の下側は数えない"""
     t = F < 0; n = np.zeros_like(t)
     n[1:] |= t[:-1]; n[:, 1:] |= t[:, :-1]; n[:, :-1] |= t[:, 1:]
-    below = np.zeros_like(t); below[:-1] = t[1:]; below[BOTTOM] = False
+    below = np.zeros_like(t); below[:-1] = t[1:]; below[bot] = False
     return int(((F >= 0) & (F != seg.K) & (n | below)).sum())
 
 def build(out_dir):
     os.makedirs(out_dir, exist_ok=True); ok = True
     for jid, cfg in JUDGES.items():
         F, pal, nf, nfs = build_one(jid)
-        hol = qc.holes(F); sp = qc.spurs(F); sp[BOTTOM] = False; nbare = bare(F)
-        print('%-10s 穴 %d / トゲ %d / 線の途切れ %d / ほうれい線 %dドット(肌の上 %d) / 色数 %d' %
+        bot = cfg.get('bottom', BOTTOM); hol = qc.holes(F); sp = qc.spurs(F); sp[bot] = False; nbare = bare(F, bot)
+        print('%-10s 穴 %d / トゲ %d / 線の途切れ %d / 足した線(ほうれい線・しわ) %dドット(肌の上 %d) / 色数 %d' %
               (cfg['name'], int(hol.sum()), int(sp.sum()), nbare, nf, nfs, len(set(F[F >= 0].tolist()))))
         r = seg.export(F, pal, os.path.join(out_dir, 'judge_%s.png' % jid))
         print('  書き出し: judge_%s' % jid if r[0] else '  幅が足りない(必要幅 %d)' % r[1])
