@@ -64,7 +64,13 @@
     "sprite": {
       "body": "images/px2/ogura_base.png",
       "facePrefix": "images/px2/face_ogura_",
-      "faces": [],
+      "faces": [
+        "warai",
+        "relax",
+        "shinken",
+        "suberi",
+        "odoroki"
+      ],
       "posePrefix": "images/px2/ogura_",
       "poses": [
         "upL",
