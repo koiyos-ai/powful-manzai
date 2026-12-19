@@ -47,7 +47,8 @@ BG = {
 OWN = {
     'backstage': {'day': 'images/bg/src/backstage_day.jpg'},   # 劇場の楽屋(2026-12-19ユーザー採用「ドット絵加工して採用」)
     'wings':     {'day': 'images/bg/src/wings_day.jpg'},       # 劇場の舞台袖(2026-12-19ユーザー提供)
-    'room':      {'day': 'images/bg/src/room_day.jpg'},        # 主人公の部屋=古い木造アパートの六畳一間(2026-12-19ユーザー提供。みんちりえの部屋は「きれいすぎる」)
+    'room':      {'day': 'images/bg/src/room_day.jpg',         # 主人公の部屋=古い木造アパートの六畳一間(2026-12-19ユーザー提供。みんちりえの部屋は「きれいすぎる」)
+                  'evening': 'images/bg/src/room_evening.jpg', 'night': 'images/bg/src/room_night.jpg'},   # 夕方・夜(照明あり)も2026-12-19
 }
 
 # ドット化: キャラのドット(画面で約1.24px)と同じ粗さ。背景の窓(高さ約387px)に cover で出すと 1px≒1.24px になる高さ

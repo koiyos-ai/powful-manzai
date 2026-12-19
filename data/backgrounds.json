@@ -58,7 +58,9 @@
    "day": "images/bg/own/wings_day.png"
   },
   "room": {
-   "day": "images/bg/own/room_day.png"
+   "day": "images/bg/own/room_day.png",
+   "evening": "images/bg/own/room_evening.png",
+   "night": "images/bg/own/room_night.png"
   }
  }
 }
