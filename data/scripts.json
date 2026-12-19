@@ -9769,7 +9769,7 @@
   "title": "ネタ合わせで脱線",
   "steps": [
    {
-    "bg": "keiko"
+    "bg": "awase"
    },
    {
     "hide": "all"
@@ -9919,7 +9919,7 @@
   "title": "ネタ合わせ中の腹の虫",
   "steps": [
    {
-    "bg": "keiko"
+    "bg": "awase"
    },
    {
     "hide": "all"
@@ -11444,7 +11444,7 @@
     "wait": 700
    },
    {
-    "bg": "keiko_night"
+    "bg": "backstage_night"
    },
    {
     "hide": "all"
@@ -16838,7 +16838,7 @@
   "title": "相方・矢田(ネタ合わせ)",
   "steps": [
    {
-    "bg": "keiko"
+    "bg": "awase"
    },
    {
     "hide": "all"
@@ -18677,7 +18677,7 @@
   "title": "小倉「二本目の形」",
   "steps": [
    {
-    "bg": "keiko_night"
+    "bg": "backstage_night"
    },
    {
     "hide": "all"

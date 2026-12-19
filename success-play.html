@@ -1089,8 +1089,10 @@ function doCommand(cmd){
     if(hb){ S.honbanPending=true; beginHonbanWait(hb); } else { advanceTurn(); }
   }
   S.partnerVisible = (cmd==="awase"); // ネタ合わせ時のみ矢田が登場
-  _cmdPlace = cmd==="awase" ? AWASE_PLACES[rint(0,AWASE_PLACES.length-1)]   // ネタ合わせの場所は毎回くじ(公園・河川敷・喫茶店)
+  _cmdTime=null;
+  _cmdPlace = cmd==="awase" ? (_awaseNext || AWASE_PLACES[rint(0,AWASE_PLACES.length-1)])   // ネタ合わせの場所は毎回くじ(公園・河川敷・喫茶店)。チ-01で先に引いていればそれ
             : null;                                                           // ほかは主人公の部屋(バイトの後も。2026-12-19ユーザー決定「ホーム画面は自宅で固定」)
+  if(cmd==="awase") _awaseNext=null;
   let slumpNow=false;
   switch(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
@@ -2243,14 +2245,28 @@ function scTrioLayout(){
 // 週の始まりにコマンドを選ぶときは毎回部屋に戻る(weekIdle・2026-12-19ユーザー指示)。どれも昼の絵。
 // 部屋のときは主人公を左手前に置く(2026-12-19ユーザー指示・#stage.at-room)。
 // 絵が読めたときだけ舞台の見た目から切り替える(読めなければ前の絵のまま)
+// 2026-12-20ユーザー指示「ネタ合わせ連動イベントが発生した際は、ホーム画面の背景も同じ場所にする」:
+// ネタ合わせの週にイベントが起きたら、ホーム画面はそのイベントの終わりの場所(と時間帯)にそろえる(homeFollowScene)。
+// 台本の背景 awase(稽-01・N-22・チ-01)は、その週のネタ合わせの場所(awasePlace)。コマンドを選ぶ前に出たとき(チ-01)は先にくじを引き、その週のネタ合わせで使う
 const AWASE_PLACES=["park","river","cafe"];
-let _cmdPlace=null, _homeBgSrc=null, _homeBgPlace=null;
+let _cmdPlace=null, _cmdTime=null, _awaseNext=null, _homeBgSrc=null, _homeBgPlace=null;
+function awasePlace(){
+  if(AWASE_PLACES.includes(_cmdPlace)) return _cmdPlace;
+  if(!_awaseNext) _awaseNext=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)];
+  return _awaseNext;
+}
+function homeFollowScene(bgId){
+  if(!S || !S.partnerVisible || !bgId) return;
+  const m=/^(.+?)_(day|evening|dusk|night)$/.exec(bgId), place=m?m[1]:bgId, time=m?(m[2]==="dusk"?"evening":m[2]):"day";
+  if(!(BG_DATA && BG_DATA.images && BG_DATA.images[place])) return;   // 絵の無い場所・暗転・回想ならネタ合わせの場所のまま
+  _cmdPlace=place; _cmdTime=time;
+}
 function homeBgApply(){
-  if(S && S.partnerVisible && !AWASE_PLACES.includes(_cmdPlace)) _cmdPlace=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)];
+  if(S && S.partnerVisible && !_cmdPlace) _cmdPlace=awasePlace();
   const imgs=BG_DATA && BG_DATA.images;
   const place=(_cmdPlace && imgs && imgs[_cmdPlace]) ? _cmdPlace : "room";
   const set=imgs && imgs[place];
-  const src=set && (set.day || Object.values(set)[0]);
+  const src=set && ((_cmdPlace && _cmdTime && set[_cmdTime]) || set.day || Object.values(set)[0]);
   if(!src || src===_homeBgSrc) return;
   _homeBgSrc=src;
   const img=new Image();
@@ -2291,6 +2307,7 @@ function makeScenarioView(carry){
     default:"#0a1130",
   };
   const bgShow=(bgId)=>{
+    if(bgId==="awase") bgId=awasePlace();   // その週のネタ合わせの場所(2026-12-20)
     const m=/^(.+?)_(day|evening|dusk|night)$/.exec(bgId||"");
     const place=m?m[1]:bgId, time=m?(m[2]==="dusk"?"evening":m[2]):"day";
     bgEl.style.backgroundColor = BG_COLORS[bgId] || BG_COLORS[place] || BG_COLORS.default;
@@ -2307,7 +2324,7 @@ function makeScenarioView(carry){
   _scPairFront={};   // コンビの手前は主人公・枚方から始める
   let sayDoneCb=null;
   const view={
-    onBg(bgId){ curBg=bgId; bgShow(bgId); },
+    onBg(bgId){ curBg = bgId==="awase" ? awasePlace() : bgId; bgShow(curBg); },
     onChara(charaId, face, pos){
       // 同じposに既にいるキャラを一旦除去してから差替(1pos=1体)。同じキャラが別のposにいたら、そちらも除く(並び替えで動くとき)
       if(_scCharaEls[pos]){ _scCharaEls[pos].remove(); delete _scCharaEls[pos]; }
@@ -2467,6 +2484,7 @@ function makeScenarioView(carry){
     onEnd(){
       view.onPanel(null); view.onPhone(null);
       _scLastScene={bg:curBg, charas:Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; })};
+      homeFollowScene(curBg);   // ネタ合わせの週は、ホーム画面をイベントの終わりの場所にそろえる(2026-12-20ユーザー指示)
       _scNextPage=null;
       Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; });
       nameTab.style.display="none"; textEl.textContent=""; choicesEl.style.display="none"; choicesEl.innerHTML="";

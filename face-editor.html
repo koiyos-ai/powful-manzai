@@ -233,7 +233,8 @@ function drawStage(){
   const pg=cur.pages[cur.i], lay=$("lay"); lay.innerHTML="";
   if(!pg){ return; }
   // 背景
-  const m=/^(.+?)_(day|evening|dusk|night)$/.exec(pg.bg||""); const place=m?m[1]:pg.bg, time=m?(m[2]==="dusk"?"evening":m[2]):"day";
+  const bgid = pg.bg==="awase" ? "river" : pg.bg;   // awase=その週のネタ合わせの場所(ゲームでは公園・河川敷・喫茶店のくじ)。ここでは河川敷で見せる
+  const m=/^(.+?)_(day|evening|dusk|night)$/.exec(bgid||""); const place=m?m[1]:bgid, time=m?(m[2]==="dusk"?"evening":m[2]):"day";
   const set=BG.images && BG.images[place]; const src=set && (set[time]||set.day);
   $("scr").style.background=BG_COLORS[pg.bg]||BG_COLORS[place]||BG_COLORS.default;
   $("bgi").style.backgroundImage=src?'url("'+src+'")':"none";
