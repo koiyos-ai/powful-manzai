@@ -124,7 +124,7 @@
     width:74%;height:64%;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse 50% 60% at 50% 100%,rgba(255,244,210,.5),transparent 72%);}
   /* ホーム画面の背景(2026-12-19ユーザー決定「ホーム画面(サクセスコマンド選択時)は主人公の家にする」)。ふだんは主人公の部屋、
-     ネタ合わせの後は公園・河川敷・喫茶店のどれか、バイトの後はコンビニ(homeBgApply)。絵は data/backgrounds.json(イベントと同じ絵の昼)。
+     ネタ合わせの後は公園・河川敷・喫茶店のどれか(homeBgApply)。バイトの後も部屋(2026-12-19ユーザー決定「ホーム画面は自宅で固定」)。絵は data/backgrounds.json(イベントと同じ絵の昼)。
      読めたら #stage に .has-pic を付け、舞台の小道具(緞帳・スポット・床・マイク)を隠す。読めなければ今まで通りの舞台 */
   #home-bg{position:absolute;inset:0;background:center/cover no-repeat;display:none;}
   #stage.has-pic #home-bg{display:block;}
@@ -1056,8 +1056,7 @@ function doCommand(cmd){
   }
   S.partnerVisible = (cmd==="awase"); // ネタ合わせ時のみ矢田が登場
   _cmdPlace = cmd==="awase" ? AWASE_PLACES[rint(0,AWASE_PLACES.length-1)]   // ネタ合わせの場所は毎回くじ(公園・河川敷・喫茶店)
-            : cmd==="baito" ? "conbini"                                       // バイト先(台本 B-01〜03・01 §5 はコンビニ)
-            : null;                                                           // ほかは主人公の部屋
+            : null;                                                           // ほかは主人公の部屋(バイトの後も。2026-12-19ユーザー決定「ホーム画面は自宅で固定」)
   let slumpNow=false;
   switch(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
@@ -2195,7 +2194,8 @@ function scTrioLayout(){
 }
 // ホーム画面の背景: ふだんは主人公の部屋(2026-12-19ユーザー決定)。ネタ合わせの後(矢田が並んでいる間)は
 // 公園・河川敷・喫茶店のどれか(2026-12-19ユーザー指示「ネタ合わせの背景は公園、河川敷、喫茶店がランダムで出るように」)。
-// バイトの後はバイト先のコンビニ(2026-12-19ユーザー指示「バイトの絵がない」)。その場所はコマンドの結果を読むまで(_cmdPlace)で、
+// バイトの後も部屋(2026-12-19ユーザー決定「ホーム画面は自宅で固定。毎回戻る」。それまでの「バイトの後はコンビニ」をやめた)。
+// ネタ合わせの場所はコマンドの結果を読むまで(_cmdPlace)で、
 // 週の始まりにコマンドを選ぶときは毎回部屋に戻る(weekIdle・2026-12-19ユーザー指示)。どれも昼の絵。
 // 部屋のときは主人公を左手前に置く(2026-12-19ユーザー指示・#stage.at-room)。
 // 絵が読めたときだけ舞台の見た目から切り替える(読めなければ前の絵のまま)

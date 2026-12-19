@@ -57,7 +57,17 @@
   },
   "misaki": {
     "name": "美咲",
-    "silhouette": true
+    "sprite": {
+      "body": "images/px2/misaki_base.png",
+      "facePrefix": "images/px2/face_misaki_",
+      "faces": [
+        "warai",
+        "relax",
+        "shinken"
+      ],
+      "posePrefix": "images/px2/misaki_",
+      "poses": []
+    }
   },
   "ogura": {
     "name": "小倉",

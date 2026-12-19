@@ -3370,7 +3370,8 @@
    },
    {
     "chara": "misaki",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "美咲",
@@ -3397,6 +3398,11 @@
     "text": "「……うるさいわ」"
    },
    {
+    "chara": "misaki",
+    "pos": "R",
+    "face": "warai"
+   },
+   {
     "say": "美咲",
     "text": "「お店で、おばちゃんが張り切ってごちそう作って待ってはるよ」"
    },
@@ -3421,7 +3427,8 @@
    },
    {
     "chara": "misaki",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "{player}",
@@ -3480,7 +3487,8 @@
    },
    {
     "chara": "misaki",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "美咲",
@@ -3513,6 +3521,11 @@
    {
     "say": "美咲",
     "text": "「待ってる。……前にも言うたやろ」"
+   },
+   {
+    "chara": "misaki",
+    "pos": "R",
+    "face": "warai"
    },
    {
     "say": "美咲",
@@ -3549,7 +3562,8 @@
    },
    {
     "chara": "misaki",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "美咲",
@@ -3584,7 +3598,8 @@
    },
    {
     "chara": "misaki",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "美咲",
@@ -3664,6 +3679,11 @@
     "text": "「……お前は、ほんまに」"
    },
    {
+    "chara": "misaki",
+    "pos": "R",
+    "face": "warai"
+   },
+   {
     "say": "美咲",
     "text": "「あ、そうや。うちのお父さんな、最近『美咲もええ歳やし』ばっかり言うねん」"
    },
@@ -3692,7 +3712,8 @@
    },
    {
     "chara": "misaki",
-    "pos": "R"
+    "pos": "R",
+    "face": "base"
    },
    {
     "say": "美咲",
