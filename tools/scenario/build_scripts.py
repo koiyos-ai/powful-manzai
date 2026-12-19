@@ -80,6 +80,14 @@ BG_EVENT = {
     '稽-01': {'keiko': 'awase'}, 'N-22': {'keiko': 'awase'}, 'チ-01': {'keiko': 'awase'},
     # 2026-12-20 ユーザー決定「S-27・倉-3は楽屋背景で」(ト書きは「劇場の稽古場。夜」「夜の稽古場」)
     'S-27': {'keiko_night': 'backstage_night'}, '倉-3': {'keiko_night': 'backstage_night'},
+    '03': {'backstage': 'theater_front'},   # 2026-12-20 ユーザー指示「ファンからの差し入れが楽屋背景になっている。劇場前の背景にして」(ト書きは「劇場の楽屋裏」)
+}
+# 短い動き(エンジンの act)。台本 → (付ける step の条件, act)。step は増やさない(表情・ポーズ決めの記録の位置をずらさない)
+# 日-18: 2026-12-20 ユーザー指示「「やる」を選択した場合、主人公ひとりを画面の中央に配置して、顔は驚いた顔のまま、
+#   バンザイ→右手上げ→左手上げに動かして、その後に新橋からの評価イベントに繋げて」。やる→成功/失敗の抽選(roll)の前に付ける。
+#   右手=画面の右に上がる腕(upR。腕のポーズの「右腕」と同じ呼び方)。1枚 600ms は【提案・未承認】
+ACTS = {
+    '日-18': (lambda x: 'roll' in x, {'solo': 'hero', 'face': 'odoroki', 'poses': ['banzai', 'upR', 'upL'], 'ms': 600}),
 }
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
@@ -159,6 +167,13 @@ def add_phone(out):
         if x is not None:
             c, bg = PHONE[x['say']]
             x['phone'] = {'chara': c, 'bg': bg}
+
+
+def apply_acts(out):
+    for sid, (match, act) in ACTS.items():
+        hits = [x for x in out[sid]['steps'] if match(x)]
+        assert len(hits) == 1, (sid, '動きを付ける step が1つに決まらない')
+        hits[0]['act'] = act
 
 
 def apply_bg_event(out):
@@ -989,6 +1004,7 @@ if __name__ == '__main__':
     exit_after_last_word(out)   # 去り際の一言は、言い終えてから立ち絵を消す
     add_phone(out)   # 2026-12-19: 電話の相手を右4割に
     apply_bg_event(out)   # 2026-12-20: イベントごとの背景の指定
+    apply_acts(out)   # 2026-12-20: 短い動き(日-18 の一発ギャグ)
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
     apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(ポーズは自動の付け方より優先)
     if '--check' not in sys.argv:

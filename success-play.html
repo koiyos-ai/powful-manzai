@@ -2282,6 +2282,7 @@ function homeBgApply(){
 // 続けて再生する台本(playStory の2本目から)は、前の台本が終わったときの場所と立ち絵から始める(2026-12-19ユーザー指摘
 // 「立ち絵と背景が設定されていないのがある」: S-14の各ルート・S-10の締めは、前の台本の続きの場面で、頭に場所と立ち絵が無い)
 let _scLastScene=null;
+let _scActCancel=null;   // 動きの最中にスキップされたら元に戻す(onAct)
 function makeScenarioView(carry){
   const bgEl=document.getElementById("sc-bg");
   const bgImg=document.getElementById("sc-bg-img");
@@ -2364,6 +2365,30 @@ function makeScenarioView(carry){
       }
       scTrioLayout();
     },
+    // 短い動き(step.act・2026-12-20ユーザー指示「主人公ひとりを画面の中央に配置して、顔は驚いた顔のまま、バンザイ→右手上げ→左手上げに動かして」日-18)。
+    // act={solo:キャラ, face:表情, poses:[体の絵の名前…], ms:1枚の長さ}。ほかの人をいったん下げてひとりを中央に出し、終わったら元の並び・表情に戻す
+    onAct(a, done){
+      const saved=Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; });
+      nameTab.style.display="none"; textEl.textContent=""; if(tapCue) tapCue.style.visibility="hidden";
+      view.onHide("all"); view.onChara(a.solo, a.face||"base", "C");
+      const wrap=_scCharaEls.C, sp=CHARAS_DATA[a.solo] && CHARAS_DATA[a.solo].sprite, body=wrap && wrap.querySelector(".spr-body");
+      const poses=(sp && body) ? (a.poses||[]).filter(q=>(sp.poses||[]).includes(q)) : [];
+      let i=0, timer=null;
+      const restore=()=>{
+        if(timer) clearTimeout(timer); timer=null;
+        view.onHide("all"); saved.forEach(c=>view.onChara(c.id, c.face, c.pos));
+        if(tapCue) tapCue.style.visibility="";
+        _scActCancel=null;
+      };
+      const next=()=>{
+        if(i>=poses.length){ restore(); done(); return; }
+        body.src=sp.posePrefix+poses[i]+".png"; wrap.classList.add("posing"); i++;
+        timer=setTimeout(next, a.ms||600);
+      };
+      _scActCancel=restore;
+      timer=setTimeout(next, 150);
+    },
+    onActCancel(){ if(_scActCancel) _scActCancel(); },
     // 表情・ポーズ決めページで確定した表情(台詞の step.faces={キャラ: 表情})。いる人の表情プレートだけ差し替える(次の記録まで続く)
     onFaces(map){
       Object.keys(_scCharaEls).forEach(p=>{

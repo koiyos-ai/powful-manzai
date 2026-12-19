@@ -7797,7 +7797,7 @@
   "title": "ファンからの差し入れ",
   "steps": [
    {
-    "bg": "backstage"
+    "bg": "theater_front"
    },
    {
     "hide": "all"
@@ -16286,7 +16286,17 @@
       "w": 1,
       "goto": "FAIL"
      }
-    ]
+    ],
+    "act": {
+     "solo": "hero",
+     "face": "odoroki",
+     "poses": [
+      "banzai",
+      "upR",
+      "upL"
+     ],
+     "ms": 600
+    }
    },
    {
     "label": "SUC"
