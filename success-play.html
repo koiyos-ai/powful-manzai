@@ -1140,6 +1140,7 @@ function goToTurn(t, skipWeek){
   // 家賃を払う週: コマンドやイベントの結果を読み終えてから週を進めて家賃を引く(結果が家賃の表示で上書きされないように)
   // チュートリアルの週も同じ(例外処理: 前の週の効果表示を読んでからイベント。01 §5.1.2)
   if(_msgUnread && (rentDue(t) || tutorialDue(t))){ waitTap(()=>goToTurn(t, skipWeek)); return; }
+  const unread=_msgUnread;   // 前の週の結果をまだ読んでいない(週の始まりの終わりでタップを待ってから部屋に戻す)
   _msgUnread="";
   S.turn=t;
   S.evWeek={turn:t, on:Math.random()<eventWeekRate()};   // 今週はイベントあり(85%・プレイヤーには見せない。ARCHITECTURE §4.2)
@@ -1148,9 +1149,23 @@ function goToTurn(t, skipWeek){
   maybeUnlockKonto();
   if(S.busy || _scHandle) return;
   // 週の始まりの場面を順に: スランプの自然回復 → 固定のメインシナリオ(js/story.js) → 「体調を崩す」の次の週(日-05) → スランプの途中脱出
-  const steps=[ slumpNaturalEnd, storyOnTurnStart, sickFollowUp, slumpEscape ];
+  const tut=tutorialDue(t);
+  const steps=[ slumpNaturalEnd, storyOnTurnStart, sickFollowUp, slumpEscape, ()=>{ weekIdle(t, unread, tut); return true; } ];
   const next=()=>{ if(!steps.length) return; const f=steps.shift(); if(!f(t, next)) next(); };
   next();
+}
+// 週の始まりの最後: コマンドを選ぶ画面に戻す(2026-12-19ユーザー指示「ホーム画面は今は直前のイベントとなっているが、毎回部屋にして。
+// テキスト表示は「今週はなにをしようかな」にして」)。前の結果(コマンド・イベント・家賃)が出ていれば、読んでから(タップ)戻す。
+// 背景は主人公の部屋・矢田は下がる。チュートリアルの週はチュートリアルの案内文を残す
+const WEEK_PROMPT="今週はなにをしようかな";
+function weekIdle(t, unread, tut){
+  const go=()=>{
+    if(S.turn!==t || _scHandle || S.honbanPending) return;
+    S.partnerVisible=false; _cmdPlace=null;
+    if(!tut) setMsg(WEEK_PROMPT, "主人公");
+    render();
+  };
+  if(unread || _msgUnread) waitTap(go); else go();
 }
 // 家賃: 毎月15,000円を毎月の第1週に払う。1年目の最初の月は免除(PARAMS §14・2026-12-11〜12)
 const RENT=15000;
@@ -2163,7 +2178,8 @@ function scTrioLayout(){
 }
 // ホーム画面の背景: ふだんは主人公の部屋(2026-12-19ユーザー決定)。ネタ合わせの後(矢田が並んでいる間)は
 // 公園・河川敷・喫茶店のどれか(2026-12-19ユーザー指示「ネタ合わせの背景は公園、河川敷、喫茶店がランダムで出るように」)。
-// バイトの後はバイト先のコンビニ(2026-12-19ユーザー指示「バイトの絵がない」)。場所は次のコマンドまで続く(_cmdPlace)。どれも昼の絵。
+// バイトの後はバイト先のコンビニ(2026-12-19ユーザー指示「バイトの絵がない」)。その場所はコマンドの結果を読むまで(_cmdPlace)で、
+// 週の始まりにコマンドを選ぶときは毎回部屋に戻る(weekIdle・2026-12-19ユーザー指示)。どれも昼の絵。
 // 部屋のときは主人公を左手前に置く(2026-12-19ユーザー指示・#stage.at-room)。
 // 絵が読めたときだけ舞台の見た目から切り替える(読めなければ前の絵のまま)
 const AWASE_PLACES=["park","river","cafe"];
