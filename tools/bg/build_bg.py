@@ -29,7 +29,7 @@ URL = 'https://min-chi.material.jp/mc/materials/background-c/{slug}/{slug}_{n}.j
 # 背景ID → (みんちりえの素材名, {時間帯: 素材の番号})。番号は素材ページの差分の並び順(1から)
 # 時間帯が無いものは昼の絵を使う(画面側)
 BG = {
-    'room':      ('cluttered_room',       {'day': 6, 'evening': 7, 'night': 8}),   # 少し散らかった部屋(主人公の部屋・矢田の部屋)
+    'yada_room': ('cluttered_room',       {'day': 6, 'evening': 7, 'night': 8}),   # 少し散らかった部屋(矢田の部屋。2026-12-18〜19は主人公の部屋にも使っていた)
     'apartment': ('apartment',            {'day': 1, 'evening': 2, 'night': 3}),   # アパート(前・外階段・玄関・ポスト)
     'street':    ('urban_street',         {'day': 1, 'evening': 2, 'night': 3}),   # 都会の街中(駅前・劇場の前・陸橋 等)
     'shopping':  ('shopping_arcade',      {'day': 1, 'evening': 2, 'night': 3}),   # アーケード商店街(特設ステージ・古本屋・テーラー・銭湯)
@@ -46,6 +46,8 @@ BG = {
 # ユーザーが Gemini で作った原画 背景ID → {時間帯: 原画のパス(ROOT から)}
 OWN = {
     'backstage': {'day': 'images/bg/src/backstage_day.jpg'},   # 劇場の楽屋(2026-12-19ユーザー採用「ドット絵加工して採用」)
+    'wings':     {'day': 'images/bg/src/wings_day.jpg'},       # 劇場の舞台袖(2026-12-19ユーザー提供)
+    'room':      {'day': 'images/bg/src/room_day.jpg'},        # 主人公の部屋=古い木造アパートの六畳一間(2026-12-19ユーザー提供。みんちりえの部屋は「きれいすぎる」)
 }
 
 # ドット化: キャラのドット(画面で約1.24px)と同じ粗さ。背景の窓(高さ約387px)に cover で出すと 1px≒1.24px になる高さ

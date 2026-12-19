@@ -2,10 +2,10 @@
  "_note": "tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/ (images/bg/mc)・ユーザーが Gemini で作った原画 (images/bg/own)",
  "pixel": true,
  "images": {
-  "room": {
-   "day": "images/bg/mc/room_day.png",
-   "evening": "images/bg/mc/room_evening.png",
-   "night": "images/bg/mc/room_night.png"
+  "yada_room": {
+   "day": "images/bg/mc/yada_room_day.png",
+   "evening": "images/bg/mc/yada_room_evening.png",
+   "night": "images/bg/mc/yada_room_night.png"
   },
   "apartment": {
    "day": "images/bg/mc/apartment_day.png",
@@ -53,6 +53,12 @@
   },
   "backstage": {
    "day": "images/bg/own/backstage_day.png"
+  },
+  "wings": {
+   "day": "images/bg/own/wings_day.png"
+  },
+  "room": {
+   "day": "images/bg/own/room_day.png"
   }
  }
 }

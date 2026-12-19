@@ -1057,7 +1057,7 @@
   "title": "2年目 連覇宣言(B)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -1631,7 +1631,7 @@
   "title": "演芸グランプリ(本番前)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -2895,7 +2895,7 @@
   "title": "最終決戦前の対面",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -2973,7 +2973,7 @@
   "title": "最終決戦前の対面(好敵手)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -3032,7 +3032,7 @@
   "title": "最終決戦に残れなかった",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -3097,7 +3097,7 @@
   "title": "最終決戦(勝った)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -3187,7 +3187,7 @@
   "title": "最終決戦(負けた)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -4313,7 +4313,7 @@
   "title": "劇場大入り",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "wings"
    },
    {
     "hide": "all"
@@ -8664,7 +8664,7 @@
   "title": "ツカミがなげえ(新橋のダメ出し・3パターン)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "wings"
    },
    {
     "hide": "all"
@@ -9422,7 +9422,7 @@
   "title": "舞台袖のモニター",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "wings"
    },
    {
     "hide": "all"
@@ -9496,7 +9496,7 @@
   "title": "もやし祭り",
   "steps": [
    {
-    "bg": "room"
+    "bg": "yada_room"
    },
    {
     "hide": "all"
@@ -11342,7 +11342,7 @@
   "title": "敗者復活戦(本番前)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -11384,7 +11384,7 @@
   "title": "敗者復活戦(結果発表)",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
@@ -11560,7 +11560,7 @@
   "title": "最終決戦の前のネタの調整",
   "steps": [
    {
-    "bg": "stage"
+    "bg": "final"
    },
    {
     "hide": "all"
