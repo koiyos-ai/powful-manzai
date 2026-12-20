@@ -117,6 +117,11 @@
   /* left = 体の中心を置く位置。センターマイク(中央)を挟んで左右に立つ */
   .p-hero{left:31%;transform-origin:bottom center;}
   .p-partner{left:69%;transform-origin:bottom center;}
+  /* 劇場出番の舞台(stage_day): 絵にスタンドマイクが描いてあるので、マイクの画像は出さない(二重になるため)。
+     二人は舞台の床の上に立たせる(足の下端=絵のマイクの足元の高さ。絵の y=257/312 → 下から約17%)。
+     2026-12-20 ユーザー指示「舞台より手前に出ており浮いてしまっているのと、マイクが二重になっている」 */
+  body.st-theater .center-mic{display:none;}
+  body.st-theater .performer{bottom:17%;}
   /* センターマイク(fal.ai生成・二人の前) */
   .center-mic{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:52%;width:auto;z-index:4;
     filter:drop-shadow(0 4px 4px rgba(40,10,10,.45));pointer-events:none;}
