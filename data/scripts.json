@@ -1710,6 +1710,20 @@
    {
     "say": "枚方",
     "text": "「ありがとうございます。めっちゃ嬉しいです」",
+    "scene": {
+     "bg": "m1_final",
+     "hide": "all",
+     "show": [
+      [
+       "hirakata",
+       "L"
+      ],
+      [
+       "takeda",
+       "R"
+      ]
+     ]
+    },
     "faces": {
      "hero": "base",
      "partner": "base"
@@ -1752,6 +1766,20 @@
    {
     "say": "",
     "text": "《・・・》",
+    "scene": {
+     "bg": "backstage",
+     "hide": "all",
+     "show": [
+      [
+       "hero",
+       "L"
+      ],
+      [
+       "partner",
+       "R"
+      ]
+     ]
+    },
     "faces": {
      "hero": "base",
      "partner": "base"
@@ -1782,24 +1810,36 @@
   "title": "2年目 連覇宣言(B)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "m1_final"
    },
    {
     "hide": "all"
    },
    {
     "chara": "hero",
-    "pos": "L",
+    "pos": "BL",
     "face": "suberi"
    },
    {
     "chara": "partner",
-    "pos": "R",
+    "pos": "BR",
     "face": "base"
    },
    {
     "say": "ナレーション(場内)",
     "text": "「優勝は――平成レトロ!」",
+    "scene": {
+     "show": [
+      [
+       "hirakata",
+       "CL"
+      ],
+      [
+       "takeda",
+       "CR"
+      ]
+     ]
+    },
     "faces": {
      "hero": "odoroki",
      "partner": "odoroki"
@@ -1841,7 +1881,7 @@
    },
    {
     "chara": "hero",
-    "pos": "L",
+    "pos": "BL",
     "face": "shinken"
    }
   ]

@@ -80,6 +80,7 @@ BG_EVENT = {
     '稽-01': {'keiko': 'awase'}, 'N-22': {'keiko': 'awase'}, 'チ-01': {'keiko': 'awase'},
     # 2026-12-20 ユーザー決定「S-27・倉-3は楽屋背景で」(ト書きは「劇場の稽古場。夜」「夜の稽古場」)
     'S-27': {'keiko_night': 'backstage_night'}, '倉-3': {'keiko_night': 'backstage_night'},
+    'S-06B': {'final': 'm1_final'},   # 2026-12-20 ユーザー指示「主人公らも決勝進出している場合は決勝舞台背景で」(ト書きは「決勝会場のステージ袖」。下の SCENES)
     '03': {'backstage': 'theater_front'},   # 2026-12-20 ユーザー指示「ファンからの差し入れが楽屋背景になっている。劇場前の背景にして」(ト書きは「劇場の楽屋裏」)
 }
 # 短い動き(エンジンの act)。台本 → (付ける step の条件, act)。step は増やさない(表情・ポーズ決めの記録の位置をずらさない)
@@ -89,6 +90,19 @@ BG_EVENT = {
 ACTS = {
     '日-18': (lambda x: 'roll' in x, {'solo': 'hero', 'face': 'odoroki', 'poses': ['banzai', 'upR', 'upL'], 'ms': 600}),
 }
+# 場面の差し替え(エンジンの scene)。台本 → [(台詞の一部, scene)]。その台詞の前に背景・立ち絵を入れ替える。step は増やさない(表情・ポーズ決めの記録の位置をずらさない)
+#   scene = {'bg': 背景ID, 'hide': 'all', 'show': [[キャラ, 位置], ...]}(どれも省略可。bg → hide → show の順)
+# 立ち位置の差し替え。台本 → {キャラ: 位置}(その台本の立ち絵の step の pos を置き換える)
+# S-06: 2026-12-20 ユーザー指示「連覇宣言→主人公らが楽屋で見ているパターンは、平成レトロが話すパートではM1決勝舞台で平成レトロ二人の画面にする。
+#   主人公らも決勝進出している場合は決勝舞台背景で中央に平成レトロ、奥に主人公ら」
+#   A: 【テレビ画面:優勝者インタビュー】の枚方の台詞から(ワァァァ…パチパチパチ)までを決勝の舞台+枚方・竹田に。【立ち絵:主人公、テレビをじっと見つめる】(=【間】)で楽屋に戻す
+#   B: 場面全体を決勝の舞台に。中央(CL/CR)=平成レトロ、奥(BL/BR)=主人公・矢田(success-play の #sc-chara-layer.depth)
+SCENES = {
+    'S-06A': [('めっちゃ嬉しいです', {'bg': 'm1_final', 'hide': 'all', 'show': [['hirakata', 'L'], ['takeda', 'R']]}),
+              ('《・・・》', {'bg': 'backstage', 'hide': 'all', 'show': [['hero', 'L'], ['partner', 'R']]})],
+    'S-06B': [('優勝は――平成レトロ', {'show': [['hirakata', 'CL'], ['takeda', 'CR']]})],
+}
+POS_EVENT = {'S-06B': {'hero': 'BL', 'partner': 'BR'}}
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
@@ -174,6 +188,21 @@ def apply_acts(out):
         hits = [x for x in out[sid]['steps'] if match(x)]
         assert len(hits) == 1, (sid, '動きを付ける step が1つに決まらない')
         hits[0]['act'] = act
+
+
+def apply_scenes(out):
+    """SCENES の場面の差し替えを台詞の step に付ける・POS_EVENT の立ち位置に置き換える(どちらも step の数は変えない)"""
+    for sid, lst in SCENES.items():
+        for frag, sc in lst:
+            hits = [x for x in out[sid]['steps'] if 'say' in x and frag in x.get('text', '')]
+            assert len(hits) == 1, (sid, frag, '場面を差し替える台詞が1つに決まらない')
+            hits[0]['scene'] = sc
+    for sid, m in POS_EVENT.items():
+        hit = 0
+        for x in out[sid]['steps']:
+            if x.get('chara') in m:
+                x['pos'] = m[x['chara']]; hit += 1
+        assert hit, (sid, '立ち位置を置き換える立ち絵がない')
 
 
 def apply_bg_event(out):
@@ -1005,6 +1034,7 @@ if __name__ == '__main__':
     add_phone(out)   # 2026-12-19: 電話の相手を右4割に
     apply_bg_event(out)   # 2026-12-20: イベントごとの背景の指定
     apply_acts(out)   # 2026-12-20: 短い動き(日-18 の一発ギャグ)
+    apply_scenes(out)   # 2026-12-20: 場面の差し替え・立ち位置(S-06 連覇宣言)
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
     apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(ポーズは自動の付け方より優先)
     if '--check' not in sys.argv:

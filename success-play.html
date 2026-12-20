@@ -406,6 +406,17 @@
   #sc-chara-layer.quad .sc-chara.pos-RC,#sc-chara-layer.quad .sc-sil-shape.pos-RC{left:62.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-chara.pos-R,#sc-chara-layer.quad .sc-sil-shape.pos-R{left:87.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-sil-shape{height:clamp(77px,12dvh,98px);}
+  /* 手前と奥(2026-12-20ユーザー指示 S-06B「決勝舞台背景で中央に平成レトロ、奥に主人公ら」)。位置 CL/CR=中央の2人(コンビの重ねと同じ ±10%)、
+     BL/BR=奥の2人。奥の人は全身を小さく出し、足を少し上げて舞台の奥に立たせる。【提案・未承認】全身の高さ=バストアップの窓×0.85・足の高さ=窓×0.18・横位置20%/80% */
+  #sc-chara-layer.depth .sc-chara,#sc-chara-layer.depth .sc-sil-shape{transform:translateX(-50%);}
+  #sc-chara-layer.depth .pos-CL{left:40%!important;z-index:1;}
+  #sc-chara-layer.depth .pos-CR{left:60%!important;z-index:1;}
+  #sc-chara-layer.depth .pos-CL.front,#sc-chara-layer.depth .pos-CR.front{z-index:3;}
+  #sc-chara-layer.depth .pos-BL{left:20%!important;z-index:0;}
+  #sc-chara-layer.depth .pos-BR{left:80%!important;z-index:0;}
+  #sc-chara-layer.depth .sc-chara.spr.pos-BL,#sc-chara-layer.depth .sc-chara.spr.pos-BR{aspect-ratio:108/192;
+    height:calc(clamp(120px,20dvh,179px) * .85);bottom:calc(clamp(120px,20dvh,179px) * .18);}
+  #sc-chara-layer.depth .sc-chara.spr.pos-BL img,#sc-chara-layer.depth .sc-chara.spr.pos-BR img{clip-path:none;}
   .sc-chara.sil{background:#0d1533;border-radius:18px 18px 0 0;width:28%;
     -webkit-mask-image:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06);}
   /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する。ドット絵のバストアップと同じ大きさの窓に、頭と肩(2026-12-18) */
@@ -2218,6 +2229,15 @@ function scPairSpeaker(say){
 function scTrioLayout(){
   const layer=document.getElementById("sc-chara-layer");
   if(!layer) return;
+  // 手前と奥の並び(位置 CL/CR/BL/BR・2026-12-20 S-06B)。コンビの重ね・3等分・4等分より優先
+  const depth=["CL","CR","BL","BR"].some(p=>_scCharaEls[p]);
+  layer.classList.toggle("depth", depth);
+  if(depth){
+    ["pairs","quad","trio","duo"].forEach(c=>layer.classList.remove(c));
+    Object.values(_scCharaEls).forEach(el=>{ if(el && el.style) el.style.left=""; });
+    scPairFront();
+    return;
+  }
   const pg=scPairGroups();
   layer.classList.toggle("pairs", !!pg);
   Object.values(_scCharaEls).forEach(el=>{ if(el && el.style) el.style.left=""; });
@@ -2389,6 +2409,12 @@ function makeScenarioView(carry){
       timer=setTimeout(next, 150);
     },
     onActCancel(){ if(_scActCancel) _scActCancel(); },
+    // 場面の差し替え(step.scene・2026-12-20 S-06 連覇宣言): 背景 → 立ち絵を下げる → 立ち絵を出す の順
+    onScene(sc){
+      if(sc.bg) view.onBg(sc.bg);
+      if(sc.hide) view.onHide(sc.hide);
+      (sc.show||[]).forEach(s=>view.onChara(s[0], s[2]||"base", s[1]||"C"));
+    },
     // 表情・ポーズ決めページで確定した表情(台詞の step.faces={キャラ: 表情})。いる人の表情プレートだけ差し替える(次の記録まで続く)
     onFaces(map){
       Object.keys(_scCharaEls).forEach(p=>{

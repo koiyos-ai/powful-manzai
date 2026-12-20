@@ -26,6 +26,8 @@ select,button{font:inherit;color:inherit}
 .ch.small3{height:40.5%}.ch.small4{height:32.7%}
 .ch img{position:absolute;top:0;left:-38.889%;width:177.778%;height:auto;clip-path:inset(0 0 29.1667% 0);image-rendering:pixelated}
 .ch.posing{z-index:2}.ch.front{z-index:3}
+/* 奥の人(ゲームの #sc-chara-layer.depth .pos-BL/BR と同じ: 全身の高さ=バストアップの窓×0.85・足の高さ=窓×0.18) */
+.ch.back{aspect-ratio:108/192;height:calc(56.3% * .85);bottom:calc(56.3% * .18);z-index:0}.ch.back img{clip-path:none}
 .sil{display:flex;flex-direction:column;align-items:center}
 .sil i{width:72%;aspect-ratio:1;border-radius:50%;background:#0d1533;border:3px solid #fff3;margin-bottom:-8%}
 .sil b{width:100%;flex:1;border-radius:26px 26px 0 0;background:#0d1533;border:3px solid #fff3;border-bottom:0}
@@ -95,7 +97,7 @@ const FACE_JA={base:"ふつう",warai:"笑顔",relax:"リラックス",suberi:"�
 const POSES=[["","なし"],["up","片手上げ"],["banzai","バンザイ"],["reach","斜め上"],["side","横"],["low","斜め下"]];
 const POSE_TRY={banzai:["banzai","up*","reach*"],up:["up*","reach*"],reach:["reach*"],low:["low*"],side:["side*"]};
 const PAIRS=[["hero","partner"],["hirakata","takeda"]];
-const ORDER=["L","LC","C","RC","R"];
+const ORDER=["BL","L","LC","CL","C","CR","RC","R","BR"];
 // 絵の無い場所の色(success-play の BG_COLORS と同じ)
 const BG_COLORS={street_night:"#0a1130",river_dusk:"#4a3a5c",backstage:"#241c30",river_night:"#1c2742",room:"#2e2a3a",studio:"#1f2f4a",stage:"#3a1f2a",office:"#2a3340",restaurant:"#3b2a22",street:"#2c3b4a",keiko:"#2b2a33",izakaya:"#3b2a22",famires:"#33302c",shopping:"#3a3226",apartment:"#2f3438",river:"#2c3b4a",conbini:"#2e3540",park:"#2c3b4a",cafe:"#3b2a22",wings:"#1a1620",final:"#3a1f2a",yada_room:"#2e2a3a",sento:"#2f4048",osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",sepia_flashback:"#6b5a3e",black:"#000000",default:"#0a1130"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -140,10 +142,18 @@ function contOf(id){
   if(/^S-26-(pass|fail|r[23])/.test(id)) return "S-26-2";
   return null;
 }
+// 場面の差し替え(台詞の step.scene・2026-12-20 S-06 連覇宣言。ゲームの onScene と同じ: 背景 → 下げる → 出す)
+function applyScene(sc, vis, bg){
+  if(sc.bg) bg=sc.bg;
+  if(sc.hide==="all") vis={}; else if(sc.hide) Object.keys(vis).forEach(p=>{ if(vis[p].id===sc.hide) delete vis[p]; });
+  (sc.show||[]).forEach(x=>{ Object.keys(vis).forEach(p=>{ if(vis[p].id===x[0]) delete vis[p]; }); vis[x[1]||"C"]={id:x[0], face:x[2]||"base"}; });
+  return {vis, bg};
+}
 function endState(id){
   const par=contOf(id), st=par&&SCRIPTS[par] ? endState(par) : {vis:{}, bg:null};
   let vis=JSON.parse(JSON.stringify(st.vis)), bg=st.bg;
   (SCRIPTS[id].steps||[]).forEach(s=>{
+    if(s.scene){ const r=applyScene(s.scene, vis, bg); vis=r.vis; bg=r.bg; }
     if(s.bg!==undefined) bg=s.bg;
     else if(s.chara!==undefined){ Object.keys(vis).forEach(p=>{ if(vis[p].id===s.chara) delete vis[p]; }); vis[s.pos||"C"]={id:s.chara, face:s.face||"base"}; }
     else if(s.hide!==undefined){ if(s.hide==="all") vis={}; else Object.keys(vis).forEach(p=>{ if(vis[p].id===s.hide) delete vis[p]; }); }
@@ -169,6 +179,7 @@ function pagesOf(steps, id){
         Object.keys(vis).forEach(p=>{ if(vis[p].id===s.chara) delete vis[p]; });
         vis[s.pos||"C"]={id:s.chara, face:s.face||"base"}; pc++; continue;
       }
+      if(s.scene){ const r=applyScene(s.scene, vis, bg); vis=r.vis; bg=r.bg; }
       if(s.phone){   // 電話の相手(台詞に付いてくる。ゲームでは右4割に出る。ここでは右の立ち位置で見せる)
         Object.keys(vis).forEach(p=>{ if(vis[p].id===s.phone.chara) delete vis[p]; }); vis.R={id:s.phone.chara, face:s.phone.face||"base"};
         if(s.say===undefined){ pc++; continue; }
@@ -243,12 +254,15 @@ function drawStage(){
   const ids=Object.keys(at), left={}; let size="";
   const ix=id=>ORDER.indexOf(at[id]);
   let groups=null;
-  if(ids.length>=3){
+  const depth=["CL","CR","BL","BR"].some(p=>vis[p]);   // 手前と奥(ゲームの #sc-chara-layer.depth)
+  if(depth){ const q={CL:40,CR:60,BL:20,BR:80,L:25,C:50,R:75}; ids.forEach(id=>left[id]=q[at[id]]); }
+  else if(ids.length>=3){
     const used={}, g=[];
     PAIRS.forEach(pr=>{ if(pr.every(id=>at[id])){ g.push(pr.slice()); pr.forEach(id=>used[id]=1); } });
     if(g.length){ ids.forEach(id=>{ if(!used[id]) g.push([id]); }); if(g.length===2){ g.forEach(x=>x.sort((a,b)=>ix(a)-ix(b))); g.sort((a,b)=>Math.min(...a.map(ix))-Math.min(...b.map(ix))); groups=g; } }
   }
-  if(groups){ groups.forEach((g,gi)=>{ const c=gi?75:25; g.forEach((id,mi)=>left[id]= g.length===2 ? c+(mi?10:-10) : c); }); }
+  if(depth){}
+  else if(groups){ groups.forEach((g,gi)=>{ const c=gi?75:25; g.forEach((id,mi)=>left[id]= g.length===2 ? c+(mi?10:-10) : c); }); }
   else {
     const has=p=>!!vis[p];
     if(has("LC")||has("RC")){ size="small4"; const q={L:12.5,LC:37.5,RC:62.5,R:87.5,C:50}; ids.forEach(id=>left[id]=q[at[id]]); }
@@ -258,14 +272,14 @@ function drawStage(){
   const front=frontOf(cur.i);
   ids.forEach(id=>{
     const def=CH[id]||{}, sp=def.sprite, el=document.createElement("div");
-    el.className="ch "+size; el.style.left=left[id]+"%";
+    el.className="ch "+size+(depth && /^B/.test(at[id]) ? " back" : ""); el.style.left=left[id]+"%";
     if(!sp){ el.classList.add("sil"); el.innerHTML="<i></i><b></b>"; lay.appendChild(el); return; }
     const s=sel[id]||{face:"base",pose:""};
     const side = left[id]<=50 ? "R" : "L";   // 左半分の人は右腕(中央側)
     const pf = s.pose ? poseFile(sp, s.pose, side) : null;
     el.innerHTML='<img alt="" src="'+esc(pf||sp.body)+'">'+(s.face && s.face!=="base" ? '<img alt="" src="'+esc(sp.facePrefix+s.face+".png")+'">' : "");
     if(pf) el.classList.add("posing");
-    if(groups){ const pr=PAIRS.find(p=>p.includes(id)); if(pr && (front[pr[0]]||pr[0])===id) el.classList.add("front"); }
+    if(groups || (depth && /^C[LR]$/.test(at[id]))){ const pr=PAIRS.find(p=>p.includes(id)); if(pr && (front[pr[0]]||pr[0])===id) el.classList.add("front"); }
     lay.appendChild(el);
   });
   // 台詞

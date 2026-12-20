@@ -122,6 +122,8 @@
     }
 
     function stageExtras(st){
+      // scene(2026-12-20): 台詞の前に背景・立ち絵を入れ替える({bg, hide, show:[[キャラ, 位置, 表情?]]})。step を増やさずに場面を変える(S-06)
+      if(st.scene!==undefined && view && view.onScene) view.onScene(st.scene);
       if(st.panel!==undefined && view && view.onPanel) view.onPanel(st.panel);
       if(st.phone!==undefined && view && view.onPhone) view.onPhone(st.phone);
       if(st.faces && view && view.onFaces) view.onFaces(st.faces);   // 表情・ポーズ決めページで確定した表情(2026-12-20)
