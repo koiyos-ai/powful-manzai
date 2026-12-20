@@ -27,6 +27,8 @@
   中津は原画だけで作る(2026-12-20 ユーザー指示「矢田の輪郭流用しなくてよい。中津だけで作って」。最初の指示
   「矢田の輪郭を流用」で矢田の頭の形に差し替えたが、矢田の絵が残って見えたため取りやめ)。
   服は「グレーのスーツに白シャツ、紺ネクタイで」(2026-12-20 ユーザー指示): 赤いスーツと黄色のネクタイを塗り替える。
+- 景品(2026-12-20 ユーザーの原画): 「ちょっと面長になりすぎたので縮尺は枚方と揃えて」「黒スーツに黄色ネクタイで」。
+  目の下〜あごを縦に縮めて枚方の顔の比率に合わせる(squash)。【プレビュー段階・未承認】ゲーム(charas.json)にはまだ入れていない。
 出力: <出力フォルダ>/judge_<id>.png (192x192・既定は images/px2)
 """
 import os, sys, numpy as np
@@ -160,6 +162,24 @@ JUDGES = {
              ('shirt', (236, 224, 242)), ('wh', (252, 252, 250))],
         lines=[((170, 300, 660, 660), (190, 130, 104), (190, 130, 104))],
         eye_hi=(430, 560), bottom=BOTTOM_FULL),
+    # 景品(2026-12-20 ユーザーの原画・832x1248)。「ちょっと面長になりすぎたので縮尺は枚方と揃えて」(ユーザー指示):
+    # 枚方の立ち絵の顔(目の中心〜あご 35.5ドット・その中ほどの行の顔の幅 57ドット)に合わせる。
+    # 顔の幅から 1ドット=原画4.84px、目の下(原画 y=466)〜あごの下(y=700)を縦に0.64倍に縮めて目〜あごを合わせる。
+    # 「黒スーツに黄色ネクタイで」(ユーザー指示): 赤いスーツを島本と同じ黒に塗り替え、ネクタイは原画の黄色のまま
+    'keihin': dict(
+        name='景品', src='keihin_source.jpg', cx=412, chin=611, s=4.84, squash=(466, 700, 0.64),
+        pal=[('k', (1, 1, 1)), ('k', (5, 2, 2)), ('k', (8, 6, 7)), ('k', (20, 1, 1)), ('hairdk', (15, 14, 13)),
+             ('suitdk', (46, 2, 1)), ('hairdk', (23, 23, 23)), ('suitdk', (80, 2, 3)), ('hair', (37, 35, 34)),
+             ('suitsh', (119, 9, 10)), ('hair', (45, 45, 45)), ('hair', (49, 49, 49)), ('suitsh', (155, 11, 13)),
+             ('brow', (79, 51, 32)), ('suitm', (176, 8, 9)), ('suitm', (194, 17, 20)), ('suit', (213, 20, 23)),
+             ('suit', (227, 19, 22)), ('suit', (236, 16, 20)), ('suit', (238, 16, 21)), ('suit', (234, 18, 22)),
+             ('hairhi', (94, 84, 77)), ('hairhi2', (122, 118, 115)), ('tiedk', (195, 144, 43)), ('sks', (236, 160, 109)),
+             ('whs', (197, 194, 211)), ('cheek', (254, 164, 145)), ('tie', (253, 217, 44)), ('sk', (254, 206, 169)),
+             ('wh', (252, 252, 250))],
+        recolor={'suit': (58, 60, 68), 'suitm': (48, 50, 58), 'suitsh': (38, 40, 46), 'suitdk': (28, 28, 34)},
+        # 髪が高いので、あごを y=113 に置いて頭のてっぺんを他の審査員と同じ y=3 に(y=107 だと髪の上が切れる)。
+        # 下は y=141 で切る(袖口と手はもっと下)。hole_max: 髪の先と肩のすき間(5ドット)も埋める
+        chin_row=113, eye_hi=(380, 520), hole_max=6, bottom=BOTTOM),
 }
 
 def palette(cfg):
@@ -172,7 +192,14 @@ def palette(cfg):
     return pal, np.array(lab_of), names
 
 def labels_src(cfg):
-    im = Image.open(os.path.join(bh.IMG, 'parts', cfg['src'])).convert('RGB'); a = np.asarray(im).astype(np.int32)
+    im = Image.open(os.path.join(bh.IMG, 'parts', cfg['src'])).convert('RGB')
+    if 'squash' in cfg:   # 原画の y1〜y2 の行(目の下〜あごの下)を縦に f 倍に縮める(面長を直す)
+        y1, y2, f = cfg['squash']; w, h = im.size
+        mid = im.crop((0, y1, w, y2)).resize((w, round((y2 - y1) * f)), Image.LANCZOS)
+        sq = Image.new('RGB', (w, h - (y2 - y1) + mid.height), (255, 255, 255))
+        sq.paste(im.crop((0, 0, w, y1)), (0, 0)); sq.paste(mid, (0, y1)); sq.paste(im.crop((0, y2, w, h)), (0, y1 + mid.height))
+        im = sq
+    a = np.asarray(im).astype(np.int32)
     mx, mn = a.max(2), a.min(2)
     bg = seg.flood(((mx - mn) < 24) & (mn > 228))                     # 白い背景(JPEG のむらを許す)
     comps = qc._components(~bg, 1); fg = np.zeros_like(bg)
@@ -186,7 +213,7 @@ def labels_src(cfg):
 
 def frame(cfg):
     if 'chin' in cfg:   # 全身の原画: あごを CHIN_FULL の行に
-        s = cfg['s']; return (s, cfg['cx'] - CX * s, cfg['chin'] - CHIN_FULL * s)
+        s = cfg['s']; return (s, cfg['cx'] - CX * s, cfg['chin'] - cfg.get('chin_row', CHIN_FULL) * s)
     return (S, cfg['cx'] - CX * S, cfg['top'] - TOP * S)
 
 def lift_body(lab, names):
@@ -367,7 +394,7 @@ def build_one(jid):
         F[sp] = -1
     # 髪・耳飾りの鎖・服に囲まれた1〜2ドットの透明(縮小で閉じたすき間)は、まわりの多い色で埋める
     for comp in qc._components(qc.holes(F), 1):
-        if len(comp) > 2: continue
+        if len(comp) > cfg.get('hole_max', 2): continue
         for y, x in comp:
             nb = [F[y + dy, x + dx] for dy, dx in layers.N4 if F[y + dy, x + dx] >= 0]
             F[y, x] = max(set(nb), key=nb.count)
