@@ -22,6 +22,9 @@
 - 多摩川気らく・北村清彦(2026-12-19 ユーザーの原画・同じ型の全身の絵): 服は原画のまま。
 - 梅田の体: 「梅田の体の縮尺がおかしい。主人公ボディの色違いにして。色構成は今のままで」(2026-12-19 ユーザー指示)。
   頭は原画のドット、体は主人公の立ち姿の部位ラベルを梅田の色で塗る(hero_body)。
+- 綿貫正義・中津連二(2026-12-20 ユーザーの原画・同じ型の全身の絵。「二人ともバストアップのみ表情なしポーズなしで」):
+  綿貫は「開襟シャツで」(原画のまま・ネクタイなし)。原画が 832x1248 で頭が少し小さいので s=5.7。
+  中津は「ふっくらしたイメージなので矢田の輪郭を流用」(ユーザー指示): 頭の形を矢田の立ち絵の頭に差し替える(yada_outline)。
 出力: <出力フォルダ>/judge_<id>.png (192x192・既定は images/px2)
 """
 import os, sys, numpy as np
@@ -131,6 +134,29 @@ JUDGES = {
         # 細い線: 目尻のしわ・笑いじわ(ほうれい線)。1色(濃い所も薄い線の色)
         lines=[((170, 440, 600, 680), (196, 140, 112), (196, 140, 112))],
         eye_hi=(400, 620), bottom=BOTTOM_FULL),
+    'nakatsu': dict(
+        name='中津連二', src='nakatsu_source.jpg', cx=383, chin=693, s=S_FULL,
+        pal=[('k', (3, 2, 2)), ('k', (18, 3, 2)), ('suitdk', (42, 2, 1)), ('hairdk', (24, 24, 24)), ('suitdk', (81, 3, 3)),
+             ('hair', (41, 39, 37)), ('hair', (48, 48, 47)), ('suitsh', (142, 7, 10)), ('suitm', (181, 2, 5)),
+             ('suitm', (203, 12, 17)), ('hairhi', (80, 72, 66)), ('suit', (227, 13, 18)), ('suit', (243, 9, 14)),
+             ('hairhi2', (110, 109, 109)), ('skline', (158, 109, 81)), ('eyehi', (174, 162, 155)), ('sks2', (235, 161, 124)),
+             ('sks', (249, 157, 115)), ('cheek', (253, 153, 139)), ('tie', (242, 199, 36)), ('sk2', (245, 183, 148)),
+             ('whs', (205, 203, 224)), ('skmid', (243, 204, 169)), ('sk', (254, 205, 165)), ('sk', (254, 206, 168)),
+             ('sk2', (251, 213, 182)), ('wh', (252, 252, 250))],
+        # 頭の輪郭(髪の外形・ほお・あご・耳)は矢田の立ち絵から取る(2026-12-20 ユーザー指示
+        # 「中津はふっくらしたイメージなので矢田の輪郭を流用」)。目・眉・頬・額の生え際と髪の質感は中津の原画
+        outline_of='yada', eye_hi=(450, 600), bottom=BOTTOM_FULL),
+    'watanuki': dict(
+        name='綿貫正義', src='watanuki_source.jpg', cx=412, chin=677, s=5.7,
+        pal=[('k', (2, 1, 1)), ('k', (20, 2, 1)), ('k', (9, 7, 9)), ('hairdk', (22, 20, 18)), ('hairdk', (29, 27, 27)),
+             ('hairdk2', (32, 31, 35)), ('hair', (39, 37, 37)), ('hair', (47, 42, 39)), ('hair', (45, 44, 47)),
+             ('hair', (49, 43, 39)), ('hair', (48, 44, 41)), ('hair2', (51, 49, 52)), ('hairhi', (67, 65, 67)),
+             ('mole', (95, 41, 29)), ('mole', (61, 24, 12)), ('skline', (115, 60, 40)), ('hairhi2', (92, 87, 87)),
+             ('hairhi3', (109, 104, 103)), ('skline2', (174, 127, 105)), ('sks', (248, 153, 119)), ('cheek', (253, 150, 137)),
+             ('whs', (189, 178, 198)), ('sks2', (239, 173, 140)), ('sk', (254, 205, 165)), ('sk', (252, 207, 166)),
+             ('shirt', (236, 224, 242)), ('wh', (252, 252, 250))],
+        lines=[((170, 300, 660, 660), (190, 130, 104), (190, 130, 104))],
+        eye_hi=(430, 560), bottom=BOTTOM_FULL),
 }
 
 def palette(cfg):
@@ -284,12 +310,59 @@ def hero_body(F, names, cfg):
     if hol.any(): out = layers.nearest_fill(out, hol, (out >= 0) & (out != seg.K))
     return out
 
+def _filled(m):
+    """m を穴まで埋めた形(外から届かない所を中とみなす)"""
+    return ~seg.flood(~m)
+
+def yada_outline(F, names, cfg):
+    """頭の輪郭を矢田の立ち絵(build_yada の立ち姿の部位ラベル)の頭に差し替える。あごの行と顔の中心をそろえ、
+    矢田の頭の形の中を次の順で塗る: ①中津の顔の中(肌と目・眉・頬。額は矢田の顔が中津より狭い行まで中津の生え際)
+    ②矢田の顔の中(ほお・あごの肌) ③中津の髪・線があればそれ ④なければ矢田の髪・耳を中津の色で。
+    矢田の頭の外にはみ出した中津の頭は消す"""
+    import build_yada as by
+    yb = by.build_base()[0]; yy = np.mgrid[0:seg.CH, 0:seg.CW][0]
+    def face(C, labs, y0):
+        m = layers.flood(C, (CX, y0), labs); return m, _filled(m)
+    ym, yf = face(yb, (seg.SK, seg.SKS, seg.CHEEK), 70)
+    sk = tuple(names[n] for n in ('sk', 'sk2', 'skmid', 'sks', 'sks2', 'cheek') if n in names)
+    nm, nf = face(F, sk, 75)
+    ychin = np.where(ym[:, CX])[0].max(); nchin = np.where(nm[:, CX])[0].max(); dy = nchin - ychin
+    def shift(a, fill):
+        o = np.full_like(a, fill); o[dy:] = a[:a.shape[0] - dy]; return o
+    figY = layers.Figure(yb)
+    H = (figY.P == layers.HEAD) & (yy <= ychin + 1)
+    comps = qc._components(H, 1); H = np.zeros_like(H)
+    for pt in max(comps, key=len): H[pt] = True
+    Y, H, yf = shift(yb, -1), shift(H, False), shift(yf, False)
+    # 額: 矢田の顔の幅が中津の顔の幅に届く最初の行より上は、中津の生え際を使う
+    def width(m, y):
+        xs = np.where(m[y])[0]; return xs.max() - xs.min() if len(xs) else -1
+    r0 = next(y for y in range(seg.CH) if width(yf, y) >= width(nf, y) - 4 and width(yf, y) > 0)
+    body = [names[n] for n in names if n.startswith(('suit', 'tie', 'wh'))]
+    Nh = (F >= 0) & (yy <= nchin + 1) & ~np.isin(F, body)
+    hairish = np.isin(F, [0] + [names[n] for n in names if n.startswith('hair')])
+    cmap = {seg.K: 0, seg.HAIR: names['hair'], seg.HAIRHI: names['hairhi'], seg.SK: names['sk'],
+            seg.SKS: names['sks'], seg.CHEEK: names['cheek']}
+    Ymap = np.vectorize(lambda v: cmap.get(int(v), names['sk']))(Y)
+    out = F.copy(); out[Nh & ~H] = -1
+    use_n = H & nf & (yf | (yy < r0))      # nf = 中津の顔の中(肌に囲まれた目・眉も含む。外側の輪郭の線は含まない)
+    use_y = H & yf & ~use_n
+    edge = (F == 0) & _grow(~Nh & (F < 0), 3)    # 中津の頭の外形の線(矢田の外形の内側に残ると髪の中の線になる)
+    use_f = H & ~use_n & ~use_y & hairish & Nh & ~edge
+    rest = H & ~use_n & ~use_y & ~use_f
+    out[use_y] = Ymap[use_y]; out[use_f] = F[use_f]; out[rest] = Ymap[rest]
+    # あごの下: 中津の頭を消した所に閉じたすき間ができたら、まわりの服の色で埋める
+    hol = qc.holes(out) & ~qc.holes(F)
+    if hol.any(): out = layers.nearest_fill(out, hol, (out >= 0) & (out != seg.K) & ~H)
+    return out, r0, int(dy)
+
 def build_one(jid):
     cfg = JUDGES[jid]; fr = frame(cfg)
     lab, a, pal, names = labels_src(cfg)
     if jid == 'kugenuma': lab = lift_body(lab, names)
     F = seg.despeckle(seg.down(lab, fr, npal=len(pal)))
     if 'hero_body' in cfg: F = hero_body(F, names, cfg)
+    if cfg.get('outline_of') == 'yada': F = yada_outline(F, names, cfg)[0]
     bot = cfg.get('bottom', BOTTOM); F[bot + 1:] = -1
     # ほうれい線(肌の上だけに置く)
     skin = np.isin(F, [names[n] for n in ('sk', 'sk2', 'skmid', 'sks') if n in names])

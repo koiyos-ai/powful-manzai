@@ -215,5 +215,21 @@
       "faces": [],
       "poses": []
     }
+  },
+  "watanuki": {
+    "name": "綿貫正義",
+    "sprite": {
+      "body": "images/px2/judge_watanuki.png",
+      "faces": [],
+      "poses": []
+    }
+  },
+  "nakatsu": {
+    "name": "中津連二",
+    "sprite": {
+      "body": "images/px2/judge_nakatsu.png",
+      "faces": [],
+      "poses": []
+    }
   }
 }
