@@ -53,9 +53,9 @@
     background:radial-gradient(ellipse 90% 60% at 50% 42%, transparent 30%, rgba(10,17,48,.88) 100%);}
   #title>*{position:relative;z-index:2;}
   /* 劇場出番の舞台(2026-12-19ユーザー指示「劇場出番の舞台を一枚目で」): ユーザーの原画をドット化した絵(tools/bg/build_bg.py → images/bg/own/stage_day.png)。
-     M-1予選は m1_yosen・M-1決勝は m1_final(下)。敗者復活戦・演芸グランプリ・フリープレイは今まで通り stage_yose */
+     M-1予選と敗者復活戦は m1_yosen・M-1決勝は m1_final(下)。演芸グランプリ・フリープレイは今まで通り stage_yose */
   body.st-theater #title::before,body.st-theater #result::before{background-image:url("images/bg/own/stage_day.png");image-rendering:pixelated;}
-  /* M-1予選(1回戦〜準決勝)の舞台(2026-12-20ユーザー指示)。ネタ選びと結果の画面の後ろも同じ絵 */
+  /* M-1予選(1回戦〜準決勝)と敗者復活戦の舞台(2026-12-20ユーザー指示)。ネタ選びと結果の画面の後ろも同じ絵 */
   body.st-m1 #title::before,body.st-m1 #result::before{background-image:url("images/bg/own/m1_yosen_day.png");image-rendering:pixelated;}
   /* M-1決勝(ファーストラウンド・最終決戦)の舞台(2026-12-20ユーザー指示「こちらをドット絵加工し採用で」)。ネタ選びと結果の画面の後ろも同じ絵 */
   body.st-final #title::before,body.st-final #result::before{background-image:url("images/bg/own/m1_final_day.png");image-rendering:pixelated;}
@@ -150,8 +150,8 @@
   body.st-theater .foot-shadow{display:block;
     background:radial-gradient(ellipse closest-side,rgba(18,9,3,.78) 0%,rgba(18,9,3,.6) 60%,rgba(18,9,3,0) 100%);}
   body.st-theater .performer{filter:brightness(.9) sepia(.18) saturate(.92);}
-  /* M-1予選(1回戦〜準決勝)の舞台: ユーザー提供の写真をドット化した絵(tools/bg/build_bg.py → images/bg/own/m1_yosen_day.png)。
-     2026-12-20 ユーザー指示「こちらをM1予選舞台背景にして」。敗者復活戦・演芸グランプリ・フリープレイは今まで通り stage_yose。
+  /* M-1予選(1回戦〜準決勝)と敗者復活戦の舞台: ユーザー提供の写真をドット化した絵(tools/bg/build_bg.py → images/bg/own/m1_yosen_day.png)。
+     2026-12-20 ユーザー指示「こちらをM1予選舞台背景にして」「敗者復活も予選背景でOK」。演芸グランプリ・フリープレイは今まで通り stage_yose。
      二人は白い床の手前寄り(絵の y=280/312 → 下から10%)に立たせる。
      センターマイクは M-1決勝の絵から切り出したマイク(images/bg/own/m1_mic.png。2026-12-20ユーザー指示「予選のマイクもこちらから切り出したマイクを流用」)。
      大きさと置き方は決勝の舞台と同じ(マイクの高さ=絵の114点/312点 → 舞台の枠の36.5%、前の足の先=足の下端より2.9%手前 → 下から7.1%)。
@@ -689,13 +689,13 @@ function trustMult(){
     const bi=document.querySelector(".stage .bgimg"); if(bi){ bi.src="images/bg/own/stage_day.png"; bi.classList.add("px-sprite"); }
     const bm=document.getElementById("bgMic"); if(bm) bm.src="images/bg/own/stage_day_mic.png";   // 絵のマイクを二人より手前に
   }
-  // M-1予選(1回戦〜準決勝。stage が無い回)の舞台(2026-12-20ユーザー指示)。センターマイクは決勝の絵から切り出したマイク
-  if(HONBAN && HONBAN.kind==="award" && !HONBAN.stage){
+  // M-1予選(1回戦〜準決勝。stage が無い回)と敗者復活戦(revival)の舞台(2026-12-20ユーザー指示)。センターマイクは決勝の絵から切り出したマイク
+  if(HONBAN && HONBAN.kind==="award" && (!HONBAN.stage || HONBAN.stage==="revival")){
     document.body.classList.add("st-m1");
     const bi=document.querySelector(".stage .bgimg"); if(bi){ bi.src="images/bg/own/m1_yosen_day.png"; bi.classList.add("px-sprite"); }
     const cm=document.querySelector(".stage .center-mic"); if(cm) cm.src="images/bg/own/m1_mic.png";
   }
-  // M-1決勝(ファーストラウンド final1・最終決戦 final2)の舞台(2026-12-20ユーザー指示)。敗者復活戦(revival)は今まで通り
+  // M-1決勝(ファーストラウンド final1・最終決戦 final2)の舞台(2026-12-20ユーザー指示)
   if(HONBAN && HONBAN.kind==="award" && (HONBAN.stage==="final1" || HONBAN.stage==="final2")){
     document.body.classList.add("st-final");
     const bi=document.querySelector(".stage .bgimg"); if(bi){ bi.src="images/bg/own/m1_final_day.png"; bi.classList.add("px-sprite"); }
