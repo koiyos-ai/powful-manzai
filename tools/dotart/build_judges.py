@@ -340,6 +340,28 @@ def hero_body(F, names, cfg):
     if hol.any(): out = layers.nearest_fill(out, hol, (out >= 0) & (out != seg.K))
     return out
 
+def move_parts(F, names, up):
+    """顔のパーツ(眉・目・その間の影・頬)だけを up ドット上へ動かす。輪郭・髪・耳はそのまま。
+    パーツ=顔の肌の中にある肌以外の塊のうち、顔のふちに触れないもの(ふちの影は輪郭の側なので動かさない)。
+    元の場所は肌の色で埋め、動かした先が顔の外(髪の生え際)にかかる所は置かない"""
+    skin = [names[n] for n in ('sk', 'sk2', 'skmid', 'sks', 'sks2', 'cheek') if n in names]
+    col = np.where(F[:, CX] == names['sk'])[0]
+    m = layers.flood(F, (CX, int(col.max()) - 5), tuple(skin))
+    face = ~seg.flood(~m)
+    edge = np.zeros_like(face)
+    edge[1:] |= ~face[:-1]; edge[:-1] |= ~face[1:]; edge[:, 1:] |= ~face[:, :-1]; edge[:, :-1] |= ~face[:, 1:]
+    out = F.copy(); moved = 0
+    for comp in qc._components(face & (F != names['sk']), 1):
+        c = np.array(comp)
+        if edge[c[:, 0], c[:, 1]].any(): continue
+        out[c[:, 0], c[:, 1]] = names['sk']; moved += len(c)
+    for comp in qc._components(face & (F != names['sk']), 1):
+        c = np.array(comp)
+        if edge[c[:, 0], c[:, 1]].any(): continue
+        ok = face[c[:, 0] - up, c[:, 1]]
+        out[c[ok, 0] - up, c[ok, 1]] = F[c[ok, 0], c[ok, 1]]
+    return out
+
 def build_one(jid):
     cfg = JUDGES[jid]; fr = frame(cfg)
     lab, a, pal, names = labels_src(cfg)
@@ -376,6 +398,7 @@ def build_one(jid):
             cand = [(abs(y - cy) + abs(x + 0.5 - cx), y, x) for y in range(int(cy) - 1, int(cy) + 3)
                     for x in range(int(cx) - 2, int(cx) + 3) if ok(y, x)]
             if cand: _, y, x = min(cand); F[y, x:x + 2] = names['wh']
+    if cfg.get('parts_up'): F = move_parts(F, names, cfg['parts_up'])
     # スーツの塗り替え(島本=黒・朝日=グレー)と、朝日の縦のストライプ
     pal = list(pal)
     for nm, c in cfg.get('recolor', {}).items(): pal[names[nm]] = c
