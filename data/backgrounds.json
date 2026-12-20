@@ -74,6 +74,9 @@
   "m1_yosen": {
    "day": "images/bg/own/m1_yosen_day.png"
   },
+  "m1_final": {
+   "day": "images/bg/own/m1_final_day.png"
+  },
   "announce": {
    "day": "images/bg/own/announce_day.png"
   }
