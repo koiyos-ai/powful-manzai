@@ -89,6 +89,9 @@ BG_EVENT = {
 #   右手=画面の右に上がる腕(upR。腕のポーズの「右腕」と同じ呼び方)・1枚 600ms(どちらも 2026-12-20 ユーザー承認)
 ACTS = {
     '日-18': (lambda x: 'roll' in x, {'solo': 'hero', 'face': 'odoroki', 'poses': ['banzai', 'upR', 'upL'], 'ms': 600}),
+    # 日-33: 2026-12-21 ユーザー承認「思いきりはたく」→ 結果の前に主人公が腕を前に出すポーズを一瞬(日-18と同じ仕組み)。
+    #   腕は画面の右へ(reachR)・600ms。顔の真剣は【提案・未承認】
+    '日-33': (lambda x: 'roll' in x, {'solo': 'hero', 'face': 'shinken', 'poses': ['reachR'], 'ms': 600}),
 }
 # 場面の差し替え(エンジンの scene)。台本 → [(台詞の一部, scene)]。その台詞の前に背景・立ち絵を入れ替える。step は増やさない(表情・ポーズ決めの記録の位置をずらさない)
 #   scene = {'bg': 背景ID, 'hide': 'all', 'show': [[キャラ, 位置], ...]}(どれも省略可。bg → hide → show の順)
@@ -780,6 +783,7 @@ def build_events(out, srcs, S, E):
         '日-21': {0: {'hp': 10}}, '日-22': {0: {'abil.ツッコミ': 1}}, '日-23': {0: {'idea': 10}}, '日-24': {0: {'abil.大喜利': 1}},
         '日-25': {0: {'hp': 10}}, '日-26': {0: {'idea': 10}},
         '日-27': {0: {'pop': 1}}, '日-29': {0: {'pop': 2}}, '日-30': {0: {'pop': -1}},   # 2026-12-17確定(日-28・日-31は欠番)
+        '日-32': {0: {'abil.大喜利': 1}}, '日-34': {0: {'trust': 1}}, '日-35': {0: {'hp': 10}}, '日-36': {0: {'abil.ボケ': 1}},   # 2026-12-21確定(日-33・日-37は選択制で下に別書き)
         # コマンド派生
         'B-01': {0: {'idea': 10}}, 'B-02': {0: {'money': 3000, 'hp': -20}},
         '稽-01': {0: {'idea': 10, 'trust': 1}}, '稽-02': {0: {'trust': 1, 'idea': 10}}, 'N-22': {0: {'idea': 10, 'trust': 1}},
@@ -894,6 +898,21 @@ def build_events(out, srcs, S, E):
                                 {'roll': [{'w': 1, 'goto': 'SUC'}, {'w': 1, 'goto': 'FAIL'}]}, {'label': 'SUC'}),
                       S_(suc, {0: {'abil.大喜利': 1}}), R({'jump': 'END'}, {'label': 'FAIL'}), S_(fail, {0: {'hp': -10}}),
                       R({'jump': 'END'}, {'label': 'NO'}), S_(run), R({'label': 'END'})))
+    # 日-33 新橋の頭(選択→思いきりは成功5:失敗5・2026-12-21確定)
+    b = ev('日-33'); pre = until(b, '【選択肢】')
+    suc = _between(b, '**思いきり→成功**', '**思いきり→失敗**'); fail = _between(b, '**思いきり→失敗**', '**軽め**'); soft = _between(b, '**軽め**')
+    put('日-33', *seq(S_(pre), R({'choice': [{'label': '思いきりはたく', 'goto': 'YES'}, {'label': '軽めにはたく', 'goto': 'NO'}]}, {'label': 'YES'},
+                                {'roll': [{'w': 1, 'goto': 'SUC'}, {'w': 1, 'goto': 'FAIL'}]}, {'label': 'SUC'}),
+                      S_(suc, {0: {'abil.ツッコミ': 1}}), R({'jump': 'END'}, {'label': 'FAIL'}), S_(fail, {0: {'hp': -10}}),
+                      R({'jump': 'END'}, {'label': 'NO'}), S_(soft), R({'label': 'END'})))
+    # 日-37 財布がない(選択→店長と話すは成功5:失敗5・2026-12-21確定)
+    b = ev('日-37'); pre = until(b, '【選択肢】')
+    pay = _between(b, '**おごったる**', '**店長と話してこい→成功**')
+    suc = _between(b, '**店長と話してこい→成功**', '**店長と話してこい→失敗**'); fail = _between(b, '**店長と話してこい→失敗**')
+    put('日-37', *seq(S_(pre), R({'choice': [{'label': 'おごったる', 'goto': 'PAY'}, {'label': '店長と話してこい', 'goto': 'TALK'}]}, {'label': 'PAY'}),
+                      S_(pay, {0: {'money': -3000, 'trust': 1}}), R({'jump': 'END'}, {'label': 'TALK'},
+                      {'roll': [{'w': 1, 'goto': 'SUC'}, {'w': 1, 'goto': 'FAIL'}]}, {'label': 'SUC'}),
+                      S_(suc, {0: {'hp': 10}}), R({'jump': 'END'}, {'label': 'FAIL'}), S_(fail, {0: {'hp': -10}}), R({'label': 'END'})))
     # N-30 実家の店が経営難(選択)
     b = ev('N-30'); pre = until(b, '【プレイヤーへ:選択】'); a = block(b, '## ◆選択1', ('## ',)); c = block(b, '## ◆選択2', ('## ',))
     put('N-30', *seq(S_(pre), R({'choice': [{'label': 'なけなしの仕送りをする', 'goto': 'A'}, {'label': '「今は送れへん」と心の中で詫びる', 'goto': 'B'}]},
