@@ -1,9 +1,10 @@
 /* =========================================================================
    ネタ作り(ガチャ)の画面: 回数を選ぶ札 → ノートの光の演出 → 出てきたパーツ
-   ・success-play.html から Gacha.open({cost, idea, draw, label, done}) で開く。閉じると done(札を開いてから引いた全部)
+   ・success-play.html から Gacha.open({cost, idea, draw, label, done, audio}) で開く。閉じると done(札を開いてから引いた全部)
    ・発想力を引くのもパーツを足すのも draw(回数) の中(呼ぶ側)。ここは見せるだけで、数には触れない
    ・絵: images/gacha/neta_make.webp = 216×384 の30コマを6列に並べたもの。31枚目は「光の無い部屋」(虹色の光の土台)
    ・動きの決定は 03_NETA §3.2。揺れや放射光は50ミリ秒刻み、カードの動きだけ毎フレーム
+   ・音は js/gacha-sound.js(先に読んでおく)。audio() は、ゲームの AudioContext を起こして返す
    ========================================================================= */
 const Gacha=(()=>{
 "use strict";
@@ -68,7 +69,7 @@ const CSS=`
 .gx-dock .modal-btn:focus{outline:none}.gx-dock .modal-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .gx-dock .modal-btn:disabled{background:#8d97bb;opacity:.75;transform:none}`;
 
-let o=null, root=null, ui={}, sheet=null, sheetOk=null;
+let o=null, root=null, ui={}, sheet=null, sheetOk=null, sounds=null;
 let parts=[], all=[], cards=[], ten=false, best=0, big=null;   // parts=いま見せている回 all=札を開いてから引いた全部
 let vw,vh,R,D,fw,fh,mw,ANG,RAD,img,px;      // R=絵の1ドット D=効果の1ドット(どちらも画面の長さ) fw×fh=効果の画面(ドット)
 let scene=null, st=0, skip=null, lastK=-1, raf=0, prev=0, clock=0;
@@ -85,7 +86,8 @@ function fxSet(v){ fxMem=v; try{ localStorage.setItem(KEY, v?"1":"0"); }catch(e)
 
 /* ---------- 回数を選ぶ札 ---------- */
 function open(opt){
-  o=opt; all=[]; build(); load(); setTimeout(()=>{ if(!raf) fit(); MASK=MASK||[shade(),shade(106,88,17),shade(110,79,36)]; },350);   // 重い下ごしらえは、札を見ている間に
+  o=opt; all=[]; build(); const pic=load(); sounds=fxOn()?pic.then(GachaSound.load):GachaSound.load();   // 音は絵のあとに読む(回線が遅いときも、絵を待たせない)
+  setTimeout(()=>{ if(!raf) fit(); MASK=MASK||[shade(),shade(106,88,17),shade(110,79,36)]; },350);   // 重い下ごしらえは、札を見ている間に
   const have=o.idea(), b=(n,c)=>{ const need=o.cost*n, lack=need-have;
     return `<button class="gx-n ${c}" data-n="${n}" ${lack>0?"disabled":""}><b>${n}回</b><span>${lack>0?`あと${lack}たりない`:`発想力 ${need}`}</span></button>`; };
   openModal(`<h2>ネタ作り</h2><p class="gx-own">いまの発想力 <b>${have}</b></p>
@@ -116,7 +118,7 @@ function build(){
   const q=s=>root.querySelector(s);
   ui={pic:q(".gx-pic"),low:q(".gx-pic canvas"),bg:q(".gx-bg"),fg:q(".gx-fg"),cards:q(".gx-cards"),ttl:q(".gx-ttl"),hint:q(".gx-hint"),dock:q(".gx-dock"),left:q(".gx-dock b"),more:q("#gx-more"),end:q("#gx-end")};
   ui.lx=ui.low.getContext("2d",{willReadFrequently:true}); ui.bx=ui.bg.getContext("2d"); ui.fx=pen=ui.fg.getContext("2d");
-  root.addEventListener("pointerdown",()=>{ if(skip){ const f=skip; skip=null; f(); } else if(!quick&&!ready()) ui.at=clock+350; });
+  root.addEventListener("pointerdown",()=>{ if(skip){ const f=skip; skip=null; GachaSound.skip(scene===wait); f(); } else if(!quick&&!ready()) ui.at=clock+350; });
   ui.more.addEventListener("click",()=>{ if(ready()) pull(parts.length); });
   ui.end.addEventListener("click",()=>{ if(ready()) close(); });
   addEventListener("resize",()=>{ if(!root.classList.contains("show")) return; fit(); dockH=ui.dock.offsetHeight; seat(); lastK=-1; if(scene===rest) cards.forEach((e,i)=>put(e,...slots[i])); });
@@ -255,20 +257,20 @@ function seat(){                               // 置き場所を決める。10�
 
 /* ---------- 流れ ---------- */
 let smallU=10;
-function go(f){ scene=f; st=0; lastK=0; skip=null; f(0,true); }   // 場面の1枚目はその場で描く(切れ目に前の絵や地の色を見せない)
-function step(d){ clock+=d; st+=d; const k=st/50|0, beat=k!==lastK; lastK=k; if(scene) scene(st,beat); }
+function go(f){ GachaSound.scene(f.name,ten); scene=f; st=0; lastK=0; skip=null; f(0,true); }   // 場面の1枚目はその場で描く(切れ目に前の絵や地の色を見せない)
+function step(d){ clock+=d; st+=d; const k=st/50|0, beat=k!==lastK; lastK=k; if(scene) scene(st,beat); GachaSound.tick(st); }
 function tick(now){ raf=requestAnimationFrame(tick); const d=prev?Math.min(now-prev,100):0; prev=now; step(d); }
 async function show(got){
-  build(); parts=got; all.push(...got); ten=got.length>1; best=Math.max(...got.map(p=>p.pow));
+  build(); parts=got; all.push(...got); ten=got.length>1; best=Math.max(...got.map(p=>p.pow)); GachaSound.begin(best,o.audio&&o.audio());
   scene=skip=null; root.classList.add("show"); ui.cards.innerHTML=""; big=null; bits=[]; seed=got.length*7919+best*31+1; ui.at=Infinity;
   ui.dock.style.visibility="hidden"; ui.hint.textContent=""; ui.ttl.style.opacity=0;
   ui.left.textContent=o.idea(); ui.more.textContent=`もう${got.length}回`; ui.more.disabled=o.idea()<o.cost*got.length;
   fit(); MASK=MASK||[shade(),shade(106,88,17),shade(110,79,36)]; dockH=ui.dock.offsetHeight; cards=got.map(p=>card(p,ten)); seat(); [ui.bg,ui.fg,ui.pic].forEach(e=>e.style.display="none");
-  const ok=fxOn()&&await Promise.race([load(),new Promise(r=>setTimeout(()=>r(false),2500))]);   // 絵が届かないときは、すぐ結果を出す
+  const ok=fxOn()&&await Promise.race([Promise.all([load(),sounds]),new Promise(r=>setTimeout(r,2500))]).then(()=>!!sheet); sounds=null;   // 絵が届かないときは、すぐ結果を出す。音だけ届かないときは、音なしで始める
   if(ok){ ui.pic.style.display=""; ui.hint.textContent="タップで早送り"; go(best>=9?introGod:intro); } else finish(true);
   if(!raf){ prev=0; raf=requestAnimationFrame(tick); }
 }
-function close(){ cancelAnimationFrame(raf); raf=0; scene=skip=null; root.classList.remove("show"); if(o.done) o.done(all); }
+function close(){ GachaSound.stop(); cancelAnimationFrame(raf); raf=0; scene=skip=null; root.classList.remove("show"); if(o.done) o.done(all); }
 const light=()=>{ ui.pic.style.display="none"; [ui.bg,ui.fg].forEach(c=>c.style.display=""); };   // 机の場面から、光の場面へ
 const tone=()=>best>=9?"niji":best>=7?"gold":"soft";
 const born=()=>{ light(); ten?startDeal(0):best>=9?startGod(0):go(rise); };
@@ -310,7 +312,7 @@ let flown=[], nx=0, from=0;                    // 飛び出した時刻(まだ�
 function startDeal(i){ nx=i; from=i?60:330; flown=parts.map((_,j)=>j<i?-1e4:null); go(deal); }
 function deal(t,beat){
   const isGod=()=>nx<parts.length&&parts[nx].pow>=9;
-  if(nx<parts.length&&t>=from){ if(isGod()) return startGod(nx); flown[nx++]=t; from=t+(isGod()?640:170); }   // 威力9の前は、出たカードが席に着くまで待つ
+  if(nx<parts.length&&t>=from){ if(isGod()) return startGod(nx); flown[nx++]=t; GachaSound.card(nx-1,t,parts[nx-1].pow,nx===parts.length); from=t+(isGod()?640:170); }   // 威力9の前は、出たカードが席に着くまで待つ
   if(nx>=parts.length&&t>from+300) return finish();
   skip=()=>{ while(nx<parts.length&&!isGod()) flown[nx++]=-1e4; isGod()?startGod(nx):finish(); };
   const a=fromPic(NOTE), hot=[];

@@ -23,6 +23,7 @@
 | `js/judges.js` | 審査員・決勝の採点(§4.3) | success-play |
 | `js/story.js` | 固定シナリオの発生と分岐(§4.4) | success-play |
 | `js/gacha.js` | ネタ作りの画面: 回数を選ぶ札・演出・結果(`03 §3.2`)。見せるだけで、発想力を引くのもパーツを足すのも success-play の `drawParts()`(演出の前に確定して保存) | success-play |
+| `js/gacha-sound.js` | ネタ作りの演出の音を、演出の時刻に合わせて鳴らす(§6.2)。`js/gacha.js` が呼ぶので、先に読む | success-play |
 | `js/combos.js` | ネタコンボの判定(`03 §3.5`) | neta-builder・manzai-play |
 
 ## 2. 画面構成と遷移
@@ -34,7 +35,8 @@ index.html(タイトル)
  │     └─→ manzai-play.html(本番モード)    … pm_honban を積んで遷移
  │           └─→ success-play.html         … pm_result を積んで戻る
  ├─→ manzai-play.html(単体・フリープレイ)
- └─→ neta-builder.html(単体)
+ ├─→ neta-builder.html(単体)
+ └─→ credits.html(素材の権利の表記)
 ```
 
 - **本番往復プロトコル**(変更時は両側を同時改修):
@@ -318,6 +320,10 @@ index.html(タイトル)
 
 - アイコンSVG: `images/icons/`。UIトークン(色・角丸・文字)は `DESIGN.md` が一次情報源。
 - 音: 漫才プレイのBGMは mp3 2曲(しゃべくり=`racing_the_high_noon_1.mp3`・コント=`against_the_curb.mp3`。fetch で読むので静的サーバが必要)。SEは全てWebAudio合成(ファイル追加しない)。
+- 例外(2026-12-22 ユーザー決定): **ネタ作りの演出の音**は、商用利用できる素材から作った13個のmp3(`audio/gacha/`・合わせて約530KB)を使う(どの場面で何を鳴らすかは `03 §3.2`)。作るのは `tools/audio/build_gacha.py`、出典とライセンスは `audio/CREDITS.md`。素材の1つ(FluidR3 GM)は作者名と許諾の文を載せる決まりなので、タイトル画面から開く `credits.html` に載せている。
+  - 音の出口は、文字送りの音と同じ AudioContext(success-play の `ensureAudio()`)。iPhoneは電話などで止められたあと `"interrupted"` になるので、`"running"` でなければ起こす。
+  - 読みこむのは、1回/10回の札を開いたとき(絵が先、音はそのあと)。読めない音・音を出せない端末では、その音が鳴らないだけで、演出は止めない。
+  - mp3は機種によって頭に短い無音が付くので、鳴り始めを探して、ずれた分だけ飛ばす。
 - 例外(2026-12-22 ユーザー決定): ミニゲーム「ひな壇ガヤ」のBGM・笑い声・「し〜ん」は、商用利用できるフリー音源のmp3(`audio/gaya/`)を使う。出典とライセンスは `audio/CREDITS.md`、作るのは `tools/audio/build_gaya.py`。ファイルが読めないときは合成音で代わりに鳴らす。BGMのmp3は、頭の0.05秒の所に目印の音を入れてあり、ページ側がその位置から拍の頭を求める(mp3は読み方によって頭が最大0.05秒ほどずれるため)。
 
 ### 6.3 背景
@@ -399,7 +405,7 @@ index.html(タイトル)
 
 ### 9.3 アセットの中立性
 - キャラ絵(`images/px2/`)・背景(`images/bg/`)はPNG。どのエンジンでもそのまま使える(Godotはテクスチャのフィルタ無効=`image-rendering:pixelated`相当)。
-- BGM/SE: HTML版のSEはWebAudio合成、BGMはmp3(§6.2)。エンジン版のSEは (a)合成ロジックを移植 (b)wav書き出しして素材化 のどちらかをPhase 7-4で決定。**譜面のタイミング定義(BPM・拍位置)はJSONで持ち**、音源実装に依存させない。
+- BGM/SE: HTML版のSEはWebAudio合成、BGMとネタ作りの演出の音はmp3(§6.2。そのまま渡せる)。エンジン版のSEは (a)合成ロジックを移植 (b)wav書き出しして素材化 のどちらかをPhase 7-4で決定。**譜面のタイミング定義(BPM・拍位置)はJSONで持ち**、音源実装に依存させない。
 
 ### 9.4 書き直す層/持ち越す層
 | 層 | v2.0での扱い |

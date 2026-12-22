@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#16234f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<title>クレジット｜パワフル漫才</title>
+<!-- 素材の権利の表記。出典と確かめた記録は audio/CREDITS.md。素材を足したら、ここにも足す(英文は許諾の文そのものなので変えない) -->
+<style>
+  :root{--ink:#16234f;--cream:#fff8e6;--panel:#fbf2dc;--yellow:#ffce2b;--red:#ff5252;--blue:#34a6ff;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;}
+  html{background:#0a1130;}
+  body{font-family:'DotGothic16','Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;color:var(--ink);-webkit-font-smoothing:none;font-smooth:never;touch-action:manipulation;overscroll-behavior:none;}
+  #app{
+    position:fixed;inset:0;max-width:520px;margin:0 auto;height:100vh;height:100dvh;
+    display:flex;flex-direction:column;align-items:center;gap:14px;
+    padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+    background:radial-gradient(circle at 50% 6%,#ffffff 0%,transparent 38%),linear-gradient(180deg,#7fd0ff 0%,#bfe9ff 42%,#ffe9c2 100%);
+  }
+  h1{flex:none;font-size:30px;font-weight:400;line-height:1.1;color:var(--yellow);letter-spacing:.04em;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;}
+  .panel{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--cream);border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:14px 14px 18px;}
+  h2{font-size:15px;font-weight:400;line-height:1.4;color:#fff;background:var(--blue);border-radius:8px;padding:3px 10px;margin:0 0 10px;}
+  .panel>p{font-size:14px;line-height:1.7;}
+  dl{margin:10px 0 18px;}
+  dt{font-size:13px;color:#5a6aa8;line-height:1.5;}
+  dd{font-size:16px;line-height:1.5;margin:0 0 10px;overflow-wrap:anywhere;}
+  dd small{display:block;font-size:13px;color:#5a6aa8;}
+  .lic{font-family:-apple-system,'Hiragino Sans','Yu Gothic',sans-serif;font-size:12px;line-height:1.65;background:var(--panel);border-radius:10px;padding:10px 12px;user-select:text;-webkit-user-select:text;}
+  .lic p+p{margin-top:.8em;}
+  .back{flex:none;font-size:18px;color:#fff;text-decoration:none;background:linear-gradient(180deg,#ff8a6a,var(--red));border:4px solid var(--ink);border-radius:999px;padding:10px 40px;box-shadow:0 5px 0 var(--ink);margin-bottom:6px;}
+  .back:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>クレジット</h1>
+  <main class="panel">
+    <h2>音の素材</h2>
+    <p>ネタ作りの演出の音に使った素材です。</p>
+    <dl>
+      <dt>楽器の音</dt>
+      <dd>FluidR3 GM<small>Frank Wen / Toby Smithe（MIT License）</small></dd>
+      <dt>カード・拍手・クラッカーの音</dt>
+      <dd>SFX Kit by Wyzowl<small>CC0 1.0</small></dd>
+      <dt>大太鼓・拍子木の音</dt>
+      <dd>VSCO 2 CE / VCSL<small>Versilian Studios（CC0 1.0）</small></dd>
+    </dl>
+    <h2>FluidR3 GM の許諾の文</h2>
+    <div class="lic" lang="en"><p>Copyright (c) 2000-2002, 2008 Frank Wen<br>Copyright (c) 2008 Toby Smithe</p><p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p><p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p><p>THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p></div>
+  </main>
+  <a class="back" href="index.html">もどる</a>
+</div>
+</body>
+</html>

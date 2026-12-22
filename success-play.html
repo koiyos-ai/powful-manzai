@@ -621,6 +621,7 @@
 <script src="js/events.js"></script>
 <script src="js/judges.js"></script>
 <script src="js/story.js"></script>
+<script src="js/gacha-sound.js"></script>
 <script src="js/gacha.js"></script>
 <script>
 /* =========================================================================
@@ -997,7 +998,7 @@ function floatPop(text,color){
 let actx=null;
 function ensureAudio(){
   if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; } }
-  if(actx && actx.state==="suspended") actx.resume();
+  if(actx && actx.state!=="running") actx.resume();   // iPhoneは、電話やほかのアプリから戻ると "suspended" ではなく "interrupted" になる
 }
 let _blipN=0;
 function blip(){
@@ -1067,7 +1068,7 @@ function doCommand(cmd){
   if(cmd==="mixer"){ openMixer(); return; }  // ミキサー(即時・発想力不要・パーツ消費)
   if(cmd==="neta"){                           // ネタ作り=ガチャ(即時・週を消費しない)。1回/10回を選ぶ札・演出・結果の画面は js/gacha.js
     if(S.idea<GACHA_COST){ S.partnerVisible=false; _cmdPlace=null; floatPop("発想力不足!", "#b06bff"); setMsg(`<span class="lh">発想力が足りない(必要${GACHA_COST})。稽古や本番で稼ごう。</span>`); reactHero("hero","suberi"); render(); return; }
-    Gacha.open({ cost:GACHA_COST, idea:()=>S.idea, label:fmtLabel, draw:drawParts, done:partsDone }); return;
+    Gacha.open({ cost:GACHA_COST, idea:()=>S.idea, label:fmtLabel, draw:drawParts, done:partsDone, audio:()=>{ ensureAudio(); return actx; } }); return;
   }
   // コマンド後の週送り(出番日はターンを消費せずタップで舞台へ)。イベント再生完了後にも呼ばれる。
   function afterCommand(){

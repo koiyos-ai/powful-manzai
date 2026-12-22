@@ -35,10 +35,11 @@
 | ファイル | 内容 |
 |----------|------|
 | `index.html` | タイトル画面（3画面への入口） |
+| `credits.html` | クレジット（素材の権利の表記。タイトル画面の下から開く） |
 | `success-play.html` | **サクセス（育成）画面**。コマンド・イベント・劇場出番・賞レース・エンディング |
 | `manzai-play.html` | 漫才プレイ（リズムゲーム）。譜面＝「1パーツ=1小節」方式 |
 | `neta-builder.html` | ネタ構成（しゃべくり・コントの9枠の打線を組む）画面 |
-| `js/` | 画面で共有するコード（`scenario` 台本の再生 / `events` イベント抽選 / `story` メインシナリオ / `judges` 審査員 / `gacha` ネタ作りの画面 / `combos` コンボ判定） |
+| `js/` | 画面で共有するコード（`scenario` 台本の再生 / `events` イベント抽選 / `story` メインシナリオ / `judges` 審査員 / `gacha` ネタ作りの画面 / `gacha-sound` その演出の音 / `combos` コンボ判定） |
 | `data/` | 台本・イベント・キャラの絵・背景の一覧（JSON。`scripts.json` と `events.json` は設計mdから `tools/scenario/` で作る） |
 
 ### 制作用のページ・道具
@@ -49,7 +50,7 @@
 | `tools/scenario/` | 台本md → `data/*.json` の変換 |
 | `tools/dotart/` | キャラの原画 → ドット絵の変換と検品（[README](tools/dotart/README.md)） |
 | `tools/bg/` | 背景・マイクのドット化と、Gemini用プロンプト |
-| `tools/audio/` | ひな壇ガヤの音の切り出し |
+| `tools/audio/` | ネタ作りの演出の音を作る道具と、ひな壇ガヤの音の切り出し |
 | `tools/balance_check.html` | 満点基準・温度倍率を切り替えて舞台を見比べる確認用ページ |
 | `tools/check_params.ps1` | PARAMS.md の出典・状態の書き方を機械で点検（PowerShell） |
 | `tools/PXFEEDBACK.md` | ドット絵へのフィードバックと、そこから決まったルール |
@@ -62,7 +63,7 @@
 | `images/parts/` | キャラとネタ作りの演出の原画（[README](images/parts/README.md)） |
 | `images/bg/` | 背景・舞台・客席・マイク |
 | `racing_the_high_noon_1.mp3` / `against_the_curb.mp3` | 舞台の曲（しゃべくり / コント。どちらもBPM150） |
-| `audio/` | ひな壇ガヤ（試作）の音と、出典・ライセンス（[CREDITS](audio/CREDITS.md)） |
+| `audio/` | ネタ作りの演出の音（`gacha/`）・ひな壇ガヤ（試作）の音（`gaya/`）と、出典・ライセンス（[CREDITS](audio/CREDITS.md)） |
 | [research/gacha-tuner.html](research/gacha-tuner.html) | ネタガチャの傾斜と発想力の収支の**調整ツール** |
 | [research/neta-gacha-design.md](research/neta-gacha-design.md) | ネタガチャ／発想力サイクルの**設計メモ**（確定値の計算の根拠） |
 | [research/powerpro-success-ux.md](research/powerpro-success-ux.md) | パワプロ／パワポケ サクセスUXの**リサーチ** |
