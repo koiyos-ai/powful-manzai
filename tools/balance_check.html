@@ -81,17 +81,17 @@
   <h2><span class="n">1</span>満点基準(出来%の換算分母)</h2>
   <div class="row">
     <input type="range" id="ref" min="90" max="140" step="1">
-    <span class="val" id="refV">105</span>
+    <span class="val" id="refV">108</span>
   </div>
   <div class="grp" style="margin-top:8px">
-    <button id="ref105" onclick="setRef(105)">105(現行・仮)</button>
-    <button id="ref118" onclick="setRef(118)">118(提案)</button>
+    <button id="ref108" onclick="setRef(108)">108(人気0〜29)</button>
+    <button id="ref113" onclick="setRef(113)">113(人気30〜49)</button>
+    <button id="ref118" onclick="setRef(118)">118(人気50〜)</button>
   </div>
   <p class="note">大きいほど出来が下がる=難しくなる。<br>
-    <b>105</b>=2026-07-26に実機確認した現行値(PARAMS §3・状態「仮」)。<br>
-    <b>118</b>=<span style="color:var(--acc)">【提案・未承認】</span>105は能力係数の誤実装(0.6+0.5)下で
-    確認した値で、正しいSCORING §3の式(0.80+0.40)は低能力帯に厚いため出来が+5〜10上振れする。
-    118にすると従来の体感に戻る、という試算(2026-07-27)。</p>
+    ゲームでは人気で変わる: <b>108</b>=★0〜1 / <b>113</b>=★2 / <b>118</b>=★3以上
+    (劇場出番・M-1共通。演芸グランプリとフリープレイは118)。<br>
+    2026-12-09確定(02 §4.5・PARAMS §3)。変更は要承認。この画面では、ここで選んだ値が優先される。</p>
 </div>
 
 <!-- ── 2. 温度倍率 ───────────────────────────── -->
@@ -140,7 +140,7 @@
     <input type="range" id="pop" min="0" max="100" step="1">
     <span class="val" id="popV">10</span></div>
   <p class="note">信頼度: 90+×1.08 / 70+×1.05 / 30未満×0.95(01_SUCCESS §5.6)。<br>
-    人気は開始温度(=人気×0.25)にだけ使う。育成側の客入り上限(popCap)はこの画面では効かない
+    人気は開始温度(=人気×0.25)にだけ使う(満点基準は1で選ぶ)。育成側の客入り上限(popCap)はこの画面では効かない
     (舞台の出来%を直接見るため)。</p>
 </div>
 
@@ -148,7 +148,7 @@
 <div class="card">
   <h2><span class="n">5</span>舞台に立つ</h2>
   <button class="go" onclick="go()">🎤 この条件で漫才プレイへ</button>
-  <p class="note">戻ってきたら下に結果が出る。<b>同じ打線・同じ能力で 105 と 118 を続けて叩く</b>のが
+  <p class="note">戻ってきたら下に結果が出る。<b>同じ打線・同じ能力で、満点基準だけを変えて続けて叩く</b>のが
     比較のコツ(叩き方の差が出るので各2〜3回)。</p>
 </div>
 
@@ -264,8 +264,7 @@ function paintAbil(){
 function setRef(v){
   document.getElementById("ref").value=v;
   document.getElementById("refV").textContent=v;
-  document.getElementById("ref105").classList.toggle("sel", v===105);
-  document.getElementById("ref118").classList.toggle("sel", v===118);
+  [108,113,118].forEach(n=>document.getElementById("ref"+n).classList.toggle("sel", v===n));
 }
 function paintTemp(){
   const A=+document.getElementById("tA").value, B=+document.getElementById("tB").value;
@@ -359,7 +358,7 @@ function resetAll(){
 
 /* 初期化: 前回の設定を復元 */
 (function init(){
-  setRef(+(LS("_bal_ref")||105));
+  setRef(+(LS("_bal_ref")||108));
   document.getElementById("tA").value=+(LS("_bal_tempA")||0.7);
   document.getElementById("tB").value=+(LS("_bal_tempB")||200);
   document.getElementById("ref").oninput=function(){ setRef(+this.value); };
