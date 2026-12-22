@@ -1,6 +1,6 @@
 # images/parts ─ ドット絵のもとになる原画と部品
 
-ここにある絵は `tools/dotart/` がドット絵(`images/px2/`)を作るときに読む**原画**。ゲームは直接読まない。
+ここにある絵は `tools/dotart/` がドット絵(`images/px2/`・`images/gacha/`)を作るときに読む**原画**。ゲームは直接読まない。
 **原画は消さない・上書きしない**(作り直せるように残す。`tools/PXFEEDBACK.md` R-05)。
 
 ## 新キャラの原画(ユーザーが Gemini で作ったもの)
@@ -14,6 +14,12 @@
 | `misaki_source.jpg` | 美咲 | `build_misaki.py` |
 | `umeda_source.jpg` `kugenuma_source.jpg` `shimamoto_source.jpg` `asahi_source.png` `tamagawa_source.jpg` `kitamura_source.jpg` `watanuki_source.jpg` `nakatsu_source.jpg` `keihin_source.jpg` `manda_source.jpg` | M-1決勝の審査員(バストアップ) | `build_judges.py` |
 | `hero_mayu_source.png` | 主人公の表情「片眉」 | `build_katamayu.py` |
+
+## 場面の絵の原画(ユーザーが用意したもの)
+
+| ファイル | 場面 | 読むスクリプト(`tools/dotart/`) |
+|---|---|---|
+| `neta_make_source.gif` | ネタ作り(ガチャ)の演出。机で考え込んで、ひらめくまで(360×640・30コマ・2026-12-22) | `build_neta_make.py` |
 
 ## 主人公と矢田
 

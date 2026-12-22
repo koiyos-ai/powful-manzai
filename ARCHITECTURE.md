@@ -22,6 +22,7 @@
 | `js/events.js` | イベントの抽選器(§4.2) | success-play |
 | `js/judges.js` | 審査員・決勝の採点(§4.3) | success-play |
 | `js/story.js` | 固定シナリオの発生と分岐(§4.4) | success-play |
+| `js/gacha.js` | ネタ作りの画面: 回数を選ぶ札・演出・結果(`03 §3.2`)。見せるだけで、発想力を引くのもパーツを足すのも success-play の `drawParts()`(演出の前に確定して保存) | success-play |
 | `js/combos.js` | ネタコンボの判定(`03 §3.5`) | neta-builder・manzai-play |
 
 ## 2. 画面構成と遷移
@@ -56,6 +57,7 @@ index.html(タイトル)
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
 | `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。中身は下の表 |
 | `pm_result` | manzai-play | success | 本番リザルト(消費削除)。中身は下の表 |
+| `pm_gacha_fx` | success | success | ネタ作りの演出のスイッチ `"1"`=オン / `"0"`=オフ(2026-12-22)。端末ごとの好みなので、`clearSave()` でも `?newgame=1` でも**消さない**。まだ無いときはオン(端末が「動きを減らす」の設定ならオフ) |
 
 **`pm_honban`**
 
@@ -310,6 +312,7 @@ index.html(タイトル)
   - `<キャラ>_base.png`(体)・`<キャラ>_<ポーズ>.png`(腕のポーズ)・`face_<キャラ>_<表情>.png`(表情プレート)・`judge_<id>.png`(審査員のバストアップ)。すべて **192×192・同じ基準点**なので、体に表情プレートを同じ座標で重ねるだけで合う。
 - **一覧**: `data/charas.json`(`name`・`sprite.body`・`facePrefix`・`faces`・`posePrefix`・`poses`)。絵が無いキャラは影(頭と肩)で出す。
 - 表示は `image-rendering: pixelated`。大きさは各画面のレイアウトに従う。
+- **ネタ作りの演出の絵**: 原画 `images/parts/neta_make_source.gif`(ユーザーが用意した30コマ)→ `images/gacha/neta_make.webp`(216×384 の30コマを6列に並べた1枚。31枚目は、虹色の光の土台にする「光の無い部屋」)。作るのは `tools/dotart/build_neta_make.py`。劣化なしの圧縮なので、元のドットと1点も変わらない。
 
 ### 6.2 アイコン・音
 

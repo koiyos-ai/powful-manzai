@@ -38,7 +38,7 @@
 | `success-play.html` | **サクセス（育成）画面**。コマンド・イベント・劇場出番・賞レース・エンディング |
 | `manzai-play.html` | 漫才プレイ（リズムゲーム）。譜面＝「1パーツ=1小節」方式 |
 | `neta-builder.html` | ネタ構成（しゃべくり・コントの9枠の打線を組む）画面 |
-| `js/` | 画面で共有するコード（`scenario` 台本の再生 / `events` イベント抽選 / `story` メインシナリオ / `judges` 審査員 / `combos` コンボ判定） |
+| `js/` | 画面で共有するコード（`scenario` 台本の再生 / `events` イベント抽選 / `story` メインシナリオ / `judges` 審査員 / `gacha` ネタ作りの画面 / `combos` コンボ判定） |
 | `data/` | 台本・イベント・キャラの絵・背景の一覧（JSON。`scripts.json` と `events.json` は設計mdから `tools/scenario/` で作る） |
 
 ### 制作用のページ・道具
@@ -58,7 +58,8 @@
 | 場所 | 内容 |
 |------|------|
 | `images/px2/` | ゲームで使うキャラのドット絵（体・表情プレート・審査員） |
-| `images/parts/` | キャラの原画（[README](images/parts/README.md)） |
+| `images/gacha/` | ネタ作りの演出の絵（30コマ） |
+| `images/parts/` | キャラとネタ作りの演出の原画（[README](images/parts/README.md)） |
 | `images/bg/` | 背景・舞台・客席・マイク |
 | `racing_the_high_noon_1.mp3` / `against_the_curb.mp3` | 舞台の曲（しゃべくり / コント。どちらもBPM150） |
 | `audio/` | ひな壇ガヤ（試作）の音と、出典・ライセンス（[CREDITS](audio/CREDITS.md)） |

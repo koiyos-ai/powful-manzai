@@ -82,7 +82,8 @@
       <div class="row"><label>中心威力 min（序盤）</label><input type="range" id="cmin" min="1.5" max="4" value="1.5" step="0.1"><span class="val" id="cminV">1.5</span></div>
       <div class="row"><label>中心威力 max（MAX）</label><input type="range" id="cmax" min="5" max="8.5" value="7.6" step="0.1"><span class="val" id="cmaxV">7.6</span></div>
       <div class="row"><label>広がり σ（ばらつき）</label><input type="range" id="sigma" min="1" max="3.5" value="1.6" step="0.1"><span class="val" id="sigmaV">1.6</span></div>
-      <div class="hint"><b>中心威力</b>＝最も出やすい威力。能力合計で 序盤≈1.5 → MAX≈7.6 へスライド。<b>σ</b>＝その周りのばらつき（小さいほど中心に集中＝序盤の高威力を抑制）。既定(1.5 / 7.6 / 1.6)で「MAXで威力9 約19%・序盤は威力1〜2中心で威力9はほぼ0%」。</div>
+      <div class="row"><label>威力9の上限 (%)</label><input type="range" id="cap9" min="0" max="20" value="3" step="0.5"><span class="val" id="cap9V">3%</span></div>
+      <div class="hint"><b>中心威力</b>＝最も出やすい威力。能力合計で 序盤≈1.5 → MAX≈7.6 へスライド。<b>σ</b>＝その周りのばらつき（小さいほど中心に集中＝序盤の高威力を抑制）。<b>威力9の上限</b>＝これより出やすくはならない（減らした分は威力1〜8に、もとの割合で回る）。既定(1.5 / 7.6 / 1.6 / 3%)で「序盤は威力1〜2中心で威力9はほぼ0%・能力合計が約376を超えると威力9は3%のまま」。</div>
     </div>
   </div>
 
@@ -139,6 +140,7 @@ function dist(A,cMin,cMax,sigma){
   const c=cMin+(cMax-cMin)*a;
   const w=[]; let sum=0;
   for(let p=1;p<=9;p++){ const x=Math.exp(-((p-c)*(p-c))/(2*sigma*sigma)); w.push(x); sum+=x; }
+  const cap=+$("cap9").value/100, rest=sum-w[8]; w[8]=Math.min(w[8],rest*cap/(1-cap)); sum=rest+w[8]; // 威力9の上限
   return w.map(x=>x/sum);
 }
 function stats(P){
@@ -152,7 +154,7 @@ function rollOne(P){ let r=Math.random(),acc=0; for(let i=0;i<9;i++){ acc+=P[i];
 let curP=[];
 function renderGacha(){
   const A=+$("abil").value, cMin=+$("cmin").value, cMax=+$("cmax").value, sg=+$("sigma").value;
-  $("abilV").textContent=A; $("cminV").textContent=cMin.toFixed(1); $("cmaxV").textContent=cMax.toFixed(1); $("sigmaV").textContent=sg.toFixed(1);
+  $("abilV").textContent=A; $("cminV").textContent=cMin.toFixed(1); $("cmaxV").textContent=cMax.toFixed(1); $("sigmaV").textContent=sg.toFixed(1); $("cap9V").textContent=$("cap9").value+"%";
   const avg=(A/5)|0;
   const g=gradeOf(avg);
   const aN=Math.max(0,Math.min(1,(A-100)/400));
@@ -256,7 +258,7 @@ function doRoll(){
   $("pullSummary").textContent=`最高威力 ${best} ／ 威力≥7 が ${hi}枚（10連）`;
 }
 
-["abil","cmin","cmax","sigma"].forEach(id=>$(id).addEventListener("input",renderGacha));
+["abil","cmin","cmax","sigma","cap9"].forEach(id=>$(id).addEventListener("input",renderGacha));
 ["cost","yield","weeks","evt","split","cG","cF","cE","cD","cC","cB","cA","cS","start","passive"].forEach(id=>$(id).addEventListener("input",renderEcon));
 ["mixN","junk"].forEach(id=>$(id).addEventListener("input",()=>renderEcon()));
 $("roll10").addEventListener("click",doRoll);
