@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ひな壇ガヤ試作</title>
+<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、MCがフキダシで鳴らす◯✕△□の音を、同じリズム・同じボタンで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#0d0f17;color:#eef0f8;font:15px/1.5 'DotGothic16','Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+claude-header{display:flex;align-items:center;gap:8px;flex:none;padding:6px 12px;font-size:14px;color:#aab2d6;--claude-color:#eef0f8;--claude-background:#262b3d;--claude-height:32px}
+claude-header>span{flex:1}
+.app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.sc{position:relative;flex:none;width:min(100%,50vh);width:min(100%,50svh);aspect-ratio:1;margin:0 auto;overflow:hidden;container-type:inline-size;background:#eaa761}
+.sc>*{position:absolute}
+.sp{height:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
+.sil{filter:brightness(0)}
+.far{opacity:.55}
+.bg,.tl{left:0;top:0;width:100%;height:100%}
+.riser{background:#b8713c}
+.bub{background:#fff;color:#111;border:.6cqw solid #111;border-radius:6cqw;display:flex;align-items:center;justify-content:center;gap:.25em;line-height:1;visibility:hidden}
+.bub.on,.tl polygon.on{visibility:visible}
+.tl polygon{visibility:hidden}
+.bub.dk{background:#1b1b1b;color:#fff}
+.bub .ng{color:#d1302a}
+.fxo{--o:#3a1a00;text-shadow:.9cqw .9cqw 0 var(--o),-.9cqw .9cqw 0 var(--o),.9cqw -.9cqw 0 var(--o),-.9cqw -.9cqw 0 var(--o),0 .9cqw 0 var(--o),0 -.9cqw 0 var(--o),.9cqw 0 0 var(--o),-.9cqw 0 0 var(--o);white-space:nowrap;line-height:1}
+.sfx{left:52%;top:26%;font-size:22cqw;color:#ffe14d;transform:rotate(-8deg);visibility:hidden}
+.sfx.on{visibility:visible;animation:pop .25s ease-out}
+@keyframes pop{from{transform:rotate(-8deg) scale(.4)}to{transform:rotate(-8deg) scale(1)}}
+.tint{left:0;top:0;width:100%;height:100%;background:rgba(28,84,214,.38);opacity:0;pointer-events:none}
+.shin{top:41%;left:100%;font-size:18cqw;color:#3f8cff;--o:#0a1838;visibility:hidden}
+.tint.go{animation:tintk 1.5s linear forwards}
+.shin.go{visibility:visible;animation:flow 1.5s linear forwards}
+@keyframes flow{from{transform:translateX(0)}to{transform:translateX(calc(-100cqw - 100%))}}
+@keyframes tintk{0%,99%{opacity:1}100%{opacity:0}}
+.ctl{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
+.pad{width:min(84cqw,84cqh);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5cqmin}
+.btn{border-radius:50%;background:#262b3d;border:.9cqmin solid #4a5170;color:#fff;display:flex;align-items:center;justify-content:center;font:400 17cqmin/1 'DotGothic16',sans-serif;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.btn.hit{background:#3d4566;transform:scale(.95)}
+.ov{position:absolute;inset:0;background:rgba(8,10,18,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 18px;text-align:center;overflow:auto;z-index:5}
+.ov h1,.ov h2{font-weight:400;margin:0;line-height:1.1}
+.ov h1{font-size:36px}.ov h2{font-size:28px}
+.tag{color:#aab2d6;margin-top:-6px}
+.rule{max-width:340px;margin:0}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;text-align:left;width:min(100%,340px)}
+.set select{font:inherit;font-size:16px;min-height:44px;background:#1c2030;color:#fff;border:1px solid #4a5170;border-radius:8px;padding:0 8px}
+.set input[type=range]{width:100%;min-height:44px}
+.set input[type=checkbox]{width:26px;height:26px}
+.offr{display:flex;align-items:center;gap:8px}
+.start{font:inherit;font-size:20px;min-height:52px;padding:0 40px;border-radius:26px;border:0;background:#ffd34d;color:#2a1a00;cursor:pointer}
+.sub{font:inherit;font-size:15px;min-height:44px;padding:0 22px;border-radius:22px;border:1px solid #4a5170;background:transparent;color:#eef0f8;cursor:pointer}
+.note{font-size:13px;color:#aab2d6;max-width:340px;margin:0}
+.msg{color:#ff8d82;margin:0}
+.res{font-size:20px;line-height:1.8}
+.res small{display:block;font-size:13px;color:#aab2d6;line-height:1.5}
+:focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.sfx.on{animation:none}.shin.go{animation:none;left:20%}}
+</style>
+</head>
+<body>
+<!-- 試作(テストモデル)。値はすべて【提案・未承認】(EVENTS §4)。ゲーム本体には未組み込み -->
+<claude-header><span>ひな壇ガヤ(試作)</span></claude-header>
+<div class="app">
+<div class="sc" id="sc"></div>
+<div class="ctl"><div class="pad">
+<button class="btn" data-s="△" aria-label="さんかく">△</button><button class="btn" data-s="◯" aria-label="まる">◯</button><button class="btn" data-s="□" aria-label="しかく">□</button><button class="btn" data-s="✕" aria-label="ばつ">✕</button>
+</div></div>
+<div class="ov" id="ovS">
+<h1>ひな壇ガヤ</h1><p class="tag">試作(テストモデル)</p>
+<p class="rule">MC(景品)のフキダシと<b>同じリズム・同じボタン</b>で返す。ボタンやリズムを間違えると「し〜ん」、出だしが遅いとほかの芸人に先に言われる。</p>
+<div class="set">
+<label for="bpm">テンポ</label><select id="bpm"><option value="100">100</option><option value="120">120</option><option value="140">140</option></select>
+<label for="win">判定の幅</label><select id="win"><option value="100">±100ms</option><option value="150">±150ms</option><option value="200">±200ms</option></select>
+<label for="n">フレーズ数</label><select id="n"><option value="5">5</option><option value="8">8</option><option value="10">10</option></select>
+<label for="met">拍の音</label><input type="checkbox" id="met">
+<label for="off">ずれ補正</label><div class="offr"><input type="range" id="off" min="-150" max="150" step="10"><span id="offv"></span></div>
+</div>
+<p class="note">値はすべて【提案・未承認】です。iPhoneはマナーモードだと音が出ないことがあります。キーボード: Q=△ W=◯ A=□ S=✕</p>
+<p class="msg" id="msg"></p>
+<button class="start" id="go">スタート</button>
+</div>
+<div class="ov" id="ovR" hidden>
+<h2>収録終了</h2><div class="res" id="res"></div>
+<button class="start" id="again">もう一度</button><button class="sub" id="toS">設定にもどる</button>
+</div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const IMG='images/px2/';
+const P=n=>(n/3.6).toFixed(2)+'%';
+const img=(s,x,y,k,c='',f=0,id='')=>`<img${id?` id="${id}"`:''} class="sp ${c}" src="${IMG}${s}.png" alt="" style="left:${P(x)};top:${P(y)};width:${P(192*k)}${f?';transform:scaleX(-1)':''}">`;
+const bulbs='<g fill="#fff6dc">'+Array.from({length:12},(_,i)=>`<circle cx="${15+i*30}" cy="12" r="5"/>`).join('')+'</g>';
+const flags=Array.from({length:12},(_,i)=>{const x=15+i*30,t=x/360,y=30+44*t*(1-t);return `<polygon points="${x-8},${y} ${x+8},${y} ${x},${y+16}" fill="${['#ff6b5e','#ffd34d','#5bbf9a','#5a9be6'][i%4]}"/>`;}).join('');
+const bg=`<svg class="bg" viewBox="0 0 360 360"><defs><pattern id="pl" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f0ad66"/><rect x="12" width="12" height="12" fill="#e79d57"/></pattern></defs><rect width="360" height="360" fill="url(#pl)"/>${bulbs}<path d="M0 30 Q180 52 360 30" fill="none" stroke="#7a4a2a" stroke-width="1.5"/>${flags}<g fill="#fff2d6" stroke="#7a4a2a" stroke-width="3"><rect x="14" y="64" width="44" height="34"/><rect x="70" y="58" width="30" height="42"/></g></svg>`;
+// フキダシ: [x,y,幅,高さ,しっぽの先x,y,色] 景品=白・左 / 自分=白・右上 / ほかの芸人=黒・右上
+const BUB={mc:[6,96,172,78,56,186,''],me:[150,8,204,74,292,236,''],ot:[150,8,204,74,311,174,'dk']};
+let tails='',bubs='';
+for(const [k,[x,y,w,h,tx,ty,c]] of Object.entries(BUB)){const b=Math.min(Math.max(tx,x+24),x+w-24);
+  tails+=`<polygon id="t-${k}" points="${b-11},${y+h-6} ${b+11},${y+h-6} ${tx},${ty}" fill="${c?'#1b1b1b':'#fff'}" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>`;
+  bubs+=`<div class="bub ${c}" id="b-${k}" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(h)}"></div>`;}
+$('#sc').innerHTML=bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('shinbashi_base',244,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far')
+  +`<div class="riser" style="left:${P(168)};top:${P(273)};width:${P(192)};height:${P(87)}"></div>`
+  +img('shinbashi_base',140,234,.85,'sil',1)+img('ogura_base',280,234,.85,'sil',1)+img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'',0,'face')+img('judge_keihin',-66,182,1.25)
+  +`<svg class="tl" viewBox="0 0 360 360">${tails}</svg>`+bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div>';
+['warai','suberi','odoroki'].forEach(f=>{new Image().src=`${IMG}face_hero_${f}.png`;});
+const face=$('#face');
+function setFace(f){if(f){face.src=`${IMG}face_hero_${f}.png`;face.style.visibility='visible';}else face.style.visibility='hidden';}
+function bub(k,on,n){const el=$('#b-'+k);el.classList.toggle('on',on);$('#t-'+k).classList.toggle('on',on);
+  if(on){el.textContent='';const fs=Math.min(36,.88*BUB[k][2]/(1.25*Math.max(n,3)));el.style.fontSize=(fs/3.6).toFixed(2)+'cqw';}}
+function say(k,s,ng){const sp=document.createElement('span');sp.textContent=s;if(ng)sp.className='ng';$('#b-'+k).append(sp);}
+function restart(el){el.classList.remove('go','on');void el.offsetWidth;}
+setFace('');
+
+// 音【提案】: 上の段が高く、右が高い
+let ctx=null,master=null,noiseBuf=null;
+function audio(){if(ctx){try{ctx.close();}catch(e){}}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
+const NOTE={'△':[523.25,'triangle',.3],'◯':[659.25,'sine',.35],'□':[261.63,'square',.12],'✕':[392,'sawtooth',.12]};
+function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
+function tone(s,t){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v,.005,.16);o.start(t);o.stop(t+.18);}
+function tick(t,acc){const o=ctx.createOscillator();o.type='square';o.frequency.value=acc?1600:1100;env(o,t,acc?.05:.03,.001,.03);o.start(t);o.stop(t+.04);}
+function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=ctx.createBufferSource();s.buffer=noiseBuf;return s;}
+function doh(t){const s=noise(),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.7;s.connect(f);env(f,t,.55,.04,.9);s.start(t);s.stop(t+1);}
+function shinS(t){const o=ctx.createOscillator();o.frequency.value=2600;env(o,t,.025,.1,1.4);o.start(t);o.stop(t+1.5);}
+// 聞こえている音の時刻(出力の遅れを差し引く)
+function heard(perf){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():null;
+  if(ts&&ts.contextTime>0&&ts.performanceTime>0)return ts.contextTime+(perf-ts.performanceTime)/1000;
+  return ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-(performance.now()-perf)/1000;}
+
+// 設定【提案】
+const OPT={bpm:[100,120,140],win:[100,150,200],n:[5,8,10]};
+let SET={bpm:120,win:150,n:8,met:true,off:0};
+try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto')||'{}'));}catch(e){}
+for(const k in OPT)if(!OPT[k].includes(+SET[k]))SET[k]=k==='bpm'?120:k==='win'?150:8;
+if(!(Math.abs(+SET.off)<=150))SET.off=0;
+function syncUI(){$('#bpm').value=SET.bpm;$('#win').value=SET.win;$('#n').value=SET.n;$('#met').checked=!!SET.met;$('#off').value=SET.off;$('#offv').textContent=(SET.off>0?'+':'')+SET.off+'ms';}
+function readUI(){SET={bpm:+$('#bpm').value,win:+$('#win').value,n:+$('#n').value,met:$('#met').checked,off:+$('#off').value};try{localStorage.setItem('gayaProto',JSON.stringify(SET));}catch(e){}syncUI();}
+['#bpm','#win','#n','#met','#off'].forEach(s=>{$(s).addEventListener('input',readUI);$(s).addEventListener('change',readUI);});
+syncUI();
+
+// リズム(拍の位置。8分音符まで)【提案】: 後ろほど難しい
+const RH=[[0,1,2],[0,1,2,3],[0,.5,1],[0,1,1.5,2],[0,.5,1,2],[0,1,1.5,2.5,3],[0,.5,1,2,2.5],[0,.5,1.5,2,3],[0,.5,1,1.5,2,3],[0,1,1.5,2,2.5,3]];
+const SY=['◯','✕','△','□'];
+function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*4|0];}while(i>=2&&s===a[i-1]&&s===a[i-2]);a.push(s);}}while(new Set(a).size<2);return a;}
+
+// 1フレーズ=MC4拍+自分4拍+反応4拍【提案】
+let G=null;
+function start(){
+  readUI();audio();$('#msg').textContent='';
+  const B=60/SET.bpm,n=SET.n,t0=ctx.currentTime+.5,T0=t0+4*B,end=T0+n*12*B;
+  const ph=Array.from({length:n},(_,k)=>{const r=RH[Math.round(k*(RH.length-1)/(n-1))];return {S:T0+k*12*B,r,syms:rand(r.length),idx:0,res:null,turn:false};});
+  if(SET.met)for(let i=0;t0+i*B<end-1e-6;i++)tick(t0+i*B,i%4===0);
+  const ev=[];
+  ph.forEach(p=>{ev.push([p.S-1e-3,()=>mcStart(p)]);
+    p.r.forEach((o,i)=>{tone(p.syms[i],p.S+o*B);ev.push([p.S+o*B,()=>say('mc',p.syms[i])]);});
+    ev.push([p.S+4*B,()=>meStart(p)]);ev.push([p.S+12*B-2e-3,clear]);});
+  ev.push([end+.2,finish]);ev.sort((a,b)=>a[0]-b[0]);
+  G={B,W:SET.win/1000,OFF:SET.off/1000,ph,ev,ei:0,cur:null,res:{uke:0,suberi:0,saki:0},errs:[],xs:[]};
+  $('#ovS').hidden=true;$('#ovR').hidden=true;clear();requestAnimationFrame(loop);
+}
+function loop(){
+  if(!G)return;const now=heard(performance.now());
+  while(G&&G.ei<G.ev.length&&G.ev[G.ei][0]<=now){const f=G.ev[G.ei][1];G.ei++;f();}
+  if(!G)return;
+  G.xs=G.xs.filter(([t,f])=>{if(t<=now){f();return false;}return true;});
+  const p=G.cur;
+  if(p&&p.turn&&!p.res){const exp=p.S+(4+p.r[p.idx])*G.B;if(now-G.OFF>exp+G.W)fail(p,p.idx===0?'saki':'suberi');}
+  requestAnimationFrame(loop);
+}
+function mcStart(p){G.cur=p;p.turn=false;setFace('');bub('me',false);bub('ot',false);bub('mc',true,p.r.length);}
+function meStart(p){bub('mc',false);bub('me',true,p.r.length);p.turn=true;setFace('shinken');}
+function clear(){bub('mc',false);bub('me',false);bub('ot',false);setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G)G.cur=null;}
+function win(p){p.res='uke';G.res.uke++;setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');doh(ctx.currentTime);}
+function fail(p,k){
+  p.res=k;G.res[k]++;
+  if(k==='suberi'){setFace('suberi');['#shin','#tint'].forEach(s=>{const e=$(s);restart(e);e.classList.add('go');});shinS(ctx.currentTime);return;}
+  // 先に言われた: ほかの芸人(黒いフキダシ)が残りを言う
+  setFace('odoroki');bub('me',false);bub('ot',true,p.r.length);
+  const now=heard(performance.now());
+  for(let i=0;i<p.r.length;i++){const t=p.S+(4+p.r[i])*G.B,s=p.syms[i];
+    if(t<=now+.02)say('ot',s);else{tone(s,Math.max(t,ctx.currentTime));G.xs.push([t,()=>say('ot',s)]);}}
+}
+function tap(s,ts){
+  const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
+  if(!G)return;const p=G.cur;if(!p||!p.turn||p.res)return;
+  tone(s,ctx.currentTime);
+  const t=heard(ts)-G.OFF,exp=p.S+(4+p.r[p.idx])*G.B;
+  if(t>exp+G.W){fail(p,p.idx===0?'saki':'suberi');return;}
+  if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi');return;}
+  say('me',s);G.errs.push(t-exp);p.idx++;if(p.idx===p.r.length)win(p);
+}
+function finish(){
+  const r=G.res,e=G.errs;G=null;clear();
+  const avg=e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*1000):0,mad=e.length?Math.round(e.reduce((a,b)=>a+Math.abs(b),0)/e.length*1000):0;
+  $('#res').innerHTML=`ウケ ${r.uke} / スベり ${r.suberi} / 先に言われた ${r.saki}<small>当たった音のずれ: 平均 ${avg>0?'+':''}${avg}ms(+は遅い)・大きさの平均 ${mad}ms</small>`;
+  $('#ovR').hidden=false;
+}
+document.querySelectorAll('.btn').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tap(b.dataset.s,e.timeStamp);});b.addEventListener('contextmenu',e=>e.preventDefault());});
+const KEY={q:'△',w:'◯',a:'□',s:'✕'};
+addEventListener('keydown',e=>{const s=KEY[(e.key||'').toLowerCase()];if(s&&!e.repeat&&G){e.preventDefault();tap(s,e.timeStamp);}});
+$('#go').addEventListener('click',start);$('#again').addEventListener('click',start);
+$('#toS').addEventListener('click',()=>{$('#ovR').hidden=true;$('#ovS').hidden=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G){G=null;try{ctx.close();}catch(e){}ctx=null;clear();$('#ovR').hidden=true;$('#ovS').hidden=false;$('#msg').textContent='中断しました。もう一度スタートしてください';}});
+window.__gaya={get:()=>G,now:()=>ctx?heard(performance.now()):0};
+}
+</script>
+</body>
+</html>
