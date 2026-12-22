@@ -12,7 +12,7 @@
 | `shinbashi_source.jpg` | 新橋 | `build_shinbashi.py` |
 | `ogura_source.jpg` | 小倉 | `build_ogura.py` |
 | `misaki_source.jpg` | 美咲 | `build_misaki.py` |
-| `umeda_source.jpg` `kugenuma_source.jpg` `shimamoto_source.jpg` `asahi_source.png` `tamagawa_source.jpg` `kitamura_source.jpg` `watanuki_source.jpg` `nakatsu_source.jpg` `keihin_source.jpg` | M-1決勝の審査員(バストアップ) | `build_judges.py` |
+| `umeda_source.jpg` `kugenuma_source.jpg` `shimamoto_source.jpg` `asahi_source.png` `tamagawa_source.jpg` `kitamura_source.jpg` `watanuki_source.jpg` `nakatsu_source.jpg` `keihin_source.jpg` `manda_source.jpg` | M-1決勝の審査員(バストアップ) | `build_judges.py` |
 | `hero_mayu_source.png` | 主人公の表情「片眉」 | `build_katamayu.py` |
 
 ## 主人公と矢田

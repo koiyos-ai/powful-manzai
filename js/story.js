@@ -63,8 +63,8 @@ function crisisRoute(tr){
    1年目第1〜7週の初めに固定で起きる。例外処理=週の開始 → イベント発生 → コマンド選択 → 効果表示。
    その週は、週を使うコマンドのうち cmds だけが押せる(週を使わない操作はいつでも押せる)。
    第1〜8週は、コマンドの後のイベント(結びつくイベント・ランダムイベント)が起きない。
-   新橋が出るランダムイベント(遊-09・日-18・日-21・日-22・日-33・日-34)は第9週以降にしか起きないので、
-   「新橋の登場(チ-02・第2週)の後だけ」はこれで満たされる。
+   新橋(登場はチ-02・第2週)と小倉(登場はS-09・第8週の出番の後)が出るイベントは第9週以降にしか起きないので、
+   「登場の後だけ」の条件は付けていない(2026-12-21ユーザー決定)。
    msg はイベントの後に基本画面に残す促し(台本の最後のシステム表示と同じ文言) */
 const TUTORIAL = {
   1: {id: "チ-01", cmds: ["awase"],          msg: "今週は「ネタ合わせ」を選ぼう。"},
@@ -128,6 +128,7 @@ function storyOnTurnStart(t, next){
     ids = ["TV-2"]; after = () => { s.tvStage = 2; s.tv2Turn = t; };                  // テレビ初出演チェーン2話目
   }
   if(!ids) return false;
+  s.fixedTurn = t;                                                                     // この週はランダムイベントを起こさない(storyFixedWeek)
   playStory(ids, () => { if(after) after(); saveGame(); render(); if(!end && next) next(); });
   return true;
 }
@@ -136,7 +137,7 @@ function storyOnTurnStart(t, next){
 function storyTheaterPlan(t){
   const y = yearOf(t), w = weekInYear(t), s = storyState();
   let ids = null, after = null;
-  if(y === 1 && w === 8 && storyOnce("S-09")){ ids = ["S-09"]; after = () => { s.netaUnlocked = true; s.oguraJoined = true; }; }
+  if(y === 1 && w === 8 && storyOnce("S-09")){ ids = ["S-09"]; after = () => { s.netaUnlocked = true; }; }
   else if(y === 1 && w === 24 && storyOnce("S-01")) ids = ["S-01"];
   else if(y === 1 && w === 32 && storyOnce("S-02")) ids = ["S-02"];
   else if(y === 2 && w === 11 && storyOnce("S-03")) ids = ["S-03"];
@@ -169,6 +170,20 @@ function storyTheaterPlan(t){
 // この劇場出番に固定シナリオがあるか(劇場イベントを起こさない回。3年目第14週=沈黙中の出番 S-13 を含む)
 function storyTheaterPlanned(t){
   return !!storyTheaterPlan(t) || (yearOf(t) === 3 && weekInYear(t) === 14);
+}
+// その週に固定シナリオ(S-xx・テレビ初出演)があるか=ランダムイベントを起こさない週(2026-12-21ユーザー決定・ARCHITECTURE §4.2)。
+// コマンドの後(出番・本番の前)に聞く。本番の結果しだいのもの(S-11・S-08)は、起きうる週をまるごと「ある」とみなす。
+// 先に分からないのは、その出番で人気が届いて初めて起きる TV-1 だけ
+function storyFixedWeek(t){
+  const s = storyState(), y = yearOf(t), hb = honbanAt(t);
+  if(s.fixedTurn === t) return true;                                                    // 週の始まりに再生した
+  if(!hb) return false;
+  if(hb.kind === "theater") return storyTheaterPlanned(t);
+  if(hb.kind === "gp") return true;                                                    // 演芸グランプリ(S-10)
+  const r = hb.extra.round;
+  return r.idx >= M1_ROUNDS.length - 2                                                 // 準決勝(S-25)・敗者復活戦(S-26)・決勝(S-24・S-16・S-06)
+      || (y === 1 && !S.kontoUnlocked)                                                 // 1年目は負けた回の後に S-11
+      || (y === 3 && s.route === "max" && !s.s08Seen && r.idx >= 2);                   // 好敵手(S-08)
 }
 /* ---- 劇場出番の結果の後に起きる固定シナリオ。再生したら true(終わったら done) ---- */
 function storyAfterTheater(done){
@@ -269,6 +284,7 @@ function storyFinalResult(res, r, year, score){
   s.pendingHb = null;
   const fr = s.finalRun || {playerTotal: 0, retroTotal: 0};
   const vr = finalVote(year, score, judgeFeatures(res), {player: {total: fr.playerTotal}, retro: {total: fr.retroTotal}});
+  if(vr.won) m1PopLine(M1_ROUNDS.length - 1);   // 決勝の人気ボーナス+20(01 §6.1・2026-12-22ユーザー決定)。エンディングの「最終人気」に入る
   saveGame();
   showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => openEnding(score, vr.won, {runnerUp: !vr.won})));
 }
@@ -364,12 +380,7 @@ function storyRevivalResult(res){
   playStory([composeScript("S-26-run", "敗者復活戦", ids)], () => {
     if(pass){
       // 報酬は準決勝突破と同じ(人気ボーナスは自己ベスト更新時のみ・能力ポイント)
-      const idx = M1_ROUNDS.length - 2, prevBest = (typeof S.m1Best === "number") ? S.m1Best : -1;
-      let pop = "";
-      if(idx > prevBest){ const bn = M1_POP_BONUS[idx] || 5; S.pop = clamp(S.pop + bn, 0, 100); S.m1Best = idx;
-        pop = `人気 <b style="color:#1f9e54">+${bn}</b>(→ ${S.pop})<span style="color:#caa400"> 自己ベスト更新!</span>`; }
-      else pop = `<span style="color:#8a93c0">人気ボーナスなし(${M1_ROUNDS[prevBest] ? M1_ROUNDS[prevBest].name + "突破" : "ここ"}まで到達済み)</span>`;
-      const ab = abilGainLine(m1AbilGain(idx));
+      const idx = M1_ROUNDS.length - 2, pop = m1PopLine(idx), ab = abilGainLine(m1AbilGain(idx));
       S.m1Alive = y; s.m1Reach[y] = M1_ROUNDS.length - 1;
       if(!s.revived) s.revived = {}; s.revived[y] = true;
       const fin = M1_ROUNDS[M1_ROUNDS.length - 1];
@@ -471,7 +482,7 @@ function storyDebugOpen(){
     if(j.route) s.route = document.getElementById("dbg-route").value;
     if(j.w > 13 && j.y === 3 && !s.route) s.route = "mid";
     s.s08Seen = !!document.getElementById("dbg-s08").checked;
-    if(j.y >= 1 && (j.w > 8 || j.y > 1)){ s.netaUnlocked = true; s.oguraJoined = true; }
+    if(j.y >= 1 && (j.w > 8 || j.y > 1)) s.netaUnlocked = true;
     if(j.y >= 2) S.kontoUnlocked = true;
     s.silence = false;
     if(j.prep) j.prep(s);

@@ -87,23 +87,13 @@
     "weight": 10,
     "cond": {}
   },
-  "18": {
-    "id": "18",
-    "pool": "theater-post",
-    "script": "18",
-    "once": true,
-    "weight": 2,
-    "cond": {}
-  },
   "小-01": {
     "id": "小-01",
     "pool": "theater-post",
     "script": "小-01",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
   },
   "小-02": {
     "id": "小-02",
@@ -111,9 +101,15 @@
     "script": "小-02",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
+  },
+  "18": {
+    "id": "18",
+    "pool": "theater-post",
+    "script": "18",
+    "once": true,
+    "weight": 2,
+    "cond": {}
   },
   "劇-02": {
     "id": "劇-02",
@@ -409,9 +405,7 @@
     "script": "小-03",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
   },
   "小-04": {
     "id": "小-04",
@@ -419,9 +413,7 @@
     "script": "小-04",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
   },
   "日-21": {
     "id": "日-21",
@@ -435,6 +427,22 @@
     "id": "日-22",
     "pool": "random",
     "script": "日-22",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-23": {
+    "id": "日-23",
+    "pool": "random",
+    "script": "日-23",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-24": {
+    "id": "日-24",
+    "pool": "random",
+    "script": "日-24",
     "once": false,
     "weight": 10,
     "cond": {}
@@ -454,26 +462,6 @@
     "once": false,
     "weight": 10,
     "cond": {}
-  },
-  "日-23": {
-    "id": "日-23",
-    "pool": "random",
-    "script": "日-23",
-    "once": false,
-    "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
-  },
-  "日-24": {
-    "id": "日-24",
-    "pool": "random",
-    "script": "日-24",
-    "once": false,
-    "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
   },
   "日-27": {
     "id": "日-27",
@@ -531,6 +519,14 @@
     "weight": 10,
     "cond": {}
   },
+  "日-36": {
+    "id": "日-36",
+    "pool": "random",
+    "script": "日-36",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "日-37": {
     "id": "日-37",
     "pool": "random",
@@ -539,15 +535,37 @@
     "weight": 10,
     "cond": {}
   },
-  "日-36": {
-    "id": "日-36",
+  "日-38": {
+    "id": "日-38",
     "pool": "random",
-    "script": "日-36",
+    "script": "日-38",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
+  },
+  "日-40": {
+    "id": "日-40",
+    "pool": "random",
+    "script": "日-40",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-41": {
+    "id": "日-41",
+    "pool": "random",
+    "script": "日-41",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-42": {
+    "id": "日-42",
+    "pool": "random",
+    "script": "日-42",
+    "once": false,
+    "weight": 10,
+    "cond": {}
   },
   "倉-1": {
     "id": "倉-1",
@@ -555,9 +573,7 @@
     "script": "倉-1",
     "once": true,
     "weight": 1,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
   },
   "倉-2": {
     "id": "倉-2",
@@ -669,6 +685,14 @@
     "weight": 10,
     "cond": {}
   },
+  "稽-03": {
+    "id": "稽-03",
+    "pool": "cmd:awase",
+    "script": "稽-03",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "N-22": {
     "id": "N-22",
     "pool": "cmd:awase",
@@ -693,6 +717,22 @@
     "weight": 10,
     "cond": {}
   },
+  "休-02": {
+    "id": "休-02",
+    "pool": "cmd:rest",
+    "script": "休-02",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "休-03": {
+    "id": "休-03",
+    "pool": "cmd:rest",
+    "script": "休-03",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "N-19": {
     "id": "N-19",
     "pool": "cmd:rest",
@@ -710,6 +750,14 @@
     "cond": {
       "minPop": 30
     }
+  },
+  "入-01": {
+    "id": "入-01",
+    "pool": "cmd:input",
+    "script": "入-01",
+    "once": false,
+    "weight": 10,
+    "cond": {}
   },
   "遊-01": {
     "id": "遊-01",
@@ -773,9 +821,7 @@
     "script": "遊-08",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
   },
   "遊-09": {
     "id": "遊-09",
@@ -799,9 +845,7 @@
     "script": "遊-11",
     "once": false,
     "weight": 10,
-    "cond": {
-      "flag": "oguraJoined"
-    }
+    "cond": {}
   },
   "遊-12": {
     "id": "遊-12",

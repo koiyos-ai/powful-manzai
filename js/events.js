@@ -12,6 +12,7 @@
    - 毎週、週の始まりに85%で「今週はイベントあり」(EVENT_WEEK)。
    - イベントありの週は、週を使うコマンドの後に、まずそのコマンドに結びつくイベント(cmd:*)を
      30%(LINKED)で抽選。外れたら、コマンドの通常の結果の後にランダムイベント(random)。
+     固定シナリオ(S-xx・テレビ初出演)がある週は、ランダムイベントは起こさない(2026-12-21ユーザー決定)。
    - 劇場イベントは劇場出番のたびに100%(theater-pre / theater-post から完全ランダムに1本。
      条件つき theater-cond は優先。劇-02は2026-12-19から theater-post に入り、スべった日だけ同じ重みで抽選)。
      固定シナリオがある回は起きない。同じ週の数には入れない。
@@ -26,7 +27,7 @@
 
   // cond評価。env = { flags:{seen,vars}, honbanToday:bool } (呼び出し側が渡す)
   //   minPop/maxPop, minTrust/maxTrust, minMoney/maxMoney, minTurn/maxTurn, kontoUnlocked(bool),
-  //   flag(S.storyのキーが真), seen(このイベントIDを見たあと), noHonban(劇場出番・M-1のない週),
+  //   seen(このイベントIDを見たあと), noHonban(劇場出番・M-1のない週),
   //   verdict(その日の劇場評価。"suberi"), minSuberiStreak(「スべった…」の連続回数)
   function condOk(cond, S, env){
     if(!cond) return true;
@@ -44,8 +45,6 @@
         case "minTurn":  if(!S || (S.turn|0)  < v) return false; break;
         case "maxTurn":  if(!S || (S.turn|0)  > v) return false; break;
         case "kontoUnlocked": if(!S || !!S.kontoUnlocked !== !!v) return false; break;
-        // 物語の進行フラグ(S.story.X が真のときだけ)。例: {"flag":"oguraJoined"}=小倉と相棒になった後(S-09)
-        case "flag": if(!st[v]) return false; break;
         case "seen": { var seen=(env.flags&&env.flags.seen)||{}; if(!seen[v]) return false; break; }
         case "noHonban": if(!!env.honbanToday === !!v) return false; break;
         case "verdict": if(st.lastVerdict !== v) return false; break;

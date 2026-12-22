@@ -5,7 +5,8 @@ N=10            # 普通の重み
 RARE=2          # 当たり・レア=普通の1/5(PARAMS §13)
 W07=6.7         # 07=他の約2/3(1周で約3回が目安・PARAMS §13)
 CH1=1           # 掘り下げチェーンの1話目=1/10(PARAMS §12-8)
-OG={"flag":"oguraJoined"}   # S-09(小倉と組んだ後)
+# 新橋(チ-02・第2週)・小倉(S-09・第8週の出番の後)が出るものに「登場の後だけ」の条件は付けない: ランダム・結びつくイベントは第9週から、
+# 劇場イベントは第8週の出番(S-09 がある回)には起きないので、いつも登場の後になる(2026-12-21ユーザー決定)
 ev={}
 def add(i,pool,w=N,once=False,cond=None,**kw):
     d={"id":i,"pool":pool,"script":i,"once":once,"weight":w,"cond":cond or {}}
@@ -14,9 +15,8 @@ def add(i,pool,w=N,once=False,cond=None,**kw):
 for i in ["28","劇-01"]: add(i,"theater-pre")
 add("劇-03","theater-pre",once=True)
 # ---- 劇場イベント(出番の後) ----
-for i in ["02","03","04","05","17","24","25","劇-05"]: add(i,"theater-post")
+for i in ["02","03","04","05","17","24","25","劇-05","小-01","小-02"]: add(i,"theater-post")
 add("18","theater-post",w=RARE,once=True)
-for i in ["小-01","小-02"]: add(i,"theater-post",cond=OG)
 # 劇-02はスべった…(ウケない…を含む)の日だけ出番の後の候補に入り、ほかと同じ重みで抽選(優先しない・2026-12-19ユーザー決定)
 add("劇-02","theater-post",cond={"verdict":"suberi"})
 # ---- 劇場イベント(条件つき=優先。prioの小さい順に判定) ----
@@ -28,14 +28,13 @@ for i in ["N-38","N-30","06","15","30"]: add(i,"random",once=True)
 add("21","random")                   # 普通の重み(2026-12-14ユーザー決定)
 add("07","random",w=W07)
 add("12","random",cond={"minPop":50})
-for i in ["小-03","小-04"]: add(i,"random",cond=OG)
-for i in ["日-21","日-22","日-25","日-26"]: add(i,"random")   # 新橋・美咲(2026-12-14確定)
-for i in ["日-23","日-24"]: add(i,"random",cond=OG)        # 小倉(S-09の後)
+for i in ["小-03","小-04"]: add(i,"random")
+for i in ["日-21","日-22","日-23","日-24","日-25","日-26"]: add(i,"random")   # 新橋・小倉・美咲(2026-12-14確定)
 for i in ["日-27","日-29","日-30"]: add(i,"random")   # 人気が増減するもの(2026-12-17確定。日-28・日-31は欠番)
-for i in ["日-32","日-33","日-34","日-35","日-37"]: add(i,"random")   # 既存の素材だけで作ったもの(2026-12-21確定)
-add("日-36","random",cond=OG)          # 小倉(S-09の後)
+for i in ["日-32","日-33","日-34","日-35","日-36","日-37"]: add(i,"random")   # 既存の素材だけで作ったもの(2026-12-21確定)
+for i in ["日-38","日-40","日-41","日-42"]: add(i,"random")   # 2026-12-21確定(日-39は欠番)
 # 掘り下げチェーン(各話1回・前の話を見たあとだけ)
-add("倉-1","random",w=CH1,once=True,cond=OG)
+add("倉-1","random",w=CH1,once=True)
 add("倉-2","random",once=True,cond={"seen":"倉-1"})
 add("倉-3","random",once=True,cond={"seen":"倉-2"})
 add("倉-4","random",once=True,cond={"seen":"倉-3"})
@@ -45,13 +44,12 @@ add("橋-3","random",once=True,cond={"seen":"橋-2"})
 add("橋-4","random",once=True,cond={"seen":"橋-3"})
 # ---- コマンドに結びつくイベント ----
 for i in ["B-01","B-02","B-03"]: add(i,"cmd:baito")
-for i in ["稽-01","稽-02","N-22"]: add(i,"cmd:awase")
+for i in ["稽-01","稽-02","稽-03","N-22"]: add(i,"cmd:awase")   # 稽-03・休-02・休-03・入-01 は2026-12-22確定
 add("29","cmd:awase",once=True)
-for i in ["休-01","N-19"]: add(i,"cmd:rest")
+for i in ["休-01","休-02","休-03","N-19"]: add(i,"cmd:rest")
 add("09","cmd:input",cond={"minPop":30})
-for n in range(1,13):
-    i="遊-%02d"%n
-    add(i,"cmd:asobi",cond=OG if i in("遊-08","遊-11") else None)
+add("入-01","cmd:input")
+for n in range(1,13): add("遊-%02d"%n,"cmd:asobi")
 # ---- 連動(抽選しない) ----
 add("日-05","linked",after="21",chance=0.5)   # 21の次の週に50%(2026-12-14ユーザー決定)
 scripts=json.load(open(sys.argv[1],encoding="utf-8"))

@@ -239,5 +239,13 @@
       "faces": [],
       "poses": []
     }
+  },
+  "manda": {
+    "name": "萬田ジュリア",
+    "sprite": {
+      "body": "images/px2/judge_manda.png",
+      "faces": [],
+      "poses": []
+    }
   }
 }

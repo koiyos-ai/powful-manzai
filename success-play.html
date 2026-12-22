@@ -808,7 +808,17 @@ const M1_ROUNDS=[
 // M-1予選突破の人気ボーナス(2026-07-11ユーザー決定・※値は仮P5-01)。1年目の人気源として機能させる。
 // 上位ラウンドほど増加。付与は自己ベスト(3年間通しの記録=S.m1Best)を更新した時のみ
 // (例: 1年目に2回戦まで到達→2・3年目は1回戦突破ではもらえず、2回戦突破から再びもらえる)
-const M1_POP_BONUS=[5,7,10,13,16,20]; // idx=0(1回戦突破)〜5(決勝突破)
+const M1_POP_BONUS=[5,7,10,13,16,20]; // idx=0(1回戦突破)〜5(決勝突破=優勝。2026-12-22ユーザー決定・エンディングの「最終人気」に入る)
+// 突破した回戦の人気ボーナスを入れて、結果画面に出す一行を返す(予選・敗者復活・優勝で共通)
+function m1PopLine(idx){
+  const best=(typeof S.m1Best==="number")?S.m1Best:-1;
+  if(idx>best){
+    const bn=M1_POP_BONUS[idx];
+    S.pop=clamp(S.pop+bn,0,100); S.m1Best=idx;
+    return `人気 <b style="color:#1f9e54">+${bn}</b>(→ ${S.pop})<span style="color:#caa400"> 自己ベスト更新!</span>`;
+  }
+  return `<span style="color:#8a93c0">人気ボーナスなし(${M1_ROUNDS[best].name}突破まで到達済み)</span>`;
+}
 // M-1予選突破の能力ポイント(2026-12-15ユーザー決定・01 §6.1)。毎年・突破のたびに配る(自己ベストに関係なし)。
 // 1ポイントずつ完全ランダムにいずれかの能力へ自動で振り分ける(1つに全部つくことも、ばらけることもある)。
 // idx=0 1回戦 / 1 2回戦 / 2 3回戦 / 3 準々決勝 / 4 準決勝 / 5 決勝ファーストラウンド(3年目の最終決戦進出)
@@ -1603,21 +1613,11 @@ function applyAwardResult(res){
   // 決勝: 1・2年目は優勝できない / 3年目は2本立て(js/story.js storyFinalResult)
   if(r.idx===M1_ROUNDS.length-1){ closeModal(); storyFinalResult(res, r, year, score); return; }
   if(pass && r.idx===M1_ROUNDS.length-2) _st.m1Reach[year]=M1_ROUNDS.length-1;   // 準決突破=決勝進出
-  // 人気ボーナスは自己ベスト更新時のみ(3年間通しの記録=S.m1Best。01_SUCCESS §6.1)
-  const passPopLine=()=>{
-    const prevBest=(typeof S.m1Best==="number")?S.m1Best:-1;
-    if(r.idx>prevBest){
-      const bn=M1_POP_BONUS[r.idx]||5;
-      S.pop=clamp(S.pop+bn,0,100); S.m1Best=r.idx;
-      return `人気 <b style="color:#1f9e54">+${bn}</b>(→ ${S.pop})<span style="color:#caa400"> 自己ベスト更新!</span>`;
-    }
-    return `<span style="color:#8a93c0">人気ボーナスなし(${M1_ROUNDS[prevBest]?M1_ROUNDS[prevBest].name+"突破":"ここ"}まで到達済み)</span>`;
-  };
   // 2・3年目の準決勝の後は決勝進出者発表(SCRIPTS S-25・2026-12-16)。「突破!/敗退」の画面は出さず、合格なら報酬だけ。
   // 不合格なら決勝当日の敗者復活戦へ(01 §6.5)
   if(r.idx===M1_ROUNDS.length-2 && year>=2){
     let reward="";
-    if(pass){ S.m1Alive=year; reward=[passPopLine(), abilGainLine(m1AbilGain(r.idx)), bareta?baretaLine.replace(/^<br>/,""):""].filter(Boolean).join("<br>"); }
+    if(pass){ S.m1Alive=year; reward=[m1PopLine(r.idx), abilGainLine(m1AbilGain(r.idx)), bareta?baretaLine.replace(/^<br>/,""):""].filter(Boolean).join("<br>"); }
     else { S.m1Alive=0; _st.revival={year, state:"pending"}; }
     closeModal(); saveGame(); render();
     storySemiAnnounce(year, pass, reward, ()=>{ S.busy=false; advanceTurn(); });
@@ -1625,7 +1625,7 @@ function applyAwardResult(res){
   }
   if(pass){
     S.m1Alive=year;                              // 勝ち上がり(この年はまだ生存)
-    const popLine=passPopLine();
+    const popLine=m1PopLine(r.idx);              // 自己ベスト更新時のみ(01 §6.1)
     const abilLine=abilGainLine(m1AbilGain(r.idx));   // 突破の能力ポイント(毎年・自己ベストに関係なし)
     setMsg(`<span class="lg">M-1「${r.name}」突破!</span>`);
     reactHero("both","warai","banzai"); render();
@@ -1837,7 +1837,8 @@ function playEventScript(ev, done, opt){
   }, {noGate:!!opt.noGate});
 }
 // 週を使うコマンドの後(ARCHITECTURE §4.2・2026-12-13確定): イベントありの週は、まず結びつくイベントを30%で抽選。
-// 外れたら(または候補がなければ)ランダムイベント。イベントなしの週はそのまま done
+// 外れたら(または候補がなければ)ランダムイベント。イベントなしの週はそのまま done。
+// 固定シナリオ(S-xx・テレビ初出演)がある週は、ランダムイベントを起こさない(2026-12-21ユーザー決定。判定は js/story.js の storyFixedWeek)
 // 表示の順(2026-12-14ユーザー指示): 結びつくイベント=コマンド→イベント→数値の増減(コマンドの結果の後ろに足す)。
 // ランダムイベント=コマンド→数値の増減(タップ待ち)→イベント→数値の増減
 function weekEventFlow(cmd, done){
@@ -1846,7 +1847,7 @@ function weekEventFlow(cmd, done){
   const env=evEnv();
   let ev = Math.random()<linkedRate() ? EventEngine.pickEvent("cmd:"+cmd, S, FLAGS, EVENTS_DATA, env) : null;
   if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done, {append:true, noGate:_msgUnread==="cmd"}); return; }
-  ev = EventEngine.pickEvent("random", S, FLAGS, EVENTS_DATA, env);
+  ev = storyFixedWeek(S.turn) ? null : EventEngine.pickEvent("random", S, FLAGS, EVENTS_DATA, env);
   if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done); return; }
   done();
 }
@@ -2476,7 +2477,7 @@ function scPaginate(el, text, effHtml){
   const cs=getComputedStyle(el), m=_scMeasurer;
   m.style.width=w+"px"; m.style.fontFamily=cs.fontFamily; m.style.fontSize=cs.fontSize; m.style.fontWeight=cs.fontWeight;
   m.style.lineHeight=cs.lineHeight; m.style.letterSpacing=cs.letterSpacing;
-  const maxH=parseFloat(cs.lineHeight)*3+1;
+  const maxH=parseFloat(cs.lineHeight)*3+3;   // 3行(+効果の行の上のすき間 .sc-eff の 2px)。2行の文+効果の行は同じページに収める
   const effPart = effHtml ? `<span class="sc-eff">${effHtml}</span>` : "";
   const fits=(t, withEff)=>{ m.textContent=t; if(withEff && effPart) m.insertAdjacentHTML("beforeend", effPart); return m.scrollHeight<=maxH; };
   const pages=[]; let rest=text;
