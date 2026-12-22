@@ -27,6 +27,7 @@ claude-header>span{flex:1}
 .bub>*{position:absolute}
 .bub path{fill:#fff;stroke:#111;stroke-width:2.2;stroke-linejoin:round}
 .bub .tx{display:flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
+[id^=b-c] .tx{justify-content:flex-start}
 .bub.on{visibility:visible;animation:bpop .12s ease-out}
 @keyframes bpop{from{transform:scale(.7)}to{transform:scale(1)}}
 .bub.dk{color:#fff}.bub.dk path{fill:#1b1b1b}
@@ -121,22 +122,26 @@ function setFace(f){if(f){face.src=`${IMG}face_hero_${f}.png`;face.style.visibil
 const gap=d=>.15+.8*(d-.5);
 let zc=0; // 新しい「〜」ほど手前。コードのフキダシは必ずその手前
 function bub(k,on,r,n){const el=$('#b-'+k),tx=el.lastChild;el.classList.toggle('on',on);
-  if(!on)return;tx.textContent='';tx._r=r||null;if(k[0]==='c')el.style.zIndex=++zc;
-  const em=r?r.length+r.slice(1).reduce((a,o,j)=>a+gap(o-r[j]),0):n;
+  if(!on)return;tx.textContent='';tx._r=r||null;
+  if(!r){const [x,y,,h,u,v]=BUB[k],w=n*17+30,X=Math.min(x,168-w);el.style.zIndex=++zc; // 「〜」: 幅は長さに合わせる
+    el.querySelector('path').setAttribute('d',outline(X,y,w,h,u,v));tx.style.left=P(X+15);tx.style.width=P(w-30);tx.style.fontSize=(17/3.6).toFixed(2)+'cqw';return;}
+  const em=r.length+r.slice(1).reduce((a,o,j)=>a+gap(o-r[j]),0);
   tx.style.fontSize=(Math.min(36,.84*BUB[k][2]/Math.max(em,3))/3.6).toFixed(2)+'cqw';}
 function say(k,s,ng){const el=$('#b-'+k).lastChild,sp=document.createElement('span'),j=el.querySelectorAll('span:not(.wait)').length;
   sp.textContent=s;if(ng)sp.className='ng';if(el._r&&j>0&&j<el._r.length)sp.style.marginLeft=gap(el._r[j]-el._r[j-1]).toFixed(2)+'em';el.append(sp);}
 function restart(el){el.classList.remove('go','on');void el.offsetWidth;}
 setFace('');
 
-// 音【提案】: 上の段が高く、右が高い。「〜」はぼそぼそ声の小さな音
+// 音【提案】: 上の段が高く、右が高い
 let ctx=null,master=null,noiseBuf=null;
 function audio(){if(ctx){try{ctx.close();}catch(e){}}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
 const NOTE={'△':[523.25,'triangle',.3],'◯':[659.25,'sine',.35],'□':[261.63,'square',.12],'✕':[392,'sawtooth',.12]};
 function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
 function tone(s,t){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v,.005,.16);o.start(t);o.stop(t+.18);}
 function tick(t,acc){const o=ctx.createOscillator();o.type='square';o.frequency.value=acc?1600:1100;env(o,t,acc?.05:.03,.001,.03);o.start(t);o.stop(t+.04);}
-function mumble(t){for(let j=0;j<2;j++){const u=t+j*.1,o=ctx.createOscillator(),f=160+Math.random()*70;o.type='triangle';o.frequency.setValueAtTime(f,u);o.frequency.linearRampToValueAtTime(f*.8,u+.08);env(o,u,.07,.01,.09);o.start(u);o.stop(u+.1);}}
+// 「〜」を話しているときの音。サクセスの文字送り音(success-play.html の blip)と同じ音・同じ間隔(2文字=36ミリ秒ごと)
+function piro(t,len){for(let u=t;u<t+len-.01;u+=.036){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=1050+Math.random()*350;
+  g.gain.setValueAtTime(.0001,u);g.gain.linearRampToValueAtTime(.035,u+.004);g.gain.exponentialRampToValueAtTime(.0001,u+.028);o.connect(g);g.connect(master);o.start(u);o.stop(u+.035);}}
 function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=ctx.createBufferSource();s.buffer=noiseBuf;return s;}
 function doh(t){const s=noise(),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.7;s.connect(f);env(f,t,.55,.04,.9);s.start(t);s.stop(t+1);}
 function shinS(t){const o=ctx.createOscillator();o.frequency.value=2600;env(o,t,.025,.1,1.4);o.start(t);o.stop(t+1.5);}
@@ -193,10 +198,12 @@ function beat(i,t){
   if(G.st!=='chat')return;
   if(i<G.codeAt)chat(t);else{G.st='wait';code(t);}
 }
+// 「〜」の長さは3〜8個でランダム(最短3つ=ユーザー決定、最長8つと1拍に8個の速さは【提案】)
 function chat(t){
-  const s='c'+(G.slot++%3),n=3+(Math.random()*2|0),tok={};
-  mumble(t);
-  at(t,()=>{G.tok[s]=tok;bub(s,true,null,4);say(s,'〜'.repeat(n));});
+  const s='c'+(G.slot++%3),n=3+(Math.random()*6|0),d=G.B/8,tok={};
+  piro(t,n*d);
+  at(t,()=>{G.tok[s]=tok;bub(s,true,null,n);});
+  for(let j=0;j<n;j++)at(t+j*d,()=>{if(G.tok[s]===tok)say(s,'〜');});
   at(t+2.5*G.B,()=>{if(G.tok[s]===tok&&G.st==='chat')bub(s,false);});
 }
 function code(t){
