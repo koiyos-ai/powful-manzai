@@ -759,6 +759,30 @@
     "weight": 10,
     "cond": {}
   },
+  "入-02": {
+    "id": "入-02",
+    "pool": "cmd:input",
+    "script": "入-02",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "入-03": {
+    "id": "入-03",
+    "pool": "cmd:input",
+    "script": "入-03",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "入-04": {
+    "id": "入-04",
+    "pool": "cmd:input",
+    "script": "入-04",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "遊-01": {
     "id": "遊-01",
     "pool": "cmd:asobi",
