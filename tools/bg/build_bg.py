@@ -29,10 +29,10 @@ URL = 'https://min-chi.material.jp/mc/materials/background-c/{slug}/{slug}_{n}.j
 # 背景ID → (みんちりえの素材名, {時間帯: 素材の番号})。番号は素材ページの差分の並び順(1から)
 # 時間帯が無いものは昼の絵を使う(画面側)
 BG = {
-    'yada_room': ('cluttered_room',       {'day': 6, 'evening': 7, 'night': 8}),   # 少し散らかった部屋(矢田の部屋。2026-12-18〜19は主人公の部屋にも使っていた)
+    'yada_room': ('cluttered_room',       {'day': 6, 'evening': 7, 'night': 8}),   # 少し散らかった部屋(矢田の部屋)
     'apartment': ('apartment',            {'day': 1, 'evening': 2, 'night': 3}),   # アパート(前・外階段・玄関・ポスト)
-    'street':    ('urban_street',         {'day': 1, 'evening': 2, 'night': 3}),   # 都会の街中(駅前・劇場の前・陸橋 等)
-    'shopping':  ('shopping_arcade',      {'day': 1, 'evening': 2, 'night': 3}),   # アーケード商店街(特設ステージ・古本屋・テーラー・銭湯)
+    'street':    ('urban_street',         {'day': 1, 'evening': 2, 'night': 3}),   # 都会の街中(駅前・陸橋 等)
+    'shopping':  ('shopping_arcade',      {'day': 1, 'evening': 2, 'night': 3}),   # アーケード商店街(特設ステージ・古本屋・テーラー)
     'river':     ('levee_trail',          {'day': 1, 'evening': 2, 'night': 3}),   # 川沿いの土手の遊歩道(河川敷・土手)
     'park':      ('small_playground',     {'day': 1, 'evening': 2, 'night': 3}),   # 住宅街の公園(2026-12-19 ネタ合わせの場所に公園を足すため河川敷から分けた)
     'cafe':      ('cafe',                 {'day': 1, 'evening': 2, 'night': 3},    # 喫茶店(2026-12-19 同上。ファミレスから分けた)
@@ -50,11 +50,11 @@ OWN = {
     'room':      {'day': 'images/bg/src/room_day.jpg',         # 主人公の部屋=古い木造アパートの六畳一間(2026-12-19ユーザー提供。みんちりえの部屋は「きれいすぎる」)
                   'evening': 'images/bg/src/room_evening.jpg', 'night': 'images/bg/src/room_night.jpg'},   # 夕方・夜(照明あり)も2026-12-19
     'stage':     {'day': 'images/bg/src/stage_day.jpg'},       # 劇場の舞台(黒い幕・スポットライト・スタンドマイク)。2026-12-19ユーザー指示「劇場出番の舞台を一枚目で」=漫才プレイの劇場出番の舞台にも使う
-    'osaka':     {'day': 'images/bg/src/osaka_day.png'},
+    'osaka':     {'day': 'images/bg/src/osaka_day.png'},       # 大阪(通天閣の見える商店街)。2026-12-19ユーザー提供「美咲との大阪のシーン用」=S-17 の大阪の場面と、美咲の電話の右側
     'theater_front': {'day': 'images/bg/src/theater_front_day.jpg'},   # 劇場の前(2026-12-20ユーザー提供「劇場前のイラストです。ドット絵加工してイベント背景に組み込んで」)。夕方・雨も昼の絵
     'm1_yosen':  {'day': 'images/bg/src/m1_yosen_day.jpg'},    # M-1予選(1回戦〜準決勝)と敗者復活戦の舞台(白い床・大きなモニター・照明の吊られたスタジオ)。2026-12-20ユーザー提供「こちらをM1予選舞台背景にして」=漫才プレイのM-1予選の舞台
     'm1_final':  {'day': 'images/bg/src/m1_final_day.jpg'},    # M-1決勝(ファーストラウンド・最終決戦)の舞台(金色のセット・中央の登場口と階段・センターマイク)。2026-12-20ユーザー提供「こちらをドット絵加工し採用で」(1枚目の案から「M」の文字を外すなど手直し済み)=漫才プレイのM-1決勝の舞台
-    'announce':  {'day': 'images/bg/src/announce_day.jpg'},    # 決勝進出者発表(芸人が並ぶホール。2026-12-20ユーザー提供)。S-25 の準決勝会場の大部屋       # 大阪(通天閣の見える商店街)。2026-12-19ユーザー提供「美咲との大阪のシーン用」=S-17 の大阪の場面と、美咲の電話の右側
+    'announce':  {'day': 'images/bg/src/announce_day.jpg'},    # 決勝進出者発表(芸人が並ぶホール。2026-12-20ユーザー提供)。S-25 の準決勝会場の大部屋
 }
 
 # ドット化: キャラのドット(画面で約1.24px)と同じ粗さ。背景の窓(高さ約387px)に cover で出すと 1px≒1.24px になる高さ
