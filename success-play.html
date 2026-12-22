@@ -1838,16 +1838,16 @@ function playEventScript(ev, done, opt){
 }
 // 週を使うコマンドの後(ARCHITECTURE §4.2・2026-12-13確定): イベントありの週は、まず結びつくイベントを30%で抽選。
 // 外れたら(または候補がなければ)ランダムイベント。イベントなしの週はそのまま done。
-// 固定シナリオ(S-xx・テレビ初出演)がある週は、ランダムイベントを起こさない(2026-12-21ユーザー決定。判定は js/story.js の storyFixedWeek)
+// 固定シナリオ(S-xx・テレビ初出演)がある週は、どちらも起こさない(ランダム=2026-12-21、コマンドに結びつくもの=2026-12-22ユーザー決定。判定は js/story.js の storyFixedWeek)
 // 表示の順(2026-12-14ユーザー指示): 結びつくイベント=コマンド→イベント→数値の増減(コマンドの結果の後ろに足す)。
 // ランダムイベント=コマンド→数値の増減(タップ待ち)→イベント→数値の増減
 function weekEventFlow(cmd, done){
   // 1年目第1〜8週はランダムイベントなし(チュートリアル・01 §5.1.2)
-  if(!EVENTS_DATA || !global_EventEngine() || _scHandle || _lastRandomEvTurn===S.turn || !weekHasEvent() || tutorialQuiet(S.turn)){ done(); return; }
+  if(!EVENTS_DATA || !global_EventEngine() || _scHandle || _lastRandomEvTurn===S.turn || !weekHasEvent() || tutorialQuiet(S.turn) || storyFixedWeek(S.turn)){ done(); return; }
   const env=evEnv();
   let ev = Math.random()<linkedRate() ? EventEngine.pickEvent("cmd:"+cmd, S, FLAGS, EVENTS_DATA, env) : null;
   if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done, {append:true, noGate:_msgUnread==="cmd"}); return; }
-  ev = storyFixedWeek(S.turn) ? null : EventEngine.pickEvent("random", S, FLAGS, EVENTS_DATA, env);
+  ev = EventEngine.pickEvent("random", S, FLAGS, EVENTS_DATA, env);
   if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done); return; }
   done();
 }

@@ -128,7 +128,7 @@ function storyOnTurnStart(t, next){
     ids = ["TV-2"]; after = () => { s.tvStage = 2; s.tv2Turn = t; };                  // テレビ初出演チェーン2話目
   }
   if(!ids) return false;
-  s.fixedTurn = t;                                                                     // この週はランダムイベントを起こさない(storyFixedWeek)
+  s.fixedTurn = t;                                                                     // この週はランダムイベントもコマンドに結びつくイベントも起こさない(storyFixedWeek)
   playStory(ids, () => { if(after) after(); saveGame(); render(); if(!end && next) next(); });
   return true;
 }
@@ -171,7 +171,7 @@ function storyTheaterPlan(t){
 function storyTheaterPlanned(t){
   return !!storyTheaterPlan(t) || (yearOf(t) === 3 && weekInYear(t) === 14);
 }
-// その週に固定シナリオ(S-xx・テレビ初出演)があるか=ランダムイベントを起こさない週(2026-12-21ユーザー決定・ARCHITECTURE §4.2)。
+// その週に固定シナリオ(S-xx・テレビ初出演)があるか=ランダムイベントもコマンドに結びつくイベントも起こさない週(2026-12-21・22ユーザー決定・ARCHITECTURE §4.2)。
 // コマンドの後(出番・本番の前)に聞く。本番の結果しだいのもの(S-11・S-08)は、起きうる週をまるごと「ある」とみなす。
 // 先に分からないのは、その出番で人気が届いて初めて起きる TV-1 だけ
 function storyFixedWeek(t){
