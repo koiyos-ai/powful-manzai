@@ -21,7 +21,7 @@ if (-not (Test-Path $paramsPath)) { Write-Output "PARAMS.md が見つかりま�
 # 設計mdの略記 -> 実ファイル
 $DocMap = @{
   "00" = "00_OVERVIEW.md"; "01" = "01_SUCCESS.md"; "02" = "02_MANZAI_PLAY.md"
-  "03" = "03_NETA.md";     "04" = "04_STORY.md";   "05" = "05_ART.md"
+  "03" = "03_NETA.md";     "04" = "04_STORY.md"
   "SCORING" = "SCORING.md"; "ARCHITECTURE" = "ARCHITECTURE.md"
   "EVENTS" = "EVENTS.md";   "SCRIPTS" = "SCRIPTS.md"; "DESIGN" = "DESIGN.md"
   "ROADMAP" = "ROADMAP.md"; "PLAYBOOK" = "PLAYBOOK.md"; "CAST" = "CAST.md"
