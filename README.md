@@ -45,6 +45,7 @@
 | `images/` | 立ち絵（透過PNG）・コマンドSVGアイコン・元画像バックアップ（`original/`） |
 | `archive/` | 旧統合版 `GAME_DESIGN.md`・旧プロト `prototype/`（参照用に保存） |
 | `racing_the_high_noon_1.mp3` | リズムゲーム用BGM（BPM150） |
+| `audio/` | ひな壇ガヤ（試作）の音と、出典・ライセンス（`audio/CREDITS.md`） |
 
 ### research/（設計検証）
 | ファイル | 内容 |
