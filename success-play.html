@@ -1800,7 +1800,7 @@ function scenarioUnlock(key){ FLAGS.vars["unlock_"+key]=1; saveFlags(); }
 /* =========================================================================
    イベント抽選フック(P1-04): js/events.js の EventEngine を呼ぶ薄い連携層。
    起き方は ARCHITECTURE §4.2(2026-12-13確定)。確率は EventEngine.RATES(調整はjs/events.js側で)。
-   デバッグ: ?ev=always / linked / random(PLAYBOOK P1-04検証手順)。
+   デバッグ: ?ev=always / linked / random(ARCHITECTURE §4.2)。
    ========================================================================= */
 // デバッグ: ?ev=always=毎週イベントあり / ?ev=linked=結びつくイベントを必ず / ?ev=random=ランダムイベントを必ず
 const EV_DEBUG = new URLSearchParams(location.search).get("ev")||"";
