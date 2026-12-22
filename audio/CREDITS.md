@@ -24,3 +24,48 @@
 - **OtoLogic**: サイトが自動取得を断った(403)ため、規約も音も未確認。
 - **Freesound 438402**(昔のラジオ番組の客席の笑い声): 表示はCC0だが、番組の録音の権利がはっきりしないので使わない。
 - Freesoundも自動の巡回を断る設定がある。音を足すときは、人がログインして落とす。
+
+## ネタ作り(ガチャ)の演出の音の候補【提案・未承認】
+
+2026-12-22 ユーザー指示「効果音の候補を探して、試し見で聴けるようにして」で集めた。**音のファイルは試し見のページ(ネタ作りガチャ演出)にだけあり、ゲームには入れていない。** 4つの組(A ソシャゲ風 / B 番組風 / C 寄席風 / D ピコピコ風)×12場面と、威力9のカードが降りる音で、52個。
+
+- どの素材も、商用利用・改変・再配布ができる。作者名と許諾の文を載せる必要があるのは FluidR3 GM だけ(下の文をゲームのどこかに載せる)。
+- 作り直し: `python3 -I tools/audio/build_gacha.py <素材のフォルダ> <書き出し先>`(素材の置き方はスクリプトの頭に書いてある。切り方・重ね方・大きさもスクリプトが正本)。
+- SFX Kit は、配布元の説明では、録音や他の音源を使わずプログラムだけで合成した音で、そのプログラムはAI(Claude)で作り、人が全部聴いて承認したもの。AIの利用を申告する販売先では、申告の対象になりうる(Steamは2026年1月に申告の書式を直し、プレイヤーが触れる絵・音・物語・翻訳を対象にしている。報道による)。
+
+| 素材 | ライセンス | 使った音 | 確かめた所(2026-12-22) |
+|------|-----------|---------|------------------------|
+| [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit) 1.0.0 | CC0 1.0 | A の全部(13個)、B の4個(考える・10枚がならぶ・威力7・8のレア・激レア) | 配布元の `LICENSE` と `README.md` |
+| [FluidR3 GM](https://packages.debian.org/source/stable/fluid-soundfont)(楽器の音) | MIT(© 2000-2002, 2008 Frank Wen / © 2008 Toby Smithe) | B と C の全部(26個)、A の10個(考える・ガタガタ・大きなガタガタ以外) | Debian のパッケージの `copyright` |
+| [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)(大太鼓の1打)・[VCSL](https://github.com/sgossner/VCSL)(拍子木にした木の音の1打) | CC0 1.0 | C の11個(考える・光が広がる以外) | それぞれの配布元の `LICENSE` |
+| おりん `audio/gaya/shin_bell.mp3` | CC0 1.0 | C の2個(ズドン・10枚がならぶ) | 上の表 |
+| [Kenney](https://kenney.nl/) の爆発音 `explosion1` | CC0 1.0 | D のズドン | 音が入っている PyPI の `arcade` 3.3.3 の `License.txt` |
+| 計算だけで作った音 | 自作 | D の全部(13個)、A の大きなガタガタ、C の考える | — |
+
+FluidR3 GM の許諾の文:
+
+```
+Copyright (c) 2000-2002, 2008 Frank Wen
+Copyright (c) 2008 Toby Smithe
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+```
