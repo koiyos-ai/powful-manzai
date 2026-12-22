@@ -1748,36 +1748,93 @@
    {
     "say": "",
     "text": "（パチパチパチパチ…！）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "suberi",
+     "hirakata": "warai",
+     "partner": "odoroki",
+     "takeda": "warai"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……すごい、でげすね。あいつら」"
+    "text": "「……すごい、でげすね。あいつら」",
+    "faces": {
+     "hero": "suberi",
+     "hirakata": "warai",
+     "partner": "odoroki",
+     "takeda": "warai"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……オイラたち、同じ舞台に立ったのに」"
+    "text": "「……オイラたち、同じ舞台に立ったのに」",
+    "faces": {
+     "hero": "suberi",
+     "hirakata": "warai",
+     "partner": "suberi",
+     "takeda": "warai"
+    },
+    "pose": {
+     "partner": "low"
+    }
    },
    {
     "say": "枚方",
-    "text": "「ありがとうございます。……でも、止まりません」"
+    "text": "「ありがとうございます。……でも、止まりません」",
+    "faces": {
+     "hero": "suberi",
+     "hirakata": "warai",
+     "partner": "suberi",
+     "takeda": "warai"
+    },
+    "pose": {
+     "hirakata": "reach"
+    }
    },
    {
     "say": "枚方",
-    "text": "「来年も、ここ立ちます。連覇、狙います!」"
+    "text": "「来年も、ここ立ちます。連覇、狙います!」",
+    "faces": {
+     "hero": "suberi",
+     "hirakata": "base",
+     "partner": "suberi",
+     "takeda": "base"
+    },
+    "pose": {
+     "hirakata": "reach"
+    }
    },
    {
     "say": "",
     "text": "（ワァァァァ…！！）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "suberi",
+     "hirakata": "warai",
+     "partner": "suberi",
+     "takeda": "warai"
+    }
    },
    {
     "say": "",
-    "text": "《・・・》"
+    "text": "《・・・》",
+    "faces": {
+     "hero": "suberi",
+     "hirakata": "warai",
+     "partner": "suberi",
+     "takeda": "warai"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……{player}くん。来年、ラストイヤーでげすね」"
+    "text": "「……{player}くん。来年、ラストイヤーでげすね」",
+    "faces": {
+     "hero": "shinken",
+     "hirakata": "warai",
+     "partner": "shinken",
+     "takeda": "warai"
+    }
    },
    {
     "chara": "hero",
@@ -7430,15 +7487,30 @@
    },
    {
     "say": "小倉",
-    "text": "「{player}さん、ちょっと見学していきません? 新喜劇の通し稽古なんです」"
+    "text": "「{player}さん、ちょっと見学していきません? 新喜劇の通し稽古なんです」",
+    "faces": {
+     "hero": "base",
+     "ogura": "base"
+    },
+    "pose": {
+     "ogura": "reach"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……一歩動いただけで、場面が変わりよった」"
+    "text": "「……一歩動いただけで、場面が変わりよった」",
+    "faces": {
+     "hero": "odoroki",
+     "ogura": "base"
+    }
    },
    {
     "say": "小倉",
-    "text": "「でしょう? 僕、毎回ここで勉強させてもらってるんです」"
+    "text": "「でしょう? 僕、毎回ここで勉強させてもらってるんです」",
+    "faces": {
+     "hero": "base",
+     "ogura": "warai"
+    }
    },
    {
     "eff": {
@@ -7447,7 +7519,11 @@
    },
    {
     "say": "",
-    "text": "新喜劇の芝居を間近で見て、演技の勘をつかんだ。（演技 小アップ）"
+    "text": "新喜劇の芝居を間近で見て、演技の勘をつかんだ。（演技 小アップ）",
+    "faces": {
+     "hero": "warai",
+     "ogura": "warai"
+    }
    }
   ]
  },
@@ -7621,11 +7697,22 @@
     "text": "「{player}くん、大変でげす! スーツのボタン、取れてるでげすよ!」",
     "pose": {
      "partner": "banzai"
+    },
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
     }
    },
    {
     "say": "{player}",
-    "text": "「……うわ、ほんまや。……買い直しか。地味に痛い出費やな」"
+    "text": "「……うわ、ほんまや。……買い直しか。地味に痛い出費やな」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "odoroki"
+    },
+    "pose": {
+     "hero": "low"
+    }
    },
    {
     "eff": {
@@ -7634,7 +7721,11 @@
    },
    {
     "say": "",
-    "text": "衣装を直すのに、出費がかさんだ。（資金 小ダウン）"
+    "text": "衣装を直すのに、出費がかさんだ。（資金 小ダウン）",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    }
    }
   ]
  },
@@ -7754,22 +7845,38 @@
    },
    {
     "say": "ファン",
-    "text": "「あの……! 今日も、最高でした! これ、よかったら……!」"
+    "text": "「あの……! 今日も、最高でした! これ、よかったら……!」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
+    }
    },
    {
     "say": "矢田",
     "text": "「えっ、オイラたちにでげすか!? ……うわ、嬉しいでげす!」",
     "pose": {
      "partner": "banzai"
+    },
+    "faces": {
+     "hero": "odoroki",
+     "partner": "warai"
     }
    },
    {
     "say": "{player}",
-    "text": "「……わざわざ、ありがとうございます」"
+    "text": "「……わざわざ、ありがとうございます」",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
    },
    {
     "say": "ファン",
-    "text": "「ずっと応援してます。……次のライブも、絶対来ますね!」"
+    "text": "「ずっと応援してます。……次のライブも、絶対来ますね!」",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
    },
    {
     "eff": {
@@ -7779,19 +7886,35 @@
    },
    {
     "say": "",
-    "text": "ファンの応援で、元気が出た！（人気アップ・体力アップ）"
+    "text": "ファンの応援で、元気が出た！（人気アップ・体力アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
    },
    {
     "say": "",
-    "text": "《・・・》"
+    "text": "《・・・》",
+    "faces": {
+     "hero": "base",
+     "partner": "base"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……こういうの、沁みるでげすね」"
+    "text": "「……こういうの、沁みるでげすね」",
+    "faces": {
+     "hero": "base",
+     "partner": "relax"
+    }
    },
    {
     "say": "{player}",
-    "text": "「ああ。……まだ、頑張れるわ」"
+    "text": "「ああ。……まだ、頑張れるわ」",
+    "faces": {
+     "hero": "relax",
+     "partner": "relax"
+    }
    }
   ]
  },
@@ -16840,39 +16963,84 @@
    },
    {
     "say": "矢田",
-    "text": "「{player}くん、今週はなにするでげすか?」"
+    "text": "「{player}くん、今週はなにするでげすか?」",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    }
    },
    {
     "say": "{player}",
-    "text": "「決まっとるやろ。ネタ合わせや」"
+    "text": "「決まっとるやろ。ネタ合わせや」",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai"
+    },
+    "pose": {
+     "hero": "side"
+    }
    },
    {
     "say": "矢田",
-    "text": "「げっ、朝からでげすか……。オイラ、楽屋で作家さんにお茶を出す約束があるでげすのに」"
+    "text": "「げっ、朝からでげすか……。オイラ、楽屋で作家さんにお茶を出す約束があるでげすのに」",
+    "faces": {
+     "hero": "base",
+     "partner": "suberi"
+    },
+    "pose": {
+     "partner": "side"
+    }
    },
    {
     "say": "{player}",
-    "text": "「(こいつはネタは書かれへんけど、人に取り入るのだけは天才的や。……おかげで、ここまで食いつないでこれたんも確かやけど)」"
+    "text": "「(こいつはネタは書かれへんけど、人に取り入るのだけは天才的や。……おかげで、ここまで食いつないでこれたんも確かやけど)」",
+    "faces": {
+     "hero": "relax",
+     "partner": "suberi"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……冗談でげす。{player}くんの新しいネタ、オイラが一番に聞きたいでげすから」"
+    "text": "「……冗談でげす。{player}くんの新しいネタ、オイラが一番に聞きたいでげすから」",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "up"
+    }
    },
    {
     "say": "",
-    "text": "【ネタ合わせ】相方と稽古をします。"
+    "text": "【ネタ合わせ】相方と稽古をします。",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    }
    },
    {
     "say": "",
-    "text": "相方との信頼度が上がり、発想力を得られます。ボケかツッコミが上がることも。"
+    "text": "相方との信頼度が上がり、発想力を得られます。ボケかツッコミが上がることも。",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    }
    },
    {
     "say": "",
-    "text": "信頼度が高いほど、舞台で息が合います。"
+    "text": "信頼度が高いほど、舞台で息が合います。",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    }
    },
    {
     "say": "",
-    "text": "今週は「ネタ合わせ」を選ぼう。"
+    "text": "今週は「ネタ合わせ」を選ぼう。",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    }
    }
   ]
  },
@@ -18123,24 +18291,50 @@
    },
    {
     "say": "矢田",
-    "text": "「……オイラ、心臓が口から出そうでげす」"
+    "text": "「……オイラ、心臓が口から出そうでげす」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "suberi"
+    },
+    "pose": {
+     "partner": "low"
+    }
    },
    {
     "say": "{player}",
-    "text": "「出しとけ。どうせ戻らん」"
+    "text": "「出しとけ。どうせ戻らん」",
+    "faces": {
+     "hero": "relax",
+     "partner": "suberi"
+    },
+    "pose": {
+     "hero": "side"
+    }
    },
    {
     "say": "",
-    "text": "{player}たちのエントリーナンバーは、◯◯◯◯番。"
+    "text": "{player}たちのエントリーナンバーは、◯◯◯◯番。",
+    "faces": {
+     "hero": "shinken",
+     "partner": "suberi"
+    }
    },
    {
     "say": "司会",
-    "text": "「お待たせしました。決勝進出者を、エントリーナンバー順に発表します」"
+    "text": "「お待たせしました。決勝進出者を、エントリーナンバー順に発表します」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
    },
    {
     "say": "",
     "text": "（シン…）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
    }
   ]
  },
@@ -18149,17 +18343,29 @@
   "steps": [
    {
     "say": "司会",
-    "text": "「エントリーナンバー◯◯◯◯《−−−》(コンビ名)！」"
+    "text": "「エントリーナンバー◯◯◯◯《−−−》(コンビ名)！」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
    },
    {
     "say": "",
     "text": "（パチパチパチ）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "base"
+    }
    },
    {
     "say": "",
     "text": "（ざわ…ざわ…）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "suberi"
+    }
    }
   ]
  },
@@ -18168,17 +18374,29 @@
   "steps": [
    {
     "say": "司会",
-    "text": "「エントリーナンバー◯◯◯◯《−−−》平成レトロ！」"
+    "text": "「エントリーナンバー◯◯◯◯《−−−》平成レトロ！」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
    },
    {
     "say": "",
     "text": "（ワァァ…！ パチパチパチ）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "odoroki"
+    }
    },
    {
     "say": "",
     "text": "（ざわ…ざわ…）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "suberi"
+    }
    }
   ]
  },
@@ -18187,13 +18405,21 @@
   "steps": [
    {
     "say": "司会",
-    "text": "「エントリーナンバー◯◯◯◯《−−−》"
+    "text": "「エントリーナンバー◯◯◯◯《−−−》",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
    },
    {
     "say": "矢田",
     "text": "「{player}くん!!やったでげす！呼ばれたでげすよ！！」",
     "pose": {
      "partner": "banzai"
+    },
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
     }
    },
    {
@@ -18201,12 +18427,20 @@
     "text": "「うるさいな！聞こえへんやないか！でも…やった！！」",
     "pose": {
      "hero": "banzai"
+    },
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
     }
    },
    {
     "say": "",
     "text": "（ワァァ…！）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
    }
   ]
  },
@@ -18215,15 +18449,33 @@
   "steps": [
    {
     "say": "矢田",
-    "text": "「呼ばれたでげす……オイラたち、決勝でげす!」"
+    "text": "「呼ばれたでげす……オイラたち、決勝でげす!」",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "up"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……ああ。初めてや。あの舞台」"
+    "text": "「……ああ。初めてや。あの舞台」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "warai"
+    }
    },
    {
     "say": "{player}",
-    "text": "「まだ何も終わってへん。……ここからや」"
+    "text": "「まだ何も終わってへん。……ここからや」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "warai"
+    },
+    "pose": {
+     "hero": "up"
+    }
    }
   ]
  },
@@ -18232,23 +18484,52 @@
   "steps": [
    {
     "say": "矢田",
-    "text": "「……呼ばれなかった、でげすね」"
+    "text": "「……呼ばれなかった、でげすね」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    },
+    "pose": {
+     "partner": "low"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……ああ」"
+    "text": "「……ああ」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    }
    },
    {
     "say": "{player}",
-    "text": "「あいつらは、また呼ばれたな。」"
+    "text": "「あいつらは、また呼ばれたな。」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    },
+    "pose": {
+     "hero": "low"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……まだ、敗者復活があるでげす」"
+    "text": "「……まだ、敗者復活があるでげす」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "shinken"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……せやな。まだ終わってへん」"
+    "text": "「……せやな。まだ終わってへん」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    },
+    "pose": {
+     "hero": "up"
+    }
    }
   ]
  },
@@ -18257,19 +18538,44 @@
   "steps": [
    {
     "say": "矢田",
-    "text": "「{player}くん……! ラストイヤーで、決勝でげす!」"
+    "text": "「{player}くん……! ラストイヤーで、決勝でげす!」",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……まだや。泣くのは、獲ってからや」"
+    "text": "「……まだや。泣くのは、獲ってからや」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "warai"
+    },
+    "pose": {
+     "hero": "side"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……はいでげす!」"
+    "text": "「……はいでげす!」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
    },
    {
     "say": "{player}",
-    "text": "「待っとけ。……12月24日や」"
+    "text": "「待っとけ。……12月24日や」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    },
+    "pose": {
+     "hero": "up"
+    }
    }
   ]
  },
@@ -18278,23 +18584,49 @@
   "steps": [
    {
     "say": "",
-    "text": "《・・・》"
+    "text": "《・・・》",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……{player}くん」"
+    "text": "「……{player}くん」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……まだや。敗者復活がある」"
+    "text": "「……まだや。敗者復活がある」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    }
    },
    {
     "say": "{player}",
-    "text": "「ラストイヤー、こんなとこで終われるか」"
+    "text": "「ラストイヤー、こんなとこで終われるか」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "suberi"
+    },
+    "pose": {
+     "hero": "up"
+    }
    },
    {
     "say": "矢田",
-    "text": "「……はいでげす!」"
+    "text": "「……はいでげす!」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    },
+    "pose": {
+     "partner": "up"
+    }
    }
   ]
  },
@@ -18320,7 +18652,11 @@
    {
     "say": "",
     "text": "（ざわ…ざわ…）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "base"
+    }
    },
    {
     "say": "矢田",
@@ -19130,27 +19466,66 @@
    },
    {
     "say": "{player}",
-    "text": "「……また当たったんか」"
+    "text": "「……また当たったんか」",
+    "faces": {
+     "hero": "katamayu",
+     "partner": "warai"
+    }
    },
    {
     "say": "矢田",
-    "text": "「今月は電子レンジでげす! これで部屋の家電、ぜんぶ懸賞になったでげす」"
+    "text": "「今月は電子レンジでげす! これで部屋の家電、ぜんぶ懸賞になったでげす」",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
+    }
    },
    {
     "say": "{player}",
-    "text": "「貧乏なくせに、部屋だけ一丁前やな」"
+    "text": "「貧乏なくせに、部屋だけ一丁前やな」",
+    "faces": {
+     "hero": "tsukkomi",
+     "partner": "warai"
+    },
+    "pose": {
+     "hero": "side"
+    }
    },
    {
     "say": "矢田",
-    "text": "「コツはハガキの隅の一言でげす。読んだ人を笑わせたら当たるでげす」"
+    "text": "「コツはハガキの隅の一言でげす。読んだ人を笑わせたら当たるでげす」",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "up"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……それ、ほぼ大喜利やんけ」"
+    "text": "「……それ、ほぼ大喜利やんけ」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "warai"
+    },
+    "pose": {
+     "hero": "low"
+    }
    },
    {
     "say": "矢田",
-    "text": "「{player}くんも書くでげす。次は、お米十キロが狙い目でげす!」"
+    "text": "「{player}くんも書くでげす。次は、お米十キロが狙い目でげす!」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
+    }
    },
    {
     "eff": {
@@ -19159,7 +19534,11 @@
    },
    {
     "say": "",
-    "text": "夜通し、ハガキの一言を競い合った。（大喜利 小アップ）"
+    "text": "夜通し、ハガキの一言を競い合った。（大喜利 小アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
    }
   ]
  },
@@ -19184,17 +19563,35 @@
    },
    {
     "say": "矢田",
-    "text": "「{player}くん、誰もいないうちに、M-1優勝のコメントを練習しとくでげす!」"
+    "text": "「{player}くん、誰もいないうちに、M-1優勝のコメントを練習しとくでげす!」",
+    "faces": {
+     "hero": "base",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "up"
+    }
    },
    {
     "say": "{player}",
-    "text": "「気ぃ早すぎるやろ」"
+    "text": "「気ぃ早すぎるやろ」",
+    "faces": {
+     "hero": "tsukkomi",
+     "partner": "warai"
+    },
+    "pose": {
+     "hero": "low"
+    }
    },
    {
     "say": "矢田",
     "text": "「母ちゃん、見てるでげすかー! オイラたち、やったでげすー!!」",
     "pose": {
      "partner": "banzai"
+    },
+    "faces": {
+     "hero": "relax",
+     "partner": "warai"
     }
    },
    {
@@ -19214,11 +19611,24 @@
    },
    {
     "say": "新橋",
-    "text": "「……何やってんだ、お前ら」"
+    "text": "「……何やってんだ、お前ら」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki",
+     "shinbashi": "base"
+    }
    },
    {
     "say": "矢田",
-    "text": "「ち、違うでげす! これは、その……発声練習でげす!」"
+    "text": "「ち、違うでげす! これは、その……発声練習でげす!」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "odoroki",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "partner": "banzai"
+    }
    },
    {
     "chara": "shinbashi",
@@ -19227,7 +19637,12 @@
    },
    {
     "say": "新橋",
-    "text": "「ふっ。……そのコメントは、優勝したやつしか言えねえぞ。せいぜい練習しとけ」"
+    "text": "「ふっ。……そのコメントは、優勝したやつしか言えねえぞ。せいぜい練習しとけ」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken",
+     "shinbashi": "warai"
+    }
    },
    {
     "chara": "shinbashi",
@@ -19241,7 +19656,12 @@
    },
    {
     "say": "",
-    "text": "二人で、同じ夢を口に出した。（信頼度 小アップ）"
+    "text": "二人で、同じ夢を口に出した。（信頼度 小アップ）",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai",
+     "shinbashi": "base"
+    }
    }
   ]
  },
@@ -19265,27 +19685,57 @@
     "phone": {
      "chara": "misaki",
      "bg": "osaka"
+    },
+    "faces": {
+     "hero": "base",
+     "misaki": "warai"
     }
    },
    {
     "say": "{player}",
-    "text": "「……なんの写真や」"
+    "text": "「……なんの写真や」",
+    "faces": {
+     "hero": "katamayu",
+     "misaki": "warai"
+    }
    },
    {
     "say": "美咲(電話)",
-    "text": "「上京する前の日に、店の前で撮ったやつ。横にマジックで『未来のM-1王者』て」"
+    "text": "「上京する前の日に、店の前で撮ったやつ。横にマジックで『未来のM-1王者』て」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "relax"
+    }
    },
    {
     "say": "{player}",
-    "text": "「剥がしてくれ! 今すぐ!」"
+    "text": "「剥がしてくれ! 今すぐ!」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "warai"
+    },
+    "pose": {
+     "hero": "banzai"
+    }
    },
    {
     "say": "美咲(電話)",
-    "text": "「無理やわぁ。常連さん、みんな拝んで帰りはるもん」"
+    "text": "「無理やわぁ。常連さん、みんな拝んで帰りはるもん」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
    },
    {
     "say": "{player}",
-    "text": "「拝むなや……」"
+    "text": "「拝むなや……」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "base"
+    },
+    "pose": {
+     "hero": "low"
+    }
    },
    {
     "eff": {
@@ -19294,7 +19744,11 @@
    },
    {
     "say": "",
-    "text": "電話を切ったあと、少しだけ笑っていた。（体力 小アップ）"
+    "text": "電話を切ったあと、少しだけ笑っていた。（体力 小アップ）",
+    "faces": {
+     "hero": "warai",
+     "misaki": "warai"
+    }
    }
   ]
  },
@@ -19324,27 +19778,60 @@
    },
    {
     "say": "小倉",
-    "text": "「この前のお二人の舞台、録画から書き起こしてみました。笑いが起きた所と、その長さも全部」"
+    "text": "「この前のお二人の舞台、録画から書き起こしてみました。笑いが起きた所と、その長さも全部」",
+    "faces": {
+     "hero": "base",
+     "ogura": "shinken",
+     "partner": "base"
+    }
    },
    {
     "say": "矢田",
-    "text": "「どれどれ……『矢田さんの自己紹介ギャグ。無音。三秒』……」"
+    "text": "「どれどれ……『矢田さんの自己紹介ギャグ。無音。三秒』……」",
+    "faces": {
+     "hero": "base",
+     "ogura": "base",
+     "partner": "odoroki"
+    }
    },
    {
     "say": "",
-    "text": "《・・・》"
+    "text": "《・・・》",
+    "faces": {
+     "hero": "suberi",
+     "ogura": "base",
+     "partner": "suberi"
+    }
    },
    {
     "say": "矢田",
-    "text": "「書かなくていいでげす!!」"
+    "text": "「書かなくていいでげす!!」",
+    "faces": {
+     "hero": "warai",
+     "ogura": "warai",
+     "partner": "tsukkomi"
+    },
+    "pose": {
+     "partner": "up"
+    }
    },
    {
     "say": "小倉",
-    "text": "「あっ、すみません。正確に書く癖で」"
+    "text": "「あっ、すみません。正確に書く癖で」",
+    "faces": {
+     "hero": "warai",
+     "ogura": "warai",
+     "partner": "suberi"
+    }
    },
    {
     "say": "{player}",
-    "text": "「いや、助かるわ。どこでウケて、どこで外したか、全部わかる」"
+    "text": "「いや、助かるわ。どこでウケて、どこで外したか、全部わかる」",
+    "faces": {
+     "hero": "relax",
+     "ogura": "base",
+     "partner": "suberi"
+    }
    },
    {
     "eff": {
@@ -19353,7 +19840,12 @@
    },
    {
     "say": "",
-    "text": "笑いが起きた場所が、目に見えた。（ボケ 小アップ）"
+    "text": "笑いが起きた場所が、目に見えた。（ボケ 小アップ）",
+    "faces": {
+     "hero": "shinken",
+     "ogura": "warai",
+     "partner": "base"
+    }
    }
   ]
  },
@@ -19383,19 +19875,51 @@
    },
    {
     "say": "新橋",
-    "text": "「お前ら、舞台で頭はたくとき、遠慮してんだろ。音でわかる」"
+    "text": "「お前ら、舞台で頭はたくとき、遠慮してんだろ。音でわかる」",
+    "faces": {
+     "hero": "base",
+     "partner": "base",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
+    }
    },
    {
     "say": "新橋",
-    "text": "「俺の頭で練習しろ。{player}、来い」"
+    "text": "「俺の頭で練習しろ。{player}、来い」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "reach"
+    }
    },
    {
     "say": "{player}",
-    "text": "「新橋さんの頭を、ですか!?」"
+    "text": "「新橋さんの頭を、ですか!?」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "hero": "banzai"
+    }
    },
    {
     "say": "矢田",
-    "text": "「オ、オイラは見学するでげす……」"
+    "text": "「オ、オイラは見学するでげす……」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "warai",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "partner": "low"
+    }
    },
    {
     "choice": [
@@ -19438,7 +19962,15 @@
    {
     "say": "",
     "text": "（スパーン!）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "odoroki",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "hero": "reach"
+    }
    },
    {
     "chara": "shinbashi",
@@ -19447,7 +19979,12 @@
    },
    {
     "say": "新橋",
-    "text": "「……ふっ。いってえな。それでいい。遠慮した音じゃ、客は笑わねえ」"
+    "text": "「……ふっ。いってえな。それでいい。遠慮した音じゃ、客は笑わねえ」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki",
+     "shinbashi": "warai"
+    }
    },
    {
     "chara": "shinbashi",
@@ -19461,7 +19998,12 @@
    },
    {
     "say": "",
-    "text": "迷いのない一発を覚えた。（ツッコミ 小アップ）"
+    "text": "迷いのない一発を覚えた。（ツッコミ 小アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai",
+     "shinbashi": "warai"
+    }
    },
    {
     "jump": "END"
@@ -19472,15 +20014,37 @@
    {
     "say": "",
     "text": "（ガシッ）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "hero": "reach",
+     "shinbashi": "reach"
+    }
    },
    {
     "say": "新橋",
-    "text": "「……わりい。昔のクセで、体が勝手に動いた」"
+    "text": "「……わりい。昔のクセで、体が勝手に動いた」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "odoroki",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
+    }
    },
    {
     "say": "矢田",
-    "text": "「目が、本気だったでげす……」"
+    "text": "「目が、本気だったでげす……」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi",
+     "shinbashi": "base"
+    }
    },
    {
     "eff": {
@@ -19489,7 +20053,12 @@
    },
    {
     "say": "",
-    "text": "生きた心地がしなかった……。（体力 小ダウン）"
+    "text": "生きた心地がしなかった……。（体力 小ダウン）",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi",
+     "shinbashi": "base"
+    }
    },
    {
     "jump": "END"
@@ -19500,11 +20069,27 @@
    {
     "say": "",
     "text": "（ペチッ）",
-    "fx": 1
+    "fx": 1,
+    "faces": {
+     "hero": "suberi",
+     "partner": "base",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "hero": "reach"
+    }
    },
    {
     "say": "新橋",
-    "text": "「……撫でてんのか、それ。出直してこい」"
+    "text": "「……撫でてんのか、それ。出直してこい」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
+    }
    },
    {
     "label": "END"
@@ -19532,11 +20117,22 @@
    },
    {
     "say": "矢田",
-    "text": "「{player}くん……財布、部屋に忘れてきたでげす」"
+    "text": "「{player}くん……財布、部屋に忘れてきたでげす」",
+    "faces": {
+     "hero": "base",
+     "partner": "suberi"
+    }
    },
    {
     "say": "{player}",
-    "text": "「お前、ハンバーグ二つとパフェ頼んどいて……」"
+    "text": "「お前、ハンバーグ二つとパフェ頼んどいて……」",
+    "faces": {
+     "hero": "tsukkomi",
+     "partner": "suberi"
+    },
+    "pose": {
+     "hero": "low"
+    }
    },
    {
     "choice": [
@@ -19555,11 +20151,22 @@
    },
    {
     "say": "{player}",
-    "text": "「……しゃあない。今日だけやぞ」"
+    "text": "「……しゃあない。今日だけやぞ」",
+    "faces": {
+     "hero": "relax",
+     "partner": "suberi"
+    }
    },
    {
     "say": "矢田",
-    "text": "「{player}くん、一生ついていくでげす!」"
+    "text": "「{player}くん、一生ついていくでげす!」",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
+    }
    },
    {
     "eff": {
@@ -19569,7 +20176,11 @@
    },
    {
     "say": "",
-    "text": "財布は軽くなったが、相方は上機嫌だ。（資金 小ダウン・信頼度 小アップ）"
+    "text": "財布は軽くなったが、相方は上機嫌だ。（資金 小ダウン・信頼度 小アップ）",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai"
+    }
    },
    {
     "jump": "END"
@@ -19594,11 +20205,25 @@
    },
    {
     "say": "矢田",
-    "text": "「店長さんと話が弾んで、今度でいいって! デザートまでもらったでげす、ゲスゲス!」"
+    "text": "「店長さんと話が弾んで、今度でいいって! デザートまでもらったでげす、ゲスゲス!」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
+    }
    },
    {
     "say": "{player}",
-    "text": "「……お前のそういうとこ、ほんま才能やな」"
+    "text": "「……お前のそういうとこ、ほんま才能やな」",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai"
+    },
+    "pose": {
+     "hero": "low"
+    }
    },
    {
     "eff": {
@@ -19607,7 +20232,11 @@
    },
    {
     "say": "",
-    "text": "腹いっぱいになった。（体力 小アップ）"
+    "text": "腹いっぱいになった。（体力 小アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
    },
    {
     "jump": "END"
@@ -19617,11 +20246,22 @@
    },
    {
     "say": "矢田",
-    "text": "「……二人で皿洗いしたら、許してくれるそうでげす」"
+    "text": "「……二人で皿洗いしたら、許してくれるそうでげす」",
+    "faces": {
+     "hero": "base",
+     "partner": "suberi"
+    }
    },
    {
     "say": "{player}",
-    "text": "「なんで俺もやねん!」"
+    "text": "「なんで俺もやねん!」",
+    "faces": {
+     "hero": "tsukkomi",
+     "partner": "suberi"
+    },
+    "pose": {
+     "hero": "up"
+    }
    },
    {
     "eff": {
@@ -19630,7 +20270,11 @@
    },
    {
     "say": "",
-    "text": "閉店まで皿を洗った……。（体力 小ダウン）"
+    "text": "閉店まで皿を洗った……。（体力 小ダウン）",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    }
    },
    {
     "label": "END"

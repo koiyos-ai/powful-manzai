@@ -192,7 +192,7 @@ index.html(タイトル)
 | 小倉 `ogura` | `warai/relax/shinken/suberi/odoroki` |
 | 美咲 `misaki` | `warai/relax/shinken`(腕のポーズは無い) |
 
-- **表情・ポーズ決めページ**(`face-editor.html`)**の記録の反映**(2026-12-20ユーザー指示): 編集ページのデータベースの記録を `tools/scenario/import_faces.py` で `data/face_records.json` にまとめ、台本変換(`apply_face_records`)が台詞の step に `faces` と `pose` を付ける。記録のある台詞は、自動で付けたポーズより記録が勝つ(「なし」も記録どおり)。話す人が合わない記録は付けない(行がずれた記録を別の台詞に当てない)。文だけ違うのは承認済みの台詞の直しなので付ける。まだ確定していない台詞は台本の表情・自動のポーズのまま。Claude の案はゲームに入れない。記録が増えたら書き出し→`import_faces.py`→台本変換をやり直す。
+- **表情・ポーズ決めページ**(`face-editor.html`)**の記録の反映**(2026-12-20ユーザー指示): 編集ページのデータベースの記録を `tools/scenario/import_faces.py` で `data/face_records.json` にまとめ、台本変換(`apply_face_records`)が台詞の step に `faces` と `pose` を付ける。記録のある台詞は、自動で付けたポーズより記録が勝つ(「なし」も記録どおり)。話す人が合わない記録は付けない(行がずれた記録を別の台詞に当てない)。文だけ違うのは承認済みの台詞の直しなので付ける。まだ確定していない台詞は台本の表情・自動のポーズのまま。Claude の案はゲームに入れない(確定したページの案は `import_faces.py` が消す)。記録が増えたら書き出し→`import_faces.py`→台本変換をやり直す。
 - **続きの台本**(2026-12-19): `playStory(ids)` で続けて流す2本目からは、前の台本の終わりの背景と立ち絵(表情・位置)から始める(`{carry:true}`・`_scLastScene`)。S-10-win/lose→S-10-end、S-06A→S-06C など。編集ページも同じ続き(`contOf`)と、S-23/S-25/S-26 の部品をつないだ形で読む。
 - **立ち位置**: `L/C/R`、4人並びは `L/LC/RC/R`。L・C・R がそろうと3等分、LC/RC があると4等分、L と C だけのときは C を右へ寄せる(立ち絵はバストアップ。`DESIGN` Layout)。pos は `build_scripts.py` の `pos_of` が顔ぶれから決める。
   - **コンビの重ね**(2026-12-19ユーザー指示): 3人以上の場面でコンビ(主人公+矢田 / 枚方+竹田)がそろい、組が2つになるときは、コンビを1か所に重ねる(`scTrioLayout()`・`scPairGroups()`)。手前はしゃべった人(`scPairSpeaker()`)、イベントの始めは主人公・枚方。
