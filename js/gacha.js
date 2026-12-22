@@ -211,9 +211,9 @@ function nijiMake(){                           // 下ごしらえ(まっ暗な�
   if(niji) return; const x=ui.lx, n=W*H; cell(30)(x);
   const B=x.getImageData(0,0,W,H).data, T=Array.from({length:18},(_,j)=>hue(j/18)), m={sum:new Uint16Array(n),inv:new Float32Array(n),h:new Uint8Array(n),sh:new Uint8Array(n),sw:new Float32Array(n),v:new Uint8Array(n),room:new Uint8Array(n*3),light:new Uint8Array(18*9*3),bulb:new Float32Array(18*3)};
   for(let j=0,k=0;j<H;j++) for(let c=0;c<W;c++,k++){
-    const q=k*4, r=Math.hypot(c-NOTE[0],j-NOTE[1]), a=Math.atan2(j-NOTE[1],c-NOTE[0])/(2*Math.PI)+1, d=Math.hypot(c-BULB[0],j-BULB[1]), e=Math.atan2(j-BULB[1],c-BULB[0])/(2*Math.PI)+1, near=j<150&&d<92, l=near?clamp(1.15-d/130,DIM,1):DIM;
+    const q=k*4, r=Math.hypot(c-NOTE[0],j-NOTE[1]), a=Math.atan2(j-NOTE[1],c-NOTE[0])/(2*Math.PI)+1, d=Math.hypot(c-BULB[0],j-BULB[1]), e=Math.atan2(j-BULB[1],c-BULB[0])/(2*Math.PI)+1, l=clamp(1.15-d/130,DIM,1), near=clamp((105-d)/25)*clamp((152-j)/24);   // 電球の明かりは、ふちに境目が出ないように、だんだん弱くする
     m.sum[k]=B[q]+B[q+1]+B[q+2]; m.inv[k]=8/(766-m.sum[k]); m.h[k]=(a*54-r/220*18+36)%18; m.sh[k]=(e*36-d/160*18+36)%18;
-    m.sw[k]=near?clamp((Math.min(B[q],B[q+1])-B[q+2]-18)/90):0; m.v[k]=Math.max(B[q],B[q+1],B[q+2])*l; for(let i=0;i<3;i++) m.room[k*3+i]=B[q+i]*l;
+    m.sw[k]=near*clamp((Math.min(B[q],B[q+1])-B[q+2]-18)/90); m.v[k]=Math.max(B[q],B[q+1],B[q+2])*l; for(let i=0;i<3;i++) m.room[k*3+i]=B[q+i]*l;
   }
   T.forEach((C,j)=>C.forEach((v,i)=>{ m.bulb[j*3+i]=.25+.75*v; for(let a=0;a<9;a++){ const w=clamp(a/8*2.2-1.2); m.light[(j*9+a)*3+i]=255*v*(1-w)+255*w; } }));
   niji=m;
