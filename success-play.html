@@ -81,6 +81,17 @@
   .rm.money{display:flex;align-items:center;justify-content:center;min-width:70px;}
   .rm.money .mny{font-size:15px;font-weight:900;color:var(--pop-yellow);text-shadow:0 1px 2px rgba(0,0,0,.35);letter-spacing:.01em;}
   .rm.money .mny small{font-size:9px;color:#d6deff;margin-right:1px;}
+  /* 細い画面: 「ターン」と「芸歴」を2行に分け、枠の余白を詰める(1行だと体力の枠に重なり、資金が画面の外へ出る) */
+  @media (max-width:413px){
+    #cal-text .ct{line-height:1.1;}
+    #cal-text .ct span{display:block;}
+    #cal-text .ct .sep{display:none;}
+  }
+  @media (max-width:380px){
+    #topbar{gap:5px;padding:7px;}
+    #res-mini{gap:4px;}
+    .rm{padding:3px 5px 4px;}
+  }
 
   /* 能力の常時サマリー(折衷案: コンパクト常設・タップで詳細へ) */
   #abil-strip{
@@ -299,9 +310,6 @@
   .g-F{color:#39c5e0;} .g-G{color:#8a93a8;}
   .st-line{display:flex;justify-content:space-between;font-size:13px;padding:3px 2px;font-weight:900;}
   .st-line span:last-child{color:var(--ink);}
-  .combo-tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px;}
-  .combo-tag{font-size:10px;font-weight:900;color:var(--ink);background:linear-gradient(180deg,#ffe98a,var(--pop-yellow));
-    border:2px solid var(--ink);border-radius:999px;padding:1px 9px;}
   #reset-link{display:block;margin:12px auto 0;font-size:11px;color:#8a93c0;font-weight:900;text-decoration:underline;cursor:pointer;}
 
   #float-layer{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;}
@@ -779,6 +787,8 @@ function isXmasTurn(t){ return weekInYear(t)===53; }
 const MONTH_CUM=[31,59,90,120,151,181,212,243,273,304,334,365]; // 各月末までの通算日(非閏)
 function dayOfYear(t){ const w=weekInYear(t); return w===53 ? 359 : (w-1)*7+1; } // その週の初日(1〜358)/第53ターン=12/25(359日目)
 function monthOf(t){ const d=dayOfYear(t); for(let m=0;m<12;m++){ if(d<=MONTH_CUM[m]) return m+1; } return 12; }
+// 芸歴(カレンダーの表示): 開始=7年目 → 3年目のM-1=10年目(00 §1.2)。毎年4月に1つ上がる(01 §5.1)
+function careerYearOf(t){ return 6+yearOf(t)+(monthOf(t)>=4?1:0); }
 function weekOfMonth(t){ const d=dayOfYear(t); const m=monthOf(t); const prev=m>1?MONTH_CUM[m-2]:0; return Math.floor((d-prev-1)/7)+1; }
 function seasonOf(t){ const m=monthOf(t);
   if(m>=3&&m<=5)return{name:"春",cls:"se-spring"};
@@ -840,7 +850,7 @@ function render(){
   const t=S.turn;
   document.getElementById("cal-year").textContent=yearOf(t);
   document.getElementById("cal-week").textContent=isXmasTurn(t)?"12/25":"第"+weekOfMonth(t)+"週";
-  document.getElementById("cal-turn").textContent="ターン "+t+"/"+TOTAL_TURNS+" ・芸歴"+(6+yearOf(t))+"年目";
+  document.getElementById("cal-turn").innerHTML='<span>ターン '+t+'/'+TOTAL_TURNS+'</span><span class="sep"> ・</span><span>芸歴'+careerYearOf(t)+'年目</span>';
   const se=seasonOf(t); const sb=document.getElementById("season-badge");
   sb.className=se.cls; sb.id="season-badge";
   sb.querySelector(".se-month").textContent=monthOf(t)+"月";
@@ -1274,7 +1284,6 @@ function openStatus(){
     return `<div class="abil-row"><div class="abil-name">${a}</div>
       <div class="abil-bar"><i style="width:${v}%"></i></div>
       <div class="abil-grade g-${g}">${g}</div><div class="abil-val">${v}</div></div>`;}).join("");
-  const comboTags=S.combos.length? S.combos.map(c=>`<span class="combo-tag">${c}</span>`).join("") : '<span style="font-size:11px;color:#8a93c0">まだ無し</span>';
   openModal(`<h2 style="color:var(--ink)">📋 ステータス</h2>
     <div class="stat-sec-title" style="background:var(--pop-red)">人 気</div>
     <div class="st-pop"><span class="pn">${S.pop}</span><span class="ps">${popStars(S.pop)}</span></div>
@@ -1284,8 +1293,6 @@ function openStatus(){
     <div style="font-size:10px;color:#8a93c0;text-align:right;margin:-4px 0 2px">本番の出来に影響(劇場・M-1とも)</div>
     ${S.slump?'<div class="st-line"><span style="color:#6b4fa8">状態</span><span>スランプ中(発想力が入りにくい・ネタ作り不可)</span></div>':''}
     <div class="st-line"><span style="color:var(--pop-purple)">所持パーツ</span><span>${S.parts.length} 個</span></div>
-    <div class="st-line"><span style="color:#caa400">習得コンボ</span><span>${S.combos.length} 種</span></div>
-    <div class="combo-tags">${comboTags}</div>
     <button class="modal-btn" id="st-close" style="margin-top:14px">とじる</button>
     <span id="reset-link">▶ 最初からやり直す</span>`);
   document.getElementById("st-close").addEventListener("click",closeModal);
@@ -1651,7 +1658,7 @@ function openEnding(finalScore, won, opts){   // opts.runnerUp: 最終決戦(2�
   let title,emoji,msg;
   S.busy=true; closeModal();
   if(opts && opts.bad){ title="解散(仮のエンド)"; emoji="🌧"; msg="相方は去り、コンビは解散した。(解散危機の最低ルート。エンディングの脚本は未作成のため仮の表示)"; }
-  else if(won){ title="M-1 優勝!!"; emoji="👑"; msg="芸歴9年目、ついに頂点へ。約束を果たした!"; }
+  else if(won){ title="M-1 優勝!!"; emoji="👑"; msg="芸歴10年目、ついに頂点へ。約束を果たした!"; }
   else if(opts && opts.runnerUp){ title="準優勝・ブレイク"; emoji="🌟"; msg="優勝は逃したが知名度が爆発。テレビからオファーが殺到する。"; }
   else if(S.pop>=60){ title="バラエティ路線で生き残り"; emoji="📺"; msg="賞レースは届かなかったが、人気者として芸能界に居場所を得た。"; }
   else if(maxA>=80){ title=`${maxName}の鬼として伝説に`; emoji="🔥"; msg=`突出した${maxName}は語り草に。一部に熱狂的なファンを残した。`; }
@@ -1659,7 +1666,7 @@ function openEnding(finalScore, won, opts){   // opts.runnerUp: 最終決戦(2�
   setMsg(`<span class="lh">3年間終了 ─ ${title}</span>`);
   openModal(`<div class="m-emoji">${emoji}</div><h2>${title}</h2><p>${msg}</p>
     <div class="m-detail">最終人気 <b>${S.pop}</b> / 最高能力 <b>${maxName} ${maxA}(${gradeOf(maxA)})</b><br>
-      入手パーツ <b>${S.parts.length}</b> ・ 習得コンボ <b>${S.combos.length}</b>${finalScore!==undefined?`<br>決勝得点 <b>${finalScore}</b>`:""}</div>
+      入手パーツ <b>${S.parts.length}</b>${finalScore!==undefined?`<br>決勝得点 <b>${finalScore}</b>`:""}</div>
     <button class="modal-btn" id="end-again">もう一度プレイ</button>`);
   document.getElementById("end-again").addEventListener("click",()=>{ clearSave(); startNewGameSequence(); });
 }
