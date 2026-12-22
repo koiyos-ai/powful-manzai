@@ -1,7 +1,7 @@
 /* =========================================================================
-   パワフル漫才 ─ メインシナリオの固定発生・分岐(2026-12-08 実機テスト版)
+   パワフル漫才 ─ メインシナリオの固定発生・分岐
    正本: 01_SUCCESS §5.1.1(3年間のカレンダー)・§6.5 / 04_STORY §2 /
-         SCRIPTS.md S-01〜S-19 / EVENTS.md TV-1〜3B・小-01〜04 /
+         SCRIPTS.md(S-xx・チ-xx・ス-xx)/ events/chain.md(TV-1〜3B)/
          PARAMS §11(2026-12-08 ユーザー承認のテスト用の仮の値)
    success-play.html のグローバル(S, FLAGS, SCRIPTS_DATA, playScenario, advanceTurn,
    beginHonbanWait, openEnding, openModal, ...)を実行時に使う。読み込み順は success-play の本体より前でよい
@@ -13,7 +13,6 @@ const STORY_VALUES = {
   tvPop: 35,       // テレビ初出演(TV-1)の発生: 人気35以上
   tvGap: 4,        // TV-2 は TV-1 の4週後
   s08Margin: 12,   // S-08好敵手: 突破ライン+12以上
-  // 演芸GP・3年目決勝の勝ち負けは、2026-12-16から審査員の採点(js/judges.js・SCORING §7.6)。旧テスト値 gpWin70/final1 80/final2 85 は廃止
 };
 // 敗者復活戦は視聴者投票(演出)。投票点 = 出来 + min(上積みの上限, (人気 − 基準) × 係数) が準決勝の突破ライン以上で勝ち上がり
 // (2026-12-16ユーザー決定・01 §6.5)。人気が低いと圧倒的な出来でないと通らない / 人気が高くても救済はギリギリの組まで
@@ -374,7 +373,7 @@ function storyRevivalResult(res){
       S.m1Alive = y; s.m1Reach[y] = M1_ROUNDS.length - 1;
       if(!s.revived) s.revived = {}; s.revived[y] = true;
       const fin = M1_ROUNDS[M1_ROUNDS.length - 1];
-      const hb = {kind: "award", extra: {round: {year: y, idx: M1_ROUNDS.length - 1, name: fin.name, thr: fin.thr, lose: fin.lose}}};
+      const hb = {kind: "award", extra: {round: {year: y, idx: M1_ROUNDS.length - 1, name: fin.name}}};
       const go = () => { s.pendingHb = hb; S.honbanPending = true; saveGame(); beginHonbanWait(hb); };
       render();
       openModal(`<div class="m-emoji">🎉</div><h2>${y}年目 M-1「敗者復活戦」</h2>

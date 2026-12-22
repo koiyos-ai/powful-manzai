@@ -71,10 +71,6 @@
       if(!condOk(ev.cond, S, env)) continue;
       if(env.exclude && env.exclude(ev)) continue;
       var w=(typeof ev.weight==="number" && ev.weight>0)?ev.weight:10;
-      // 体力が低いほど重くする(EVENTS 21: 重み=通常×(1+k×(1−体力/最大体力)))
-      if(typeof ev.weightHp==="number" && S && S.hpMax>0){
-        w = w*(1 + ev.weightHp*(1 - Math.max(0, Math.min(1, S.hp/S.hpMax))));
-      }
       out.push({ev:ev,w:w});
     }
     return out;

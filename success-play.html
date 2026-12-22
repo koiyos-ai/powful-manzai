@@ -18,14 +18,12 @@
 <style>
   :root{
     --ink:#16234f;
-    --ink2:#2c3c7a;
     --pop-yellow:#ffce2b;
     --pop-red:#ff5252;
     --pop-blue:#34a6ff;
     --pop-green:#3ccf6e;
     --pop-orange:#ff9a3c;
     --pop-purple:#b06bff;
-    --cream:#fff8e6;
     --panel:#fbf2dc;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -272,7 +270,7 @@
   .fb-card.flip.player b{color:var(--pop-red);}
   .fb-tally{display:flex;justify-content:space-around;font-weight:900;font-size:13px;margin:4px 0;}
   .fb-tally b{font-size:22px;color:var(--pop-red);}
-  /* 名前入力(P1-03): 本文用の可読フォント。会話同様ドット文字は使わない。 */
+  /* 名前入力(P1-03) */
   .name-input{width:100%;box-sizing:border-box;font-family:inherit;font-size:17px;font-weight:700;
     color:var(--ink);text-align:center;background:#fff;border:3px solid var(--ink);border-radius:12px;
     padding:9px 12px;margin:8px 0 4px;box-shadow:inset 0 2px 0 rgba(0,0,0,.08);}
@@ -336,13 +334,9 @@
   /* 立ち絵レイヤーの下端=台詞帯の上端(--sc-msg-topはplayScenarioが本編#msgboxの実座標から設定) */
   #sc-chara-layer{position:absolute;left:0;right:0;top:0;bottom:calc(100dvh - var(--sc-msg-top,58dvh));
     display:flex;align-items:flex-end;pointer-events:none;}
-  /* 立ち絵(バストアップの窓)の高さは本編の.char(clamp(150px,25dvh,224px))の0.8倍(2026-12-18ユーザー指示「0.8倍くらいにズームアウト」)。
-     元画像は横長透過余白付きのため、配置は中央基準+transformでずらす(L/R端に寄せると余白分だけ視覚位置がずれる) */
+  /* 立ち絵(バストアップの窓)の高さは本編の.char(clamp(150px,25dvh,224px))の0.8倍(2026-12-18ユーザー指示「0.8倍くらいにズームアウト」) */
   .sc-chara{position:absolute;bottom:0;height:clamp(120px,20dvh,179px);width:auto;left:50%;
     filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transition:opacity .15s;}
-  .sc-chara.pos-L{transform:translateX(-72%);}
-  .sc-chara.pos-C{transform:translateX(-50%);}
-  .sc-chara.pos-R{transform:translateX(-28%);}
   /* ドット絵(px2)はバストアップで見せる(2026-12-18ユーザー指示「イベント中はフルサイズではなくバストアップでいい」)。
      体の画像(192x192)のうち 横42〜150・上から136行(頭〜胸)だけを窓で切り出す。窓の高さは全身のときの0.8倍(顔は全身のときの約1.1倍)。
      左右は画面の1/4・3/4を中心に置く */
@@ -386,8 +380,6 @@
   #sc-chara-layer.depth .sc-chara.spr.pos-BL,#sc-chara-layer.depth .sc-chara.spr.pos-BR{aspect-ratio:108/192;
     height:calc(clamp(120px,20dvh,179px) * .85);bottom:calc(clamp(120px,20dvh,179px) * .18);}
   #sc-chara-layer.depth .sc-chara.spr.pos-BL img,#sc-chara-layer.depth .sc-chara.spr.pos-BR img{clip-path:none;}
-  .sc-chara.sil{background:#0d1533;border-radius:18px 18px 0 0;width:28%;
-    -webkit-mask-image:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06);}
   /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する。ドット絵のバストアップと同じ大きさの窓に、頭と肩(2026-12-18) */
   .sc-sil-shape{position:absolute;bottom:0;left:50%;height:clamp(120px,20dvh,179px);aspect-ratio:108/136;display:flex;flex-direction:column;align-items:center;}
   .sc-sil-shape .sil-head{width:72%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:3px solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
@@ -541,7 +533,7 @@
     <div id="cond-chips"></div>
     <div id="menu-tab">☰ MENU</div>
     <div id="duo">
-      <div class="char-wrap" id="hero-wrap">
+      <div class="char-wrap">
         <div id="hero" class="char spr"><img class="spr-body px-sprite" src="images/px2/hero_base.png" alt="主人公"><img class="spr-face px-sprite" alt=""></div>
         <span class="name-tag nt-hero">主人公</span>
       </div>
@@ -623,9 +615,9 @@
 <script src="js/story.js"></script>
 <script>
 /* =========================================================================
-   パワフル漫才 ─ サクセス(育成) / 漫才ステージUI版
+   パワフル漫才 ─ サクセス(育成)
    仕様: 01_SUCCESS.md / 03_NETA.md / 00_OVERVIEW.md。
-   上=HUD / 中上=漫才ステージ(主人公=赤・相方=青の立ち絵) / 下=コマンドドック。
+   上=HUD / 中上=ホーム画面の絵(主人公の部屋など)と立ち絵 / 下=メッセージ窓とコマンド。
    人気・基礎能力・信頼度はメイン非表示 → MENU/ステータスで確認。
    ========================================================================= */
 const TOTAL_TURNS=159;   // 3年×53ターン(第1〜52週+12/25特別ターン)。01_SUCCESS §5.1・2026-12-08 P3-01b
@@ -688,7 +680,7 @@ function newGame(){
 // ===== セーブ/ロード(localStorage) = 3画面連携の土台 =====
 // スキーマ版数。フィールドを追加したらここを上げ、migrate()に順送りの変換stepを足す(ARCHITECTURE §3.3)。
 const SAVE_V = 5;
-const HP_MAX = 150;   // 最大体力(2026-12-17ユーザー決定。旧100。開始時の体力は100のまま)
+const HP_MAX = 150;   // 最大体力(2026-12-17ユーザー決定。開始時の体力は100)
 function migrate(save){
   // v無し(旧v1)は暫定でv1扱いにしてから順送りする。壊れたデータはnullを返し、呼び出し側で新規扱いにする。
   if(!save || typeof save!=="object") return null;
@@ -801,7 +793,7 @@ const M1_ROUNDS=[
   {name:"3回戦",   week:45, thr:52, lose:"3回戦の壁。悔しさをバネに。"},
   {name:"準々決勝", week:47, thr:60, lose:"準々で敗退。あと一歩だった。"},
   {name:"準決勝",   week:49, thr:72, lose:"準決勝、惜しくも届かず。"},
-  {name:"決勝",     week:52, thr:80, lose:"決勝の大舞台、夢は叶わなかった…"},
+  {name:"決勝",     week:52},   // 突破ラインは無い(審査員5人の採点で決まる。js/judges.js・SCORING §7)
 ];
 // M-1予選突破の人気ボーナス(2026-07-11ユーザー決定・※値は仮P5-01)。1年目の人気源として機能させる。
 // 上位ラウンドほど増加。付与は自己ベスト(3年間通しの記録=S.m1Best)を更新した時のみ
@@ -938,8 +930,8 @@ function evResultMsg(append, skipped){
 }
 // 表情差分(主人公=赤/矢田=青、パワプロ準拠/口なし)。リアクションで顔を切替→一定時間で基本に戻す
 // 表情(2026-12-08 実機テスト版): 体は基本ポーズのまま、表情プレート(images/px2/face_*)を重ねて切り替える。
-// 表情プレートがあるのは warai / relax / suberi / tsukkomi / odoroki(主人公・矢田とも)。base はプレートなし
-// 2026-12-18: warai=∩型の目の笑顔、relax=‿型の目(リラックス。旧 warai の絵)。休む・遊びのリアクションは relax
+// この画面のリアクションで使うのは warai / relax / suberi / tsukkomi / odoroki(主人公・矢田とも)。base はプレートなし
+// warai=∩型の目の笑顔、relax=‿型の目(リラックス)。休む・遊びのリアクションは relax(2026-12-18)
 const FACE_PLATE={ hero:"hero", partner:"yada" };
 const FACE_EXPRS=["warai","relax","suberi","tsukkomi","odoroki"];
 Object.values(FACE_PLATE).forEach(c=>FACE_EXPRS.forEach(e=>{ const im=new Image(); im.src=`images/px2/face_${c}_${e}.png`; })); // 先読み
@@ -1073,7 +1065,7 @@ function doCommand(cmd){
   switch(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
       // 2026-12-09〜13ユーザー決定(PARAMS §12-3): 能力は30%でボケかツッコミのどちらかが+1(上がらない回もある)。
-      // 発想力は50%で17〜35、それ以外は5〜9で「はかどらなかった…」(2026-12-17ユーザー決定。旧25%で15〜32/1〜8)。信頼度は+2〜4(2026-12-14ユーザー決定。旧+5〜8は上がりすぎ)
+      // 発想力は50%で17〜35、それ以外は5〜9で「はかどらなかった…」(2026-12-17ユーザー決定)。信頼度は+2〜4(2026-12-14ユーザー決定)
       S.hp-=15; S.trust=clamp(S.trust+rint(2,4),0,100);
       const hi = Math.random()<0.50;
       const g = gainIdea(hi ? rint(17,35) : rint(5,9));
@@ -1082,8 +1074,7 @@ function doCommand(cmd){
       floatPop("信頼度UP↑", "#ff9a3c"); reactHero("both","warai","up"); break;
     }
     case "input":{ // 発想力の種供給(主力・唯一の安定源)
-      // 大喜利の自然増は取りやめ(2026-12-14ユーザー決定・01 §5.2)
-      S.hp-=INPUT_HP_COST; const g=gainIdea(rint(31,44));   // 2026-12-17ユーザー決定で1割増(旧28〜40)
+      S.hp-=INPUT_HP_COST; const g=gainIdea(rint(31,44));   // 2026-12-17ユーザー決定
       setMsg(`映画や読書でインプット。発想力の種を仕入れた。<span class="lg">発想力+${g}</span>`);
       floatPop("発想力+"+g, "#b06bff"); reactHero("hero","warai");
       slumpNow = slumpCheck();   // 体力を使った後の体力で判定(01 §5.7)
@@ -1142,12 +1133,6 @@ function rollPart(){
 }
 // パーツの形式表示ラベル
 function fmtLabel(p){ return p.fmt==="konto"?"コント用":p.fmt==="shab"?"しゃべくり用":"共用"; }
-const SMALL_COMBOS=["あるあるネタ","ど真ん中","天丼","緩急","一刀両断","柳に風","先手必勝"];
-// コンボ習得(図鑑登録)の正規ルートは2つのみ(03_NETA §3.6・2026-07-08確定):
-//   ①イベントで教わる ②自力で組む(名称は???マスク)→本番で成立披露→コンボ名開示
-// ランダムな「楽屋で発見」は廃止済み。本関数はイベント習得(P1-06のEVENTS 01等)から呼ぶこと。
-function learnCombo(){ const a=SMALL_COMBOS.filter(c=>!S.combos.includes(c)); if(!a.length)return null;
-  const c=a[rint(0,a.length-1)]; S.combos.push(c); return c; }
 
 function advanceTurn(skipWeek){ goToTurn(S.turn+1, skipWeek); }
 function goToTurn(t, skipWeek){
@@ -1259,11 +1244,13 @@ function openOpeningSkipConfirm(onPlay, onSkip){
   document.getElementById("op-skip").addEventListener("click",()=>{ ensureAudio(); closeModal(); onSkip(); });
 }
 // 新規開始の起動シーケンス本体: 名前入力→newGame()→S-00再生(または周回スキップ確認)→通常開始。
+// 初めての起動・「最初からやり直す」・エンディングの「もう一度プレイ」のどれもここを通る。
 // SCRIPTS_DATA読込後に呼ぶこと(playScenarioがSCRIPTS_DATAに依存するため)。
 function startNewGameSequence(){
   openNameInputModal((name)=>{
     closeModal();
     newGame();                              // FLAGS/META初期化・META.runs++はnewGame()内で実施済み
+    _msgUnread=""; _cmdPlace=null; _awaseNext=null;   // 前の周の読み待ち・ホーム画面の場所を持ち越さない
     FLAGS.vars.playerName=name; saveFlags();
     const finishBoot=()=>{ render(); storyOnTurnStart(S.turn, null); };   // 第1週のチュートリアル(チ-01)へ
     const playOpening=()=>{
@@ -1294,7 +1281,7 @@ function openStatus(){
     <div class="stat-sec-title">基礎能力</div>${abilRows}
     <div class="stat-sec-title" style="background:var(--pop-blue)">関係・収集</div>
     <div class="st-line"><span style="color:var(--pop-orange)">相方信頼度</span><span>${Math.round(S.trust)} / 100</span></div>
-    <div style="font-size:10px;color:#8a93c0;text-align:right;margin:-4px 0 2px">本番の出来に影響: 70+で+5% / 90+で+8% / 30未満は−5%(劇場・M-1とも)</div>
+    <div style="font-size:10px;color:#8a93c0;text-align:right;margin:-4px 0 2px">本番の出来に影響(劇場・M-1とも)</div>
     ${S.slump?'<div class="st-line"><span style="color:#6b4fa8">状態</span><span>スランプ中(発想力が入りにくい・ネタ作り不可)</span></div>':''}
     <div class="st-line"><span style="color:var(--pop-purple)">所持パーツ</span><span>${S.parts.length} 個</span></div>
     <div class="st-line"><span style="color:#caa400">習得コンボ</span><span>${S.combos.length} 種</span></div>
@@ -1307,7 +1294,7 @@ function openStatus(){
     openModal(`<h2 style="color:var(--ink)">最初からやり直しますか?</h2>
       <button class="modal-btn" id="reset-yes">やり直す</button>
       <button class="modal-btn ghost" id="reset-no" style="margin-top:8px">やめる</button>`);
-    document.getElementById("reset-yes").addEventListener("click",()=>{ clearSave(); newGame(); render(); closeModal(); });
+    document.getElementById("reset-yes").addEventListener("click",()=>{ clearSave(); startNewGameSequence(); });
     document.getElementById("reset-no").addEventListener("click",closeModal);
   });
 }
@@ -1359,19 +1346,13 @@ function openGrow(){
 // 2026-07-11ユーザー決定: ①打線(pm_lineup)採用中のパーツは投入不可 ②消費する3枚はプレイヤーが選ぶ
 // ③出来上がりはランダム(種別・タグともrollPart、威力は能力駆動rollPow)
 const MIX_N=3;
-// 打線に採用中のパーツを(同一kind/tag/pow/形式は1枚ずつ)除いた「ボツパーツ」一覧。S.parts上のindex付き。
-// pm_lineup v2(しゃべくり/コント2打線)は両方の採用分を除外。旧v1はしゃべくり打線とみなす。
+// 打線(しゃべくり・コントの両方)に採用中のパーツを(同一kind/tag/pow/形式は1枚ずつ)除いた「ボツパーツ」一覧。S.parts上のindex付き。
 function benchParts(){
-  const midKinds={"フリ":1,"ボケ":1,"ツッコミ":1};
-  const key=(p,legacy)=>p.kind+"|"+p.tag+"|"+p.pow+"|"+(p.fmt||(legacy&&midKinds[p.kind]?"shab":""));
-  let used=[];
-  try{ const o=JSON.parse(localStorage.getItem("pm_lineup")||"null");
-    if(o&&o.v===2){ ["shab","konto"].forEach(f=>{ if(o[f]&&o[f].slots) used.push(...Object.values(o[f].slots).filter(Boolean).map(w=>key(w,false))); }); }
-    else if(o&&o.slots){ used=Object.values(o.slots).filter(Boolean).map(w=>key(w,true)); }
-  }catch(e){}
+  const used=[], o=lineupLoad();
+  if(o) ["shab","konto"].forEach(f=>{ if(o[f]&&o[f].slots) used.push(...Object.values(o[f].slots).filter(Boolean).map(partKey)); });
   const bench=[];
-  S.parts.forEach((p,i)=>{ const k=key(p,false);
-    const j=used.indexOf(k); if(j>=0){ used.splice(j,1); return; }
+  S.parts.forEach((p,i)=>{
+    const j=used.indexOf(partKey(p)); if(j>=0){ used.splice(j,1); return; }
     bench.push({p,i}); });
   return bench;
 }
@@ -1425,8 +1406,8 @@ function doMix(indices){
 }
 
 function abilAvg(){ return ABILS.reduce((s,a)=>s+S.abil[a],0)/ABILS.length; }
-// 形式別の能力寄与(03_NETA §2.1): 共通=ボケ/ツッコミ/大喜利、しゃべくり=トーク、コント=演技。
-// 不一致側の形式能力は寄与小(0.25)。※重みは仮(P5-01)。本来のタグ別配分表(SCORING §2)はP2-02以降
+// 形式別の能力の平均(03_NETA §2.1: 共通=ボケ/ツッコミ/大喜利、しゃべくり=トーク、コント=演技。不一致側の形式能力は寄与小0.25)。
+// 診断ヒントの「地力不足」の判定だけに使う(舞台の採点はタグ別の能力配分=SCORING §3.2・manzai-play)
 const STYLE_ABIL_W={
   shab:{"ボケ":1,"ツッコミ":1,"大喜利":1,"トーク":1,"演技":0.25},
   konto:{"ボケ":1,"ツッコミ":1,"大喜利":1,"トーク":0.25,"演技":1},
@@ -1489,20 +1470,9 @@ function beginHonbanWait(hb){
     if(dbg) dbg.addEventListener("click", e=>{ e.stopPropagation(); go(true); }, {once:true});
   }, 350);
 }
-/* 本番の出来(0〜100)
-   【2026-07-25方式変更】品質計算(威力×判定×能力×信頼×温度)は**舞台側で完結**し、
-   ここでは pm_result.deki を受け取るだけ。旧 honbanPerfDetail(acc×fPow×fAbil×fTrust)は廃止。
-   理由: 採点1箇所の原則(ARCHITECTURE §5)と、単能力特化の育成を舞台で活かすため(02 §4.5)。
-   互換: 旧セーブ/旧pm_resultにdekiが無い場合のみ、旧式で概算して落ちないようにする。 */
-function honbanPerf(res){
-  if(res && typeof res.deki==="number") return clamp(Math.round(res.deki),0,100);
-  // ── 以下は互換フォールバック(dekiを持たない旧pm_result用) ──
-  const acc = clamp(Math.round((res&&res.acc)||0),0,100);
-  const powerNorm = clamp((((res&&res.netaPow)||0)-1)/7, 0, 1);
-  const abilNorm = clamp(abilAvgFor((res&&res.style)||"shab")/100, 0, 1);
-  const fTrust = S.trust>=90?1.08 : S.trust>=70?1.05 : S.trust<30?0.95 : 1.0;
-  return Math.min(100, Math.round(100*(acc/100)*(0.35+0.65*powerNorm)*(0.55+0.45*abilNorm)*fTrust));
-}
+// 本番の出来(0〜100)。品質計算(威力×判定×能力×信頼×温度)は舞台側(manzai-play)で完結し、ここでは pm_result.deki を
+// 受け取るだけ(採点1箇所の原則=ARCHITECTURE §5・2026-07-25確定・02 §4.5)
+function honbanPerf(res){ return clamp(Math.round((res&&res.deki)||0),0,100); }
 // 特殊能力による基礎能力のマスク加算(P1-08)。取得しても育成画面の表示値は上がらず、
 // 本番の計算時のみ実効値として効く(パワプロ式・100超を許容)。03_NETA §2.3
 // 実効能力の一式(舞台の採点・ネタ構成の役満条件に渡す)
@@ -1561,9 +1531,7 @@ function applyTheaterResult(res){
   // 出演料 = 3,000×(1+人気/60)、出来80以上で×1.1、EVENTS 07で×1.3を重ねる(PARAMS §14・2026-12-12〜13)
   const pay=Math.round(3000*(1+Math.min(100, S.pop+popBoost)/60)*(perf>=80?1.1:1)*(S.payMult||1)); S.money+=pay;   // 大入りの回は人気+50で計算
   const ideaGain=gainIdea(Math.round(8 + Math.max(0,score)*0.5));
-  // コンボ習得はランダム発見ではなく、イベント習得 or 自力組み立て(名称マスク)→本番披露で開示、が正(03_NETA §3.6)。
-  // 開示処理は P1-09(コンボ発見・図鑑)で pm_result.combos(成立コンボ名)を使って実装する。
-  let bonus="";
+  // 成立したコンボ名(pm_result.combos)の開示・図鑑登録は P1-09 で実装する(03_NETA §3.6)
   setMsg(`劇場出番【${r}】 人気${popDelta>=0?'+':''}${popDelta} / 発想力+${ideaGain}`);
   reactHero("both", perf>=62?"warai":(perf<42?"suberi":"base"), perf>=62?"up":null); S.busy=true; render();
   // 数値マスキング(2026-07-25・01_SUCCESS §5.4.1): 出来%・係数の内訳・得点は表示しない。
@@ -1573,7 +1541,7 @@ function applyTheaterResult(res){
     <div class="m-big" style="color:${color}">${r}</div>
     <div class="m-detail">人気 <b style="color:${popDelta>=0?'#1f9e54':'#ff5252'}">${popDelta>=0?'+':''}${popDelta}</b>(→ ${S.pop})<br>
       発想力 <b style="color:#8e4fd0">+${ideaGain}</b><br>
-      出演料 <b style="color:#1f9e54">¥${pay.toLocaleString()}</b>${bonus?`<br><span style="color:#8e4fd0">${bonus}</span>`:""}</div>
+      出演料 <b style="color:#1f9e54">¥${pay.toLocaleString()}</b></div>
     <button class="modal-btn" id="th-ok">次の週へ</button>`);
   document.getElementById("th-ok").addEventListener("click",()=>{
     closeModal(); S.busy=false;
@@ -1597,11 +1565,9 @@ function maybeApplyHonbanResult(){
 // 漫才プレイから返ってきたM-1ラウンドの結果を反映(実得点で勝敗判定・勝ち上がり)
 function applyAwardResult(res){
   if(res && res.stage==="revival"){ storyRevivalResult(res); return; }   // 敗者復活戦(js/story.js・2026-12-16)
-  const r=res.round||{year:1,idx:0,name:"1回戦",thr:40,lose:""};
+  const r=res.round||m1RoundAt(S.turn); if(!r) return;
   const year=r.year;
-  const acc=clamp(Math.round(res.acc||0),0,100);
-  // M-1は出来(リズム)×実力(能力)を主軸に、人気は声援程度の補正。客入り上限は無し(満員の本選)
-  let score=honbanPerf(res);   // 威力×リズム×能力(M-1は客入り上限なし=満員の本選)
+  let score=honbanPerf(res);   // M-1は客入り上限なし(満員の本選・01 §5.5)
   // ネタバレ減点(2026-07-12ユーザー決定): 「同じネタ」=**同じ形式**(しゃべくり/コント)。
   // パーツを組み替えただけでは別ネタ扱いにならない。1回戦〜準々決勝を全て同じ形式で
   // 勝ち上がり、準決勝も同じ形式だと隠し減点(得点×0.5 ※値は仮P5-01・プレイヤーに数値は見せない)。
@@ -1654,12 +1620,11 @@ function applyAwardResult(res){
     S.m1Alive=year;                              // 勝ち上がり(この年はまだ生存)
     const popLine=passPopLine();
     const abilLine=abilGainLine(m1AbilGain(r.idx));   // 突破の能力ポイント(毎年・自己ベストに関係なし)
-    const last=(r.idx===M1_ROUNDS.length-1);
     setMsg(`<span class="lg">M-1「${r.name}」突破!</span>`);
     reactHero("both","warai","banzai"); render();
     openModal(`<div class="m-emoji">🎉</div><h2>${year}年目 M-1「${r.name}」</h2>
       <div class="m-big" style="color:#1f9e54">突破!</div>
-      <div class="m-detail">${verdictLine}${baretaLine}<br>${popLine}${abilLine?"<br>"+abilLine:""}<br>${last?"決勝の大舞台に立った！":"次のラウンドへ駒を進めた!"}</div>
+      <div class="m-detail">${verdictLine}${baretaLine}<br>${popLine}${abilLine?"<br>"+abilLine:""}<br>次のラウンドへ駒を進めた!</div>
       <button class="modal-btn" id="aw-ok">続ける</button>`);
     document.getElementById("aw-ok").addEventListener("click",()=>{ closeModal(); S.busy=false;
       if(storyAfterAward(r, year, pass, gap, ()=>advanceTurn())) return;   // 好敵手S-08(js/story.js)
@@ -1696,7 +1661,7 @@ function openEnding(finalScore, won, opts){   // opts.runnerUp: 最終決戦(2�
     <div class="m-detail">最終人気 <b>${S.pop}</b> / 最高能力 <b>${maxName} ${maxA}(${gradeOf(maxA)})</b><br>
       入手パーツ <b>${S.parts.length}</b> ・ 習得コンボ <b>${S.combos.length}</b>${finalScore!==undefined?`<br>決勝得点 <b>${finalScore}</b>`:""}</div>
     <button class="modal-btn" id="end-again">もう一度プレイ</button>`);
-  document.getElementById("end-again").addEventListener("click",()=>{ closeModal(); clearSave(); newGame(); render(); });
+  document.getElementById("end-again").addEventListener("click",()=>{ clearSave(); startNewGameSequence(); });
 }
 
 function showPartModal(part){
@@ -1704,7 +1669,7 @@ function showPartModal(part){
   openModal(`<div class="m-emoji">✨</div><h2>パーツ入手!</h2>
     <div class="m-big" style="color:var(--pop-purple)">${part.kind}【${part.pow}】</div>
     <p>(${part.tag}・${fmtLabel(part)}) ${rare?`<span style="color:var(--pop-red)">${rare}</span>`:""}</p>
-    <p style="font-size:12px;color:#5a6aa8">発想力が高いほど高威力パーツが出やすい。</p>
+    <p style="font-size:12px;color:#5a6aa8">能力が高いほど高威力パーツが出やすい。</p>
     <button class="modal-btn" id="pt-ok">よし!</button>`);
   document.getElementById("pt-ok").addEventListener("click",closeModal);
 }
@@ -1735,8 +1700,8 @@ Promise.all([
     playScenario(dbgScript);
   }
   else if(_needsNewGame){ startNewGameSequence(); } // 名前入力→S-00→通常開始(P1-03)
-  else if(!S.busy && tutorialDue(S.turn)){ storyOnTurnStart(S.turn, null); }
-  if(!_needsNewGame) lineupDedupe();   // 同じツカミ/オチが両方の打線に入った古いセーブを直す(2026-12-14)   // 週の始まりのチュートリアルの前に閉じていた
+  else if(!S.busy && tutorialDue(S.turn)){ storyOnTurnStart(S.turn, null); }   // 週の始まりのチュートリアルの前に閉じていた
+  if(!_needsNewGame) lineupDedupe();   // 同じツカミ/オチが両方の打線に入ったセーブを直す(2026-12-14)
 }).catch(e=>{ console.warn("[scenario] data読込中に例外", e); SCRIPTS_DATA=SCRIPTS_DATA||{}; CHARAS_DATA=CHARAS_DATA||{}; });
 
 let _scHandle=null;
@@ -1829,7 +1794,7 @@ function scenarioApplyEff0(effObj){
   });
   saveGame(); render();
 }
-// unlock: 当面はpm_flags.varsへ記録するのみ(P1-03以降でコマンド解禁等に接続)。
+// unlock: pm_flags.vars へ記録するだけ。実際の解放は、ネタ作り=S-09の後(js/story.js)・コント=S-11の後(grantKontoUnlock)
 function scenarioUnlock(key){ FLAGS.vars["unlock_"+key]=1; saveFlags(); }
 
 /* =========================================================================
@@ -2033,8 +1998,6 @@ function partsMax9(){
   return null;
 }
 function global_EventEngine(){ return (typeof EventEngine!=="undefined") ? EventEngine : null; }
-// se: 既存の文字送りSE(blip)を流用。名前は将来の拡張用に受け取るだけで現状はblip固定。
-function scenarioSe(name){ blip(); }
 
 // opt.noGate: 読み待ちをしない / opt.effLog: 始める前に効果の控えへ入れておく行(台本の外で変えた数値) / opt.carry: 前の台本の場面の続き(playStory の2本目から)
 function playScenario(id, onEnd, opt){
@@ -2042,7 +2005,7 @@ function playScenario(id, onEnd, opt){
   // 基本画面にまだ読まれていない結果があれば、タップを待ってから始める(台詞窓がメッセージ窓に重なって隠れるため)
   if(_msgUnread && !(opt && opt.noGate)){ waitTap(()=>playScenario(id, onEnd, opt)); return; }
   _msgUnread="";
-  const ctx={ S, flags:FLAGS, applyEff:scenarioApplyEff, unlock:scenarioUnlock, se:scenarioSe,
+  const ctx={ S, flags:FLAGS, applyEff:scenarioApplyEff, unlock:scenarioUnlock,
     cond:(c)=> (typeof EventEngine!=="undefined") ? EventEngine.condOk(c, S, {flags:FLAGS, honbanToday:!!honbanAt(S.turn)}) : true };
   const overlay=document.getElementById("scenario-overlay");
   // 台詞帯を本編のメッセージ窓と同じ画面位置に固定(視線移動を無くす)
@@ -2108,13 +2071,6 @@ function scLogOpen(){
 
 // 立ち絵DOM管理(pos別に1枚まで保持。同posへの再描画は差替)
 const _scCharaEls={};
-function scCharaImgSrc(charaId, face){
-  const def=(CHARAS_DATA&&CHARAS_DATA[charaId])||null;
-  if(!def) return null;
-  if(def.silhouette) return null; // シルエットはimgではなく専用DOM
-  const images=def.images||{};
-  return images[face]||images.base||null;
-}
 // 腕のポーズ(2026-12-18ユーザー承認): 台詞の step.pose={キャラ: up/banzai/reach/low} をその台詞の間だけ体の絵に出す。
 // 次の台詞で base に戻る(pose が無い台詞は全員 base)。腕は相手のいる側=画面の中央側に出す(左寄りの人は右腕 *R)。
 // 絵の無いポーズは代わりを探す(枚方・竹田は片手上げ・バンザイが無い → 斜め上)
@@ -2223,9 +2179,8 @@ function scTrioLayout(){
   layer.classList.toggle("trio", !quad && !!(_scCharaEls.L && _scCharaEls.C && _scCharaEls.R));
   layer.classList.toggle("duo", !quad && !!(_scCharaEls.L && _scCharaEls.C && !_scCharaEls.R));
 }
-// ホーム画面の背景: ふだんは主人公の部屋(2026-12-19ユーザー決定)。ネタ合わせの後(矢田が並んでいる間)は
-// 公園・河川敷・喫茶店のどれか(2026-12-19ユーザー指示「ネタ合わせの背景は公園、河川敷、喫茶店がランダムで出るように」)。
-// バイトの後も部屋(2026-12-19ユーザー決定「ホーム画面は自宅で固定。毎回戻る」。それまでの「バイトの後はコンビニ」をやめた)。
+// ホーム画面の背景: ふだんは主人公の部屋(2026-12-19ユーザー決定「ホーム画面は自宅で固定。毎回戻る」)。ネタ合わせの後
+// (矢田が並んでいる間)は公園・河川敷・喫茶店のどれか(2026-12-19ユーザー指示「ネタ合わせの背景は公園、河川敷、喫茶店がランダムで出るように」)。
 // ネタ合わせの場所はコマンドの結果を読むまで(_cmdPlace)で、
 // 週の始まりにコマンドを選ぶときは毎回部屋に戻る(weekIdle・2026-12-19ユーザー指示)。どれも昼の絵。
 // 部屋のときは主人公を左手前に置く(2026-12-19ユーザー指示・#stage.at-room)。
@@ -2278,14 +2233,14 @@ function makeScenarioView(carry){
   const choicesEl=document.getElementById("sc-choices");
   // 背景ID = 場所[_時間帯](台本変換 build_scripts.py の BG_KEYS/BG_TIME。dusk は evening と同じ)。
   // 絵は data/backgrounds.json の images[場所][時間帯](無い時間帯は昼の絵)。絵の無い場所・暗転・回想は色だけ。
-  // 色は台詞窓の後ろと、絵が読めないときの代わり。S-00で使用: river_dusk/backstage/sepia_flashback/black
+  // 色は台詞窓の後ろと、絵が読めないときの代わり
   const BG_COLORS={
     street_night:"#0a1130",
     river_dusk:"#4a3a5c",
     backstage:"#241c30",
     river_night:"#1c2742", room:"#2e2a3a", studio:"#1f2f4a", stage:"#3a1f2a",
-    office:"#2a3340", restaurant:"#3b2a22", street:"#2c3b4a",
-    keiko:"#2b2a33", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
+    office:"#2a3340", street:"#2c3b4a",
+    izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
     river:"#2c3b4a", conbini:"#2e3540", park:"#2c3b4a", cafe:"#3b2a22",
     wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a", sento:"#2f4048", osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",
     sepia_flashback:"#6b5a3e",
@@ -2316,14 +2271,7 @@ function makeScenarioView(carry){
       if(_scCharaEls[pos]){ _scCharaEls[pos].remove(); delete _scCharaEls[pos]; }
       Object.keys(_scCharaEls).forEach(p=>{ const el=_scCharaEls[p]; if(el && el.dataset && el.dataset.chara===charaId){ el.remove(); delete _scCharaEls[p]; } });
       const def=(CHARAS_DATA&&CHARAS_DATA[charaId])||null;
-      if(def && def.silhouette){
-        const wrap=document.createElement("div");
-        wrap.className="sc-sil-shape pos-"+pos;   // 位置はCSS(.sc-sil-shape.pos-*)
-        wrap.dataset.chara=charaId; wrap.dataset.face=face||"base";
-        wrap.innerHTML='<div class="sil-head"></div><div class="sil-body"></div>';
-        charaLayer.appendChild(wrap);
-        _scCharaEls[pos]=wrap;
-      } else if(def && def.sprite){
+      if(def && def.sprite){
         // ドット絵(px2): 体(基本ポーズ)に表情プレートを同座標で重ねる。育成画面の#hero/#partnerと同じ方式
         const sp=def.sprite;
         const wrap=document.createElement("div");
@@ -2339,14 +2287,13 @@ function makeScenarioView(carry){
         _scCharaEls[pos]=wrap;
         scPreloadPoses(charaId, sp);   // 腕のポーズの絵を先に読んでおく(差し替えた瞬間に消えないように)
       } else {
-        const src=scCharaImgSrc(charaId, face);
-        const img=document.createElement("img");
-        img.className="sc-chara pos-"+pos;
-        img.src = src || "images/px2/hero_base.png";
-        img.alt = (def&&def.name)||charaId;
-        img.dataset.chara=charaId; img.dataset.face=face||"base";
-        charaLayer.appendChild(img);
-        _scCharaEls[pos]=img;
+        // 絵の無いキャラ(charas.json の silhouette)は影(頭と肩)
+        const wrap=document.createElement("div");
+        wrap.className="sc-sil-shape pos-"+pos;   // 位置はCSS(.sc-sil-shape.pos-*)
+        wrap.dataset.chara=charaId; wrap.dataset.face=face||"base";
+        wrap.innerHTML='<div class="sil-head"></div><div class="sil-body"></div>';
+        charaLayer.appendChild(wrap);
+        _scCharaEls[pos]=wrap;
       }
       scTrioLayout();
     },

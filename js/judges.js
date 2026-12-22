@@ -159,7 +159,6 @@ function finalFirstRound(year, deki, f){
   const mobs = finalMobs(year).map(n => ({name: n, total: rivalTotal(FINAL_VALUES.mob[0], FINAL_VALUES.mob[1]), tb: Math.random()}));
   // 出順(01 §6.3): 平成レトロがトップバッター。主人公たちは3年目=ラスト・2年目=2番手。演出だけ
   const order = year === 2 ? [retro, player].concat(shuffled(mobs)) : [retro].concat(shuffled(mobs), [player]);
-  let retroBefore = retro.total;
   if(year === 3){
     const r = rankGroups(order);
     if(r.indexOf(retro) >= 3) retro.total = r[2].total + 1;            // 必ず最終決戦に残る(04 §2.9)
@@ -179,7 +178,7 @@ function finalFirstRound(year, deki, f){
   }
   const ranked = rankGroups(order);
   ranked.forEach((g, i) => { g.rank = i + 1; });
-  return {year, judges: judges.map(j => j.id), order, player, retro, retroBefore,
+  return {year, judges: judges.map(j => j.id), order, player, retro,
           top3: ranked.slice(0, 3).map(g => g.name), playerRank: player.rank};
 }
 

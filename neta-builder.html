@@ -17,13 +17,13 @@
 <style>
   :root{
     /* success-play 準拠のパワプロ・ポップ パレット */
-    --bg:#fbf2dc; --bg2:#f2e7c8;
+    --bg:#fbf2dc;
     --frame:#34a6ff; --frame-d:#1f7fc0;
     --num:#ff5252; --num-d:#d63a3a;
     --ink:#16234f;
     --shab:#34a6ff; --shab-d:#1f7fc0;
     --konto:#ff9a3c; --konto-d:#e0731c;
-    --pink:#ff89ad; --ok:#3ccf6e;
+    --pink:#ff89ad;
     /* 種別カラー（success-playのノート色と一致） */
     --k-tsukami:#b06bff;  --k-tsukami-d:#8e4fd0;   /* ツカミ=紫 */
     --k-furi:#34a6ff;     --k-furi-d:#1f7fc0;      /* フリ=青 */
@@ -69,7 +69,6 @@
     min-width:46px;text-align:center;font-variant-numeric:tabular-nums;
   }
   .tegotae .unit{font-size:13px;font-weight:800;color:var(--num-d);align-self:flex-end;margin-bottom:5px;}
-  .tegotae .approx{font-size:9px;color:#b08a3a;align-self:flex-start;margin-top:4px;}
   .form-toggle{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;}
   .form-toggle .ft-lbl{font-size:10px;font-weight:800;color:var(--frame-d);text-align:center;}
   /* スライドトグルスイッチ: しゃべくり⇔コント */
@@ -137,7 +136,6 @@
   .stage h2{color:var(--num-d);}
   .stage h2::before{content:"";width:6px;height:20px;background:var(--num);border-radius:2px;box-shadow:0 2px 0 var(--num-d);}
   .stock h2::before{content:"";width:6px;height:20px;background:var(--frame);border-radius:2px;box-shadow:0 2px 0 var(--frame-d);}
-  .sub{font-size:11px;color:#9a8c5e;margin-bottom:8px;font-weight:600;}
   .lineup{flex:1 1 auto;overflow:hidden;min-height:0;display:grid;grid-template-rows:repeat(9,1fr);gap:4px;}
   .slot{
     min-height:0;border-radius:10px;overflow:hidden;
@@ -226,7 +224,6 @@
     background:linear-gradient(90deg,var(--frame),transparent);
   }
   .seedlbl:first-child{margin-top:0;}
-  .part img{display:none;}
   /* ポインタードラッグ用のゴースト（カーソルに追従） */
   #dragGhost{
     position:fixed;left:0;top:0;z-index:9999;pointer-events:none;
@@ -366,15 +363,11 @@ let INTEGRATED=false;
   }catch(e){}
 })();
 
-// 配置状態: slotPos -> partId (or null)
 // 配置状態: 形式ごとに別々に保持（しゃべくり打線とコント打線を独立管理）
 // placements = { shab:{1:pid,...}, konto:{1:pid,...} }
 const placements = {shab:{}, konto:{}};
 SLOTS.forEach(s=>{placements.shab[s.pos]=null; placements.konto[s.pos]=null;});
-// 現在の形式の配置を返すプロキシ的アクセサ
-function placementGet(pos){return placements[currentForm][pos];}
-function placementSet(pos,val){placements[currentForm][pos]=val;}
-// 互換用: placement[pos] の読み書きを現在形式に向ける
+// placement[pos] の読み書きを現在の形式に向ける
 const placement = new Proxy({}, {
   get(_,prop){ if(prop==="__isProxy")return true; return placements[currentForm][prop]; },
   set(_,prop,val){ placements[currentForm][prop]=val; return true; },
@@ -384,7 +377,6 @@ const placement = new Proxy({}, {
 
 /* ===========================================================
    コンボ判定と手応え ─ js/combos.js(舞台と共通の、ただ1つの判定)を使う
-   2026-12-14: 以前はこの画面に独自の判定があり、舞台の判定と食い違っていた(03_NETA §3.5に合わせて一本化)。
    判定は「演じる順」(空き枠を詰めた並び)で行う(舞台は空き枠を詰めて演じるため)。
    =========================================================== */
 // ネタを「位置順のパーツ配列」にする(空き枠はnull)
@@ -584,7 +576,6 @@ function updateHover(x,y){
   // 座標下の要素からスロットを特定
   const el=document.elementFromPoint(x,y);
   const slot=el?el.closest(".slot"):null;
-  const overStock = el?el.closest(".stock"):null;
   // 既存ハイライト解除
   if(lastHoverSlot && lastHoverSlot!==slot){lastHoverSlot.classList.remove("drag-over");lastHoverSlot=null;}
   if(slot){
@@ -668,8 +659,8 @@ function formLineup(form){
 function saveLineup(){
   try{ localStorage.setItem("pm_lineup", JSON.stringify({v:2, shab:formLineup("shab"), konto:formLineup("konto")})); }catch(e){}
 }
-// 保存済み打線を復元(育成から戻った時に打線を維持)。旧v1形式はしゃべくり打線として読む
-// used は2つの打線で共有する: 同じパーツを両方の打線に入れない(2026-12-14。以前のセーブで重なっていたら、コント側を空ける)
+// 保存済み打線を復元(育成から戻った時に打線を維持)
+// used は2つの打線で共有する: 同じパーツを両方の打線に入れない(2026-12-14。重なっていたら、コント側を空ける)
 function restoreForm(form, o, used){
   if(!o||!o.slots) return;
   Object.keys(o.slots).forEach(pos=>{ const w=o.slots[pos];
@@ -677,10 +668,9 @@ function restoreForm(form, o, used){
     if(p){ placements[form][pos]=p.id; used.add(p.id); } });
 }
 function restoreLineup(){
-  try{ const raw=localStorage.getItem("pm_lineup"); if(!raw) return; const o=JSON.parse(raw); if(!o) return;
+  try{ const o=JSON.parse(localStorage.getItem("pm_lineup")||"null"); if(!o || o.v!==2) return;
     const used=new Set();
-    if(o.v===2){ restoreForm("shab",o.shab,used); restoreForm("konto",o.konto,used); }
-    else restoreForm("shab",o,used);
+    restoreForm("shab",o.shab,used); restoreForm("konto",o.konto,used);
   }catch(e){}
 }
 

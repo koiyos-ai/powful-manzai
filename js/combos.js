@@ -2,16 +2,7 @@
    パワフル漫才 ─ ネタのコンボ判定(ネタ構成画面と舞台で共通の、ただ1つの判定)
    正本: 03_NETA §3.5(コンボの種類と発動条件)・SCORING §6(得点への掛け方)
 
-   2026-12-14(ユーザー指示「不具合を正本に合わせて直す。舞台側を変える」):
-     以前はネタ構成画面(neta-builder の detectCombos)と舞台(manzai-play の analyzeCombos)が
-     別々に判定を持っていて、次の点で食い違っていた。
-       1. 舞台は種別をタグ名だけで決めていた(説明ツッコミ→フリ扱い、裏切りオチ→ボケ扱い)
-       2. 緩急: ネタ構成画面は位置を問わず、舞台は「隣り合うフリ→ボケ」だけを見ていた
-          (→ 2026-12-14ユーザー決定で「隣り合うフリ→ボケ」にそろえた。正本 03 §3.5.3 も変更)
-       3. 起承転結: 舞台は2枚目のボケに裏切りボケを数えなかった。正本は「任意ボケ」
-       4. 役満: 本格しゃべくり・演技派コント・奇想天外が舞台に無く、能力条件もどちらにも無かった
-       (ほかに、舞台に「二段オチ」が無かった)
-     判定をこのファイル1つにまとめ、両画面がこれを使う。もう食い違わない。
+   ネタ構成画面(neta-builder)の手応えと、舞台(manzai-play)の加点が同じ判定を使う(2026-12-14ユーザー指示)。
 
    使い方:
      const combos = NetaCombos.detect(neta, {form:"shab"|"konto", abil:{トーク:..,演技:..,大喜利:..}|null});
@@ -28,23 +19,10 @@
   // 倍率(SCORING §6・03 §3.5.1)
   const MULT = {"小": 1.10, "中": 1.25, "役満": 1.15};
 
-  // 役満の能力条件「グレードB以上」= 70以上(03 §3.5.5。2026-12-14ユーザー決定。グレード表 03 §2.1・§3.2 の B=70 と同じ。
-  // 表の旧表記「B(80)」は誤記だった)
+  // 役満の能力条件「グレードB以上」= 70以上(03 §3.5.5。2026-12-14ユーザー決定。グレード表 03 §2.1・§3.2 の B=70 と同じ)
   const YAKUMAN_ABIL_MIN = 70;
 
-  // 種別(kind)を持たない古いデータ(舞台のサンプルネタなど)だけに使う補い。
-  // タグ名が2つの種別にあるもの(説明=フリ/ツッコミ、裏切り=ボケ/オチ)は、データの kind を必ず優先する。
-  const TAG_KIND = {
-    "自己紹介": "ツカミ", "ギャグ": "ツカミ",
-    "日常": "フリ", "説明": "フリ", "持論": "フリ", "妄想": "フリ",
-    "あるある": "ボケ", "誇張": "ボケ", "裏切り": "ボケ", "動き": "ボケ", "ひねり": "ボケ",
-    "直球": "ツッコミ", "例え": "ツッコミ", "ノリ": "ツッコミ", "スカシ": "ツッコミ",
-    "回収": "オチ",
-  };
-  function kindOf(p){ return (p && (p.kind || TAG_KIND[p.tag])) || ""; }
-
-  // 小コンボのうち「A→B」(03 §3.5.3 の1〜9)。→ は隣り合って並ぶこと(以前から両画面ともこの解釈。
-  // 03 §3.5.4 で起承転結が肩透かしを「配置次第」で内包するとしているのも、→ が隣り合いであることを前提にしている)
+  // 小コンボのうち「A→B」(03 §3.5.3 の1〜9)。→ は隣り合って並ぶこと
   const PAIRS = [
     ["あるあるネタ", "フリ", "日常",     "ボケ",     "あるある"],
     ["熱弁",         "フリ", "持論",     "ボケ",     "誇張"],
@@ -89,7 +67,7 @@
     opt = opt || {};
     const list = (neta || []).filter(Boolean);
     const n = list.length;
-    const K = i => kindOf(list[i]), T = i => list[i].tag, P = i => +list[i].pow || 0;
+    const K = i => list[i].kind, T = i => list[i].tag, P = i => +list[i].pow || 0;
     const is = (i, kind, tag) => K(i) === kind && T(i) === tag;
     const idx = (kind, tag) => { const a = []; for(let i = 0; i < n; i++) if(is(i, kind, tag)) a.push(i); return a; };
     const ofKind = kind => { const a = []; for(let i = 0; i < n; i++) if(K(i) === kind) a.push(i); return a; };
@@ -198,7 +176,7 @@
     return t;
   }
 
-  const api = {detect, tegotae, kindOf, MULT, YAKUMAN_ABIL_MIN};
+  const api = {detect, tegotae, MULT, YAKUMAN_ABIL_MIN};
   root.NetaCombos = api;
   if(typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

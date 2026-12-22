@@ -5,12 +5,11 @@
    設計方針(重要・Godot移植を見据える):
    - このファイルは localStorage / pm_save / グローバル S に一切直接触れない。
      状態は必ず呼び出し側(success-play.html等)が ctx 経由で渡す。
-     ctx = { S, flags, applyEff(effObj), unlock(key), se(name), cond(condObj)? }
+     ctx = { S, flags, applyEff(effObj), unlock(key), cond(condObj)? }
        - S:      画面側の状態オブジェクト(読み取り専用の想定。書き換えは applyEff 経由)
        - flags:  { seen:{}, vars:{} } 相当(pm_flags)。{player}展開に vars.playerName を使う
        - applyEff(effObj): eff stepの中身をそのまま渡す。適用は呼び出し側の責務
        - unlock(key): unlock stepのkeyをそのまま渡す。記録方法は呼び出し側の責務
-       - se(name):   se stepの名前をそのまま渡す。音の実体(WebAudio等)は呼び出し側の責務
        - cond(condObj): (任意)when step・選択肢のcondの判定。無ければエンジン内の簡易判定を使う
    - 呼び出し側は charas(キャラ画像レジストリ)・DOM描画・演出タイミングも本エンジンには持ち込まず、
      本エンジンが提供する「今どのstepで何を表示すべきか」というコールバックに従って描画する。
@@ -19,7 +18,7 @@
 (function(global){
   "use strict";
 
-  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / se / wait / roll / when / panel / phone / faces / act ----
+  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / wait / roll / when / panel / phone / faces / act ----
   //   roll : {roll:[{w,goto},...]}         重みつきの抽選で goto のラベルへ(イベントの確率分岐。2026-12-13)
   //   when : {when:{条件}, goto}            条件が真なら goto へ、偽なら次のstepへ
   //   choice の各選択肢に cond:{条件} があれば、偽のものは出さない(例: 手持ちの資金が足りない)
@@ -61,7 +60,7 @@
    * 台本を再生する。
    * @param {string} id           - scripts.json のトップレベルキー
    * @param {object} scriptData   - fetch済みの scripts.json 全体(id→台本)、または単一台本オブジェクト
-   * @param {object} ctx          - {S, flags, applyEff, unlock, se}
+   * @param {object} ctx          - {S, flags, applyEff, unlock, cond}
    * @param {function} onEnd      - 再生終了時に呼ばれる(引数なし)
    * @param {object} view         - 描画コールバック群(呼び出し側=UI実装)
    *   view.onBg(bgId)                        背景切替
@@ -207,11 +206,6 @@
         pc++; runStep(); return;
       }
 
-      if(st.se!==undefined){
-        if(ctx && ctx.se) ctx.se(st.se);
-        pc++; runStep(); return;
-      }
-
       if(st.wait!==undefined){
         if(fast){ pc++; runStep(); return; }   // スキップ中は待ち時間を消化しない
         tapState = "busy";
@@ -306,8 +300,7 @@
     return {
       onTap: onTap,
       skip: skip,
-      isChoiceActive: ()=> tapState==="choice",
-      isSkipping: ()=> fast
+      isChoiceActive: ()=> tapState==="choice"
     };
   }
 

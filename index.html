@@ -16,11 +16,8 @@
 <title>パワフル漫才</title>
 <style>
   :root{
-    --ink:#16234f; --ink-d:#0e1838;
-    --yellow:#ffce2b; --red:#ff5252; --red-d:#d63a3a;
-    --blue:#34a6ff; --blue-d:#1f7fc0;
-    --green:#3ccf6e; --green-d:#2aa052;
-    --orange:#ff9a3c; --cream:#fff8e6;
+    --ink:#16234f;
+    --yellow:#ffce2b; --red:#ff5252; --blue:#34a6ff; --green:#3ccf6e;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;overflow:hidden;}
@@ -67,7 +64,7 @@
     background:radial-gradient(ellipse,rgba(22,35,79,.20),transparent 70%);
   }
   .ch{
-    max-height:100%;max-width:47%;width:auto;height:auto;object-fit:contain;
+    max-height:100%;max-width:47%;width:auto;height:auto;object-fit:contain;image-rendering:pixelated;   /* ドット絵(images/px2) */
     filter:drop-shadow(0 6px 6px rgba(0,0,0,.22));position:relative;
     animation:floaty 3.4s ease-in-out infinite;
   }
@@ -112,8 +109,8 @@
   </div>
 
   <div class="hero-duo">
-    <img src="images/hero.png" alt="主人公" class="ch ch-hero">
-    <img src="images/partner.png" alt="矢田" class="ch ch-partner">
+    <img src="images/px2/hero_base.png" alt="主人公" class="ch ch-hero">
+    <img src="images/px2/yada_base.png" alt="矢田" class="ch ch-partner">
   </div>
 
   <nav class="menu">
