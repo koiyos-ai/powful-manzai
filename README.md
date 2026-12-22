@@ -47,6 +47,7 @@
 |------|------|
 | `face-editor.html` | イベントの台詞ごとに表情とポーズを決めるページ |
 | `gaya-proto.html` | ミニゲーム「ひな壇ガヤ」のテストモデル（ゲーム本体には未組み込み） |
+| `ogiri-proto.html` | ミニゲーム「大喜利ライブ」のテストモデル（ゲーム本体には未組み込み）。難しさの試算は `tools/ogiri_sim.js` |
 | `tools/scenario/` | 台本md → `data/*.json` の変換 |
 | `tools/dotart/` | キャラの原画 → ドット絵の変換と検品（[README](tools/dotart/README.md)） |
 | `tools/bg/` | 背景・マイクのドット化と、Gemini用プロンプト |
