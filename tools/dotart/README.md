@@ -104,10 +104,11 @@ python3 tools/dotart/build_hero.py     # 依存: Python3 / numpy / Pillow
 ```
 python3 tools/dotart/build_hero.py && python3 tools/dotart/build_yada.py && python3 tools/dotart/build_faces.py
 python3 tools/dotart/build_newexpr.py      # 主人公の真剣・悔しい(build_faces.py の後)
-python3 tools/dotart/build_hirakata.py && python3 tools/dotart/build_takeda.py && python3 tools/dotart/build_faces_dots.py
-python3 tools/dotart/build_shinbashi.py
+python3 tools/dotart/build_hirakata.py && python3 tools/dotart/build_takeda.py && python3 tools/dotart/build_shinbashi.py
+python3 tools/dotart/build_faces_dots.py   # 枚方・竹田・新橋の表情(3人の体の後)
 python3 tools/dotart/build_ogura.py && python3 tools/dotart/build_ogura_faces.py && python3 tools/dotart/build_katamayu.py
 python3 tools/dotart/build_misaki.py && python3 tools/dotart/build_misaki_faces.py
+python3 tools/dotart/build_judges.py       # 審査員の胸から上
 python3 tools/dotart/verify_combos.py     # 全組み合わせ
 python3 tools/dotart/test_verify.py       # 検査が欠陥を見逃さないこと(数分かかる)
 ```
