@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="images/bg/own/room_day.png">
 <title>パワフル漫才 ─ サクセス(育成)</title>
 <style>
   :root{
@@ -39,7 +40,9 @@
     position:fixed;inset:0;max-width:520px;margin:0 auto;
     height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
     background:#0a1130;
+    visibility:hidden;   /* 中身を入れる(render)まで出さない。仮の数字や並びが一瞬見えるのを防ぐ。場所は取るので台詞窓の位置は計れる */
   }
+  #app.ready{visibility:visible;}
 
   /* ============ 上部 HUD ============ */
   #topbar{
@@ -95,43 +98,16 @@
   #abil-strip .as-g b{font-size:12px;margin-left:1px;}
   #abil-strip .as-more{margin-left:auto;font-size:9px;font-weight:900;color:#8a93c0;}
 
-  /* ============ 中上部: 漫才ステージ(縮小) ============ */
+  /* ============ 中上部: ホーム画面の絵と立ち絵 ============ */
   #stage{
     flex:none;height:clamp(210px,36dvh,300px);position:relative;overflow:hidden;
-    background:
-      radial-gradient(ellipse 62% 52% at 50% 26%, rgba(255,238,196,.42), transparent 66%),
-      linear-gradient(180deg,#3a2363 0%,#52306f 48%,#3c2456 62%,#2b1a40 100%);
-    border-bottom:4px solid #0a1130;
+    background:#0a1130;border-bottom:4px solid #0a1130;
   }
-  /* 緞帳(上) */
-  #curtain{position:absolute;top:0;left:0;right:0;height:30px;z-index:4;
-    background:linear-gradient(180deg,#a01b2e,#7a1322);
-    box-shadow:0 3px 7px rgba(0,0,0,.45);
-  }
-  #curtain::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:16px;
-    background:radial-gradient(circle at 14px -2px,#9a1a2c 12px,transparent 13px) repeat-x;
-    background-size:28px 16px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
-  }
-  #curtain .swag-l,#curtain .swag-r{position:absolute;top:0;width:34px;height:78px;z-index:5;
-    background:linear-gradient(180deg,#a01b2e,#6e1020);border-radius:0 0 40px 0;box-shadow:2px 2px 6px rgba(0,0,0,.4);}
-  #curtain .swag-l{left:0;}
-  #curtain .swag-r{right:0;border-radius:0 0 0 40px;}
-  /* 床(スポット) */
-  #stage-floor{position:absolute;left:0;right:0;bottom:0;height:34%;
-    background:linear-gradient(180deg,#7a4f2c,#5c3a1f);
-    box-shadow:inset 0 3px 8px rgba(0,0,0,.3);}
-  #spotlight{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);
-    width:74%;height:64%;z-index:1;pointer-events:none;
-    background:radial-gradient(ellipse 50% 60% at 50% 100%,rgba(255,244,210,.5),transparent 72%);}
-  /* ホーム画面の背景(2026-12-19ユーザー決定「ホーム画面(サクセスコマンド選択時)は主人公の家にする」)。ふだんは主人公の部屋、
-     ネタ合わせの後は公園・河川敷・喫茶店のどれか(homeBgApply)。バイトの後も部屋(2026-12-19ユーザー決定「ホーム画面は自宅で固定」)。絵は data/backgrounds.json(イベントと同じ絵の昼)。
-     読めたら #stage に .has-pic を付け、舞台の小道具(緞帳・スポット・床・マイク)を隠す。読めなければ今まで通りの舞台 */
-  #home-bg{position:absolute;inset:0;background:center/cover no-repeat;display:none;}
-  #stage.has-pic #home-bg{display:block;}
-  #stage.has-pic #home-bg.px{image-rendering:pixelated;}
-  #stage.has-pic #curtain,#stage.has-pic #spotlight,#stage.has-pic #stage-floor,#stage.has-pic #mic{display:none !important;}
+  /* ホーム画面の背景(2026-12-19ユーザー決定「ホーム画面(サクセスコマンド選択時)は主人公の家にする」「ホーム画面は自宅で固定」)。最初から主人公の部屋の絵を敷き、
+     ネタ合わせの後だけ公園・河川敷・喫茶店のどれかに替える(homeBgApply)。絵は data/backgrounds.json(イベントと同じ絵の昼) */
+  #home-bg{position:absolute;inset:0;background:url("images/bg/own/room_day.png") center/cover no-repeat;image-rendering:pixelated;}
   /* 主人公の部屋では主人公を左手前に(2026-12-19ユーザー指示「ホーム画面で主人公の家では左側手前に主人公を置いて」) */
-  #stage.has-pic.at-room #duo{justify-content:flex-start;padding-left:14px;}
+  #stage.at-room #duo{justify-content:flex-start;padding-left:14px;}
   /* 出番/イベント表示 */
   #event-hint{position:absolute;top:38px;left:8px;z-index:6;
     font-size:10px;font-weight:900;color:#fff;
@@ -174,10 +150,6 @@
   .name-tag{margin-top:1px;font-size:9px;font-weight:900;color:#fff;
     border:1.5px solid #fff;border-radius:999px;padding:0 8px;box-shadow:0 1px 3px rgba(0,0,0,.4);}
   .nt-hero{background:var(--pop-red);} .nt-partner{background:var(--pop-blue);}
-  #mic{align-self:flex-end;width:5px;height:56px;background:linear-gradient(90deg,#b8c0d8,#6a7392);
-    border:1.5px solid var(--ink);border-radius:3px;margin:0 3px 4px;position:relative;z-index:2;}
-  #mic::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%);
-    width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8edff,#9aa3c2);border:2px solid var(--ink);}
 
   /* ============ メッセージ窓 ============ */
   #msgbox{
@@ -230,11 +202,8 @@
   .ico-c{position:relative;width:56px;height:56px;border-radius:14px;overflow:hidden;
     border:3px solid var(--ink);
     box-shadow:0 5px 0 var(--ink),0 6px 6px rgba(0,0,0,.32);
-    display:flex;align-items:center;justify-content:center;font-size:25px;
     transition:transform .08s, box-shadow .08s;}
-  /* アイコン画像(images/icons/*.png があれば自動使用、無ければ絵文字) */
-  .ico-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;}
-  .ico-emoji{position:relative;z-index:1;}
+  .ico-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   .ico-btn:active .ico-c{transform:translateY(5px);box-shadow:0 0 0 var(--ink),0 1px 3px rgba(0,0,0,.4);}
   .ico-l{font-size:10px;font-weight:900;color:#fff;
     background:rgba(10,17,48,.55);border-radius:999px;padding:1px 6px;letter-spacing:0;white-space:nowrap;
@@ -539,39 +508,36 @@
 
   <!-- 上部 HUD -->
   <div id="topbar">
-    <div id="season-badge" class="se-spring"><span class="se-month">3月</span></div>
+    <div id="season-badge"><span class="se-month"></span></div>
     <div id="cal-text">
-      <div class="cy"><b id="cal-year">1</b>年目 <span id="cal-week">第1週</span></div>
-      <div class="ct" id="cal-turn">ターン 1/150 ・芸歴7年目</div>
+      <div class="cy"><b id="cal-year"></b>年目 <span id="cal-week"></span></div>
+      <div class="ct" id="cal-turn"></div>
     </div>
     <div id="res-mini">
       <div class="rm">
-        <div class="rm-lab"><span><span class="ic">❤️</span>体力</span><b id="hp-val">100</b></div>
+        <div class="rm-lab"><span><span class="ic">❤️</span>体力</span><b id="hp-val"></b></div>
         <div class="rm-bar"><i id="hp-fill"></i></div>
       </div>
       <div class="rm">
-        <div class="rm-lab"><span><span class="ic">💡</span>発想</span><b id="idea-val">30</b></div>
+        <div class="rm-lab"><span><span class="ic">💡</span>発想</span><b id="idea-val"></b></div>
         <div class="rm-bar"><i id="idea-fill"></i></div>
       </div>
-      <div class="rm money"><div class="mny"><small>¥</small><span id="money-val">5,000</span></div></div>
+      <div class="rm money"><div class="mny"><small>¥</small><span id="money-val"></span></div></div>
     </div>
   </div>
 
   <!-- 能力の常時サマリー(タップで詳細ステータスへ) -->
   <div id="abil-strip" title="タップで能力詳細">
-    <span class="as-pop">人気 <b id="as-pop-stars">★☆☆☆☆</b></span>
+    <span class="as-pop">人気 <b id="as-pop-stars"></b></span>
     <span class="as-sep"></span>
     <span class="as-abils" id="as-abils"></span>
     <span class="as-more">▶詳細</span>
   </div>
 
-  <!-- 漫才ステージ -->
-  <div id="stage">
+  <!-- ホーム画面の絵と立ち絵 -->
+  <div id="stage" class="at-room">
     <div id="home-bg"></div>
-    <div id="curtain"><div class="swag-l"></div><div class="swag-r"></div></div>
-    <div id="spotlight"></div>
-    <div id="stage-floor"></div>
-    <div id="event-hint">次の出番まで <b id="next-cnt">8</b> 週</div>
+    <div id="event-hint"></div>
     <div id="cond-chips"></div>
     <div id="menu-tab">☰ MENU</div>
     <div id="duo">
@@ -579,7 +545,6 @@
         <div id="hero" class="char spr"><img class="spr-body px-sprite" src="images/px2/hero_base.png" alt="主人公"><img class="spr-face px-sprite" alt=""></div>
         <span class="name-tag nt-hero">主人公</span>
       </div>
-      <div id="mic"></div>
       <div class="char-wrap" id="partner-wrap">
         <div id="partner" class="char spr"><img class="spr-body px-sprite" src="images/px2/yada_base.png" alt="矢田"><img class="spr-face px-sprite" alt=""></div>
         <span class="name-tag nt-partner">矢田</span>
@@ -602,16 +567,16 @@
     <div id="dock-head"><span class="dh-line"></span><span class="dh-txt">今週の行動を選ぼう</span><span class="dh-line"></span></div>
     <div id="dock-body">
       <div id="dock-grid">
-        <button class="ico-btn c-neta"  data-cmd="neta"><span class="ico-c"><img class="ico-img" src="images/icons/neta.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">✍️</span></span><span class="ico-l">ネタ作り</span></button>
-        <button class="ico-btn c-kousei" data-cmd="kousei"><span class="ico-c"><img class="ico-img" src="images/icons/kousei.svg?v=1" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">🃏</span></span><span class="ico-l">ネタ構成</span></button>
-        <button class="ico-btn c-awase" data-cmd="awase"><span class="ico-c"><img class="ico-img" src="images/icons/awase.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">🤝</span></span><span class="ico-l">ネタ合わせ</span></button>
-        <button class="ico-btn c-input" data-cmd="input"><span class="ico-c"><img class="ico-img" src="images/icons/input.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">🎬</span></span><span class="ico-l">インプット</span></button>
-        <button class="ico-btn c-train" data-cmd="train"><span class="ico-c"><img class="ico-img" src="images/icons/train.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">💪</span></span><span class="ico-l">腕を磨く</span></button>
-        <button class="ico-btn c-baito" data-cmd="baito"><span class="ico-c"><img class="ico-img" src="images/icons/baito.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">💰</span></span><span class="ico-l">バイト</span></button>
-        <button class="ico-btn c-asobi" data-cmd="asobi"><span class="ico-c"><img class="ico-img" src="images/icons/asobi.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">🎮</span></span><span class="ico-l">遊び</span></button>
-        <button class="ico-btn c-rest"  data-cmd="rest"><span class="ico-c"><img class="ico-img" src="images/icons/rest.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">😴</span></span><span class="ico-l">休む</span></button>
-        <button class="ico-btn c-status" data-cmd="status"><span class="ico-c"><img class="ico-img" src="images/icons/status.svg?v=6" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">📋</span></span><span class="ico-l">ステータス</span></button>
-        <button class="ico-btn c-mixer" data-cmd="mixer"><span class="ico-c"><img class="ico-img" src="images/icons/mixer.svg?v=1" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="ico-emoji">🔀</span></span><span class="ico-l">ミキサー</span></button>
+        <button class="ico-btn c-neta"  data-cmd="neta"><span class="ico-c"><img class="ico-img" src="images/icons/neta.svg?v=6" alt=""></span><span class="ico-l">ネタ作り</span></button>
+        <button class="ico-btn c-kousei" data-cmd="kousei"><span class="ico-c"><img class="ico-img" src="images/icons/kousei.svg?v=1" alt=""></span><span class="ico-l">ネタ構成</span></button>
+        <button class="ico-btn c-awase" data-cmd="awase"><span class="ico-c"><img class="ico-img" src="images/icons/awase.svg?v=6" alt=""></span><span class="ico-l">ネタ合わせ</span></button>
+        <button class="ico-btn c-input" data-cmd="input"><span class="ico-c"><img class="ico-img" src="images/icons/input.svg?v=6" alt=""></span><span class="ico-l">インプット</span></button>
+        <button class="ico-btn c-train" data-cmd="train"><span class="ico-c"><img class="ico-img" src="images/icons/train.svg?v=6" alt=""></span><span class="ico-l">腕を磨く</span></button>
+        <button class="ico-btn c-baito" data-cmd="baito"><span class="ico-c"><img class="ico-img" src="images/icons/baito.svg?v=6" alt=""></span><span class="ico-l">バイト</span></button>
+        <button class="ico-btn c-asobi" data-cmd="asobi"><span class="ico-c"><img class="ico-img" src="images/icons/asobi.svg?v=6" alt=""></span><span class="ico-l">遊び</span></button>
+        <button class="ico-btn c-rest"  data-cmd="rest"><span class="ico-c"><img class="ico-img" src="images/icons/rest.svg?v=6" alt=""></span><span class="ico-l">休む</span></button>
+        <button class="ico-btn c-status" data-cmd="status"><span class="ico-c"><img class="ico-img" src="images/icons/status.svg?v=6" alt=""></span><span class="ico-l">ステータス</span></button>
+        <button class="ico-btn c-mixer" data-cmd="mixer"><span class="ico-c"><img class="ico-img" src="images/icons/mixer.svg?v=1" alt=""></span><span class="ico-l">ミキサー</span></button>
       </div>
     </div>
   </div>
@@ -774,7 +739,8 @@ function loadGame(){
     const raw=localStorage.getItem("pm_save");
     if(raw){
       const o=migrate(JSON.parse(raw));
-      if(o&&o.turn){ S=o; S.busy=false; if(!S.parts)S.parts=[]; if(!S.combos)S.combos=[]; if(S.m1Alive===undefined)S.m1Alive=0; if(S.m1Best===undefined)S.m1Best=-1;
+      if(o&&o.turn){ S=o; S.busy=false; S.partnerVisible=false;   // 画面を開いたとき(舞台から戻ったときも)は、いつも主人公の部屋から
+        if(!S.parts)S.parts=[]; if(!S.combos)S.combos=[]; if(S.m1Alive===undefined)S.m1Alive=0; if(S.m1Best===undefined)S.m1Best=-1;
         if(S.kontoUnlocked===undefined)S.kontoUnlocked=false; if(!S.m1Fps)S.m1Fps={year:0,fps:{}};
         if(!S.story) S.story={ m1Reach:{}, netaUnlocked:S.turn>8 }; if(!S.story.m1Reach) S.story.m1Reach={};
         if(typeof S.payMult!=="number") S.payMult=1; if(S.slump===undefined) S.slump=null;
@@ -918,8 +884,6 @@ function render(){
   const pw=document.getElementById("partner-wrap");
   if(S.partnerVisible){ pw.style.display="flex"; pw.classList.remove("enter"); void pw.offsetWidth; pw.classList.add("enter"); }
   else { pw.style.display="none"; pw.classList.remove("enter"); }
-  // マイクは二人並ぶ時だけ表示(通常は主人公を中央に)
-  document.getElementById("mic").style.display = S.partnerVisible ? "block" : "none";
   homeBgApply();   // ホーム画面の背景(部屋 / ネタ合わせの場所)
 
   document.querySelectorAll(".ico-btn[data-cmd]").forEach(b=>{
@@ -940,6 +904,7 @@ function render(){
     }
   });
   saveGame();
+  document.getElementById("app").classList.add("ready");   // 中身が入ったので出す
 }
 function setMsg(html, speaker){ S.lastMsg=html; if(speaker!==undefined) S.speaker=speaker; }
 /* メッセージの読み待ち(2026-12-14ユーザー指示): 基本画面で数値の増減が2回以上続くとき(コマンドの結果→ランダムイベント、
@@ -2264,12 +2229,12 @@ function scTrioLayout(){
 // ネタ合わせの場所はコマンドの結果を読むまで(_cmdPlace)で、
 // 週の始まりにコマンドを選ぶときは毎回部屋に戻る(weekIdle・2026-12-19ユーザー指示)。どれも昼の絵。
 // 部屋のときは主人公を左手前に置く(2026-12-19ユーザー指示・#stage.at-room)。
-// 絵が読めたときだけ舞台の見た目から切り替える(読めなければ前の絵のまま)
+// 最初の絵(部屋)は CSS で敷いてある。ほかの絵は読めたときだけ切り替える(読めなければ前の絵のまま)
 // 2026-12-20ユーザー指示「ネタ合わせ連動イベントが発生した際は、ホーム画面の背景も同じ場所にする」:
 // ネタ合わせの週にイベントが起きたら、ホーム画面はそのイベントの終わりの場所(と時間帯)にそろえる(homeFollowScene)。
 // 台本の背景 awase(稽-01・N-22・チ-01)は、その週のネタ合わせの場所(awasePlace)。コマンドを選ぶ前に出たとき(チ-01)は先にくじを引き、その週のネタ合わせで使う
 const AWASE_PLACES=["park","river","cafe"];
-let _cmdPlace=null, _cmdTime=null, _awaseNext=null, _homeBgSrc=null, _homeBgPlace=null;
+let _cmdPlace=null, _cmdTime=null, _awaseNext=null, _homeBgSrc="images/bg/own/room_day.png";   // _homeBgSrc の初期値=CSSで敷いてある絵
 function awasePlace(){
   if(AWASE_PLACES.includes(_cmdPlace)) return _cmdPlace;
   if(!_awaseNext) _awaseNext=AWASE_PLACES[rint(0,AWASE_PLACES.length-1)];
@@ -2294,7 +2259,7 @@ function homeBgApply(){
     if(_homeBgSrc!==src) return;   // 読んでいる間に別の場所に変わった
     const el=document.getElementById("home-bg"), st=document.getElementById("stage");
     if(!el || !st) return;
-    el.style.backgroundImage='url("'+src+'")'; el.classList.toggle("px", !!BG_DATA.pixel); st.classList.add("has-pic");
+    el.style.backgroundImage='url("'+src+'")';
     st.classList.toggle("at-room", place==="room");
   };
   img.src=src;

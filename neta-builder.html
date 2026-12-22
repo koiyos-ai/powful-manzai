@@ -47,6 +47,7 @@
     max-width:520px;margin:0 auto;position:relative;
     display:flex;flex-direction:column; -webkit-user-select:none;user-select:none;
   }
+  body:not(.ready) .topbar,body:not(.ready) .main{visibility:hidden;}   /* 打線と手持ちを並べ終えるまで出さない(空の枠と0点が一瞬見えるのを防ぐ) */
   .topbar{
     flex:0 0 auto; background:linear-gradient(180deg,#bfe0f5,#8fc4ec);
     border-bottom:3px solid var(--ink); padding:5px 10px;
@@ -718,6 +719,7 @@ restoreLineup();
 renderLineup();
 renderStock();
 refreshScore();
+document.body.classList.add("ready");
 </script>
 </body>
 </html>

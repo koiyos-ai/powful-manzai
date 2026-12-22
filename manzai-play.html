@@ -45,20 +45,18 @@
   #title{
     position:absolute;inset:0;z-index:50;overflow:hidden;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;
+    visibility:hidden;   /* 出番の案内と選べる形式を書き込むまで出さない(仮の表示が一瞬見えるのを防ぐ) */
   }
+  body.ready #title{visibility:visible;}
+  /* 後ろの絵(--stage-bg)は出番の種類ごと。ページの頭の STAGES で決める */
   #title::before{content:"";position:absolute;inset:0;
-    background:url("images/bg/stage_yose.png") center 30%/cover no-repeat;
+    background:var(--stage-bg) center 30%/cover no-repeat;
     filter:brightness(.45) saturate(.9);}
   #title::after{content:"";position:absolute;inset:0;
     background:radial-gradient(ellipse 90% 60% at 50% 42%, transparent 30%, rgba(10,17,48,.88) 100%);}
   #title>*{position:relative;z-index:2;}
-  /* 劇場出番の舞台(2026-12-19ユーザー指示「劇場出番の舞台を一枚目で」): ユーザーの原画をドット化した絵(tools/bg/build_bg.py → images/bg/own/stage_day.png)。
-     M-1予選と敗者復活戦は m1_yosen・M-1決勝は m1_final(下)。演芸グランプリ・フリープレイは今まで通り stage_yose */
-  body.st-theater #title::before,body.st-theater #result::before{background-image:url("images/bg/own/stage_day.png");image-rendering:pixelated;}
-  /* M-1予選(1回戦〜準決勝)と敗者復活戦の舞台(2026-12-20ユーザー指示)。ネタ選びと結果の画面の後ろも同じ絵 */
-  body.st-m1 #title::before,body.st-m1 #result::before{background-image:url("images/bg/own/m1_yosen_day.png");image-rendering:pixelated;}
-  /* M-1決勝(ファーストラウンド・最終決戦)の舞台(2026-12-20ユーザー指示「こちらをドット絵加工し採用で」)。ネタ選びと結果の画面の後ろも同じ絵 */
-  body.st-final #title::before,body.st-final #result::before{background-image:url("images/bg/own/m1_final_day.png");image-rendering:pixelated;}
+  /* ドット絵の舞台は点のまま拡大(寄席の絵 st-yose だけはドット絵でない) */
+  body:not(.st-yose) #title::before,body:not(.st-yose) #result::before{image-rendering:pixelated;}
   #title .logo-mic{font-size:44px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5));margin-bottom:-10px;}
   #title h1{
     font-size:44px;letter-spacing:.03em;text-align:center;color:var(--yellow);line-height:1.05;
@@ -122,53 +120,34 @@
   /* left = 体の中心を置く位置。センターマイク(中央)を挟んで左右に立つ */
   .p-hero{left:31%;transform-origin:bottom center;}
   .p-partner{left:69%;transform-origin:bottom center;}
-  /* 劇場出番の舞台(stage_day): 絵にスタンドマイクが描いてあるので、マイクの画像は出さない(二重になるため)。
-     二人は舞台の床の上に立たせる(足の下端=絵のマイクの足元の高さ。絵の y=257/312 → 下から約17%)。
-     2026-12-20 ユーザー指示「舞台より手前に出ており浮いてしまっているのと、マイクが二重になっている」 */
-  body.st-theater .center-mic{display:none;}
+  /* ---- 舞台ごとの見た目(body の st-* は出番の種類。絵の指定はページの頭の STAGES) ----
+     足の下端(--feet)は絵の床に合わせる: 劇場出番=絵のマイクの足元の高さ(下から17%)/ M-1予選・敗者復活=白い床の手前寄り(10%)/ M-1決勝=絵のマイクの足の付け根(10%) */
   body.st-theater .stage{--feet:17%;}
-  /* 劇場出番: 絵のマイクだけを切り抜いた画像(tools/bg/build_stage_mic.py)を二人より手前に重ねる。
-     絵と同じ置き方(cover・center 62%)なので点の位置は絵とぴったり重なり、二重にはならない。
-     2026-12-20 ユーザー指示「手が動く時にマイクより手が前になる」。M-1決勝の舞台も同じ(同日「このマイクを切り出し、キャラの腕に被らないように」) */
-  .stage .bgmic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;
-    z-index:4;pointer-events:none;display:none;}
-  body.st-theater .stage .bgmic,body.st-final .stage .bgmic{display:block;}
+  body.st-m1 .stage,body.st-final .stage{--feet:10%;}
+  /* 舞台の絵に描いてあるマイクだけを切り抜いた絵(劇場出番・M-1決勝)。舞台の絵と同じ置き方(cover・center 62%)で二人より手前に重ねる。
+     絵とぴったり重なるので二重にはならない(2026-12-20ユーザー指示「手が動く時にマイクより手が前になる」「キャラの腕に被らないように」) */
+  .stage .bgmic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;z-index:4;pointer-events:none;}
   /* 拍パルスの光はマイクにも同じだけ当てる(マイクの形に切り抜いた光。無いとマイクだけ暗く残って見える) */
   .stage .mic-pulse{z-index:4;display:none;image-rendering:pixelated;}
-  body.st-theater .stage .mic-pulse{display:block;
-    -webkit-mask:url("images/bg/own/stage_day_mic.png") center 62%/cover no-repeat;
-    mask:url("images/bg/own/stage_day_mic.png") center 62%/cover no-repeat;}
-  body.st-final .stage .mic-pulse{display:block;
-    -webkit-mask:url("images/bg/own/m1_final_day_mic.png") center 62%/cover no-repeat;
-    mask:url("images/bg/own/m1_final_day_mic.png") center 62%/cover no-repeat;}
-  /* 足元の影(2026-12-20 ユーザー確定「案B」): 床の上に楕円の影を置く。体全体のぼかし影(シールを貼ったように見える)は使わない。
-     影は足の下端を中心に少し前へはみ出す。幅は立ち絵の高さに合わせて変わる(高さ×6) */
+  body.st-theater .stage .mic-pulse,body.st-final .stage .mic-pulse{display:block;
+    -webkit-mask:var(--stage-front) center 62%/cover no-repeat;mask:var(--stage-front) center 62%/cover no-repeat;}
+  /* 足元の影(2026-12-20ユーザー確定「案B」): 床の上に楕円の影を置く。足の下端を中心に少し前へはみ出す。幅は立ち絵の高さに合わせて変わる(高さ×6) */
   .foot-shadow{position:absolute;bottom:calc(var(--feet) - 2.6%);height:6.5%;aspect-ratio:6/1;transform:translateX(-50%);
     z-index:3;pointer-events:none;display:none;}
   .fs-hero{left:31%;} .fs-partner{left:69%;}
-  /* 劇場出番(案B): 茶色がかった影+キャラを舞台の明かり(薄暗い暖色)に合わせて少し暗く・暖かく */
+  /* 劇場出番: 茶色がかった影+キャラを舞台の明かり(薄暗い暖色)に合わせて少し暗く・暖かく */
   body.st-theater .foot-shadow{display:block;
     background:radial-gradient(ellipse closest-side,rgba(18,9,3,.78) 0%,rgba(18,9,3,.6) 60%,rgba(18,9,3,0) 100%);}
   body.st-theater .performer{filter:brightness(.9) sepia(.18) saturate(.92);}
-  /* M-1予選(1回戦〜準決勝)と敗者復活戦の舞台: ユーザー提供の写真をドット化した絵(tools/bg/build_bg.py → images/bg/own/m1_yosen_day.png)。
-     2026-12-20 ユーザー指示「こちらをM1予選舞台背景にして」「敗者復活も予選背景でOK」。演芸グランプリ・フリープレイは今まで通り stage_yose。
-     二人は白い床の手前寄り(絵の y=280/312 → 下から10%)に立たせる。
-     センターマイクは M-1決勝の絵から切り出したマイク(images/bg/own/m1_mic.png。2026-12-20ユーザー指示「予選のマイクもこちらから切り出したマイクを流用」)。
-     大きさと置き方は決勝の舞台と同じ(マイクの高さ=絵の114点/312点 → 舞台の枠の36.5%、前の足の先=足の下端より2.9%手前 → 下から7.1%)。
-     足元の影は白い床に合わせた灰色、キャラの色はそのまま(明るい白い照明の舞台なので暗くしない)(2026-12-20 ユーザー確定) */
-  body.st-m1 .stage{--feet:10%;}
-  body.st-m1 .center-mic{bottom:7.1%;height:36.5%;filter:none;image-rendering:pixelated;}
-  /* M-1決勝(ファーストラウンド・最終決戦)の舞台: ユーザー提供の絵をドット化(images/bg/own/m1_final_day.png)。2026-12-20ユーザー指示「こちらをドット絵加工し採用で」。
-     絵にマイクが描いてあるのでマイクの画像は出さず、絵のマイクを切り抜いて二人の前に重ねる(上の bgmic)。
-     二人の足の下端=絵のマイクの足の付け根の高さ(絵の y=281/312 → 下から10%)。影と色は予選と同じ(2026-12-20 ユーザー確定) */
-  body.st-final .stage{--feet:10%;}
-  body.st-final .center-mic{display:none;}
+  /* M-1(予選・敗者復活・決勝): 白い床に合わせた灰色の影。キャラの色はそのまま(明るい照明の舞台なので暗くしない・2026-12-20ユーザー確定) */
   body.st-m1 .foot-shadow,body.st-final .foot-shadow{display:block;
     background:radial-gradient(ellipse closest-side,rgba(20,24,34,.5) 0%,rgba(20,24,34,.36) 60%,rgba(20,24,34,0) 100%);}
   body.st-m1 .performer,body.st-final .performer{filter:none;}
-  /* センターマイク(fal.ai生成・二人の前) */
+  /* センターマイク(二人の前に置く絵。寄席の舞台と M-1予選・敗者復活) */
   .center-mic{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:52%;width:auto;z-index:4;
     filter:drop-shadow(0 4px 4px rgba(40,10,10,.45));pointer-events:none;}
+  /* M-1予選のマイクは決勝の絵から切り出したもの(2026-12-20ユーザー指示)。大きさと置き方は決勝の舞台と同じ */
+  body.st-m1 .center-mic{bottom:7.1%;height:36.5%;filter:none;image-rendering:pixelated;}
   /* リアクション中も中央揃え(-50%)を維持する(transformは上書きされるため毎キーに含める) */
   @keyframes perfJump{
     0%,100%{transform:translateX(-50%);}
@@ -368,7 +347,7 @@
     position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;overflow:hidden;
   }
   #result::before{content:"";position:absolute;inset:0;
-    background:url("images/bg/stage_yose.png") center 40%/cover no-repeat;filter:brightness(.35);}
+    background:var(--stage-bg) center 40%/cover no-repeat;filter:brightness(.35);}
   #result::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 100% 70% at 50% 45%, transparent 20%, rgba(10,17,48,.9));}
   #result>*{position:relative;z-index:2;}
   .rank-stamp{
@@ -408,6 +387,26 @@
 </style>
 </head>
 <body>
+<script>
+// 本番(劇場/M-1/演芸グランプリ)から呼ばれた場合は pm_honban が入っている。結果を育成へ返す。無ければフリープレイ
+let HONBAN=null;
+try{ HONBAN=JSON.parse(localStorage.getItem("pm_honban")||"null"); }catch(e){}
+/* 舞台の絵(正本: 02_MANZAI_PLAY §4.8)。画面を描き始める前に決める(後から差し替えると、別の舞台の絵が一瞬出る)。
+   bg=舞台 / mic=二人の前に置くマイクの絵 / front=舞台の絵に描いてあるマイクだけを切り抜いた絵(二人より手前に重ねる) */
+const STAGES={
+  theater:{bg:"images/bg/own/stage_day.png",    front:"images/bg/own/stage_day_mic.png"},     // 劇場出番
+  m1:     {bg:"images/bg/own/m1_yosen_day.png", mic:"images/bg/own/m1_mic.png"},              // M-1予選(1回戦〜準決勝)・敗者復活戦
+  final:  {bg:"images/bg/own/m1_final_day.png", front:"images/bg/own/m1_final_day_mic.png"},  // M-1決勝(ファーストラウンド・最終決戦)
+  yose:   {bg:"images/bg/stage_yose.png",       mic:"images/bg/mic_center.png"},              // 演芸グランプリ・フリープレイ
+};
+const STAGE_KEY = !HONBAN ? "yose"
+  : HONBAN.kind==="theater" ? "theater"
+  : HONBAN.kind==="award" ? (/^final/.test(HONBAN.stage||"") ? "final" : "m1")
+  : "yose";
+document.body.classList.add("st-"+STAGE_KEY);
+document.body.style.setProperty("--stage-bg", 'url("'+STAGES[STAGE_KEY].bg+'")');
+if(STAGES[STAGE_KEY].front) document.body.style.setProperty("--stage-front", 'url("'+STAGES[STAGE_KEY].front+'")');
+</script>
 
 <!-- タイトル画面 -->
 <div id="title">
@@ -444,16 +443,24 @@
 <!-- ゲーム画面 -->
 <div id="game" style="display:none;">
   <div class="stage">
-    <img class="bgimg" src="images/bg/stage_yose.png" alt="">
+    <img class="bgimg" id="bgImg" alt="">
     <div class="pulse" id="stagePulse"></div>
     <!-- ウケ量カウンタは廃止(2026-07-25 数値マスキング規約・02 §4.7)。手応えは温度メーターが表す -->
     <div class="foot-shadow fs-hero"></div>
     <div class="foot-shadow fs-partner"></div>
     <img class="performer p-hero px-sprite" id="perfBoke" src="images/px2/hero_base.png" alt="主人公">
     <img class="performer p-partner px-sprite" id="perfTsu" src="images/px2/yada_base.png" alt="矢田">
-    <img class="center-mic" src="images/bg/mic_center.png" alt="">
+    <img class="center-mic" id="centerMic" alt="">
     <img class="bgmic px-sprite" id="bgMic" alt="">
     <div class="pulse mic-pulse" id="micPulse"></div>
+    <script>
+    (function(){   // 舞台の絵とマイクを入れる(出番の種類ごと・STAGES)
+      const st=STAGES[STAGE_KEY], $=id=>document.getElementById(id);
+      $("bgImg").src=st.bg; $("bgImg").classList.toggle("px-sprite", STAGE_KEY!=="yose");
+      if(st.mic) $("centerMic").src=st.mic; else $("centerMic").remove();
+      if(st.front) $("bgMic").src=st.front; else $("bgMic").remove();
+    })();
+    </script>
     <div id="burst"></div>
     <div id="judge"></div>
     <div id="comboDisp"></div>
@@ -583,10 +590,6 @@ function getNeta(style){
 }
 // 指定形式の打線が組まれているか(本番でのコント選択可否に使う)
 function hasLineup(style){ return getNeta(style)!==SAMPLE_NETA; }
-// 本番(劇場/M-1)から呼ばれた場合は pm_honban が入っている。結果を育成へ返す。
-let HONBAN=null;
-try{ HONBAN=JSON.parse(localStorage.getItem("pm_honban")||"null"); }catch(e){}
-
 /* =========================================================================
    採点方式(2026-07-25確定・SCORING §0へ回帰 / 02_MANZAI_PLAY §4.5)
      ウケ量 = 威力×10 × 判定倍率 × 能力係数 × 信頼度係数 × 温度倍率
@@ -684,23 +687,6 @@ function trustMult(){
   return 1.0;
 }
 (function(){
-  if(HONBAN && HONBAN.kind==="theater"){
-    document.body.classList.add("st-theater");
-    const bi=document.querySelector(".stage .bgimg"); if(bi){ bi.src="images/bg/own/stage_day.png"; bi.classList.add("px-sprite"); }
-    const bm=document.getElementById("bgMic"); if(bm) bm.src="images/bg/own/stage_day_mic.png";   // 絵のマイクを二人より手前に
-  }
-  // M-1予選(1回戦〜準決勝。stage が無い回)と敗者復活戦(revival)の舞台(2026-12-20ユーザー指示)。センターマイクは決勝の絵から切り出したマイク
-  if(HONBAN && HONBAN.kind==="award" && (!HONBAN.stage || HONBAN.stage==="revival")){
-    document.body.classList.add("st-m1");
-    const bi=document.querySelector(".stage .bgimg"); if(bi){ bi.src="images/bg/own/m1_yosen_day.png"; bi.classList.add("px-sprite"); }
-    const cm=document.querySelector(".stage .center-mic"); if(cm) cm.src="images/bg/own/m1_mic.png";
-  }
-  // M-1決勝(ファーストラウンド final1・最終決戦 final2)の舞台(2026-12-20ユーザー指示)
-  if(HONBAN && HONBAN.kind==="award" && (HONBAN.stage==="final1" || HONBAN.stage==="final2")){
-    document.body.classList.add("st-final");
-    const bi=document.querySelector(".stage .bgimg"); if(bi){ bi.src="images/bg/own/m1_final_day.png"; bi.classList.add("px-sprite"); }
-    const bm=document.getElementById("bgMic"); if(bm) bm.src="images/bg/own/m1_final_day_mic.png";   // 絵のマイクを二人より手前に
-  }
   const back=document.getElementById("mzBack");
   if(HONBAN){ if(back) back.style.display="none"; }   // 本番は強制プレイ(戻る無効)
   else if(back) back.addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="index.html"; });
@@ -726,6 +712,7 @@ function trustMult(){
     if(kb){ kb.disabled=true; kb.style.opacity=".45"; kb.style.filter="grayscale(.6)";
       const t=kb.querySelector(".txt span"); if(t) t.textContent="コント打線が未編成"; }
   }
+  if(!(HONBAN && HONBAN.debugSkip)) document.body.classList.add("ready");   // 案内を書き終えたので出す(スキップのときは出さずに育成へ戻る)
 })();
 
 /* 曲解析(確定値): 表拍(4分)が主リズム。手拍子は表拍に乗り、裏拍はアクセント時のみ。
