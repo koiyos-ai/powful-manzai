@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
-"""新しい表情を作る3つの方式の試作(2026-12)。
-  ① mix  : 承認済みの目と眉を組み合わせる(新しく描かない)
-  ② gen  : 新しい目パーツを生成AIで作り、build_faces と同じ手順でドット化する(fal.ai。接続とキーが要る)
-  ③ draw : ドットを手で置いた格子(GRIDS)で描く。数式の図形は使わない(PXFEEDBACK R-07)
+"""新しい表情を作る2つの方式(2026-12)。
+  mix  : 承認済みの目と眉を組み合わせる(新しく描かない)
+  draw : ドットを手で置いた格子(GRIDS)で描く。数式の図形は使わない(PXFEEDBACK R-07)
 """
 import numpy as np
 import seg, layers, qc

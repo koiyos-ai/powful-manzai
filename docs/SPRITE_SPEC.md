@@ -1,92 +1,47 @@
-# Sprite Specification
+# SPRITE_SPEC ─ キャラのドット絵の規格
 
-All playable/NPC character sprites share a single canvas size.
-This is the authoritative reference for sprite dimensions across all characters.
+全キャラ・全ポーズのドット絵に共通の寸法の決まり。作り方は `tools/dotart/README.md`、絵柄の決まりは `ART_RULES.md`。
 
-## Canvas Size
+## キャンバス
 
-| Property | Value |
-|----------|-------|
-| Width    | **192 px** (was 160 until 2026-11-30) |
-| Height   | 192 px |
-| Format   | PNG (32-bit RGBA) |
+| 項目 | 値 |
+|------|----|
+| 大きさ | **192×192 px**(全キャラ・全ポーズ・表情プレートで共通。2026-11-30 ユーザー承認) |
+| 体の中心 | **x=96**(キャンバスの真ん中) |
+| 足元の線 | **y=190**(靴の下端。背の違うキャラも同じ地面に立つ) |
+| 形式 | PNG(32bit RGBA)。半透明の画素は使わない(完全に透明か、完全に不透明か) |
+| 色数 | キャラごとに固定のパレット(主人公は15色。`tools/dotart/seg.py` の `PAL` と各 `build_*.py`) |
 
-Reference sprite: `images/px2/hero_base.png` (192x192, body centre x=96).
-The game still loads the older 160x192 set in `images/px/` until the sprites are swapped.
+基準の絵は `images/px2/hero_base.png`。192の幅は、腕を斜め上へ伸ばすポーズ(必要幅170)が、体を真ん中に置いたまま収まる大きさ。
 
-> **Changed 2026-11-30: 160x192 -> 192x192** (user-approved). A raised-to-the-side arm pose needs 170 px
-> with the body centred, so 160 could no longer hold every pose. Same rule as below: one canvas for all poses.
+## ファイル(`images/px2/`)
 
-> **Changed 2026-07-26: 112x192 -> 160x192.** The width was raised so that *every pose*
-> (including hand-up poses, whose arms extend outward) fits in the **same** canvas with the
-> body centred. See "Pose Variants" below for why this matters. 192px height and the
-> `y=190` ground line are unchanged.
+| 種類 | 名前 |
+|------|------|
+| 体(ポーズ) | `<キャラ>_base.png`(立ち姿)・`<キャラ>_upL / upR / banzai / reachL / reachR / sideL / sideR / lowL / lowR.png` |
+| 表情プレート | `face_<キャラ>_<表情>.png`。体の画像と同じ座標で重ねる(目と眉のまわりだけ不透明) |
+| 審査員のバストアップ | `judge_<id>.png`(顔の中心 x=96。足は無い) |
 
-## Conversion Pipeline (smooth illustration -> pixel art)
+どのキャラにどのポーズ・表情があるかは `data/charas.json`。表示は拡大しても滑らかにしない(`image-rendering:pixelated`)。
 
-Source illustrations are high-resolution chibi PNGs with alpha transparency,
-stored in `images/parts/<char>_master.png`.
+## 決まり: 全ポーズが同じキャンバス・同じ体の位置
 
-### Step 1: Pre-fit (`tools/px_prefit.ps1`)
-- Trims transparent padding (auto bounding-box)
-- Scales to **448x768** (4x canvas) using bicubic interpolation
-- Centers on canvas
+**どのキャラのどのポーズも同じ大きさのキャンバスで、体の中心を真ん中に置く。** ポーズを差し替えても要素の大きさと体の位置が
+変わらないので、CSS で補正しなくてよい。
 
-### Step 2: Ingest (`tools/px2ingest.ps1`)
-- Mode (majority-color) downscale: each 4x4 block -> 1 pixel
-- Auto-detects up to 26 colors
-- Removes isolated single pixels
+「体の中心」=**脚と靴の左右の真ん中**(下から20行)。腕はポーズで動くが脚は動かないので、これだけが安定した基準になる。
 
-### Step 3: Palette map (`tools/px_palmap.ps1`)
-- Maps each pixel to nearest color in the character's fixed palette
-- Palettes defined in `tools/pxpalettes.ps1`
+### 理由(この決まりを崩さない)
 
-### Output
-- `images/px/<char>_base.png` (160x192, final sprite)
+以前は手上げのポーズだけキャンバスを広くしていて、ポーズごとに幅が変わるせいで、2通りの位置ずれが起きた(2026-07-26 に統一)。
 
-## Pose Variants — all poses share ONE canvas (2026-07-26)
+| 置き方 | 仕組み | 起きたこと |
+|--------|--------|------------|
+| 端を基準に置く(`manzai-play`) | 幅が変わると要素の端が動く | 手を上げると本人が横に飛ぶ |
+| 横に並べる(`success-play` の `#duo`) | 広くなった要素が隣を押す | 片方の表情が変わると**もう一人**が動く |
 
-| Pose  | Canvas      | Body Center X | Notes            |
-|-------|-------------|---------------|------------------|
-| base  | **192x192** | **96 (center)** | Standing pose    |
-| upL   | **192x192** | **96 (center)** | Left hand raised |
-| upR   | **192x192** | **96 (center)** | Right hand raised|
+置く側で1か所ずつ補正しても、使う場所が増えるたびにやり直しになる。絵の側をそろえるのが根本の対策。
 
-The 2026-11 pipeline (`tools/dotart/`, output `images/px2/`) also produces banzai / reachL,R / sideL,R / lowL,R
-on the same 192x192 canvas. See `tools/dotart/README.md`.
+## 確かめ方
 
-**Rule: every pose of every character uses the same canvas, with the body center at the
-exact canvas center.** Swapping poses therefore never changes the element's size or the
-body's position — no CSS compensation is needed anywhere.
-
-### Why this rule exists (do not break it)
-
-Hand-up poses were originally cropped to 144x192 (wider than base's 112x192) so the hand
-tips would not be cut off. That made canvas width vary per pose, which caused position
-drift in **two different ways**:
-
-| Layout | Mechanism | Symptom |
-|--------|-----------|---------|
-| Absolute positioning anchored on an edge (`manzai-play`) | the element's own edge moves when width changes | the character jumps sideways when raising a hand |
-| Flex row (`success-play` `#duo`) | a wider element pushes its neighbours | **the *other* character jumps** when this one changes expression |
-
-Patching each site separately (e.g. a body-center `translateX`) fixes only the first case
-and has to be redone every time the sprites are used somewhere new. Unifying the canvas
-removes the hazard at the source.
-
-- "Body center" = horizontal centre of the **legs/shoes** (bottom 20 rows). Arms move
-  between poses; legs do not, so this is the only stable reference.
-- Feet are aligned at `y=190` across all characters, so characters of different heights
-  stand on the same ground line.
-- Regenerate/verify with `tools/px_recanvas_160.ps1` (idempotent: re-running a
-  already-correct file is a no-op).
-
-Files: `images/px/<char>_base.png`, `<char>_upL.png`, `<char>_upR.png`
-
-## Palette Rules
-
-- Each character has a fixed 12-color palette (`tools/pxpalettes.ps1`)
-- Skin (S/1) and hair (H/2) colors are shared across characters for visual unity
-- Outline (K) may differ per character to blend with their suit color
-- Style: flat + 1 shadow, 1px blending outline (not pure black)
-- No nose, no mouth on face (eyes + eyebrows only)
+`tools/dotart/qc.py`(必要幅・穴・トゲ・線の途切れ)と `verify_combos.py`(書き出した PNG そのものの寸法・位置・体×表情の組み合わせ)。

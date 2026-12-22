@@ -1,7 +1,6 @@
-"""新規表情の試作(2026-12-01): 3つの作り方を1種類ずつ試す。
-  ① 組み合わせ … 真剣  = 通常の目 + ツッコミの眉 (hero / yada)
-  ③ 手描き     … 悔しい = 手描きの「><」目 + 涙 + スベリの眉 (hero)
-  ② 生成(fal.ai) は別経路(ネットワーク許可とキーが必要)。
+"""主人公の表情2種(2026-12-01)。部品は expr_mix.py。
+  組み合わせ … 真剣  = 通常の目 + ツッコミの眉 (hero。矢田の真剣は build_faces_dots.py)
+  手描き     … 悔しい = 手描きの「><」目 + 涙 + スベリの眉 (hero)
 前提: build_faces.py を先に実行し TMP/faces.npy があること。
 出力: images/px2/face_<char>_<expr>.png と TMP/newexpr_preview.png"""
 import os
