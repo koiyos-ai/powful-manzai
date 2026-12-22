@@ -937,8 +937,7 @@ const lane=document.getElementById("lane");
 const HIT_X=64; // 判定サークルのx座標(px)
 // 判定窓(02 §4.2・2026-07-11ユーザー指示)。※値は仮(P5-01で最終調整)
 const WIN={perfect:0.065, good:0.120, bad:0.180}; // 秒(基準=M札)
-// サイズ別判定窓倍率: 強パーツ(威力7-8=S札)ほどシビア、弱パーツ(威力1-3=L札)は緩め。
-// 02 §4.3「判定窓倍率」のサイズ軸を先行実装(タグ別倍率はP2-02)。※値は仮
+// 札サイズ別の倍率(02 §4.2): 強パーツ(威力7〜9=S札)ほどシビア、弱パーツ(威力1〜3=L札)は緩め。※値は仮
 const WIN_SIZE_MULT={S:0.8, M:1.0, L:1.15};
 function noteWin(nt){
   const m=WIN_SIZE_MULT[nt.size]||1;
@@ -1338,7 +1337,7 @@ function renderHeat(pulse){
   segs.forEach((s,i)=>{ s.classList.toggle("on", i<on); s.style.setProperty("--seg", c); });
   const wrap=document.getElementById("heatWrap");
   if(pulse){ wrap.classList.remove("pulse"); void wrap.offsetWidth; wrap.classList.add("pulse"); }
-  // 観客のクロスフェード: 45℃から総立ちが混ざり始め、80℃で完全に総立ち
+  // 観客のクロスフェード: 温度45から爆笑の客席が混ざり始め、80で完全に切り替わる
   const hot=Math.max(0, Math.min(1, (G.temp-45)/35));
   document.getElementById("audHot").style.opacity=hot;
   document.getElementById("audCalm").style.opacity=1-hot*0.85;
