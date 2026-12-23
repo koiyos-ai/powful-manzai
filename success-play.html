@@ -41,6 +41,7 @@
     visibility:hidden;   /* 中身を入れる(render)まで出さない。仮の数字や並びが一瞬見えるのを防ぐ。場所は取るので台詞窓の位置は計れる */
   }
   #app.ready{visibility:visible;}
+  body.trip #app{visibility:hidden;}   /* 大喜利のミニゲームとの行き帰りに、ホーム画面が一瞬見えるのを防ぐ */
 
   /* ============ 上部 HUD ============ */
   #topbar{
@@ -753,7 +754,7 @@ function loadGame(){
   }catch(e){}
   return true; // 新規開始が必要
 }
-function clearSave(){ try{ localStorage.removeItem("pm_save"); localStorage.removeItem("pm_lineup"); localStorage.removeItem("pm_parts"); localStorage.removeItem("pm_abil"); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem("pm_save"); localStorage.removeItem("pm_lineup"); localStorage.removeItem("pm_parts"); localStorage.removeItem("pm_abil"); ogiriClear(); }catch(e){} }
 // ===== 周回内フラグ(pm_flags)/周回をまたぐ図鑑(pm_meta) =====
 // pm_flags: シナリオ・イベントの発火記録。周回で消えてよいもの(newGame()でリセット)。
 // 2026-12-13: イベントIDをEVENTS.mdのIDにそろえた。旧IDで「見た」記録があれば新IDにも付ける(1周1回のもの)
@@ -773,7 +774,7 @@ function enterKousei(){ try{ localStorage.setItem("pm_parts", JSON.stringify(S.p
 // デバッグ起動: ?newgame=1 で全セーブ(pm_*)を消し、完全新規状態から始める。
 // スマホでサイトデータを消さずに名前入力→オープニングを毎回確認するための開発用パラメータ。
 if(new URLSearchParams(location.search).get("newgame")==="1"){
-  ["pm_save","pm_lineup","pm_parts","pm_abil","pm_flags","pm_honban","pm_result","pm_meta"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  ["pm_save","pm_lineup","pm_parts","pm_abil","pm_flags","pm_honban","pm_result","pm_ogiri","pm_ogiri_result","pm_meta"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
   FLAGS=loadFlags(); META=loadMeta(); // メモリ上のFLAGS/METAも空へ戻す
 }
 // 起動判定(P1-03): 既存セーブがあれば即読込(名前入力・OPは発生しない)。
@@ -1070,11 +1071,6 @@ function doCommand(cmd){
     if(S.idea<GACHA_COST){ S.partnerVisible=false; _cmdPlace=null; floatPop("発想力不足!", "#b06bff"); setMsg(`<span class="lh">発想力が足りない(必要${GACHA_COST})。稽古や本番で稼ごう。</span>`); reactHero("hero","suberi"); render(); return; }
     Gacha.open({ cost:GACHA_COST, idea:()=>S.idea, label:fmtLabel, draw:drawParts, done:partsDone, audio:()=>{ ensureAudio(); return actx; } }); return;
   }
-  // コマンド後の週送り(出番日はターンを消費せずタップで舞台へ)。イベント再生完了後にも呼ばれる。
-  function afterCommand(){
-    const hb=honbanAt(S.turn);
-    if(hb){ S.honbanPending=true; beginHonbanWait(hb); } else { advanceTurn(); }
-  }
   S.partnerVisible = (cmd==="awase"); // ネタ合わせ時のみ矢田が登場
   _cmdTime=null;
   _cmdPlace = cmd==="awase" ? (_awaseNext || AWASE_PLACES[rint(0,AWASE_PLACES.length-1)])   // ネタ合わせの場所は毎回くじ(公園・河川敷・喫茶店)。チ-01で先に引いていればそれ
@@ -1127,6 +1123,11 @@ function doCommand(cmd){
   const flow=()=>weekEventFlow(cmd, afterCommand);
   if(slumpNow){ msgGate(()=>slumpOnset(flow)); return; }
   flow();
+}
+// コマンド後の週送り(出番日はターンを消費せずタップで舞台へ)。イベント再生完了後・大喜利のミニゲームから戻った後にも呼ばれる
+function afterCommand(){
+  const hb=honbanAt(S.turn);
+  if(hb){ S.honbanPending=true; beginHonbanWait(hb); } else { advanceTurn(); }
 }
 // ガチャ: 威力分布は能力合計が駆動(能力↑で高威力が出やすい)。cMin1.5/cMax7.6/σ1.6
 // 威力9だけは、どれだけ育てても3%まで(いちばんレア。03_NETA §3.2・2026-12-22ユーザー決定)。減らした分は威力1〜8に、もとの割合のまま回る
@@ -1181,8 +1182,12 @@ function goToTurn(t, skipWeek){
   maybeUnlockKonto();
   if(S.busy || _scHandle) return;
   // 週の始まりの場面を順に: スランプの自然回復 → 固定のメインシナリオ(js/story.js) → 「体調を崩す」の次の週(日-05) → スランプの途中脱出
-  const tut=tutorialDue(t);
-  const steps=[ slumpNaturalEnd, storyOnTurnStart, sickFollowUp, slumpEscape, ()=>{ weekIdle(t, unread, tut); return true; } ];
+  weekStartSteps(t, [slumpNaturalEnd, storyOnTurnStart], unread, tutorialDue(t));
+}
+// 週の始まりの続き(固定シナリオの中のミニゲームから戻った後)
+function weekStartRest(t){ weekStartSteps(t, [], "", false); }
+function weekStartSteps(t, first, unread, tut){
+  const steps=[ ...first, sickFollowUp, slumpEscape, ()=>{ weekIdle(t, unread, tut); return true; } ];
   const next=()=>{ if(!steps.length) return; const f=steps.shift(); if(!f(t, next)) next(); };
   next();
 }
@@ -1709,6 +1714,7 @@ Promise.all([
     playScenario(dbgScript);
   }
   else if(_needsNewGame){ startNewGameSequence(); } // 名前入力→S-00→通常開始(P1-03)
+  else if(ogiriResume()){}   // 大喜利のミニゲームから戻った(または途中で閉じた)
   else if(!S.busy && tutorialDue(S.turn)){ storyOnTurnStart(S.turn, null); }   // 週の始まりのチュートリアルの前に閉じていた
   if(!_needsNewGame) lineupDedupe();   // 同じツカミ/オチが両方の打線に入ったセーブを直す(2026-12-14)
 }).catch(e=>{ console.warn("[scenario] data読込中に例外", e); SCRIPTS_DATA=SCRIPTS_DATA||{}; CHARAS_DATA=CHARAS_DATA||{}; });
@@ -1834,6 +1840,7 @@ function playEventScript(ev, done, opt){
   opt=opt||{};
   playScenario(ev.script, ()=>{
     FLAGS.seen[ev.id]=1; saveFlags();               // once判定・チェーンの前の話の記録
+    if(OGIRI[ev.id]){ ogiriGo(ev.id, opt.after||"none"); return; }   // 台本の後に大喜利のミニゲーム。続きは戻ってから(js/story.js の ogiriResume)
     evResultMsg(!!opt.append, _scLastSkipped);      // 変わった数値を基本画面に出す(2026-12-14)
     if(done) done();
   }, {noGate:!!opt.noGate});
@@ -1850,7 +1857,7 @@ function weekEventFlow(cmd, done){
   let ev = Math.random()<linkedRate() ? EventEngine.pickEvent("cmd:"+cmd, S, FLAGS, EVENTS_DATA, env) : null;
   if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done, {append:true, noGate:_msgUnread==="cmd"}); return; }
   ev = EventEngine.pickEvent("random", S, FLAGS, EVENTS_DATA, env);
-  if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done); return; }
+  if(ev){ _lastRandomEvTurn=S.turn; playEventScript(ev, done, {after:"week"}); return; }
   done();
 }
 // 劇場イベント(出番の前): 出番のたびに1本を決める。固定シナリオがある回は起きない。
@@ -2024,6 +2031,7 @@ function playScenario(id, onEnd, opt){
   // 場所の絵の上端=ホーム画面の絵(#stage)の上端(上のシステム欄の分をカット)
   const sg=document.getElementById("stage");
   if(sg){ const r=sg.getBoundingClientRect(); if(r.height>0) overlay.style.setProperty("--sc-bg-top", Math.max(0,Math.round(r.top))+"px"); }
+  document.body.classList.remove("trip");
   overlay.classList.add("show");   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
   ensureAudio();
   // 登場する人の立ち絵を先に読む(途中から出る人が、一瞬見えないのを防ぐ)
@@ -2040,7 +2048,7 @@ function playScenario(id, onEnd, opt){
     // スキップした場合は台詞を読んでいないので、効果(結果)だけをまとめて見せる。手に入れたパーツはその後に見せる
     const got=_scGotParts.splice(0);
     const fin=()=>{ if(got.length) showGotParts(got, onEnd); else if(onEnd) onEnd(); };
-    if(skipped) showSkipResult(fin);
+    if(skipped && !OGIRI[id]) showSkipResult(fin);   // 大喜利のミニゲームの前の台本は、結果がまだ無いので出さずに進む
     else fin();
   }, view);
 }
@@ -2605,6 +2613,7 @@ document.getElementById("abil-strip").addEventListener("click",()=>{ ensureAudio
 // 既存セーブ継続時はここで即描画。新規開始時(_needsNewGame)はSCRIPTS_DATA読込後の
 // startNewGameSequence()完了時(finishBoot内のrender())に初めて描画される(P1-03)。
 if(!_needsNewGame){
+  if(S.story && S.story.ogiri){ S.busy=true; document.body.classList.toggle("trip", !!localStorage.getItem("pm_ogiri_result")); }   // 大喜利の結果の台本を読むまで、コマンドを押せない(続きは台本の読込の後)
   render(); maybeApplyHonbanResult();
   // タップ待ちのまま離脱/リロードした場合(結果を持ち帰っていない)は、出番のタップ待ちを再開する
   if(S.honbanPending){ const _hb=(S.story&&S.story.pendingHb)||honbanAt(S.turn); if(_hb) beginHonbanWait(_hb); else S.honbanPending=false; }

@@ -26,7 +26,7 @@
 | [CAST.md](CAST.md) | 台本の書き方ガイド（書式・演出方針・編集テイスト指針） |
 | [SCORING.md](SCORING.md) | 得点計算（威力×リズム×能力×コンボ）・審査員システム |
 | [EVENTS.md](EVENTS.md) | イベントの索引（起き方のルール・全イベント一覧）。台本の本体は [`events/`](events/) の分類ごとのファイル |
-| [SCRIPTS.md](SCRIPTS.md) | 固定シナリオ（S-00〜S-27）・チュートリアル（チ-01〜07）・審査員コメント（審-01）・スランプ（ス-01〜04）の台本の全文 |
+| [SCRIPTS.md](SCRIPTS.md) | 固定シナリオ（S-00〜S-28）・チュートリアル（チ-01〜07）・審査員コメント（審-01）・スランプ（ス-01〜04）の台本の全文 |
 | [DESIGN.md](DESIGN.md) | **UIデザインシステムの一次情報源**（色/文字/余白/部品トークン＋指針）。全画面のUIはこれに従う |
 | [ART_RULES.md](ART_RULES.md) | キャラ絵の決まり・新しい原画を作る手順（Geminiのプロンプトの型） |
 | [docs/SPRITE_SPEC.md](docs/SPRITE_SPEC.md) | キャラのドット絵の規格（大きさ・体の中心・ファイル名） |
@@ -47,7 +47,7 @@
 |------|------|
 | `face-editor.html` | イベントの台詞ごとに表情とポーズを決めるページ |
 | `gaya-proto.html` | ミニゲーム「ひな壇ガヤ」のテストモデル（ゲーム本体には未組み込み） |
-| `ogiri-proto.html` | ミニゲーム「大喜利ライブ」のテストモデル（ゲーム本体には未組み込み）。難しさの試算は `tools/ogiri_sim.js` |
+| `ogiri-play.html` | ミニゲーム「大喜利ライブ」。育成画面から開く（直接開くと、場面と難しさを選んで試せる）。難しさの試算は `tools/ogiri_sim.js` |
 | `tools/scenario/` | 台本md → `data/*.json` の変換 |
 | `tools/dotart/` | キャラの原画 → ドット絵の変換と検品（[README](tools/dotart/README.md)） |
 | `tools/bg/` | 背景・マイクのドット化と、Gemini用プロンプト |

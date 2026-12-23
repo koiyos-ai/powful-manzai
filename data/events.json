@@ -567,6 +567,14 @@
     "weight": 10,
     "cond": {}
   },
+  "日-47": {
+    "id": "日-47",
+    "pool": "random",
+    "script": "日-47",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "倉-1": {
     "id": "倉-1",
     "pool": "random",

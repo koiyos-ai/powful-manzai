@@ -95,6 +95,45 @@ function tutorialOnTurnStart(t, next){
   return true;
 }
 
+/* ---- 大喜利のミニゲーム(ogiri-play.html)に行って戻る(EVENTS §4・PARAMS §15・2026-12-23ユーザー決定) ----
+   台本(id)を読み終える → ミニゲーム → 成功なら id-win、失敗なら id-lose の台本 → 元の週の流れに戻る。
+   行きは pm_ogiri、帰りは pm_ogiri_result(ARCHITECTURE §2 の往復と同じ形)。待っているあいだは S.story.ogiri に持ち、途中で閉じても続きから始まる。
+   ba=場面 lv=難しさ(値はミニゲーム側の LV) */
+const OGIRI = {
+  "S-28": {ba: "kansai", lv: "normal"},    // 固定イベント「ダイナミック関西」
+  "日-47": {ba: "kissa", lv: "easy"},      // ランダムイベント「小倉と大喜利」
+};
+// after: 戻ってからの続き。"start"=週の始まりの残り / "week"=コマンドの後(出番か週送り) / "none"=何もしない(テスト用の再生)
+function ogiriGo(id, after){
+  storyState().ogiri = {id, after, turn: S.turn};
+  S.busy = true; saveGame(); document.body.classList.add("trip");
+  try{ localStorage.removeItem("pm_ogiri_result"); localStorage.setItem("pm_ogiri", JSON.stringify(Object.assign({id}, OGIRI[id]))); }catch(e){}
+  location.href = "ogiri-play.html";
+}
+// 起動時(台本の読込の後): ミニゲームから戻った、または途中で閉じた。続きがあれば true
+function ogiriResume(){
+  const s = storyState(), g = s.ogiri;
+  let r = null; try{ r = JSON.parse(localStorage.getItem("pm_ogiri_result") || "null"); }catch(e){}
+  if(!g){ ogiriClear(); return false; }
+  S.busy = true;
+  if(!r || r.id !== g.id){                                                          // 結果が無い: タップでミニゲームへ
+    document.body.classList.remove("trip");
+    setMsg("大喜利の途中だった。", "主人公"); render(); waitTap(() => ogiriGo(g.id, g.after)); return true;
+  }
+  const fixed = /^S-/.test(g.id);
+  s.ogiri = null; ogiriClear(); saveGame(); render();                               // 先に消す(読み直しで効果が二重に入らないように)
+  playScenario(g.id + (r.ok ? "-win" : "-lose"), () => {
+    S.busy = false;
+    if(!fixed) evResultMsg(false, _scLastSkipped);                                 // ランダムイベントは、変わった数値を基本画面にも出す
+    saveGame(); render();
+    if(g.after === "week") afterCommand(); else if(g.after === "start") weekStartRest(g.turn);
+  }, {noGate: true});
+  return true;
+}
+// ブラウザの「戻る」で、ミニゲームへ行く直前の画面がそのまま出たときは、読み直して再開の形にする
+window.addEventListener("pageshow", e => { if(e.persisted && typeof S !== "undefined" && S && S.story && S.story.ogiri) location.reload(); });
+function ogiriClear(){ try{ localStorage.removeItem("pm_ogiri"); localStorage.removeItem("pm_ogiri_result"); }catch(e){} }
+
 /* ---- 週の始まりに起きる固定シナリオ。再生したら true(続けてよいときは終わった後に next) ---- */
 function storyOnTurnStart(t, next){
   if(tutorialOnTurnStart(t, next)) return true;
@@ -120,6 +159,9 @@ function storyOnTurnStart(t, next){
     ids = ["S-14", {min:"S-14-min", low:"S-14-low", mid:"S-14-mid", high:"S-14-high", max:"S-14-high"}[route]];
     if(route === "min"){ after = () => openEnding(undefined, false, {bad:true}); end = true; }
     else ids.push(route === "max" ? "S-15-max" : "S-15");
+  }
+  else if(y === 3 && w === 26 && storyOnce("S-28")){                                   // ダイナミック関西(大喜利のミニゲーム・2026-12-23)
+    s.fixedTurn = t; playStory(["S-28"], () => ogiriGo("S-28", "start")); return true;
   }
   else if(y === 3 && w >= M1_ROUNDS[0].week && S.money < 0 && !s.debtOk && storyOnce("S-22")){
     ids = ["S-22"];                                                                    // 新橋のツケ: 以後は金欠でもコマンド制限なし(01 §5.3.1・2026-12-15)
@@ -432,6 +474,7 @@ const STORY_JUMPS = [
   {label:"2年目 第52週 決勝に届かず(S-06A)→12/25(S-18)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 2; }},
   {label:"3年目 第6週(優勝祝い S-07)", y:3, w:6, reach:true},
   {label:"3年目 第13週(解散危機 S-12〜S-15)", y:3, w:13, trust:true},
+  {label:"3年目 第26週(ダイナミック関西 S-28→大喜利のミニゲーム)", y:3, w:26},
   {label:"3年目 第38週(出番の後にスーツ S-21)", y:3, w:38},
   {label:"3年目 第40週・金欠(週の始まりに新橋のツケ S-22)", y:3, w:40, prep:s=>{ S.m1Alive = 3; S.money = -5000; }},
   {label:"3年目 第45週(3回戦=好敵手S-08の確認)", y:3, w:45, prep:s=>{ S.m1Alive = 3; s.m1Reach[3] = 2; s.route = "max"; }},

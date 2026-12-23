@@ -21064,5 +21064,265 @@
     "text": "そのあとは、電話の向こうと同じところで笑えた。（体力 小アップ）"
    }
   ]
+ },
+ "S-28": {
+  "title": "ダイナミック関西",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "manager",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "マネージャー",
+    "text": "「{player}さんに、ご指名です。萬田ジュリアさん主催の大喜利ライブ、『ダイナミック関西』」"
+   },
+   {
+    "say": "{player}",
+    "text": "「萬田さんが、俺を……!?」"
+   },
+   {
+    "say": "矢田",
+    "text": "「大喜利の鬼に呼ばれたでげす! 行ってくるでげすよ、{player}くん!」"
+   },
+   {
+    "bg": "ogiri"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "manda",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "萬田",
+    "text": "「今日はありがとうなぁ。遠慮せんとバーッとボケや」"
+   },
+   {
+    "chara": "kawanishi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "川西",
+    "text": "「……かーちゃん、すまんね」"
+   },
+   {
+    "say": "{player}",
+    "text": "「なんやそれ…」"
+   }
+  ]
+ },
+ "S-28-win": {
+  "title": "ダイナミック関西(成功)",
+  "steps": [
+   {
+    "bg": "ogiri"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "manda",
+    "pos": "R",
+    "face": "warai"
+   },
+   {
+    "chara": "kawanishi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "萬田",
+    "text": "「いや、すごい角度やな〜おもてぇ。またぜひ、きてください！」"
+   },
+   {
+    "say": "川西",
+    "text": "「相当ｷﾋﾞｼｲです」"
+   },
+   {
+    "eff": {
+     "abil.大喜利": 3,
+     "pop": 2
+    }
+   },
+   {
+    "say": "",
+    "text": "大喜利の鬼に、名前を覚えてもらった。（大喜利 大アップ・人気 中アップ）"
+   }
+  ]
+ },
+ "S-28-lose": {
+  "title": "ダイナミック関西(失敗)",
+  "steps": [
+   {
+    "bg": "ogiri"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "suberi"
+   },
+   {
+    "chara": "manda",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "kawanishi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "萬田",
+    "text": "「ま、ウワァ〜みんなでやってたら頭真っ白になってまうときもあるわなぁ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「……頭ん中、まっしろになってもうた」"
+   },
+   {
+    "eff": {
+     "idea": 10,
+     "hp": -20
+    }
+   },
+   {
+    "say": "",
+    "text": "悔しさが、次のネタの種になった。（発想力 小アップ・体力 中ダウン）"
+   }
+  ]
+ },
+ "日-47": {
+  "title": "小倉と大喜利",
+  "steps": [
+   {
+    "bg": "cafe"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "ogura",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "小倉",
+    "text": "「{player}さん、一分だけください。お題、書いてきました」"
+   },
+   {
+    "say": "{player}",
+    "text": "「なんやその束。一分で終わる量ちゃうやろ」"
+   }
+  ]
+ },
+ "日-47-win": {
+  "title": "小倉と大喜利(成功)",
+  "steps": [
+   {
+    "bg": "cafe"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "ogura",
+    "pos": "C",
+    "face": "warai"
+   },
+   {
+    "say": "小倉",
+    "text": "「今の、全部メモしました! ……あ、コーヒー、一口も飲んでない」"
+   },
+   {
+    "eff": {
+     "abil.大喜利": 1
+    }
+   },
+   {
+    "say": "",
+    "text": "お題の数だけ、頭がやわらかくなった。（大喜利 小アップ）"
+   }
+  ]
+ },
+ "日-47-lose": {
+  "title": "小倉と大喜利(失敗)",
+  "steps": [
+   {
+    "bg": "cafe"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "ogura",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "小倉",
+    "text": "「大丈夫です。お題は、まだこんなにありますから」"
+   },
+   {
+    "say": "{player}",
+    "text": "「それがいちばん怖いわ」"
+   },
+   {
+    "eff": {
+     "hp": -20
+    }
+   },
+   {
+    "say": "",
+    "text": "お題の山に、頭がへとへとになった。（体力 中ダウン）"
+   }
+  ]
  }
 }

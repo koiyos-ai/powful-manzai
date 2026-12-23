@@ -1,7 +1,7 @@
-// 大喜利ライブ(ogiri-proto.html)の難しさを、仮のプレイヤーに遊ばせて試算する。
+// 大喜利ライブ(ogiri-play.html)の難しさを、仮のプレイヤーに遊ばせて試算する。
 // 使い方: node tools/ogiri_sim.js [回数=400] [秒=60] [難しさ]
-// ルールと値は ogiri-proto.html の RULES の範囲をそのまま読む(ここには書かない)。人の速さは仮の値なので、出てくる数は目安【試算】。
-const fs=require('fs'),path=require('path'),h=fs.readFileSync(path.join(__dirname,'../ogiri-proto.html'),'utf8');
+// ルールと値は ogiri-play.html の RULES の範囲をそのまま読む(ここには書かない)。人の速さは仮の値なので、出てくる数は目安【試算】。
+const fs=require('fs'),path=require('path'),h=fs.readFileSync(path.join(__dirname,'../ogiri-play.html'),'utf8');
 const M={};new Function('M',h.slice(h.indexOf('/*RULES'),h.indexOf('/*RULES ここまで'))+';Object.assign(M,{LV,CAP,FIRST,WHITE,GRACE,TOPIC,mix,pts,hit,solvable,topic,draw})')(M);
 const vary=(m,s=.3)=>m*Math.exp(s*Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random())-s*s/2);
 // goal=何個までつなぐか aim=お題の色をねらうか toss=何個たまったら捨てるか(99=捨てない・5=早めに捨てる) hand=手の遅さ(1.7=遅い 1.2=ふつう .8=速い) wait=この点に届かない答えは、余裕があるうちは完成させない(0=すぐ答える)

@@ -54,8 +54,11 @@ OWN = {
     'theater_front': {'day': 'images/bg/src/theater_front_day.jpg'},   # 劇場の前(2026-12-20ユーザー提供「劇場前のイラストです。ドット絵加工してイベント背景に組み込んで」)。夕方・雨も昼の絵
     'm1_yosen':  {'day': 'images/bg/src/m1_yosen_day.jpg'},    # M-1予選(1回戦〜準決勝)と敗者復活戦の舞台(白い床・大きなモニター・照明の吊られたスタジオ)。2026-12-20ユーザー提供「こちらをM1予選舞台背景にして」=漫才プレイのM-1予選の舞台
     'm1_final':  {'day': 'images/bg/src/m1_final_day.jpg'},    # M-1決勝(ファーストラウンド・最終決戦)の舞台(金色のセット・中央の登場口と階段・センターマイク)。2026-12-20ユーザー提供「こちらをドット絵加工し採用で」(1枚目の案から「M」の文字を外すなど手直し済み)=漫才プレイのM-1決勝の舞台
+    'ogiri':     {'day': 'images/bg/src/ogiri_venue.jpg'},     # 大喜利ライブの会場(S-28)。ミニゲームの会場と同じ原画の、舞台のところ(2026-12-23)
     'announce':  {'day': 'images/bg/src/announce_day.jpg'},    # 決勝進出者発表(芸人が並ぶホール。2026-12-20ユーザー提供)。S-25 の準決勝会場の大部屋
 }
+
+OWN_CROP = {'ogiri': (0, 0.40, 1, 0.905)}   # 縦長の原画から切り抜く所(左,上,右,下の割合)
 
 # ドット化: キャラのドット(画面で約1.24px)と同じ粗さ。背景の窓(高さ約387px)に cover で出すと 1px≒1.24px になる高さ
 PX_W, PX_H, PX_COLORS = 555, 312, 48
@@ -80,7 +83,17 @@ def make(im, crop, out_dir, bg, t, raw):
     else:
         name = '%s_%s.png' % (bg, t)
         small = im.resize((round(PX_H * im.width / im.height), PX_H), Image.LANCZOS)
-        small.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(out_dir, name), optimize=True)
+        if bg == 'ogiri':   # 細い青と赤の光が灰色に落ちないように、左右のふちを増やした見本から色を選ぶ(tools/minigame/build_ogiri_bg.py と同じ考え方)
+            e = 16
+            ref = Image.new('RGB', (small.width + e * 16, small.height))
+            ref.paste(small, (0, 0))
+            for i in range(8):
+                ref.paste(small.crop((0, 0, e, small.height)), (small.width + e * 2 * i, 0))
+                ref.paste(small.crop((small.width - e, 0, small.width, small.height)), (small.width + e * (2 * i + 1), 0))
+            q = small.quantize(palette=ref.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, kmeans=3), dither=Image.Dither.NONE)
+        else:
+            q = small.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        q.save(os.path.join(out_dir, name), optimize=True)
     return name
 
 
@@ -96,7 +109,7 @@ def main():
             images.setdefault(bg, {})[t] = 'images/bg/mc/' + name
     for bg, times in OWN.items():
         for t, src in times.items():
-            name = make(Image.open(os.path.join(ROOT, src)).convert('RGB'), None, OWN_DIR, bg, t, raw)
+            name = make(Image.open(os.path.join(ROOT, src)).convert('RGB'), OWN_CROP.get(bg), OWN_DIR, bg, t, raw)
             images.setdefault(bg, {})[t] = 'images/bg/own/' + name
     data = {'_note': 'tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/ (images/bg/mc)・ユーザーが Gemini で作った原画 (images/bg/own)',
             'pixel': not raw, 'images': images}

@@ -32,8 +32,10 @@
 index.html(タイトル)
  ├─→ success-play.html(育成・ハブ画面)
  │     ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()
- │     └─→ manzai-play.html(本番モード)    … pm_honban を積んで遷移
- │           └─→ success-play.html         … pm_result を積んで戻る
+ │     ├─→ manzai-play.html(本番モード)    … pm_honban を積んで遷移
+ │     │     └─→ success-play.html         … pm_result を積んで戻る
+ │     └─→ ogiri-play.html(大喜利のミニゲーム) … pm_ogiri を積んで遷移
+ │           └─→ success-play.html         … pm_ogiri_result を積んで戻る
  ├─→ manzai-play.html(単体・フリープレイ)
  ├─→ neta-builder.html(単体)
  └─→ credits.html(素材の権利の表記)
@@ -44,6 +46,7 @@ index.html(タイトル)
   2. 漫才側: 起動時に `pm_honban` を読む。終演時に `pm_result` を set → 育成へ戻る
   3. 育成側: 起動時に `maybeApplyHonbanResult()` が `pm_result` を消費(読んだら即削除)
 - 新画面を足す場合もこの「**行きはリクエスト、帰りはリザルト、受信側が消費削除**」の形を踏襲する。
+- **大喜利のミニゲーム**(2026-12-23): 育成側の `OGIRI`(`js/story.js`)に、台本ID → 場面・難しさを書く。台本 `ID` を読み終えると `ogiriGo()` で移り、戻ると `ogiriResume()` が `ID-win` か `ID-lose` の台本を流して、元の週の流れ(週の始まりの残り、またはコマンドの後)に戻す。待っているあいだは `story.ogiri` に持つので、途中で閉じても再開できる。結果が出た後に読み直しても、やり直しはできない。
 
 ## 3. データスキーマ(localStorage)
 
@@ -59,6 +62,8 @@ index.html(タイトル)
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
 | `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。中身は下の表 |
 | `pm_result` | manzai-play | success | 本番リザルト(消費削除)。中身は下の表 |
+| `pm_ogiri` | success | ogiri-play | 大喜利のミニゲームのリクエスト `{id, ba:"kansai"/"kissa", lv:"easy"/"normal"}`。戻ったときに success が消す |
+| `pm_ogiri_result` | ogiri-play | success | 結果 `{id, ok, score}`(消費削除) |
 | `pm_gacha_fx` | success | success | ネタ作りの演出のスイッチ `"1"`=オン / `"0"`=オフ(2026-12-22)。端末ごとの好みなので、`clearSave()` でも `?newgame=1` でも**消さない**。まだ無いときはオン(端末が「動きを減らす」の設定ならオフ) |
 
 **`pm_honban`**
@@ -114,6 +119,7 @@ index.html(タイトル)
     pendingHb,                  // 再開する出番(最終決戦・敗者復活戦。最終決戦の前にネタ構成画面へ行くときも先に保存する)
     revival,                    // {year, state:"pending"/"won"/"lost"} 準決勝で落ちた年の敗者復活戦
     revived,                    // {年: true} 敗者復活から決勝に上がった年(1Rの開始温度+10・S-24を出さない・決勝のモブの顔ぶれ)
+    ogiri,                      // {id, after, turn} 大喜利のミニゲームの途中(戻るか再開すると null。after=戻った後の続き)
     s08Seen }                   // 好敵手(S-08)を見た(決勝の会話が変わる)
 }
 ```
@@ -276,7 +282,7 @@ index.html(タイトル)
 
 | 関数 | タイミング |
 |------|-----------|
-| `storyOnTurnStart()` | 週の始まり(チ-01〜07・S-10の打診・S-12・S-14・S-15・S-19・S-22・S-23・決勝をテレビで見る S-05・S-06A・S-16-D・TV-2) |
+| `storyOnTurnStart()` | 週の始まり(チ-01〜07・S-10の打診・S-12・S-14・S-15・S-19・S-22・S-23・S-28・決勝をテレビで見る S-05・S-06A・S-16-D・TV-2) |
 | `storyBeforeStage()` | 舞台に上がる直前(S-10・S-13の前半・S-16の楽屋・S-24・S-26の前半) |
 | `storyTheaterPlan()` / `storyAfterTheater()` | 劇場出番の結果の後(S-01〜04・S-07・S-09・S-13の後半・S-20・S-21・S-27・TV-1・TV-3) |
 | `storyAfterAward()` / `storySemiAnnounce()` / `storyFinalResult()` / `storyRevivalResult()` | M-1の結果の後(S-08/S-25/決勝の採点とS-06B・S-16/S-26の後半) |
@@ -324,7 +330,7 @@ index.html(タイトル)
   - 音の出口は、文字送りの音と同じ AudioContext(success-play の `ensureAudio()`)。iPhoneは電話などで止められたあと `"interrupted"` になるので、`"running"` でなければ起こす。
   - 読みこむのは、1回/10回の札を開いたとき(絵が先、音はそのあと)。読めない音・音を出せない端末では、その音が鳴らないだけで、演出は止めない。
   - mp3は機種によって頭に短い無音が付くので、鳴り始めを探して、ずれた分だけ飛ばす。
-- 例外(2026-12-22 ユーザー決定): ミニゲーム「ひな壇ガヤ」のBGM・笑い声・「し〜ん」は、商用利用できるフリー音源のmp3(`audio/gaya/`)を使う。出典とライセンスは `audio/CREDITS.md`、作るのは `tools/audio/build_gaya.py`。ファイルが読めないときは合成音で代わりに鳴らす。BGMのmp3は、頭の0.05秒の所に目印の音を入れてあり、ページ側がその位置から拍の頭を求める(mp3は読み方によって頭が最大0.05秒ほどずれるため)。大喜利ライブの試作 `ogiri-proto.html` も、このBGM・笑い声・「チーン」を仮に使っている【提案・未承認】。
+- 例外(2026-12-22 ユーザー決定): ミニゲーム「ひな壇ガヤ」のBGM・笑い声・「し〜ん」は、商用利用できるフリー音源のmp3(`audio/gaya/`)を使う。出典とライセンスは `audio/CREDITS.md`、作るのは `tools/audio/build_gaya.py`。ファイルが読めないときは合成音で代わりに鳴らす。BGMのmp3は、頭の0.05秒の所に目印の音を入れてあり、ページ側がその位置から拍の頭を求める(mp3は読み方によって頭が最大0.05秒ほどずれるため)。大喜利ライブ `ogiri-play.html` も、このBGM・笑い声・「チーン」を使う(2026-12-23 ユーザー「BGM効果音もオーケー」)。
 
 ### 6.3 背景
 
@@ -344,6 +350,7 @@ index.html(タイトル)
 | `yada_room` | 矢田の部屋 | みんちりえ(昼/夕方/夜) |
 | `apartment` / `street` / `shopping` / `river` / `park` / `cafe` / `famires` | アパートの外/街・駅/商店街/河川敷・土手/公園/喫茶店/ファミレス | みんちりえ(昼/夕方/夜) |
 | `izakaya` / `office` / `conbini` | 居酒屋・料理店/事務所/コンビニ | みんちりえ(昼) |
+| `ogiri` | 大喜利ライブの会場(S-28) | ユーザーの原画(ミニゲームの会場と同じ絵の、舞台のところ) |
 | `studio` / `final` / `sento` | テレビ局/賞レースの決勝会場・演芸グランプリ/銭湯 | **まだ無い**(色だけ。PLAYBOOK P4-02) |
 | `awase` | その週のネタ合わせの場所(公園・河川敷・喫茶店のどれか) | 上の3か所の絵(稽-01・N-22・チ-01) |
 | `black` / `sepia_flashback` | 暗転/回想 | 色だけ |

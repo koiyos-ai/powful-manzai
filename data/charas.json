@@ -268,6 +268,17 @@
     "name": "萬田ジュリア",
     "sprite": {
       "body": "images/px2/judge_manda.png",
+      "faces": [
+        "warai"
+      ],
+      "poses": [],
+      "facePrefix": "images/px2/face_manda_"
+    }
+  },
+  "kawanishi": {
+    "name": "川西",
+    "sprite": {
+      "body": "images/px2/kawanishi_base.png",
       "faces": [],
       "poses": []
     }

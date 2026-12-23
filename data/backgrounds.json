@@ -77,6 +77,9 @@
   "m1_final": {
    "day": "images/bg/own/m1_final_day.png"
   },
+  "ogiri": {
+   "day": "images/bg/own/ogiri_day.png"
+  },
   "announce": {
    "day": "images/bg/own/announce_day.png"
   }

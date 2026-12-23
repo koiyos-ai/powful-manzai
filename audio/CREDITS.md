@@ -1,6 +1,6 @@
 # 音の素材の出典とライセンス
 
-`audio/gaya/` = ひな壇ガヤ(試作 `gaya-proto.html`)のBGM・笑い声・「し〜ん」。2026-12-22 ユーザー指示「商業利用可能なフリー音源から使う」。**どの音を使うかは【提案・未承認】**(候補。選ばれなかった音はあとで消す)。大喜利ライブの試作 `ogiri-proto.html` も、`laugh_*`・`shin_bell`・`bgm_pop_*` を仮に使っている(消す前に両方を確かめる)。
+`audio/gaya/` = ひな壇ガヤ(試作 `gaya-proto.html`)のBGM・笑い声・「し〜ん」。2026-12-22 ユーザー指示「商業利用可能なフリー音源から使う」。2つとも「BGM効果音もオーケー」(2026-12-23 ユーザー)。大喜利ライブ `ogiri-play.html`(ゲーム本体)も `laugh_*`・`shin_bell`・`bgm_pop_*` を使う(消す前に両方を確かめる)。ゲームに入った分は `credits.html` にも載せている。
 
 - すべて [Freesound](https://freesound.org/) の **[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja)**。商用利用・改変・再配布ができ、作者名の表示は要らない(2026-12-22に各ページのライセンス欄で確認)。
 - 作り直し: `python3 -I tools/audio/build_gaya.py <原音のフォルダ>`(切り出す位置・大きさはこのスクリプトが正本)。
