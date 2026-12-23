@@ -2026,6 +2026,9 @@ function playScenario(id, onEnd, opt){
   if(sg){ const r=sg.getBoundingClientRect(); if(r.height>0) overlay.style.setProperty("--sc-bg-top", Math.max(0,Math.round(r.top))+"px"); }
   overlay.classList.add("show");   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
   ensureAudio();
+  // 登場する人の立ち絵を先に読む(途中から出る人が、一瞬見えないのを防ぐ)
+  ((SCRIPTS_DATA[id]&&SCRIPTS_DATA[id].steps)||[]).forEach(st=>{ const sp=st.chara && CHARAS_DATA && CHARAS_DATA[st.chara] && CHARAS_DATA[st.chara].sprite;
+    if(sp && sp.body){ const im=new Image(); im.src=sp.body; } });
   _scLog=[]; _scEffLog=(opt && opt.effLog) ? opt.effLog.slice() : []; _scEffPending=_scEffLog.slice(); _scGotParts=[]; scAutoSet(false); scLogClose();   // イベントごとにリセット
   const view=makeScenarioView(opt && opt.carry ? _scLastScene : null);
   _scHandle=ScenarioEngine.playScript(id, SCRIPTS_DATA, ctx, ()=>{

@@ -3,13 +3,14 @@
   python3 tools/dotart/build_mobs.py [出力フォルダ]
 新しい絵は描かない。できあがっているドット絵(images/px2)から、次の3つを取り出して組み合わせ、色を替える。
   髪型 = 頭(髪・耳・顔の輪郭)から目と眉を消したもの / 顔 = 目・眉・頬(眼鏡) / 体 = 首から下
-出力: images/px2/mob_<番号>.png (192x192・立ち姿だけ)
-【採用は返事待ち】採用されるまで images/px2 には置かない(見るだけのときは出力フォルダを指定する)
+出力: images/px2/manager_base.png(マネージャー)・neesan_base.png(姉さん) (192x192・立ち姿だけ)
+  2026-12-23 ユーザー「4に3の身体をつけて、マネージャーに。7を姉さんのランダムイベントに。」
+残りの8人(mob_<番号>.png)は使い道が決まっていないので、出力フォルダを指定したときだけ、そこに書き出す
 """
 import os, sys, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import seg, layers, qc, build_hero as bh
+import seg, layers, qc, build_hero as bh, build_takeda as bt
 
 PX = bh.OUT
 hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
@@ -21,7 +22,7 @@ YY, XX = np.mgrid[0:192, 0:192]
 HEAD = {
     'hero_base':       dict(hair=['2e2c32', '707078'], eye=78, rect=[(99, 56, 126, 86)]),
     'yada_base':       dict(hair=['2e2c32', '707078'], eye=75),
-    'takeda_base':     dict(hair=['2e2c32', '707078'], eye=64, beard=['422614', '563e2e']),
+    'takeda_base':     dict(hair=['2e2c32', '707078'], eye=64 + bt.HEAD_DOWN, beard=['422614', '563e2e']),
     'shinbashi_base':  dict(hair=['42322a', '7a6458'], eye=77),
     'misaki_base':     dict(hair=['3e221c', '693f2e', 'a87662'], eye=76, long=True),
     'judge_keihin':    dict(hair=['0f0e0d', '252322', '7a7673'], eye=72, long=True, c=107),
@@ -151,8 +152,16 @@ def bodies():
         b = load(n); m = keep & (YY > CHIN + 2); o = a.copy(); o[m] = b[m]; B[n] = o
     for n, su, sh in (('ogura_base', '727274', '504f53'), ('hirakata_base', '764092', '461e60'), ('shinbashi_base', '2e3a64', '1e2646')):
         for k, v in (('ec161c', su), ('b00a12', sh)): B[n][eq(B[n], hx(k)), :3] = hx(v)   # 肩の1行だけ残る主人公の赤
-    b = load('takeda_base'); b[YY <= CHIN + 1] = 0; B['takeda_base'] = b
+    b = wide_body(); b[YY <= CHIN + 1] = 0; B['takeda_base'] = b
     return B
+
+def wide_body():
+    """竹田の太めの体。頭を下げる前の絵から取る(下げた頭に隠れる襟や肩の線まで残っているため)"""
+    b, _, hm = bt.build_base(); chin = bt.face(b, beard=True)[3]
+    ctx = bh.setup(base_override=b, drop_face_lines=True); off = bh.build_pose(ctx, 'base', quiet=True)[4]
+    C, Pm, _ = bt.pose_parts(ctx, 'base', off)
+    F = bt.finish(bt.fatten(C, Pm, hm, []), chin); x0 = seg.XO + (seg.SPEC_W - 192) // 2
+    return np.array(seg.to_image(F[:, x0:x0 + 192], bt.PAL))
 
 def YYw(c): return np.mgrid[0:c.shape[0], 0:c.shape[1]][0]
 
@@ -215,27 +224,43 @@ def build_whole(m):
     paste(out, F, 0, HEAD[n]['eye'] - e, only=ring(face, 1))
     return out, 0
 
+X = np.mgrid[0:192, 0:192][1]
+
+def tidy_manager(o):
+    """マネージャー: 多摩川の頬に残った小さな影の点を消す"""
+    for y, x0, x1 in ((90, 119, 125), (91, 119, 125), (92, 119, 123)): o[y, x0:x1, :3] = SK
+
+def tidy_neesan(o):
+    """姉さん: 鵠沼の赤い衣装の輪郭が、あごの下の左右に短い線で残るので消す。
+    肌色に変わってしまった後れ毛と耳飾りの金具を、髪の濃い色と金具の色に戻す"""
+    src = np.roll(load('judge_kugenuma'), -3, 0); y = YY; side = (X < 74) | (X > 118)
+    sk = isskin(o) & (y >= 86) & side
+    for c in HEAD['judge_kugenuma']['hair']: o[sk & eq(src, hx(c)), :3] = hx('1c1a24')
+    grey = sk & (src[..., :3].min(2) > 150) & (np.ptp(src[..., :3].astype(int), axis=2) < 20); o[grey] = src[grey]
+    o[(y == 105) & ((X < 72) | (X > 121)) & (X > 63) & (X < 128)] = 0
+    o[(y == 104) & ((X >= 63) & (X < 71) | (X > 119) & (X < 128))] = 0
+
 N = lambda a, b, c: [a, b, c]
 MOBS = {
     '01': dict(hair='judge_manda', hairc=N('5e3a22', '8a5a34', 'c69460'), face='yada_base', body='hero_base',
               suit=dict(suit='2e8a5a', sh='1c5c3e', crease='0e3424', tie='f4f0e0', tiesh='c8bc98')),
-    '02': dict(hair='judge_umeda', hairc=N('1c1a20', '3a383e', '66646c'), face='takeda_base', body='takeda_base',
+    '02': dict(hair='judge_umeda', hairc=N('1c1a20', '3a383e', '66646c'), face='takeda_base', body='takeda_base', hy=2,
               suit={'8c5a34': '5c9cc4', '623a1e': '3c7098', '422614': '1e4460', '96b8e6': 'fafafa', '6886bc': 'c4cce8',
                     '34447c': 'e0662e', '202854': 'a8421a'}),
     '03': dict(hair='judge_keihin', hairc=N('a87838', 'dcb45c', 'f8e4a4'), face='judge_nakatsu', body='hirakata_base',
               suit={'764092': '3a3a46', '461e60': '24242e', '321446': '101016'}),
-    '04': dict(hair='judge_kitamura', hairc=None, face='judge_tamagawa', body='hero_base',
-              suit=dict(suit='d0a040', sh='9c7024', crease='5c3e10', tie='7a2e3c', tiesh='541c28')),
+    'manager': dict(tidy=tidy_manager, hair='judge_kitamura', hairc=None, face='judge_tamagawa', body='hirakata_base',
+              suit={'764092': '3a3a46', '461e60': '24242e', '321446': '101016'}),
     '05': dict(hair='judge_shimamoto', hairc=N('5a2016', '8c3a24', 'cc7850'), face='judge_keihin', body='shinbashi_base',
               suit={'2e3a64': 'd8d8dc', '1e2646': 'a4a6b0', '161c36': '5a5c68', '4870b6': 'c8283c', '2e4c84': '8c1828'}),
     '06': dict(hair='takeda_base', hairc=N('4a4a52', '6e6e78', 'a8a8b2'), beard=['4a4a52', '6e6e78'], face='ogura_base', body='ogura_base',
               suit={'727274': '6a7a48', '504f53': '46542e', '5c5c62': '58683c', '48484e': '3a4626', 'a09f9e': '94a470'}),
-    '07': dict(hair='judge_kugenuma', hairc=N('1c1a24', '34323e', '7c7a8c'), keepbrow='34323e', face='misaki_base', body='hero_base',
+    'neesan': dict(tidy=tidy_neesan, hair='judge_kugenuma', hairc=N('1c1a24', '34323e', '7c7a8c'), keepbrow='34323e', face='misaki_base', body='hero_base',
               suit=dict(suit='ee84a8', sh='c05880', crease='6e2c48', tie='fafafa', tiesh='c4cce8')),
     '08': dict(hair='judge_nakatsu', hairc=N('6e5a4a', '9c8470', 'd0bca4'), face='shinbashi_base', body='hero_base',
               suit=dict(suit='e8842c', sh='b45c14', crease='6a3008', tie='2c5cac', tiesh='1c3c78')),
     '09': dict(hair='judge_watanuki', hairc=N('1a2030', '2c3650', '6a7ca4'), face='judge_umeda', facec={'fdeabd': 'faccaa', 'de7a58': 'faccaa'},
-              body='takeda_base', suit={'8c5a34': 'e8dcb8', '623a1e': 'bcae88', '422614': '6c5c3c', '96b8e6': 'fafafa',
+              body='takeda_base', hy=2, suit={'8c5a34': 'e8dcb8', '623a1e': 'bcae88', '422614': '6c5c3c', '96b8e6': 'fafafa',
                     '6886bc': 'c4cce8', '34447c': '2c4a8c', '202854': '1a2e5c'}),
     '10': dict(hair='misaki_base', hairc=N('8a5428', 'c48444', 'ecc084'), face='judge_kugenuma',
               suit={'48302c': '9a6234', '806056': 'd8a468', '422e2a': '8a5428', '2c1a16': '6a3c1c',
@@ -246,7 +271,9 @@ if __name__ == '__main__':
     out_dir = sys.argv[1] if len(sys.argv) > 1 else PX
     B = bodies()
     for k, m in MOBS.items():
+        if k.isdigit() and out_dir == PX: continue
         o, hol = build(m, B) if m.get('body') else build_whole(m)
-        Image.fromarray(o).save(os.path.join(out_dir, 'mob_%s.png' % k), optimize=True)
+        if 'tidy' in m: m['tidy'](o)
+        Image.fromarray(o).save(os.path.join(out_dir, ('mob_%s.png' if k.isdigit() else '%s_base.png') % k), optimize=True)
         L = np.where(o[..., 3] > 0, 1, -1)
         print(k, '色', len({tuple(c) for c in o[o[..., 3] > 0]}), '埋めた点', hol, 'かたまり', len(qc._components(L > 0, 1)), 'トゲ', int(qc.spurs(L).sum()))

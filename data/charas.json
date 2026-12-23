@@ -166,7 +166,19 @@
   },
   "manager": {
     "name": "マネージャー",
-    "silhouette": true
+    "sprite": {
+      "body": "images/px2/manager_base.png",
+      "faces": [],
+      "poses": []
+    }
+  },
+  "neesan": {
+    "name": "姉さん",
+    "sprite": {
+      "body": "images/px2/neesan_base.png",
+      "faces": [],
+      "poses": []
+    }
   },
   "umeda": {
     "name": "梅田一志",

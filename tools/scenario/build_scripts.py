@@ -22,9 +22,10 @@ OUT = os.path.join(ROOT, 'data', 'scripts.json')
 
 NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田': 'takeda', '小倉': 'ogura',
          '美咲': 'misaki', '新橋': 'shinbashi', '先輩芸人': 'senpai', 'マネージャー': 'manager',
+         '姉さん': 'neesan',   # 24 の差し入れの先輩(2026-12-23 立ち絵ができた)
          '梅田': 'umeda'}   # 梅田一志=18 の来場(2026-12-19 名無しの超大物から。立ち絵は審査員のバストアップ・表情なし)
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
-       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'umeda': 'C'}
+       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'umeda': 'C'}
 QUAD = {'hero': 'L', 'partner': 'LC', 'hirakata': 'RC', 'takeda': 'R'}   # 4人そろう場面(最終決戦の袖・結果発表)
 _CHARAS = json.load(open(os.path.join(ROOT, 'data', 'charas.json'), encoding='utf-8'))
 FACES = {c: set(d['sprite']['faces']) for c, d in _CHARAS.items() if 'sprite' in d}   # キャラごとの表情の絵(base は体の顔)

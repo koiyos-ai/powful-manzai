@@ -6671,7 +6671,8 @@
    },
    {
     "chara": "manager",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "マネージャー",
@@ -6729,7 +6730,8 @@
    },
    {
     "chara": "manager",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "矢田",
@@ -6790,7 +6792,8 @@
    },
    {
     "chara": "manager",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "矢田",
@@ -6863,7 +6866,8 @@
    },
    {
     "chara": "manager",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "マネージャー",
@@ -8279,6 +8283,11 @@
     "chara": "partner",
     "pos": "R",
     "face": "relax"
+   },
+   {
+    "chara": "neesan",
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "姉さん",
@@ -12546,7 +12555,8 @@
    },
    {
     "chara": "manager",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "when": {
@@ -12713,7 +12723,8 @@
    },
    {
     "chara": "manager",
-    "pos": "C"
+    "pos": "C",
+    "face": "base"
    },
    {
     "eff": {

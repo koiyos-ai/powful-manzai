@@ -156,7 +156,7 @@ TK_PAL = list(bt.PAL) + TK_SHADE
 
 # --- 各キャラの目と眉の位置(書き出し画像 192x192 の座標。build_hirakata / build_takeda の出力に合わせて実測)
 CH = {
-    'takeda': dict(pal=TK_PAL, body='takeda_base.png', exprs=('relax', 'warai', 'shinken', 'ikezu'),
+    'takeda': dict(pal=TK_PAL, down=bt.HEAD_DOWN, body='takeda_base.png', exprs=('relax', 'warai', 'shinken', 'ikezu'),
                    ikezu=dict(shade_to=69,                                          # この行より上の肌に影(目の下端の2行下まで。頬の赤みは明るいまま)
                               shade={SK: len(bt.PAL), seg.SKS: len(bt.PAL) + 1, seg.CHEEK: len(bt.PAL) + 2}),
                    eyes={'L': (57, 69, 67, 90), 'R': (57, 69, 102, 127)},          # (y0,y1,x0,x1)
@@ -212,7 +212,14 @@ def eye_brow_split(L0, box, eye_top):
     return out
 
 def make(src_dir, name, d, expr, arcs):
-    L0 = load(os.path.join(src_dir, d['body']), d['pal']); L = L0.copy()
+    L0 = load(os.path.join(src_dir, d['body']), d['pal'])
+    if d.get('down'):                                                 # 頭を下げたキャラ(竹田): 元の高さに戻して描き、できたら同じだけ下げる
+        L0, L = make_at(np.roll(L0, -d['down'], 0), name, d, expr, arcs)
+        return np.roll(L0, d['down'], 0), np.roll(L, d['down'], 0)
+    return make_at(L0, name, d, expr, arcs)
+
+def make_at(L0, name, d, expr, arcs):
+    L = L0.copy()
     if expr in ('relax', 'warai') and 'split' in d:
         y0, y1, x0, x1 = d['clear_sks']; sub = L[y0:y1, x0:x1]; sub[sub == seg.SKS] = SK
         for s, (brow, eye) in eye_brow_split(L0, d['split']['box'], d['split']['eye_top']).items():

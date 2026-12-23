@@ -144,7 +144,11 @@ def widen_row(row, bulge):
             if i < len(seq): out[x] = seq[i]
     return out
 
-def fatten(C, Pm, headmask, moved):
+# 頭を下げる量(ドット)。ひげの下端だけが襟に触れて左右にすき間が空き、首が浮いて見えたため
+# (2026-12-23 ユーザー指示「竹田の首が浮いてるので数ドットのみ顔を下にして」)。表情のプレートも同じだけ下がる
+HEAD_DOWN = 3
+
+def fatten(C, Pm, headmask, moved, full=None, down=0):
     """胴(と脚)を横に広げ、腕はそのぶん肩ごと外へずらす。頭はそのまま。
     脇腹のふくらみは腕を動かした側だけ(下ろした腕の側は袖が脇に重なっていて、ふくらませると脇の線が袖に隠れて途切れる)"""
     n = len(FAT_COLS); out = np.full_like(C, -1)
@@ -153,12 +157,17 @@ def fatten(C, Pm, headmask, moved):
     for y in range(C.shape[0]):
         b = int(round(BULGE * math.sin(math.pi * (y - BULGE_Y[0]) / (BULGE_Y[1] - BULGE_Y[0])))) if BULGE_Y[0] < y < BULGE_Y[1] else 0
         out[y] = widen_row(body[y], {'L': b if layers.ARM_L in moved else 0, 'R': b if layers.ARM_R in moved else 0})
-    out[head] = C[head]
+    if full is None: out[head] = C[head]
     for part in (layers.ARM_L, layers.ARM_R):
         m = (Pm == part) & ~head
         if not m.any(): continue
         d = -n if part == layers.ARM_L else n
         ys, xs = np.where(m); out[ys, xs + d] = C[ys, xs]
+    if full is not None:                                            # 完成した頭を down だけ下げて重ねる。動かした腕は頭の手前のまま
+        arm = np.zeros(C.shape, bool)
+        for part in moved:
+            ys, xs = np.where((Pm == part) & ~head); arm[ys, xs + (-n if part == layers.ARM_L else n)] = True
+        h = np.roll(full, down, 0); put = (h >= 0) & ~arm; out[put] = h[put]
     hol = qc.holes(out) & ~qc.holes(C)                              # 腕の付け根などにできた1ドットの隙間は周りの塗りで埋める
     if hol.any(): out = layers.nearest_fill(out, hol, (out >= 0) & (out != seg.K))
     return out
@@ -182,9 +191,9 @@ def outline_hair(C, chin):
                 out[y, x] = seg.K
     return out
 
-def finish(C, chin):
+def finish(C, chin, down=0):
     """服の色: シャツの白を水色に(手と靴の光沢・目の白は白のまま)、スーツの皺(主人公では靴と同じ暗茶)を茶の皺に"""
-    out = outline_hair(C, chin); yy = np.mgrid[0:out.shape[0], 0:out.shape[1]][0]
+    out = outline_hair(C, chin + down); yy = np.mgrid[0:out.shape[0], 0:out.shape[1]][0]
     wh = np.isin(out, (seg.WH, seg.WHS)) & (yy > chin)
     for comp in qc._components(wh, 1):
         nb = {out[y_ + a, x_ + b] for y_, x_ in comp for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1))}
@@ -193,6 +202,12 @@ def finish(C, chin):
     out[(out == seg.SHOESH) & (yy < 172)] = CREASE
     return out
 
+def head_image(ctx, headmask):
+    """立ち姿の頭(髪・顔・耳とその線)だけの絵。-1=頭ではない"""
+    off = bh.build_pose(ctx, 'base', quiet=True)[4]; C, Pm, _ = pose_parts(ctx, 'base', off)
+    head = (Pm == layers.HEAD) | headmask
+    return np.where(~seg.flood(~head), C, -1)
+
 if __name__ == '__main__':
     out_dir = sys.argv[1] if len(sys.argv) > 1 else bh.OUT
     b, k, headmask = build_base()
@@ -200,15 +215,17 @@ if __name__ == '__main__':
     chin = face(b, beard=True)[3]
     ctx = bh.setup(base_override=b, drop_face_lines=True)
     os.makedirs(out_dir, exist_ok=True); done = []; ng = []
+    full = head_image(ctx, headmask)
     for name in bh.POSES:
         ok, need, C, line, off = bh.build_pose(ctx, name, quiet=True)
         if not ok: ng.append(name); print(line); continue
         C2, Pm, moved = pose_parts(ctx, name, off)
         assert (C2 == C).all()
-        F = fatten(C, Pm, headmask, moved)
-        bad = int((qc.holes(F) & ~qc.holes(C)).sum()) + int((qc.spurs(F) & ~qc.spurs(C)).sum())
+        F = fatten(C, Pm, headmask, moved, full, HEAD_DOWN)
+        sp = qc.spurs(C); sp |= np.roll(sp, HEAD_DOWN, 0)            # 毛先のトゲは頭と一緒に下がる
+        bad = int((qc.holes(F) & ~qc.holes(C)).sum()) + int((qc.spurs(F) & ~sp).sum())
         if bad: ng.append(name); print('%-12s 太らせた後に穴・トゲ %d' % (name, bad)); continue
-        r = seg.export(finish(F, chin), PAL, os.path.join(out_dir, 'takeda_%s.png' % name))
+        r = seg.export(finish(F, chin, HEAD_DOWN), PAL, os.path.join(out_dir, 'takeda_%s.png' % name))
         (done if r[0] else ng).append(name)
     print('--- 書き出し: ' + ', '.join(done))
     if ng: print('--- 不合格・はみ出し: ' + ', '.join(ng))
