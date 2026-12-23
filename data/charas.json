@@ -188,6 +188,14 @@
       "poses": []
     }
   },
+  "senpai_quit": {
+    "name": "辞める先輩",
+    "sprite": {
+      "body": "images/px2/mob_02.png",
+      "faces": [],
+      "poses": []
+    }
+  },
   "umeda": {
     "name": "梅田一志",
     "sprite": {

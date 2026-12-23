@@ -421,8 +421,8 @@ function look(f,s=0){const w=!f,sh=f==='show';$('#pose').src=`images/px2/hero_${
 ['flip_write','flip_show','flip_hand','base'].forEach(f=>{new Image().src=`images/px2/hero_${f}.png`;});
 ['warai','odoroki','suberi','kuyashii'].forEach(f=>{new Image().src=`images/px2/face_hero_${f}.png`;});
 
-// ほかの参加者: 川西は必ず出る(ユーザー決定)。あとの3人は、モブ6人から毎回選ぶ
-const MOB=['01','02','03','05','08','09'].map(n=>`images/px2/mob_${n}_flip.png`);MOB.forEach(s=>{new Image().src=s;});
+// ほかの参加者: 川西は必ず出る(ユーザー決定)。あとの3人は、モブ5人から毎回選ぶ
+const MOB=['01','03','05','08','09'].map(n=>`images/px2/mob_${n}_flip.png`);MOB.forEach(s=>{new Image().src=s;});
 function mates(){const a=[...MOB];document.querySelectorAll('.mate:not([alt="川西"])').forEach(e=>{e.src=a.splice(Math.random()*a.length|0,1)[0];});}
 
 // ---- 文字と火花 ----

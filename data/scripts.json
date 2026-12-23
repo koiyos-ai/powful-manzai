@@ -9144,7 +9144,7 @@
     "face": "base"
    },
    {
-    "chara": "senpai",
+    "chara": "senpai_quit",
     "pos": "C"
    },
    {
@@ -9210,6 +9210,9 @@
      "hero": "shinken",
      "partner": "suberi"
     }
+   },
+   {
+    "hide": "senpai_quit"
    },
    {
     "say": "",

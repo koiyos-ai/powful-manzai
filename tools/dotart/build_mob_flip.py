@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""大喜利ライブの参加者(モブ6人と川西)が、フリップに書きながら考えている絵
+"""大喜利ライブの参加者(モブ5人と川西)が、フリップに書きながら考えている絵
 (2026-12-23 ユーザー「モブらにもフリップを持たせたい。回答パートはなくてよい、ずっと考えてるときの一枚絵のみでOK」)。
   python3 tools/dotart/build_mob_flip.py [出力フォルダ]
 新しい絵は描かない。首から下は主人公の hero_flip_write(ユーザーの原画)、頭は各自の立ち姿のもの。服の色は各自の立ち姿に合わせる。
 重ねる順: 体 → 頭 → ペンを持つ手(あごより手前)。川西だけは 垂れた髪 → 体(羽織の格子) → 頭・ひげ・襟元 → 手
-出力: mob_{01,02,03,05,08,09}_flip.png・kawanishi_flip.png (192x192・既定は images/px2)
+出力: mob_{01,03,05,08,09}_flip.png・kawanishi_flip.png (192x192・既定は images/px2)
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -15,7 +15,6 @@ from build_mobs import hx, eq, X, YY, K
 # 主人公の服の色 → 各自の色(build_mobs の suit と同じ値)。wide=竹田の太めの体(列を足して広げる)、tee=ネクタイ無しの白いTシャツ
 WEAR = {
     '01': dict(suit='2e8a5a', sh='1c5c3e', crease='0e3424', tie='f4f0e0', tiesh='c8bc98'),
-    '02': dict(suit='5c9cc4', sh='3c7098', crease='1e4460', tie='e0662e', tiesh='a8421a', wide=True),
     '03': dict(suit='3a3a46', sh='24242e', crease='101016', tee=True),
     '05': dict(suit='d8d8dc', sh='a4a6b0', crease='5a5c68', tie='c8283c', tiesh='8c1828', shirt='2e2c32', shirtsh='2e2c32'),
     '08': dict(suit='e8842c', sh='b45c14', crease='6a3008', tie='2c5cac', tiesh='1c3c78'),

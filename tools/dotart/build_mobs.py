@@ -5,9 +5,9 @@
   髪型 = 頭(髪・耳・顔の輪郭)から目と眉を消したもの / 顔 = 目・眉・頬(眼鏡) / 体 = 首から下
 出力: images/px2/manager_base.png(マネージャー)・neesan_base.png(姉さん) (192x192・立ち姿だけ)
   2026-12-23 ユーザー「4に3の身体をつけて、マネージャーに。7を姉さんのランダムイベントに。」
-sakka_base.png(大物作家)・mob_{01,02,03,05,08,09}.png(モブ)
+sakka_base.png(大物作家)・mob_{01,02,03,05,08,09}.png(モブ。02 は 06「先輩芸人の引退」の辞める先輩だけに使う)
   2026-12-23 ユーザー「1,2,3,5,8,9をモブとして採用。6を大物作家とする。」
-10番(美咲がもと)は不採用(同日ユーザー「不採用です」)
+11〜15番は同日ユーザー「あと4,5人モブ作って。全部男性で。」の候補(採用は返事待ち。出力フォルダを指定したときだけ書き出す)。10番(美咲がもと)は不採用(同日ユーザー「不採用です」)
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -35,8 +35,13 @@ HEAD = {
     'judge_shimamoto': dict(hair=['181818', '2e2d2d', '737373'], eye=77, rect=[(99, 57, 127, 90)]),
     'judge_umeda':     dict(hair=['c29a5c', 'edcf87', 'fdeabd'], eye=76, hi_to=62),
     'judge_watanuki':  dict(hair=['161412', '272525', '6d6867'], eye=74, rect=[(103, 66, 128, 80)]),
-    'ogura_base':      dict(hair=['3a302c'], eye=74, glasses=(62, 53, 130, 90), temple=(57, 60, 134, 67)),
-    'judge_tamagawa':  dict(hair=['2a1f1b', '47332c', '8a6d61'], eye=77, glasses=(62, 67, 129, 92), temple=(57, 70, 134, 77)),
+    'ogura_base':      dict(hair=['3a302c'], eye=74, glasses=(62, 53, 130, 90), temple=(57, 60, 134, 67), clean=[(60, 69, 63, 72)]),
+    'hirakata_base':   dict(hair=['2e2c32', '707078'], eye=71, long=True, featc=['969cac'],
+                            featr=[(74, 53, 90, 60), (103, 53, 119, 60), (71, 61, 121, 80)]),
+    'judge_asahi':     dict(hair=['cfb38a', 'f8e8c2', 'fcf4e1'], eye=78, featc=['c5c2cd', '6e6c76', '666872', 'a2a4ae'],
+                            featr=[(66, 45, 121, 98), (74, 94, 118, 104), (66, 38, 73, 45), (62, 59, 125, 92), (60, 66, 66, 82), (122, 66, 132, 74), (122, 74, 130, 84)]),
+    'judge_tamagawa':  dict(hair=['2a1f1b', '47332c', '8a6d61'], eye=77, glasses=(62, 67, 129, 92), temple=(57, 70, 134, 77),
+                            clean=[(68, 60, 90, 60), (65, 61, 90, 67), (102, 60, 127, 61), (102, 62, 125, 67), (74, 88, 118, 104)]),
 }
 _c = {}
 
@@ -86,12 +91,16 @@ def parts(n):
         x0, y0, x1, y1 = h['glasses']; box = (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1)
         feat |= box & ~eq(a, main) & ~(sk & ((XX < x0 + 3) | (XX > x1 - 3)))
         x0, y0, x1, y1 = h['temple']; feat |= (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1) & ~sk
+    elif 'featr' in h:                                    # 細い眼鏡・しわ: 範囲(四角)と色で取る
+        for x0, y0, x1, y1 in h['featr']:
+            feat |= (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1) & ~eq(a, main) & ~(sk & ((XX < 74) | (XX > 118)))
+        for c in h['featc']: feat |= eq(a, hx(c)) & (YY > 57) & (YY < 92)
     else:
         for c in qc._components(face & ~eq(a, main), 1):
             c = np.array(c)
             if not edge[c[:, 0], c[:, 1]].any(): feat[c[:, 0], c[:, 1]] = True
-        for x0, y0, x1, y1 in h.get('rect', []):
-            feat |= (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1) & ~eq(a, main) & (~sk | (not h.get('shade')))   # shade=ほおの影は残す
+    for x0, y0, x1, y1 in h.get('rect', []):
+        feat |= (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1) & ~eq(a, main) & (~sk | (not h.get('shade')))   # shade=ほおの影は残す
     # 肌の色を1組にそろえる
     b = a.copy(); r, g, bl = [a[..., i].astype(int) for i in range(3)]
     b[sk, :3] = SK; b[sk & (g < 190), :3] = SKS
@@ -115,7 +124,10 @@ def parts(n):
             if c[:, 0].min() <= chin - 5: keep[c[:, 0], c[:, 1]] = True
         head |= keep | (line & ring(keep) & (abs(XX - 95.5) > 24))
     H = np.zeros_like(b); H[head] = b[head]; H[feat & head] = SK + (255,)
+    if 'featr' in h: H[feat & head & (XX >= 124), :3] = SKS
     H[line & head & ~hair & ~feat, :3] = K
+    for x0, y0, x1, y1 in h.get('clean', []): H[(XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1) & head, :3] = SK    # 眼鏡の上の眉・ほおのしわ
+    if 'glasses' in h or 'featr' in h: face = face | ring(feat)       # 眼鏡のつるが輪郭に届く頭は、目の所が顔の範囲から抜けるので足す
     _c[n] = (H, F, face, chin)
     return _c[n]
 
@@ -188,15 +200,24 @@ def paste(dst, src, dx=0, dy=0, only=None):
 def build(m, B):
     H, _, face, chin = parts(m['hair']); H = H.copy()
     if m.get('hairc'): H = recolor_hair(H, m['hair'], m['hairc'], m.get('beard'))
+    G = H.copy()
+    for k, v in (m.get('capc') or {}).items(): H[eq(G, hx(k)), :3] = hx(v)          # 帽子の色
     skn = isskin(H); body_ = (H[..., 3] > 0) & ~eq(H, K) & ~skn & (H[..., :3].min(2) < 200)
     for c in qc._components(body_, 1):                    # 耳や頬に残った小さな点は肌の影に
         c = np.array(c)
         if len(c) <= 8 and c[:, 0].min() > HEAD[m['hair']]['eye'] - 8: H[c[:, 0], c[:, 1], :3] = SKS
     F = parts(m['face'])[1].copy()
     for k, v in (m.get('facec') or {}).items(): F[eq(F, hx(k)), :3] = hx(v)
+    if m.get('eyesonly'):                                 # 前髪に隠れた眉の切れはしと、ほおのしわは使わない
+        e = HEAD[m['face']]['eye']; F[(YY < e - m['eyesonly']) | ((YY > e + 6) & ~eq(F, CHEEK))] = 0
     dy = HEAD[m['hair']]['eye'] - HEAD[m['face']]['eye'] + m.get('fy', 0)
     if m.get('keepbrow'):                                 # 髪型の側の眉を残す
         G = parts(m['hair'])[1]; up_ = (G[..., 3] > 0) & (YY < HEAD[m['hair']]['eye'] - 8) & ~isskin(G)
+        if m.get('browflip'):                             # 左右の眉を上下に返して、つり眉を下がり眉にする
+            for s_ in (XX < 96, XX >= 96):
+                r_ = np.where((up_ & s_).any(1))[0]; q = np.zeros_like(G); q[r_.min():r_.max() + 1] = G[r_.min():r_.max() + 1][::-1]
+                G = np.where(s_[..., None], q, G)
+            up_ = (G[..., 3] > 0) & (YY < HEAD[m['hair']]['eye'] - 8) & ~isskin(G)
         H[up_] = G[up_]; H[up_, :3] = hx(m['keepbrow'])
     head = paste(H, F, 0, dy, only=ring(face, 2) & (H[..., 3] > 0))
     out = dress(B[m['body']], m['body'], m['suit'])
@@ -229,6 +250,16 @@ def tidy_neesan(o):
     o[(y == 105) & ((X < 72) | (X > 121)) & (X > 63) & (X < 128)] = 0
     o[(y == 104) & ((X >= 63) & (X < 71) | (X > 119) & (X < 128))] = 0
 
+def tidy_14(o):
+    """14番: 枚方の顔には頬の赤みが無く、眼鏡の下の影だけが残るので、その影を頬の色にする"""
+    o[eq(o, SKS) & (YY > 82) & (YY < 95) & (((X > 62) & (X < 82)) | ((X > 112) & (X < 125))), :3] = CHEEK
+    o[eq(o, SKS) & (X > 117) & (X < 126) & (YY > 54) & (YY < 85), :3] = SK
+
+def tidy_13(o):
+    """13番: 島本の眉間のしわが1本だけ残るので消す"""
+    m = (o[..., :3].max(2) < 60) & (YY == 61) & (((X >= 65) & (X <= 69)) | ((X >= 122) & (X <= 127))); o[m, :3] = SK     # 島本のもみあげの線のかけら
+    o[61:69, 99:102][~isskin(o)[61:69, 99:102] & (o[61:69, 99:102, 0] > 60)] = SK + (255,)
+
 N = lambda a, b, c: [a, b, c]
 MOBS = {
     '01': dict(hair='judge_manda', hairc=N('5e3a22', '8a5a34', 'c69460'), face='yada_base', body='hero_base',
@@ -251,12 +282,28 @@ MOBS = {
     '09': dict(hair='judge_watanuki', hairc=N('1a2030', '2c3650', '6a7ca4'), face='judge_umeda', facec={'fdeabd': 'faccaa', 'de7a58': 'faccaa'},
               body='takeda_base', hy=2, suit={'8c5a34': 'e8dcb8', '623a1e': 'bcae88', '422614': '6c5c3c', '96b8e6': 'fafafa',
                     '6886bc': 'c4cce8', '34447c': '2c4a8c', '202854': '1a2e5c'}),
+    # 2026-12-23 ユーザー「もろもろ考えてあと4,5人モブ作って。全部男性で。」【採用は返事待ち】
+    '11': dict(hair='hirakata_base', hairc=N('4a4038', '7c6c5c', 'b8a48c'), keepbrow='4a4038', face='judge_manda', eyesonly=8, body='hirakata_base',
+              suit={'764092': '8c2c40', '461e60': '601a2c', '321446': '34101a'}),
+    '12': dict(hair='ogura_base', capc={'1a1a1e': '1c3c78', '2f3238': '2c5cac', '686c74': '86aee0', '48484e': '2c5cac', '504f53': '2c5cac', '3a302c': '5e3a22'},
+              face='judge_nakatsu', body='ogura_base',
+              suit={'727274': 'e4bc3c', '504f53': 'b88c1c', '5c5c62': 'd0a42c', '48484e': '8a6410', 'a09f9e': 'f8e08c'}),
+    '13': dict(tidy=tidy_13, hair='judge_tamagawa', hairc=N('8c6a4c', 'c09a70', 'ecd0a4'), face='judge_shimamoto', body='hero_base',
+              suit=dict(suit='1f8a90', sh='13606a', crease='0a343c', tie='2e2c32', tiesh='1a1216')),
+    '14': dict(tidy=tidy_14, hair='judge_asahi', hairc=N('2e2c32', '4a4850', '86848e'), face='hirakata_base', body='shinbashi_base',
+              suit={'2e3a64': '6a5a50', '1e2646': '483c36', '161c36': '282020', '4870b6': '8a9a5a', '2e4c84': '5e6c38'}),
+    '15': dict(hair='shinbashi_base', hairc=N('b06a2c', 'd8903c', 'f4c884'), keepbrow='7c4418', browflip=True, face='judge_kitamura', eyesonly=8, body='takeda_base', hy=2,
+              suit={'8c5a34': 'e09ab4', '623a1e': 'b46a88', '422614': '6c344c', '96b8e6': 'fafafa', '6886bc': 'c4cce8',
+                    '34447c': '6c4a9c', '202854': '46306c'}),
 }
+
+TRIAL = ('11', '12', '13', '14', '15')            # 採用が決まるまで、出力フォルダを指定したときだけ書き出す
 
 if __name__ == '__main__':
     out_dir = sys.argv[1] if len(sys.argv) > 1 else PX
     B = bodies()
     for k, m in MOBS.items():
+        if k in TRIAL and out_dir == PX: continue
         o, hol = build(m, B)
         if 'tidy' in m: m['tidy'](o)
         Image.fromarray(o).save(os.path.join(out_dir, ('mob_%s.png' if k.isdigit() else '%s_base.png') % k), optimize=True)
