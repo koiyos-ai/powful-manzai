@@ -68,7 +68,8 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 .near .ring{stroke:#1f8fff;animation:none}
 .down{fill:#ff7a1a;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;animation:down .5s ease-in-out infinite alternate}
 @keyframes down{to{transform:translateY(5px)}}
-/* 下: 主人公とフリップ */
+/* 下: 主人公とフリップ。うしろに、ほかの参加者のシルエット */
+.rv{left:calc(195*var(--u) - 195*var(--k)*var(--u));bottom:calc(58*var(--k)*var(--u));width:calc(390*var(--k)*var(--u))}
 .hero{left:calc(195*var(--u) - 82*var(--k)*var(--u));bottom:calc(-6*var(--k)*var(--u));width:calc(164*var(--k)*var(--u));aspect-ratio:1}
 .hero img{position:absolute;left:0;top:0;width:100%}
 .hero.on{filter:drop-shadow(0 0 calc(3*var(--u)) #ff7a1a) drop-shadow(0 0 calc(3*var(--u)) #ff7a1a)}
@@ -136,6 +137,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="top"><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
 <div class="odai" id="odB"><small>お題</small><span id="od"></span><div class="ot"><div id="otB"></div></div></div>
 <div class="pill tm" id="tmP">のこり <b id="tm">60</b></div><div class="pill sc" id="scP">得点 <b id="sc">0</b><small id="goal"></small></div></div>
+<img class="rv" src="images/px2/ogiri_rivals.png" alt="">
 <div class="head" id="head"><svg class="cloud" id="cloud" aria-hidden="true"></svg></div>
 <div class="hero" id="hero"><img id="pose" src="images/px2/hero_flip_write.png" alt="主人公"><img id="face" alt="" hidden></div>
 <div class="flip" id="flip" hidden></div>
