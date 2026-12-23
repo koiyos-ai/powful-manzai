@@ -68,7 +68,8 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 .near .ring{stroke:#1f8fff;animation:none}
 .down{fill:#ff7a1a;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;animation:down .5s ease-in-out infinite alternate}
 @keyframes down{to{transform:translateY(5px)}}
-/* 下: 主人公とフリップ */
+/* 下: 主人公とフリップ。うしろに、ほかの参加者4人(少し小さく、少し暗く) */
+.mate{--w:calc(130*var(--k)*var(--u));left:calc(195*var(--u) + var(--x)*var(--k)*var(--u) - var(--w)/2);bottom:calc(12*var(--k)*var(--u));width:var(--w);filter:brightness(.84)}
 .hero{left:calc(195*var(--u) - 82*var(--k)*var(--u));bottom:calc(-6*var(--k)*var(--u));width:calc(164*var(--k)*var(--u));aspect-ratio:1}
 .hero img{position:absolute;left:0;top:0;width:100%}
 .hero.on{filter:drop-shadow(0 0 calc(3*var(--u)) #ff7a1a) drop-shadow(0 0 calc(3*var(--u)) #ff7a1a)}
@@ -136,6 +137,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="top"><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
 <div class="odai" id="odB"><small>お題</small><span id="od"></span><div class="ot"><div id="otB"></div></div></div>
 <div class="pill tm" id="tmP">のこり <b id="tm">60</b></div><div class="pill sc" id="scP">得点 <b id="sc">0</b><small id="goal"></small></div></div>
+<img class="mate" style="--x:-101" alt=""><img class="mate" style="--x:101" src="images/px2/kawanishi_base.png" alt="川西"><img class="mate" style="--x:-160" alt=""><img class="mate" style="--x:160" alt="">
 <div class="head" id="head"><svg class="cloud" id="cloud" aria-hidden="true"></svg></div>
 <div class="hero" id="hero"><img id="pose" src="images/px2/hero_flip_write.png" alt="主人公"><img id="face" alt="" hidden></div>
 <div class="flip" id="flip" hidden></div>
@@ -419,6 +421,10 @@ function look(f,s=0){const w=!f,sh=f==='show';$('#pose').src=`images/px2/hero_${
 ['flip_write','flip_show','flip_hand','base'].forEach(f=>{new Image().src=`images/px2/hero_${f}.png`;});
 ['warai','odoroki','suberi','kuyashii'].forEach(f=>{new Image().src=`images/px2/face_hero_${f}.png`;});
 
+// ほかの参加者: 川西は必ず出る(ユーザー決定)。あとの3人は、モブ6人から毎回選ぶ
+const MOB=['01','02','03','05','08','09'].map(n=>`images/px2/mob_${n}.png`);MOB.forEach(s=>{new Image().src=s;});
+function mates(){const a=[...MOB];document.querySelectorAll('.mate:not([alt="川西"])').forEach(e=>{e.src=a.splice(Math.random()*a.length|0,1)[0];});}
+
 // ---- 文字と火花 ----
 function again(e,c){e.classList.remove('wr','up','hop','clr');if(!c)return;void e.offsetWidth;e.classList.add(c);}
 function text(s,x,y,z,c,r=0){const e=document.createElement('div');e.className='t '+c;e.textContent=s;e.style.cssText=`left:${x*u}px;top:${y*u}px;font-size:${z*u}px;--r:${r}deg`;if(c!=='hold')e.addEventListener('animationend',()=>e.remove());fxL.append(e);return e;}
@@ -470,7 +476,7 @@ let busy=false;
 async function start(){
   if(busy)return;busy=true;audio();const c=ctx;[...FILES,...(SET.bgm==='on'?BGM:[])].forEach(load);
   await Promise.race([Promise.all((SET.bgm==='on'?BGM.slice(0,1):[]).map(load)),new Promise(r=>setTimeout(r,2500))]);busy=false;if(ctx!==c)return;
-  clear();const T=TIME;G={st:'intro',w:0,typed:0,od:{...topic(null,LV[SET.lv]),s:ODAI[Math.random()*ODAI.length|0]},hits:0,tossed:0,full:0,ods:1,ot:0,lv:LV[SET.lv],T,t:0,sec:T,nxt:0,q:0,qt:0,white:0,al:0,ch:[],outs:[],score:0,shown:0,la:0,ts:0,ln:0,rep:0,ans:[],best:null,over:0,msg:null,fc:0,goal:goal()};
+  clear();mates();const T=TIME;G={st:'intro',w:0,typed:0,od:{...topic(null,LV[SET.lv]),s:ODAI[Math.random()*ODAI.length|0]},hits:0,tossed:0,full:0,ods:1,ot:0,lv:LV[SET.lv],T,t:0,sec:T,nxt:0,q:0,qt:0,white:0,al:0,ch:[],outs:[],score:0,shown:0,la:0,ts:0,ln:0,rep:0,ans:[],best:null,over:0,msg:null,fc:0,goal:goal()};
   $('#od').textContent='';$('#otB').style.transform='';$('#tm').textContent=T;$('#tmP').classList.remove('hurry');$('#sc').textContent=0;$('#goal').textContent=' / '+G.goal;$('#jd').hidden=true;mc(false);look('');level();
   $('#ovS').hidden=$('#ovR').hidden=true;last=performance.now();requestAnimationFrame(loop);
 }
@@ -486,7 +492,7 @@ $('#go').addEventListener('click',start);$('#again').addEventListener('click',st
 // 画面を離れているあいだは止まる(時間は1コマずつ足しているので進まない)
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume();});
 const ro=new ResizeObserver(layout);ro.observe($('#app'));
-sync();layout();
+mates();sync();layout();
 window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TIME,TOPIC,FAST,mix,marks,pts,hit,topic,solvable,draw},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgm:()=>bg};
 }
 </script>

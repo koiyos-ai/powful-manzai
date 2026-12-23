@@ -5,7 +5,9 @@
   髪型 = 頭(髪・耳・顔の輪郭)から目と眉を消したもの / 顔 = 目・眉・頬(眼鏡) / 体 = 首から下
 出力: images/px2/manager_base.png(マネージャー)・neesan_base.png(姉さん) (192x192・立ち姿だけ)
   2026-12-23 ユーザー「4に3の身体をつけて、マネージャーに。7を姉さんのランダムイベントに。」
-残りの8人(mob_<番号>.png)は使い道が決まっていないので、出力フォルダを指定したときだけ、そこに書き出す
+sakka_base.png(大物作家)・mob_{01,02,03,05,08,09}.png(モブ)
+  2026-12-23 ユーザー「1,2,3,5,8,9をモブとして採用。6を大物作家とする。」
+10番(美咲がもと)は返事が無いので、出力フォルダを指定したときだけ、そこに書き出す
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -253,7 +255,7 @@ MOBS = {
               suit={'764092': '3a3a46', '461e60': '24242e', '321446': '101016'}),
     '05': dict(hair='judge_shimamoto', hairc=N('5a2016', '8c3a24', 'cc7850'), face='judge_keihin', body='shinbashi_base',
               suit={'2e3a64': 'd8d8dc', '1e2646': 'a4a6b0', '161c36': '5a5c68', '4870b6': 'c8283c', '2e4c84': '8c1828'}),
-    '06': dict(hair='takeda_base', hairc=N('4a4a52', '6e6e78', 'a8a8b2'), beard=['4a4a52', '6e6e78'], face='ogura_base', body='ogura_base',
+    'sakka': dict(hair='takeda_base', hairc=N('4a4a52', '6e6e78', 'a8a8b2'), beard=['4a4a52', '6e6e78'], face='ogura_base', body='ogura_base',
               suit={'727274': '6a7a48', '504f53': '46542e', '5c5c62': '58683c', '48484e': '3a4626', 'a09f9e': '94a470'}),
     'neesan': dict(tidy=tidy_neesan, hair='judge_kugenuma', hairc=N('1c1a24', '34323e', '7c7a8c'), keepbrow='34323e', face='misaki_base', body='hero_base',
               suit=dict(suit='ee84a8', sh='c05880', crease='6e2c48', tie='fafafa', tiesh='c4cce8')),
@@ -271,7 +273,7 @@ if __name__ == '__main__':
     out_dir = sys.argv[1] if len(sys.argv) > 1 else PX
     B = bodies()
     for k, m in MOBS.items():
-        if k.isdigit() and out_dir == PX: continue
+        if k == '10' and out_dir == PX: continue
         o, hol = build(m, B) if m.get('body') else build_whole(m)
         if 'tidy' in m: m['tidy'](o)
         Image.fromarray(o).save(os.path.join(out_dir, ('mob_%s.png' if k.isdigit() else '%s_base.png') % k), optimize=True)
