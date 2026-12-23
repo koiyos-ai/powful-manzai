@@ -439,13 +439,15 @@ function again(e,c){e.classList.remove('wr','up','hop','clr');if(!c)return;void 
 function text(s,x,y,z,c,r=0){const e=document.createElement('div');e.className='t '+c;e.textContent=s;e.style.cssText=`left:${x*u}px;top:${y*u}px;font-size:${z*u}px;--r:${r}deg`;if(c!=='hold')e.addEventListener('animationend',()=>e.remove());fxL.append(e);return e;}
 function burst(x,y){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('class','burst');e.style.left=x*u+'px';e.style.top=y*u+'px';e.innerHTML=`<g transform="scale(${u})"><path d="${[0,1,2,3,4,5,6,7].map(i=>{const a=i*.785+.39,c=Math.cos(a),s=Math.sin(a);return `M${(c*20).toFixed(1)} ${(s*20).toFixed(1)}L${(c*31).toFixed(1)} ${(s*31).toFixed(1)}`;}).join('')}"/></g>`;e.addEventListener('animationend',()=>e.remove());fxL.append(e);}
 
-// ---- 音【提案】 笑い声・BGM・チーンは audio/gaya/ の候補(出典は audio/CREDITS.md)。ほかは合成音 ----
-let ctx=null,out=null,nz=null,lg=null,bg=null;
+// ---- 音 笑い声・BGM・チーンは audio/gaya/ の候補(出典は audio/CREDITS.md)。ほかは合成音 ----
+let ctx=null,out=null,nz=null,lg=null,bg=null,sv=1;
+// 音量(PARAMS §15)。BGMを基準に、笑い声は小さい順に 0・+2・+3.5・+5dB、合図の音は +3〜4dB、よく鳴る操作の音は控えめ。変えたら tools/audio/ogiri_mix.js で測り直す
+const VOL={bgm:.62,laugh:[0,0,.19,.28,.34,.42],se:{blip:2.6,pop:3,pick:3.7,tick:3.2,warn:3,write:1.2,flick:2.1,toss:1.2,kan:1.75,join:1.5,fin:1,odai:1.2,start:1.3,bonus:.72,white:.72,end:.74}};
 const SND='audio/gaya/',BARS=8,buf={},job={};
 function audio(){if(ctx){try{ctx.close();}catch(e){}}const A=window.AudioContext||window.webkitAudioContext;ctx=new A();const c=ctx.createDynamicsCompressor();c.threshold.value=-9;c.knee.value=6;c.ratio.value=8;c.attack.value=.002;c.release.value=.12;c.connect(ctx.destination);out=ctx.createGain();out.gain.value=.8;out.connect(c);nz=null;lg=bg=null;if(ctx.state==='suspended')ctx.resume();}
-function osc(f,t,d,v,ty='sine',f2=0){if(!ctx)return;const T=ctx.currentTime+t,o=ctx.createOscillator(),g=ctx.createGain();o.type=ty;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(v,T+.004);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(out);o.start(T);o.stop(T+d+.02);}
+function osc(f,t,d,v,ty='sine',f2=0){if(!ctx)return;const T=ctx.currentTime+t,o=ctx.createOscillator(),g=ctx.createGain();o.type=ty;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(v*sv,T+.004);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(out);o.start(T);o.stop(T+d+.02);}
 function noise(t,d,v,f,f2,q=1){if(!ctx)return;if(!nz){nz=ctx.createBuffer(1,ctx.sampleRate/2,ctx.sampleRate);const a=nz.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
-  const T=ctx.currentTime+t,s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nz;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,T);b.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(b);b.connect(g);g.connect(out);s.start(T);s.stop(T+d);}
+  const T=ctx.currentTime+t,s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nz;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,T);b.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(v*sv,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(b);b.connect(g);g.connect(out);s.start(T);s.stop(T+d);}
 const UP=[523,587,659,784,1047,1319,1568,2093];
 const SE={blip:()=>osc(1050+Math.random()*350,0,.028,.06,'square'),pop:()=>osc(330,0,.09,.11,'sine',620),pick:()=>osc(620,0,.05,.14,'triangle',820),
   join:n=>{noise(0,.03,.8,3200,2600,.8);osc(UP[Math.min(n,7)],.01,.24,.3,'triangle');},fin:()=>{osc(1568,.1,.12,.13,'square');osc(2093,.19,.24,.13,'square');},
@@ -454,20 +456,21 @@ const SE={blip:()=>osc(1050+Math.random()*350,0,.028,.06,'square'),pop:()=>osc(3
   warn:()=>osc(880,0,.12,.13,'square'),tick:()=>osc(1500,0,.05,.13,'square'),start:()=>{osc(784,0,.12,.14,'square');osc(1047,.11,.28,.14,'square');},
   white:()=>{play('shin_bell',.9)||[1,2.76,5.4].forEach((m,i)=>osc(880*m,0,1.6/(i+1),.12/(i+1)));osc(150,0,.5,.35,'sine',50);},
   end:()=>[0,.22].forEach(t=>[1,2,2.76,5.4].forEach((m,i)=>osc(523*m,t,1.4/(i+1),.16/(i+1))))};
+for(const k in SE){const f=SE[k];SE[k]=n=>{sv=VOL.se[k];f(n);sv=1;};}
 function load(n){return job[n]||(job[n]=(async()=>{const q=await fetch(SND+n+'.mp3');if(!q.ok)throw 0;const a=await q.arrayBuffer(),c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
   const b=await new Promise((ok,ng)=>{const p=c.decodeAudioData(a,ok,ng);if(p&&p.catch)p.catch(ng);});
   if(n.startsWith('bgm')){const d=b.getChannelData(0),e=.108*b.sampleRate;let m=0;for(let i=1;i<e;i++)if(Math.abs(d[i])>Math.abs(d[m]))m=i;b.t0=m/b.sampleRate+.1;} // 頭の目印の音から1小節目を測る
   return buf[n]=b;})().catch(()=>{delete job[n];return null;}));}
 const FILES=['laugh_few_1','laugh_room_1','laugh_room_2','laugh_room_3','laugh_hall_1','laugh_hall_2','laugh_hall_3','shin_bell'],BGM=[100,120,140].map(b=>'bgm_pop_'+b);
-function play(n,v){const b=buf[n];if(!b||!ctx)return null;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(out);s.start();return g;}
+function play(n,v){const b=buf[n];if(!b||!ctx)return null;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=v*sv;s.connect(g);g.connect(out);s.start();return g;}
 let tk=0;
 function laugh(n){ // 長い答えほど大勢が笑う。前の笑い声は下げてから重ねる
   if(!ctx)return;if(lg)lg.gain.setTargetAtTime(0,ctx.currentTime,.08);tk=(tk+1+(Math.random()*2|0))%3;
-  lg=n===2?play('laugh_few_1',.5):n===3?play('laugh_room_'+(tk+1),.75):play('laugh_hall_'+(tk+1),1);if(!lg)noise(0,.7,.3+.08*n,700,500,.7);}
+  lg=play(n===2?'laugh_few_1':(n===3?'laugh_room_':'laugh_hall_')+(tk+1),VOL.laugh[n]);if(!lg)noise(0,.7,VOL.laugh[n]*2,700,500,.7);}
 function bgmStage(i){ // 序盤100→中盤120→終盤140。小節の頭で切り替える
   if(!ctx||SET.bgm!=='on'||(bg&&bg.i===i))return;const b=buf[BGM[i]];if(!b)return;const bar=240/[100,120,140][i],s=ctx.createBufferSource(),now=ctx.currentTime;let T=now+.05,m=0;
   if(bg){const p=bg.bar,n=Math.ceil((now+.05-bg.T)/p);T=bg.T+n*p;m=(bg.m+n)%BARS;bg.s.stop(T);}
-  s.buffer=b;s.loop=true;s.loopStart=b.t0;s.loopEnd=b.t0+BARS*bar;const g=ctx.createGain();g.gain.value=.52;s.connect(g);g.connect(out);s.start(T,b.t0+m*bar);bg={s,g,i,bar,T,m};}
+  s.buffer=b;s.loop=true;s.loopStart=b.t0;s.loopEnd=b.t0+BARS*bar;const g=ctx.createGain();g.gain.value=VOL.bgm;s.connect(g);g.connect(out);s.start(T,b.t0+m*bar);bg={s,g,i,bar,T,m};}
 
 // ---- はじめと終わり ----
 let SET={ba:'kansai',lv:'normal',bgm:'on'};
@@ -512,7 +515,7 @@ $('#go').addEventListener('click',start);$('#again').addEventListener('click',()
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume();});
 const ro=new ResizeObserver(layout);ro.observe($('#app'));
 mates();sync();layout();
-window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TIME,TOPIC,FAST,mix,marks,pts,hit,topic,solvable,draw},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgm:()=>bg};
+window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TIME,TOPIC,FAST,mix,marks,pts,hit,topic,solvable,draw},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgmStage,bgm:()=>bg};
 }
 </script>
 </body>
