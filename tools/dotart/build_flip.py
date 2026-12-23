@@ -105,6 +105,42 @@ def build_write():
     lab = labels_src(); bm.NP = len(PAL); fr = seg.fit_frame(lab)
     F = bm.outline(bm.down(lab, fr)); raw = F.copy(); top_edge(F, fr); tidy(F); return F, raw
 
+# 見せる絵の目: 原画は目を伏せているので、上目づかいに描き替える(2026-12-23 ユーザー「目線を上にあげるよう絵を変えれる?」)。
+# 上まぶたを1ドット上げ、黒目を上へ寄せて、下に白目を出す。w=白 W=白の影 e=瞳の下の明るい所 #=線 o/s=肌/肌の影 ?=そのまま
+EYES_UP = (70, ((97, """
+oooo#####ooooss???
+##############ssss
+#################s
+##WWWWW##########s
+##WWWww##ww######o
+o#wwwww##ww######o
+o##wwww##eeee###wo
+oo#wwwwww##ee##wwo
+ooowwwwwww####wwwo
+ooowwwwwwwwwwwwwwo
+oooowwwwwwwwwwwwoo
+ooooooowwwwwwwwooo"""), (130, """
+?ssooooooo#####ooooooo
+sss##################o
+######################
+###W########WWWWWWW###
+##WW##ww#####WWWWWW##o
+##ww##ww#####wwwwwW##o
+wwww##eeee###wwwwww##o
+owwwww##ee##wwwwwww#oo
+owwwwww####wwwwwwwwooo
+owwwwwwwwwwwwwwwwwoooo
+oowwwwwwwwwwwwwwwooooo
+ooowwwwwwwwwwwwooooooo
+oooooooooooooooooooooo""")))
+
+def eyes_up(F):
+    key = {'#': seg.K, 'o': seg.SK, 's': seg.SKS, 'w': seg.WH, 'W': seg.WHS, 'e': seg.EYE}; y0, parts = EYES_UP
+    for x0, pat in parts:
+        for y, row in enumerate(pat.strip('\n').split('\n')):
+            for x, c in enumerate(row):
+                if c != '?': F[y0 + y, x0 + x] = key[c]
+
 def build_show(raw):
     """フリップを見せる絵。原画の手には指があるので、2つとも指のない丸い手に替える(2026-12-23 ユーザー指示)"""
     lab = labels_src(SRC_SHOW, True); bm.NP = len(PAL)
@@ -129,6 +165,7 @@ def build_show(raw):
     for y, x in zip(*np.where(grow)):
         if y + dy >= 144: F[y + dy, x + dx] = B[y, x]
     F = bm.outline(F); tidy(F); F[qc.holes(F)] = seg.K               # 髪の毛先の間に残った1ドットの抜けは線に
+    eyes_up(F)
     H = np.full(F.shape, -1); H[hand] = F[hand]; return F, H
 
 def build(out_dir):
