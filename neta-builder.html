@@ -657,7 +657,9 @@ function formLineup(form){
   return {slots,parts};
 }
 function saveLineup(){
-  try{ localStorage.setItem("pm_lineup", JSON.stringify({v:2, shab:formLineup("shab"), konto:formLineup("konto")})); }catch(e){}
+  try{ const v=JSON.stringify({v:2, shab:formLineup("shab"), konto:formLineup("konto")}); localStorage.setItem("pm_lineup", v);
+    // 育成のイベントの途中で閉じたまま(js/flow.js の控えがある)なら、控えにも入れる。再開で組み替えが元に戻らないように
+    const f=JSON.parse(localStorage.getItem("pm_flow")||"null"); if(f && f.snap){ f.snap.pm_lineup=v; localStorage.setItem("pm_flow", JSON.stringify(f)); } }catch(e){}
 }
 // 保存済み打線を復元(育成から戻った時に打線を維持)
 // used は2つの打線で共有する: 同じパーツを両方の打線に入れない(2026-12-14。重なっていたら、コント側を空ける)

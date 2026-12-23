@@ -98,7 +98,8 @@
     let pc = 0;              // program counter(現stepのindex)
     // スキップ(2026-07-26): trueの間は say/wait を飛ばして eff/unlock/bg等だけを適用しながら進む。
     // 選択肢に当たると必ず false に戻す(プレイヤーの決定を勝手に代行しないため)。
-    let fast = false;
+    // ctx.fast=閉じた場面へ戻る早送り(js/flow.js): 始めから飛ばし、選択肢も view が前と同じものを選ぶ
+    let fast = !!(ctx && ctx.fast);
     let ended = false;
     // tapState: 画面全体タップの解釈を決める状態。
     //   "typing"  … say文字送り中。タップ=onSkipで即全文表示を促す(stepは進めない)
@@ -158,7 +159,7 @@
         // 重みつき抽選(スキップ中も同じく抽選する=結果は台詞を読んだときと変わらない)
         const opts = (st.roll||[]).filter(o=>o && o.w>0);
         let total = 0; opts.forEach(o=>{ total += o.w; });
-        let r = Math.random()*total, pick = opts[opts.length-1];
+        let r = (ctx && ctx.random ? ctx.random() : Math.random())*total, pick = opts[opts.length-1];
         for(let i=0;i<opts.length;i++){ r -= opts[i].w; if(r<0){ pick = opts[i]; break; } }
         const t = pick ? labelIdx[pick.goto] : undefined;
         if(t===undefined){ console.warn("[scenario] roll先が見つかりません:", pick && pick.goto); pc++; runStep(); return; }
@@ -237,7 +238,7 @@
       }
 
       if(st.choice!==undefined){
-        fast = false;        // 選択肢はプレイヤーの決定なのでスキップ中でも必ず止まる
+        fast = !!(ctx && ctx.fast);   // 選択肢はプレイヤーの決定なのでスキップ中でも必ず止まる
         tapState = "choice"; // 選択肢待ち。全画面タップは無視、ボタンのみ反応
         const options = st.choice.filter(o=>condTrue(o.cond, ctx))
           .map(o=>({ label: expandPlaceholders(o.label, ctx), goto:o.goto }));

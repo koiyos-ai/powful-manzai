@@ -259,7 +259,7 @@ function showFinalVote(vr, done){
       <div class="fb-tally"><span>${fbEsc(pname)} <b>${p}</b>票</span><span>平成レトロ <b>${r}</b>票</span></div>
       ${fin ? '<button class="modal-btn" id="fb-next">続ける</button>' : ""}`);
     if(fin){ document.getElementById("fb-next").addEventListener("click", () => { closeModal(); if(done) done(); }); return; }
-    setTimeout(() => { open++; draw(); }, FINAL_FLIP_MS);
+    setTimeout(() => { open++; draw(); }, Flow.replaying() ? 0 : FINAL_FLIP_MS);
   };
   draw();
 }

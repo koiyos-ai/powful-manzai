@@ -321,7 +321,6 @@ function wrote(c){
   $('#sc').textContent=G.shown+=p;again($('#scP'),'up');judge(c.out.m,p);
   SE.write();look('show',SHOW);mc(p>=36);
   const q=p<6?2:p<16?3:p<36?4:5,z=[0,0,34,44,54,62][q],y=H-Math.max(114,(118+Math.random()*14)*k),sd=G.ans.length%2;
-  if(SET.ba==='kissa'){if(q>2)laugh(2);return;} // 喫茶店は小倉と二人: 「どっ」は出さず、笑い声は小さいものだけ
   if(q===2)text('どっ',sd?62:328,y,z,'doh',sd?-12:12);else{text('どっ',60,y,z,'doh',-12);text('どっ',330,y,z,'doh',12);}
   laugh(q);
 }

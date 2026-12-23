@@ -103,13 +103,11 @@ const OGIRI = {
   "S-28": {ba: "kansai", lv: "normal"},    // 固定イベント「ダイナミック関西」
   "日-47": {ba: "kissa", lv: "easy"},      // ランダムイベント「小倉と大喜利」
 };
-// S.story.ogiri = {id, after, turn, step}。閉じた場面からそのまま再開する(ホーム画面は挟まない・2026-12-23ユーザー指摘)
-//   step: "pre"=前の台本 / "game"=ミニゲーム(結果が届いていれば、結果の台本)
+// S.story.ogiri = {id, after, turn}。ミニゲームの途中で閉じても、開き直すとそのままミニゲームに出る(前後の台本は js/flow.js の仕組みで再開)
 //   after: 戻ってからの続き。"start"=週の始まりの残り / "week"=コマンドの後(出番か週送り) / "none"=何もしない(テスト用の再生)
-function ogiriPre(id, after){ storyState().ogiri = {id, after, turn: S.turn, step: "pre"}; saveGame(); }
 function ogiriGo(id, after, resume){
-  storyState().ogiri = {id, after, turn: S.turn, step: "game"};
-  S.busy = true; saveGame(); document.body.classList.add("trip");
+  storyState().ogiri = {id, after, turn: S.turn};
+  S.busy = true; Flow.end(); saveGame(); document.body.classList.add("trip");
   try{ localStorage.removeItem("pm_ogiri_result"); localStorage.setItem("pm_ogiri", JSON.stringify(Object.assign({id}, OGIRI[id]))); }catch(e){}
   if(resume) location.replace("ogiri-play.html"); else location.href = "ogiri-play.html";
 }
@@ -121,31 +119,22 @@ function ogiriResult(){
 // 起動してすぐ(画面を描く前): ミニゲームの途中で閉じていたら、そのままミニゲームへ。移るなら true
 function ogiriBoot(){
   const g = S.story && S.story.ogiri;
-  if(!g) return false;
-  S.busy = true; document.body.classList.add("trip");                               // 続きの台本が始まるまで、ホーム画面を出さない
-  if(g.step === "pre" || ogiriResult()) return false;
+  if(!g || ogiriResult()) return false;
   ogiriGo(g.id, g.after, true); return true;
 }
-// 台本の読込の後: 前の台本の途中 → その台本の頭から / 結果が届いている → 結果の台本。続きがあれば true
-function ogiriResume(){
+// ミニゲームから戻った: 結果の台本 → 元の週の流れ
+function ogiriEnd(){
   const s = storyState(), g = s.ogiri, r = ogiriResult();
-  if(!g){ ogiriClear(); return false; }
-  S.busy = true;
-  if(!r && g.step !== "pre") return true;                                           // ミニゲームへ移っている最中(ogiriBoot)
-  if(!r){ playScenario(g.id, () => ogiriGo(g.id, g.after), {noGate: true}); return true; }
+  if(!g || !r){ ogiriClear(); Flow.end(); return; }
   const fixed = /^S-/.test(g.id);
-  render();
-  _saveHold = true;                                                                  // 台本を読み終えるまで保存しない: 途中で閉じても、効果が消えたり二重に入ったりせず、結果の台本の頭から始まる
+  S.busy = true; s.ogiri = null; ogiriClear(); render();
   playScenario(g.id + (r.ok ? "-win" : "-lose"), () => {
-    _saveHold = false; s.ogiri = null; S.busy = false; saveGame(); ogiriClear();
+    S.busy = false;
     if(!fixed) evResultMsg(false, _scLastSkipped);                                 // ランダムイベントは、変わった数値を基本画面にも出す
-    saveGame(); render();
-    if(g.after === "week") afterCommand(); else if(g.after === "start") weekStartRest(g.turn);
+    render();
+    if(g.after === "week") afterCommand(); else if(g.after === "start") weekStartRest(g.turn); else Flow.end();
   }, {noGate: true});
-  return true;
 }
-// ブラウザの「戻る」で、ミニゲームへ行く直前の画面がそのまま出たときは、読み直して再開の形にする
-window.addEventListener("pageshow", e => { if(e.persisted && typeof S !== "undefined" && S && S.story && S.story.ogiri) location.reload(); });
 function ogiriClear(){ try{ localStorage.removeItem("pm_ogiri"); localStorage.removeItem("pm_ogiri_result"); }catch(e){} }
 
 /* ---- 週の始まりに起きる固定シナリオ。再生したら true(続けてよいときは終わった後に next) ---- */
@@ -175,7 +164,7 @@ function storyOnTurnStart(t, next){
     else ids.push(route === "max" ? "S-15-max" : "S-15");
   }
   else if(y === 3 && w === 26 && storyOnce("S-28")){                                   // ダイナミック関西(大喜利のミニゲーム・2026-12-23)
-    s.fixedTurn = t; ogiriPre("S-28", "start"); playStory(["S-28"], () => ogiriGo("S-28", "start")); return true;
+    s.fixedTurn = t; playStory(["S-28"], () => ogiriGo("S-28", "start")); return true;
   }
   else if(y === 3 && w >= M1_ROUNDS[0].week && S.money < 0 && !s.debtOk && storyOnce("S-22")){
     ids = ["S-22"];                                                                    // 新橋のツケ: 以後は金欠でもコマンド制限なし(01 §5.3.1・2026-12-15)
@@ -545,7 +534,7 @@ function storyDebugOpen(){
     if(j.prep) j.prep(s);
     closeModal(); S.busy = false;
     const t = (j.y - 1) * 53 + j.w;
-    S.turn = t - 1; goToTurn(t, true);
+    S.turn = t - 1; Flow.drop(); Flow.begin("jump", {turn: t});
   }));
   document.getElementById("dbg-boost").addEventListener("click", () => {
     ABILS.forEach(a => { S.abil[a] = Math.min(100, S.abil[a] + 20); });
@@ -567,13 +556,11 @@ function storyDebugOpen(){
     S.pop = S.pop < 30 ? 30 : S.pop < 50 ? 50 : 0; saveGame(); render(); floatPop("人気" + S.pop + "(満点基準" + perfectRefFor(S.pop) + ")", "#ff9a3c"); });
   document.getElementById("dbg-slump").addEventListener("click", () => {
     if(S.slump){ floatPop("もうスランプ中", "#ff9a3c"); return; }
-    closeModal(); S.busy = true; slumpOnset(() => { S.busy = false; render(); }); });
+    closeModal(); Flow.drop(); Flow.begin("slump"); });
   document.getElementById("dbg-broke").addEventListener("click", () => { S.money = -1000; saveGame(); render(); floatPop("金欠", "#ff9a3c"); });
   document.getElementById("dbg-ev-go").addEventListener("click", () => {
     const id = document.getElementById("dbg-ev").value; if(!id || !SCRIPTS_DATA || !SCRIPTS_DATA[id]) return;
-    closeModal(); S.busy = true;
-    const ev = (EVENTS_DATA && EVENTS_DATA[id]) || {id, script:id};
-    playEventScript(ev, () => { S.busy = false; render(); });
+    closeModal(); Flow.drop(); Flow.begin("ev", {id});
   });
   document.getElementById("dbg-close").addEventListener("click", () => { closeModal(); });
 }
