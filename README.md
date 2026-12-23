@@ -51,6 +51,7 @@
 | `tools/scenario/` | 台本md → `data/*.json` の変換 |
 | `tools/dotart/` | キャラの原画 → ドット絵の変換と検品（[README](tools/dotart/README.md)） |
 | `tools/bg/` | 背景・マイクのドット化と、Gemini用プロンプト |
+| `tools/minigame/` | ミニゲーム2つの絵の、Gemini用プロンプト |
 | `tools/audio/` | ネタ作りの演出の音を作る道具と、ひな壇ガヤの音の切り出し |
 | `tools/balance_check.html` | 満点基準・温度倍率を切り替えて舞台を見比べる確認用ページ |
 | `tools/check_params.ps1` | PARAMS.md の出典・状態の書き方を機械で点検（PowerShell） |
