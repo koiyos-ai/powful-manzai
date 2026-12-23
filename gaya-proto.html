@@ -158,11 +158,14 @@ const NOTE={'△':[523.25,'triangle',.24],'◯':[659.25,'sine',.2],'□':[261.63
 function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
 function tone(s,t,k=LV.say){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v*k,.005,.16);o.start(t);o.stop(t+.18);}
 function tick(t,acc){const o=ctx.createOscillator();o.type='square';o.frequency.value=acc?1600:1100;env(o,t,(acc?.05:.03)*LV.tick,.001,.03);o.start(t);o.stop(t+.04);}
+// ネクタイを直すしぐさのカウント音(手が右・左に動く瞬間に「カッ」「カッ」)【提案】: 拍子木のような合成音。拍の音や記号の音と聞き分けられる高さ
+function count(t){const o=ctx.createOscillator(),n=noise(),f=ctx.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(2300,t);o.frequency.exponentialRampToValueAtTime(1850,t+.03);
+  env(o,t,LV.count,.001,.09);o.start(t);o.stop(t+.1);f.type='bandpass';f.frequency.value=3200;f.Q.value=1.2;n.connect(f);env(f,t,LV.count*.6,.001,.03);n.start(t);n.stop(t+.04);}
 function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=ctx.createBufferSource();s.buffer=noiseBuf;return s;}
 function doh(t){const s=noise(),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.7;s.connect(f);env(f,t,.55,.04,.9);s.start(t);s.stop(t+1);}
 function shinS(t){const o=ctx.createOscillator();o.frequency.value=2600;env(o,t,.025,.1,1.4);o.start(t);o.stop(t+1.5);}
 // 音のファイル(作り方は tools/audio/build_gaya.py、出典とライセンスは audio/CREDITS.md)。読めないときは合成音で代わりに鳴らす。音量は【提案】
-const SND='audio/gaya/',BARS={funk:8,pop:8,game:16},TAKES={room:3,hall:3,few:1},VOL={s:.42,m:.7,l:1},LV={say:1.25,chat:.75,tick:1.6,laugh:.25,hush:.38},buf={},job={};
+const SND='audio/gaya/',BARS={funk:8,pop:8,game:16},TAKES={room:3,hall:3,few:1},VOL={s:.42,m:.7,l:1},LV={count:.32,say:1.25,chat:.75,tick:1.6,laugh:.25,hush:.38},buf={},job={};
 function load(n){return job[n]||(job[n]=(async()=>{
   const q=await fetch(SND+n+'.mp3');if(!q.ok)throw 0;
   const a=await q.arrayBuffer(),c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
@@ -212,7 +215,7 @@ const SY=['◯','✕','△','□'];
 function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*4|0];}while(i>=2&&s===a[i-1]&&s===a[i-2]);a.push(s);}}while(new Set(a).size<2);return a;}
 
 // 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す(言い終わった次の拍で、半拍ずつ右・左) → 2拍目の頭から自分の番 → 反応 → また話
-// 【提案】話は1〜3個 / 真似する言葉は小節の頭から / 出だしの猶予は押し始めの拍から数える
+// 【提案】話は1〜3個 / 島本の話はすべて表の拍(小節の1・3拍目)から始める=ユーザー決定。真似する言葉は1拍目から / 出だしの猶予は押し始めの拍から数える
 let G=null,busy=false;
 async function start(){
   if(busy)return;busy=true;stopPv();readUI();audio();
@@ -249,7 +252,7 @@ function beat(i,t){
     G.resume=null;at(t-1e-3,clear);
     if(G.k>=G.n){G.st='end';bgmTo(0,t,.2);if(bgm)bgm.s.stop(t+1.5);at(t,finish);return;}
     bgmTo(1,t);
-    G.st='chat';G.left=talk();G.next=i;
+    G.st='chat';G.left=talk();G.next=i+i%2;
   }
   if(G.st!=='chat')return;
   if(i<G.next)return;
@@ -261,11 +264,12 @@ function chat(t,max=9){
   const c=CH.filter(r=>r[r.length-1]<max-.4),k='c'+(G.slot++%3),r=c[Math.random()*c.length|0],syms=rand(r.length),end=r[r.length-1],tok={};
   r.forEach((o,j)=>{const u=t+o*G.B;tone(syms[j],u,LV.chat);at(u,()=>{if(j===0){G.tok[k]=tok;bub(k,true,r);}if(G.tok[k]===tok)say(k,syms[j]);});});
   at(t+(end+2)*G.B,()=>{if(G.tok[k]===tok)bub(k,false);});
-  return Math.floor(end)+1;
+  return end<2?2:4; // 次も表の拍(小節の1・3拍目)から始まるようにする
 }
 function code(t){
   const r=RH[Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))],syms=rand(r.length);
   const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+(Math.floor(r[r.length-1])+1)*G.B,open:0,anchor:0}; // g=言い終わった次の拍(しぐさ)
+  count(p.g);count(p.g+G.B/2);
   p.open=p.g+G.B; // 言い終わってから2拍目の頭=押し始め
   G.cur=p;
   r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);});});
@@ -312,7 +316,7 @@ addEventListener('keydown',e=>{const s=KEY[(e.key||'').toLowerCase()];if(s&&!e.r
 $('#go').addEventListener('click',start);$('#again').addEventListener('click',start);
 $('#toS').addEventListener('click',()=>{$('#ovR').hidden=true;$('#ovS').hidden=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPv();if(document.hidden&&G){G=null;try{ctx.close();}catch(e){}ctx=null;clear();$('#ovR').hidden=true;$('#ovS').hidden=false;$('#msg').textContent='中断しました。もう一度スタートしてください';}});
-window.__gaya={get:()=>G,now:()=>ctx?heard(performance.now()):0,buf,load,audio,tone,tick,laugh,hush,bgmStart,SET,LV};
+window.__gaya={get:()=>G,now:()=>ctx?heard(performance.now()):0,buf,load,audio,tone,tick,count,laugh,hush,bgmStart,SET,LV};
 }
 </script>
 </body>
