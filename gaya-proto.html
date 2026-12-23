@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ひな壇ガヤ試作</title>
-<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、MCがフキダシで「〜〜」と話し続け、ときどき出す◯✕△□のコードを同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
+<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、司会の島本が◯✕△□の言葉で話し続け、黄色いフキダシの言葉だけを、島本がネクタイを直すしぐさに合わせて、同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ claude-header>span{flex:1}
 [id^=b-c] .tx{justify-content:flex-start}
 .bub.on{visibility:visible;animation:bpop .12s ease-out}
 @keyframes bpop{from{transform:scale(.7)}to{transform:scale(1)}}
-.bub.dk{color:#fff}.bub.dk path{fill:#1b1b1b}
+.bub.yl path{fill:#ffe14d}.bub.dk{color:#fff}.bub.dk path{fill:#1b1b1b}
 #b-mc{z-index:500}#b-me,#b-ot{z-index:600}.sfx{z-index:700}.tint{z-index:800}.shin{z-index:900}
 .bub .ng{color:#d1302a}
 .wait{color:#888;animation:blink .8s step-end infinite}
@@ -82,7 +82,7 @@ claude-header>span{flex:1}
 </div></div>
 <div class="ov" id="ovS">
 <h1>ひな壇ガヤ</h1>
-<p class="rule">MC(景品)はずっと「〜〜」と話している。ときどき◯✕△□の<b>コード</b>を言うので、言い終わったら<b>同じボタン・同じリズム</b>で返す(押し始めは自由)。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
+<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。島本が<b>ネクタイを直し始めたら</b>、<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
 <div class="set">
 <label for="bpm">テンポ</label><select id="bpm"><option value="100">100</option><option value="120">120</option><option value="140">140</option></select>
 <label for="win">判定の幅</label><select id="win"><option value="100">±100ms</option><option value="150">±150ms</option><option value="200">±200ms</option></select>
@@ -96,7 +96,7 @@ claude-header>span{flex:1}
 </div>
 <p class="msg" id="msg"></p>
 <div class="foot"><button class="start" id="go">スタート</button></div>
-<p class="note">値はすべて【提案・未承認】です。iPhoneはマナーモードだと音が出ないことがあります。キーボード: Q=△ W=◯ A=□ S=✕<br>BGM・笑い声・し〜んの音は、商用利用できるFreesoundの素材(CC0)です。</p>
+<p class="note">しぐさの速さや話の長さなど、細かい値はまだ【提案】です。スマホはマナーモードだと音が出ないことがあります。キーボード: Q=△ W=◯ A=□ S=✕<br>BGM・笑い声・し〜んの音は、商用利用できるFreesoundの素材(CC0)です。</p>
 </div>
 <div class="ov" id="ovR" hidden>
 <h2>収録終了</h2><div class="res" id="res"></div>
@@ -112,48 +112,50 @@ const img=(s,x,y,k,c='',f=0,id='')=>`<img${id?` id="${id}"`:''} class="sp ${c}" 
 const bulbs='<g fill="#fff6dc">'+Array.from({length:12},(_,i)=>`<circle cx="${15+i*30}" cy="12" r="5"/>`).join('')+'</g>';
 const flags=Array.from({length:12},(_,i)=>{const x=15+i*30,t=x/360,y=30+44*t*(1-t);return `<polygon points="${x-8},${y} ${x+8},${y} ${x},${y+16}" fill="${['#ff6b5e','#ffd34d','#5bbf9a','#5a9be6'][i%4]}"/>`;}).join('');
 const bg=`<svg class="bg" viewBox="0 0 360 360"><defs><pattern id="pl" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f0ad66"/><rect x="12" width="12" height="12" fill="#e79d57"/></pattern></defs><rect width="360" height="360" fill="url(#pl)"/>${bulbs}<path d="M0 30 Q180 52 360 30" fill="none" stroke="#7a4a2a" stroke-width="1.5"/>${flags}<g fill="#fff2d6" stroke="#7a4a2a" stroke-width="3"><rect x="14" y="64" width="44" height="34"/><rect x="70" y="58" width="30" height="42"/></g></svg>`;
-// フキダシ【提案】: [x,y,幅,高さ,しっぽの先x,y,色] 景品=白・左(c0〜c2=「〜」、mc=コード) / 自分=白・右上 / ほかの芸人=黒・右上
-const BUB={c0:[4,8,118,46,46,70,''],c1:[50,38,118,46,88,100,''],c2:[6,66,118,46,48,128,''],mc:[6,100,172,76,56,186,''],me:[170,8,184,74,292,236,''],ot:[170,8,184,74,311,174,'dk']};
+// フキダシ【提案】: [x,y,幅,高さ,しっぽの先x,y,色] 島本=左(c0〜c2=関係のない話=白、mc=真似する言葉=黄色) / 自分=白・右上 / ほかの芸人=黒・右上
+const BUB={c0:[4,8,118,46,46,70,''],c1:[50,38,118,46,88,100,''],c2:[6,66,118,46,48,128,''],mc:[6,100,172,76,56,194,'yl'],me:[170,8,184,74,292,236,''],ot:[170,8,184,74,311,174,'dk']};
 // 四角としっぽを1本の輪郭で描く(つなぎ目に線を出さない)
 const outline=(x,y,w,h,tx,ty)=>{const r=Math.min(21.6,h/2),b=Math.min(Math.max(tx,x+r+11),x+w-r-11),R=x+w,B=y+h,a=(X,Y)=>`A${r} ${r} 0 0 1 ${X} ${Y}`;
   return `M${x+r} ${y}H${R-r}${a(R,y+r)}V${B-r}${a(R-r,B)}H${b+11}L${tx} ${ty}L${b-11} ${B}H${x+r}${a(x,B-r)}V${y+r}${a(x+r,y)}Z`;};
+// 司会の島本。ネクタイを直すしぐさのコマを重ねて置き、1枚だけ見せる(絵は tools/dotart/build_shimamoto_tie.py)
+const TIE=['','_tie_up','_tie_l','_tie_c','_tie_r'];
 const bubs=Object.entries(BUB).map(([k,[x,y,w,h,tx,ty,c]])=>`<div class="bub ${c}" id="b-${k}" style="transform-origin:${P(tx)} ${P(ty)}"><svg viewBox="0 0 360 360"><path d="${outline(x,y,w,h,tx,ty)}"/></svg><div class="tx" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(h)}"></div></div>`).join('');
 $('#sc').innerHTML=bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('shinbashi_base',244,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far')
   +`<div class="riser" style="left:${P(168)};top:${P(273)};width:${P(192)};height:${P(87)}"></div>`
-  +img('shinbashi_base',140,234,.85,'sil',1)+img('ogura_base',280,234,.85,'sil',1)+img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'',0,'face')+img('judge_keihin',-66,182,1.25)
+  +img('shinbashi_base',140,234,.85,'sil',1)+img('ogura_base',280,234,.85,'sil',1)+img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'',0,'face')+TIE.map(f=>img('judge_shimamoto'+f,-66,192,1.25,'tie')).join('')
   +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div>';
 ['warai','suberi','odoroki'].forEach(f=>{new Image().src=`${IMG}face_hero_${f}.png`;});
 const face=$('#face');
 function setFace(f){if(f){face.src=`${IMG}face_hero_${f}.png`;face.style.visibility='visible';}else face.style.visibility='hidden';}
 // 文字の間隔でリズムを見せる【提案】: 8分=0.15em、4分=0.55em、2拍=1.35em
 const gap=d=>.15+.8*(d-.5);
-let zc=0; // 新しい「〜」ほど手前。コードのフキダシは必ずその手前
-function bub(k,on,r,n){const el=$('#b-'+k),tx=el.lastChild;el.classList.toggle('on',on);
-  if(!on)return;tx.textContent='';tx._r=r||null;
-  if(!r){const [x,y,,h,u,v]=BUB[k],w=n*17+30,X=Math.min(x,168-w);el.style.zIndex=++zc; // 「〜」: 幅は長さに合わせる
-    el.querySelector('path').setAttribute('d',outline(X,y,w,h,u,v));tx.style.left=P(X+15);tx.style.width=P(w-30);tx.style.fontSize=(17/3.6).toFixed(2)+'cqw';return;}
-  const em=r.length+r.slice(1).reduce((a,o,j)=>a+gap(o-r[j]),0);
+let zc=0; // 新しい話ほど手前。真似する言葉のフキダシは必ずその手前
+function bub(k,on,r){const el=$('#b-'+k),tx=el.lastChild;el.classList.toggle('on',on);
+  if(!on)return;tx.textContent='';tx._r=r;
+  const em=r.length+r.slice(1).reduce((a,o,j)=>a+gap(o-r[j]),0),[x,y,,h,u,v]=BUB[k];
+  if(k[0]==='c'){const w=em*21+28,X=Math.min(x,172-w);el.style.zIndex=++zc; // 関係のない話: 幅は長さに合わせる
+    el.querySelector('path').setAttribute('d',outline(X,y,w,h,u,v));tx.style.left=P(X+14);tx.style.width=P(w-28);tx.style.fontSize=(21/3.6).toFixed(2)+'cqw';return;}
   tx.style.fontSize=(Math.min(36,.84*BUB[k][2]/Math.max(em,3))/3.6).toFixed(2)+'cqw';}
 function say(k,s,ng){const el=$('#b-'+k).lastChild,sp=document.createElement('span'),j=el.querySelectorAll('span:not(.wait)').length;
   sp.textContent=s;if(ng)sp.className='ng';if(el._r&&j>0&&j<el._r.length)sp.style.marginLeft=gap(el._r[j]-el._r[j-1]).toFixed(2)+'em';el.append(sp);}
 function restart(el){el.classList.remove('go','on');void el.offsetWidth;}
 setFace('');
+let tieN=-1;const ties=document.querySelectorAll('.tie');
+function tie(n){if(n===tieN)return;tieN=n;ties.forEach((e,i)=>{e.style.visibility=i===n?'visible':'hidden';});}
+tie(0);
 
 // 音【提案】: 上の段が高く、右が高い
 let ctx=null,master=null,noiseBuf=null,bgm=null;
 function audio(){bgm=null;if(ctx){try{ctx.close();}catch(e){}}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
-const NOTE={'△':[523.25,'triangle',.3],'◯':[659.25,'sine',.35],'□':[261.63,'square',.12],'✕':[392,'sawtooth',.12]};
+const NOTE={'△':[523.25,'triangle',.24],'◯':[659.25,'sine',.2],'□':[261.63,'square',.18],'✕':[392,'sawtooth',.23]};
 function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
-function tone(s,t){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v,.005,.16);o.start(t);o.stop(t+.18);}
-function tick(t,acc){const o=ctx.createOscillator();o.type='square';o.frequency.value=acc?1600:1100;env(o,t,acc?.05:.03,.001,.03);o.start(t);o.stop(t+.04);}
-// 「〜」を話しているときの音。サクセスの文字送り音(success-play.html の blip)と同じ音・同じ間隔(2文字=36ミリ秒ごと)。BGMに埋もれないように音量だけ1.6倍【提案】
-function piro(t,len){for(let u=t;u<t+len-.01;u+=.036){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=1050+Math.random()*350;
-  g.gain.setValueAtTime(.0001,u);g.gain.linearRampToValueAtTime(.056,u+.004);g.gain.exponentialRampToValueAtTime(.0001,u+.028);o.connect(g);g.connect(master);o.start(u);o.stop(u+.035);}}
+function tone(s,t,k=LV.say){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v*k,.005,.16);o.start(t);o.stop(t+.18);}
+function tick(t,acc){const o=ctx.createOscillator();o.type='square';o.frequency.value=acc?1600:1100;env(o,t,(acc?.05:.03)*LV.tick,.001,.03);o.start(t);o.stop(t+.04);}
 function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=ctx.createBufferSource();s.buffer=noiseBuf;return s;}
 function doh(t){const s=noise(),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.7;s.connect(f);env(f,t,.55,.04,.9);s.start(t);s.stop(t+1);}
 function shinS(t){const o=ctx.createOscillator();o.frequency.value=2600;env(o,t,.025,.1,1.4);o.start(t);o.stop(t+1.5);}
 // 音のファイル(作り方は tools/audio/build_gaya.py、出典とライセンスは audio/CREDITS.md)。読めないときは合成音で代わりに鳴らす。音量は【提案】
-const SND='audio/gaya/',BARS={funk:8,pop:8,game:16},TAKES={room:3,hall:3,few:1},VOL={s:.12,m:.2,l:.32},buf={},job={};
+const SND='audio/gaya/',BARS={funk:8,pop:8,game:16},TAKES={room:3,hall:3,few:1},VOL={s:.42,m:.7,l:1},LV={say:1.25,chat:.75,tick:1.6,laugh:.25,hush:.38},buf={},job={};
 function load(n){return job[n]||(job[n]=(async()=>{
   const q=await fetch(SND+n+'.mp3');if(!q.ok)throw 0;
   const a=await q.arrayBuffer(),c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
@@ -162,14 +164,14 @@ function load(n){return job[n]||(job[n]=(async()=>{
   if(n.startsWith('bgm')){const d=b.getChannelData(0),e=.108*b.sampleRate;let m=0;for(let i=1;i<e;i++)if(Math.abs(d[i])>Math.abs(d[m]))m=i;b.t0=m/b.sampleRate+.1;}
   return buf[n]=b;})().catch(()=>{delete job[n];return null;}));}
 function files(k){const o={bgm:SET.bgm==='none'?[]:[`bgm_${SET.bgm}_${SET.bpm}`],laugh:Array.from({length:TAKES[SET.laugh]},(_,i)=>`laugh_${SET.laugh}_${i+1}`),hush:['shin_'+SET.hush]};return k?o[k]:Object.values(o).flat();}
-function play(n,t,rate=1){const b=buf[n];if(!b)return false;const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(master);s.start(t);return true;}
+function play(n,t,rate=1,v=1){const b=buf[n];if(!b)return false;const s=ctx.createBufferSource();s.buffer=b;const g=ctx.createGain();g.gain.value=v;s.playbackRate.value=rate;s.connect(g);g.connect(master);s.start(t);return true;}
 // BGMは拍に合わせて鳴らし続け、「し〜ん」のあいだだけ音を消す【提案】(止めないので、戻ったときも拍がずれない)
 function bgmStart(t){const b=buf[files('bgm')[0]];if(!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=b.t0;s.loopEnd=b.t0+BARS[SET.bgm]*240/SET.bpm;
   g.gain.value=VOL[SET.vol];s.connect(g);g.connect(master);s.start(t,b.t0);bgm={s,g};}
 function bgmTo(v,t,k=.015){if(bgm)bgm.g.gain.setTargetAtTime(v*VOL[SET.vol],t,k);}
 let take=0;
-function laugh(t){const f=files('laugh');let i;do{i=Math.random()*f.length|0;}while(f.length>1&&i===take);take=i;play(f[i],t,.96+Math.random()*.08)||doh(t);} // 同じ笑い声を続けない・高さを少し変える
-function hush(t){bgmTo(0,t);play(files('hush')[0],t)||shinS(t);}
+function laugh(t){const f=files('laugh');let i;do{i=Math.random()*f.length|0;}while(f.length>1&&i===take);take=i;play(f[i],t,.96+Math.random()*.08,LV.laugh)||doh(t);} // 同じ笑い声を続けない・高さを少し変える
+function hush(t){bgmTo(0,t);play(files('hush')[0],t,1,LV.hush)||shinS(t);}
 // 聞こえている音の時刻(出力の遅れを差し引く)
 function heard(perf){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():null;
   if(ts&&ts.contextTime>0&&ts.performanceTime>0)return ts.contextTime+(perf-ts.performanceTime)/1000;
@@ -195,12 +197,15 @@ async function preview(b){const k=b.dataset.pv,was=pv;stopPv();if(was===b)return
 document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>preview(b)));
 syncUI();
 
-// コードのリズム(拍の位置。8分音符まで)【提案】: 後ろほど難しい
+// 真似する言葉のリズム(拍の位置。8分音符まで)【提案】: 後ろほど難しい
 const RH=[[0,1,2],[0,1,2,3],[0,.5,1],[0,1,1.5,2],[0,.5,1,2],[0,1,1.5,2.5,3],[0,.5,1,2,2.5],[0,.5,1.5,2,3],[0,.5,1,1.5,2,3],[0,1,1.5,2,2.5,3]];
+// 関係のない話のリズム【提案】: 3〜5音(最短3つ=ユーザー決定)
+const CH=[[0,.5,1],[0,1,1.5],[0,.5,1.5],[0,.5,1,1.5],[0,.5,1,1.5,2]];
 const SY=['◯','✕','△','□'];
 function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*4|0];}while(i>=2&&s===a[i-1]&&s===a[i-2]);a.push(s);}}while(new Set(a).size<2);return a;}
 
-// 流れ【提案】: 「〜」を毎拍1つ(3〜7個) → 次の拍でコード → 自分の番(押し始めは自由・猶予まで) → 反応 → 次の拍から「〜」
+// 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す=自分の番 → 反応 → また話
+// 【提案】話は1〜3個 / しぐさは、言い終わって1拍以上あとの最初の拍から / 手は1拍で左→右→左(半拍ごと) / 出だしの猶予はしぐさの始まりから数える
 let G=null,busy=false;
 async function start(){
   if(busy)return;busy=true;stopPv();readUI();audio();
@@ -208,11 +213,11 @@ async function start(){
   await Promise.race([Promise.all(files().map(load)),new Promise(r=>setTimeout(r,10000))]);
   clearTimeout(w);busy=false;$('#msg').textContent='';if(ctx!==c||document.hidden)return;
   zc=0;const B=60/SET.bpm;
-  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',codeAt:talk(),resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],miss:files().some(n=>!buf[n])};
+  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',left:talk(),next:0,resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],miss:files().some(n=>!buf[n])};
   bgmStart(G.T0);
   $('#ovS').hidden=true;$('#ovR').hidden=true;clear();requestAnimationFrame(loop);
 }
-function talk(){return 3+(Math.random()*5|0);}
+function talk(){return 1+(Math.random()*3|0);}
 function at(t,f){G.ev.push([t,f]);G.ev.sort((a,b)=>a[0]-b[0]);}
 function loop(){
   if(!G)return;
@@ -221,6 +226,7 @@ function loop(){
   while(G&&G.ev.length&&G.ev[0][0]<=now)G.ev.shift()[1]();
   if(!G)return;
   const p=G.cur;
+  if(p&&!p.res&&now>=p.open-G.B/2){const q=(now-p.open)/G.B;tie(q<0?1:[2,3,4,3][Math.floor(q*4)%4]);} // 手が上がるのは半拍前
   if(p&&p.turn&&!p.res){
     if(p.idx===0){if(now>p.open+G.L)fail(p,'saki',now);}
     else if(now>p.anchor+p.r[p.idx]*G.B+G.W)fail(p,'suberi',now);
@@ -234,32 +240,32 @@ function beat(i,t){
     G.resume=null;at(t-1e-3,clear);
     if(G.k>=G.n){G.st='end';bgmTo(0,t,.2);if(bgm)bgm.s.stop(t+1.5);at(t,finish);return;}
     bgmTo(1,t);
-    G.st='chat';G.codeAt=i+talk();
+    G.st='chat';G.left=talk();G.next=i;
   }
   if(G.st!=='chat')return;
-  if(i<G.codeAt)chat(t);else{G.st='wait';code(t);}
+  if(i<G.next)return;
+  if(G.left-->0)G.next=i+chat(t);else{G.st='wait';code(t);}
 }
-// 「〜」の長さは3〜8個でランダム(最短3つ=ユーザー決定、最長8つと1拍に8個の速さは【提案】)
+// 関係のない話。次の話(または真似する言葉)まで何拍かを返す
 function chat(t){
-  const s='c'+(G.slot++%3),n=3+(Math.random()*6|0),d=G.B/8,tok={};
-  piro(t,n*d);
-  at(t,()=>{G.tok[s]=tok;bub(s,true,null,n);});
-  for(let j=0;j<n;j++)at(t+j*d,()=>{if(G.tok[s]===tok)say(s,'〜');});
-  at(t+2.5*G.B,()=>{if(G.tok[s]===tok&&G.st==='chat')bub(s,false);});
+  const k='c'+(G.slot++%3),r=CH[Math.random()*CH.length|0],syms=rand(r.length),end=r[r.length-1],tok={};
+  r.forEach((o,j)=>{const u=t+o*G.B;tone(syms[j],u,LV.chat);at(u,()=>{if(j===0){G.tok[k]=tok;bub(k,true,r);}if(G.tok[k]===tok)say(k,syms[j]);});});
+  at(t+(end+2)*G.B,()=>{if(G.tok[k]===tok)bub(k,false);});
+  return Math.floor(end)+1;
 }
 function code(t){
   const r=RH[Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))],syms=rand(r.length);
-  const p={r,syms,idx:0,res:null,turn:false,open:t+r[r.length-1]*G.B,anchor:0};
+  const p={r,syms,idx:0,res:null,turn:false,open:t+Math.ceil(r[r.length-1]+1)*G.B,anchor:0}; // open=しぐさの始まり(拍の頭)
   G.cur=p;
   r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);});});
-  at(p.open+1e-3,()=>{p.turn=true;pad(true);bub('me',true,r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);setFace('shinken');});
+  at(p.open-G.W,()=>{p.turn=true;pad(true);bub('me',true,r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);setFace('shinken');}); // しぐさの拍より判定の幅だけ早く押してもよい
 }
 function pad(on){$('.pad').classList.toggle('off',!on);}
-function done(p,kind,t,dur){p.res=kind;pad(false);G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
+function done(p,kind,t,dur){p.res=kind;pad(false);tie(1);at(t+.12,()=>tie(0));G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
 function win(p,t){done(p,'uke',t,1.5);setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');laugh(ctx.currentTime);}
 function fail(p,k,t){
   if(k==='suberi'){done(p,k,t,1.5);setFace('suberi');['#shin','#tint'].forEach(s=>{const e=$(s);restart(e);e.classList.add('go');});hush(ctx.currentTime);return;}
-  // 先に言われた: ほかの芸人(黒いフキダシ)がコードを言う
+  // 先に言われた: ほかの芸人(黒いフキダシ)が真似する言葉を言う
   done(p,k,t,p.r[p.r.length-1]*G.B+1);
   setFace('odoroki');bub('me',false);bub('ot',true,p.r);
   p.r.forEach((o,j)=>{const u=t+o*G.B;tone(p.syms[j],Math.max(u,ctx.currentTime));at(u,()=>say('ot',p.syms[j]));});
@@ -279,7 +285,7 @@ function tap(s,ts){
   if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi',t);return;}
   say('me',s);G.errs.push(t-exp);p.idx++;if(p.idx===p.r.length)win(p,t);
 }
-function clear(){pad(false);Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}}
+function clear(){pad(false);tie(0);Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}}
 function finish(){
   const r=G.res,e=G.errs,ms=G.miss;G=null;clear();
   const avg=e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*1000):0,mad=e.length?Math.round(e.reduce((a,b)=>a+Math.abs(b),0)/e.length*1000):0;
@@ -292,7 +298,7 @@ addEventListener('keydown',e=>{const s=KEY[(e.key||'').toLowerCase()];if(s&&!e.r
 $('#go').addEventListener('click',start);$('#again').addEventListener('click',start);
 $('#toS').addEventListener('click',()=>{$('#ovR').hidden=true;$('#ovS').hidden=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPv();if(document.hidden&&G){G=null;try{ctx.close();}catch(e){}ctx=null;clear();$('#ovR').hidden=true;$('#ovS').hidden=false;$('#msg').textContent='中断しました。もう一度スタートしてください';}});
-window.__gaya={get:()=>G,now:()=>ctx?heard(performance.now()):0,buf,load};
+window.__gaya={get:()=>G,now:()=>ctx?heard(performance.now()):0,buf,load,audio,tone,tick,laugh,hush,bgmStart,SET,LV};
 }
 </script>
 </body>
