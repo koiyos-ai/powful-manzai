@@ -14,19 +14,22 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 html{background:var(--ink);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-body{display:flex;flex-direction:column;background:#ffe2a8;color:var(--ink);font:15px/1.5 'DotGothic16','Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{display:flex;flex-direction:column;background:#2e2e2d;color:var(--ink);font:15px/1.5 'DotGothic16','Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 claude-header{display:flex;align-items:center;gap:8px;flex:none;padding:6px 12px;font-size:14px;background:var(--ink);color:#fff;--claude-color:#fff;--claude-background:#2c3b70;--claude-height:32px}
 claude-header>span{flex:1}
 .app{flex:1;min-height:0;position:relative;overflow:hidden}
-.app::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(188*var(--k)*var(--u));background:#3d060c;border-bottom:calc(4*var(--u)) solid var(--ink)}
-.st{position:absolute;left:50%;top:0;height:100%;width:calc(390*var(--u));transform:translateX(-50%);background:#ffe2a8;touch-action:none}
+.st{position:absolute;left:50%;top:0;height:100%;width:calc(390*var(--u));transform:translateX(-50%);touch-action:none;image-rendering:pixelated;
+  /* 会場: 照明は上、台は下にそろえ、間の無地の壁だけが伸びる */
+  background:url(images/bg/own/ogiri_top.png) 0 0/100% auto no-repeat,url(images/bg/own/ogiri_bottom.png) 0 calc(100% + 26*var(--k)*var(--u))/100% auto no-repeat,url(images/bg/own/ogiri_mid.png) 0 0/100% auto repeat-y #2e2e2d}
 .st>*{position:absolute}
 img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 /* 上: 司会とお題 */
-.top{left:0;top:0;width:100%;height:calc(188*var(--k)*var(--u));overflow:hidden;border-bottom:calc(4*var(--u)) solid var(--ink)}
+.top{left:0;top:0;width:100%;height:calc(188*var(--k)*var(--u));overflow:hidden}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(9*var(--u));background:#ffce2b;border:solid #14161f;border-width:calc(3*var(--u)) 0}
 .top>*{position:absolute}
-.top .bg{left:0;top:-6%;width:100%;height:112%;object-fit:cover}
 .mc{left:calc(-14*var(--u));top:calc(52*var(--k)*var(--u));width:calc(190*var(--k)*var(--u))}
+.mc{filter:drop-shadow(calc(1.5*var(--u)) 0 #fff6cf) drop-shadow(calc(-1.5*var(--u)) 0 #fff6cf) drop-shadow(0 calc(-1.5*var(--u)) #fff6cf)}
+#mcF{filter:none}
 .mc.hop{animation:hop .35s ease-out}
 @keyframes hop{40%{transform:translateY(-5%)}}
 .pill{top:calc(10*var(--k)*var(--u));height:calc(34*var(--u));padding:0 calc(12*var(--u));min-width:calc(112*var(--u));border:calc(3*var(--u)) solid var(--ink);border-radius:calc(17*var(--u));background:#fff;font-size:calc(18*var(--u));line-height:calc(28*var(--u));text-align:center;white-space:nowrap}
@@ -36,7 +39,7 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 .tm.hurry{background:#ff5252;color:#fff}
 .sc.up{animation:up .3s ease-out}
 @keyframes up{30%{transform:scale(1.18)}}
-.odai{left:calc(150*var(--u));top:calc(64*var(--k)*var(--u));width:calc(228*var(--u));height:calc(88*var(--k)*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4*var(--u));background:#fff;border:calc(4*var(--u)) solid var(--ink);border-radius:calc(6*var(--u));line-height:1.2;font-size:calc(18*var(--u))}
+.odai{left:calc(140*var(--u));top:calc(56*var(--k)*var(--u));width:calc(244*var(--u));height:calc(108*var(--k)*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4*var(--u));background:#fff padding-box;border:calc(10*var(--u)) solid #333331;border-image:url(images/bg/own/ogiri_board.png) 10 stretch;box-shadow:inset calc(2*var(--u)) calc(2*var(--u)) #c4cad4;line-height:1.2;font-size:calc(18*var(--u))}
 .odai small{font-size:calc(14*var(--u))}
 .odai span{min-height:1.4em;white-space:nowrap}
 .odai i{font-style:normal;display:inline-block;line-height:1.15;padding:0 .12em;margin:0 .06em;border:calc(2.5*var(--u)) solid var(--ink);border-radius:calc(6*var(--u))}
@@ -73,12 +76,12 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 .flip{left:calc(195*var(--u) - 103*var(--k)*var(--u));bottom:calc(3*var(--k)*var(--u));width:calc(146*var(--k)*var(--u));height:calc(58.5*var(--k)*var(--u));display:flex;align-items:center;justify-content:center;text-align:center;background:#fafafa;border:calc(3.4*var(--k)*var(--u)) solid #1a1216;box-shadow:inset calc(-3*var(--u)) 0 #a09c9c;line-height:1.12;word-break:break-all;padding:calc(6*var(--k)*var(--u)) calc(6*var(--u)) 0 calc(4*var(--u))}
 /* 審査員4人の点 */
 .jd{right:calc(8*var(--u));bottom:calc(6*var(--k)*var(--u));width:calc(114*var(--u));display:flex;flex-wrap:wrap;justify-content:center;gap:calc(4*var(--k)*var(--u)) calc(4*var(--u))}
-.jd b{width:100%;text-align:center;font-weight:400;line-height:1;font-size:calc(26*var(--u));animation:up .3s .3s ease-out backwards}.jd .p36{font-size:calc(30*var(--u))}.jd .p81{font-size:calc(36*var(--u));color:#d3202c}
+.jd b{text-shadow:0 .08em 0 #fff,0 -.08em 0 #fff,.08em 0 0 #fff,-.08em 0 0 #fff,.06em .06em 0 #fff,-.06em .06em 0 #fff,.06em -.06em 0 #fff,-.06em -.06em 0 #fff;width:100%;text-align:center;font-weight:400;line-height:1;font-size:calc(26*var(--u));animation:up .3s .3s ease-out backwards}.jd .p36{font-size:calc(30*var(--u))}.jd .p81{font-size:calc(36*var(--u));color:#d3202c}
 .jd i{font-style:normal;width:calc(25*var(--u));height:calc(27*var(--u));line-height:calc(22*var(--u));font-size:calc(19*var(--u));text-align:center;border:calc(2.5*var(--u)) solid var(--ink);border-radius:calc(4*var(--u));background:#fff;animation:up .3s ease-out backwards}
 .jd .m2{background:#ffe99a}.jd .m3{background:#ffb400}
 .flip.wr{animation:wr .3s ease-out}
 @keyframes wr{30%{transform:scale(1.1) rotate(-2deg)}}
-.full{left:calc(12*var(--u));bottom:calc(8*var(--u));width:calc(96*var(--u));font-size:calc(13*var(--u));line-height:1.35;text-align:center}
+.full{left:calc(6*var(--u));bottom:calc(8*var(--u));width:calc(80*var(--u));padding:calc(4*var(--u)) 0;background:#fff;border:calc(3*var(--u)) solid var(--ink);border-radius:calc(12*var(--u));font-size:calc(13*var(--u));line-height:1.35;text-align:center}
 .full b{display:block;font-weight:400;font-size:calc(20*var(--u))}
 .full.hot b{color:#d3202c}
 /* 文字の演出 */
@@ -130,7 +133,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <!-- 試作(テストモデル)。仕組みと音は採用、値は仮(EVENTS §4・PARAMS §15)。ゲーム本体には未組み込み -->
 <claude-header><span>大喜利ライブ(試作)</span></claude-header>
 <div class="app" id="app"><div class="st" id="st">
-<div class="top"><img class="bg" src="images/bg/stage_yose.png" alt=""><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
+<div class="top"><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
 <div class="odai" id="odB"><small>お題</small><span id="od"></span><div class="ot"><div id="otB"></div></div></div>
 <div class="pill tm" id="tmP">のこり <b id="tm">60</b></div><div class="pill sc" id="scP">得点 <b id="sc">0</b><small id="goal"></small></div></div>
 <div class="head" id="head"><svg class="cloud" id="cloud" aria-hidden="true"></svg></div>
