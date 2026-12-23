@@ -130,7 +130,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <!-- 試作(テストモデル)。仕組みと音は採用、値は仮(EVENTS §4・PARAMS §15)。ゲーム本体には未組み込み -->
 <claude-header><span>大喜利ライブ(試作)</span></claude-header>
 <div class="app" id="app"><div class="st" id="st">
-<div class="top"><img class="bg" src="images/bg/stage_yose.png" alt=""><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会">
+<div class="top"><img class="bg" src="images/bg/stage_yose.png" alt=""><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
 <div class="odai" id="odB"><small>お題</small><span id="od"></span><div class="ot"><div id="otB"></div></div></div>
 <div class="pill tm" id="tmP">のこり <b id="tm">60</b></div><div class="pill sc" id="scP">得点 <b id="sc">0</b><small id="goal"></small></div></div>
 <div class="head" id="head"><svg class="cloud" id="cloud" aria-hidden="true"></svg></div>
@@ -303,7 +303,7 @@ function wrote(c){
   const s=c.ps.map(q=>q.t).join(''),f=$('#flip'),n=c.n,p=c.out.p;c.el.remove();
   f.textContent=s;f.style.fontSize=(s.length<=8?17:s.length<=16?15:s.length<=27?12:10)*u*(.35+.65*k)+'px';again(f,'wr');
   $('#sc').textContent=G.shown+=p;again($('#scP'),'up');judge(marks(n,c.out.on),p);
-  SE.write();look('show',SHOW);again($('#mc'),p>16?'hop':'');
+  SE.write();look('show',SHOW);mc(p>16);
   const q=Math.min(5,n+(c.out.on?1:0)),z=[0,0,34,44,54,62][q],y=H-Math.max(114,(118+Math.random()*14)*k),sd=G.ans.length%2;
   if(q===2)text('どっ',sd?62:328,y,z,'doh',sd?-12:12);else{text('どっ',60,y,z,'doh',-12);text('どっ',330,y,z,'doh',12);}
   laugh(q);
@@ -405,10 +405,11 @@ function step(d,now){
     if(G.t>=G.T)end();
   }else if(G.st==='end'&&(G.w+=d)>1.5&&!G.outs.length)return result();
   if(G.fc&&(G.fc-=d)<=0)look('');
-  if(G.jt>0&&(G.jt-=d)<=0)$('#jd').hidden=true;
+  if(G.jt>0&&(G.jt-=d)<=0){$('#jd').hidden=true;mc(false);}
   move(d,now);
 }
 // ふだんは書いている絵、答えたら見せる絵。驚く・スベる・結果は、立ち姿に表情を重ねる
+function mc(w){for(const e of ['#mc','#mcF'])again($(e),w?'hop':'');$('#mcF').hidden=!w;} // 司会: ウケたら笑顔ではねる
 function look(f,s=0){const w=!f,sh=f==='show';$('#pose').src=`images/px2/hero_${w?'flip_write':sh?'flip_show':'base'}.png`;$('#face').hidden=w||sh;if(!w&&!sh)$('#face').src=`images/px2/face_hero_${f}.png`;$('#flip').hidden=$('#hand').hidden=!sh;G.fc=s;}
 ['flip_write','flip_show','flip_hand','base'].forEach(f=>{new Image().src=`images/px2/hero_${f}.png`;});
 ['warai','odoroki','suberi','kuyashii'].forEach(f=>{new Image().src=`images/px2/face_hero_${f}.png`;});
@@ -463,7 +464,7 @@ async function start(){
   if(busy)return;busy=true;audio();const c=ctx;[...FILES,...(SET.bgm==='on'?BGM:[])].forEach(load);
   await Promise.race([Promise.all((SET.bgm==='on'?BGM.slice(0,1):[]).map(load)),new Promise(r=>setTimeout(r,2500))]);busy=false;if(ctx!==c)return;
   clear();const T=+SET.tl;G={st:'intro',w:0,typed:0,od:{...topic(null,LV[SET.lv]),s:ODAI[Math.random()*ODAI.length|0]},hits:0,tossed:0,full:0,ods:1,ot:0,lv:LV[SET.lv],T,t:0,sec:T,nxt:0,q:0,qt:0,white:0,al:0,ch:[],outs:[],score:0,shown:0,ans:[],best:null,over:0,msg:null,fc:0,goal:goal()};
-  $('#od').textContent='';$('#otB').style.transform='';$('#tm').textContent=T;$('#tmP').classList.remove('hurry');$('#sc').textContent=0;$('#goal').textContent=' / '+G.goal;look('');level();
+  $('#od').textContent='';$('#otB').style.transform='';$('#tm').textContent=T;$('#tmP').classList.remove('hurry');$('#sc').textContent=0;$('#goal').textContent=' / '+G.goal;$('#jd').hidden=true;mc(false);look('');level();
   $('#ovS').hidden=$('#ovR').hidden=true;last=performance.now();requestAnimationFrame(loop);
 }
 function end(){G.st='end';G.w=0;for(const g of hold.values())g.c.g=null;hold.clear();$('#head').classList.remove('shake');if(G.white>0&&G.msg)G.msg.remove();text('そこまで！',195,(ct+cb)/2,46,'hold');SE.end();if(bg){bg.g.gain.setTargetAtTime(0,ctx.currentTime,.15);bg.s.stop(ctx.currentTime+1);bg=null;}}
