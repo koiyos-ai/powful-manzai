@@ -1,8 +1,5 @@
 # -*- coding: utf-8 -*-
-"""新しい表情を作る2つの方式(2026-12)。
-  mix  : 承認済みの目と眉を組み合わせる(新しく描かない)
-  draw : ドットを手で置いた格子(GRIDS)で描く。数式の図形は使わない(PXFEEDBACK R-07)
-"""
+"""新しい表情を、承認済みの目と眉の組み合わせで作る(新しく描かない。2026-12)"""
 import numpy as np
 import seg, layers, qc
 from seg import K, SK, SKS, CHEEK, WH, WHS, EYE
@@ -54,50 +51,6 @@ def compose(base, inner, brows=None, eyes=None, extra=None):
             for p in pts:
                 if out[p] in (SK, SKS) and changed[p] | layers.nb4(changed)[p]: out[p] = K
     return out
-
-def grid_to_labels(rows, legend, origin, shape):
-    """手で置いた格子を、指定位置にラベル図として置く。'.' は置かない"""
-    lab = np.full(shape, -1); m = np.zeros(shape, bool)
-    x0, y0 = origin
-    for dy, r in enumerate(rows):
-        for dx, ch in enumerate(r):
-            if ch == '.': continue
-            lab[y0+dy, x0+dx] = legend[ch]; m[y0+dy, x0+dx] = True
-    return lab, m
-
-# ③ 手で描いた格子。K=輪郭 / t=涙(白目の影色) / h=涙の光(白)
-# 悔しい: ぎゅっとつぶった目(画面左の目は「>」、右の目は「<」)。目尻から涙が流れる
-GRIDS = {
-    'eyeL': [   # 画面左の目 「>」  22x11
-        "KK....................",
-        "KKKK..................",
-        ".KKKKKK...............",
-        "...KKKKKKK............",
-        "......KKKKKKK.........",
-        ".........KKKKKKKK.....",
-        "......KKKKKKK.........",
-        "...KKKKKKK............",
-        ".KKKKKK...............",
-        "KKKK..................",
-        "KK....................",
-    ],
-    'tearL': [  # 目尻(外側の端)から頬へ流れる涙  5x10
-        ".KKK.",
-        "KhttK",
-        "KhttK",
-        "KhttK",
-        "KhttK",
-        "KhttK",
-        "KhttK",
-        "KhtttK",
-        ".KhtK",
-        "..KK.",
-    ],
-}
-LEGEND = {'K': K, 't': WHS, 'h': WH}
-
-def mirror_rows(rows):
-    return [r[::-1] for r in rows]
 
 def to_plate(face, base, inner):
     """顔プレートにする。build_faces と同じく、変わった所の周り2ドットの肌まで含める

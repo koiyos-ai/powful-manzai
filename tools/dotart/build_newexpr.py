@@ -1,6 +1,5 @@
-"""主人公の表情2種(2026-12-01)。部品は expr_mix.py。
+"""主人公の真剣(2026-12-01)。部品は expr_mix.py。悔しいは build_kuyashii.py で作り直した(2026-12-23)。
   組み合わせ … 真剣  = 通常の目 + ツッコミの眉 (hero。矢田の真剣は build_faces_dots.py)
-  手描き     … 悔しい = 手描きの「><」目 + 涙 + スベリの眉 (hero)
 前提: build_faces.py を先に実行し TMP/faces.npy があること。
 出力: images/px2/face_<char>_<expr>.png と TMP/newexpr_preview.png"""
 import os
@@ -18,18 +17,6 @@ def build():
         inner = bf.face_interior(base)
         ts = bf.expr_dots(ch, 'tsukkomi', frame, pal[:15])[0]; tb, _ = em.split_features(ts, inner)
         out[(ch, 'shinken')] = em.compose(base, inner, brows=(ts, tb))
-        if ch == 'hero':
-            sb = bf.expr_dots(ch, 'suberi', frame, pal[:15])[0]; sbb, _ = em.split_features(sb, inner)
-            _, be = em.split_features(base, inner)
-            ys, xs = np.where(be); L = xs < 128
-            oL = (int(round(xs[L].mean() - 11)), int(round(ys[L].mean() - 5)))
-            oR = (int(round(xs[~L].mean() - 10)), int(round(ys[~L].mean() - 5)))
-            eL = em.grid_to_labels(em.GRIDS['eyeL'], em.LEGEND, oL, base.shape)
-            eR = em.grid_to_labels(em.mirror_rows(em.GRIDS['eyeL']), em.LEGEND, oR, base.shape)
-            tL = em.grid_to_labels(em.GRIDS['tearL'], em.LEGEND, (oL[0] - 1, oL[1] + 9), base.shape)
-            tR = em.grid_to_labels(em.mirror_rows(em.GRIDS['tearL']), em.LEGEND, (oR[0] + 17, oR[1] + 9), base.shape)
-            out[(ch, 'kuyashii')] = em.compose(base, inner, brows=(sb, sbb),
-                                               eyes=(np.where(eL[1], eL[0], eR[0]), eL[1] | eR[1]), extra=[tL, tR])
         for k in [k for k in out if k[0] == ch]:
             face = out[k]; plate = em.to_plate(face, base, inner)
             probs, _ = bf.check(ch, plate, {p: F[ch + '|_poses'][p] for p in bh.POSES}, pal)

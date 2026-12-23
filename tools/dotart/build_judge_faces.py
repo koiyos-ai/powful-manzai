@@ -3,7 +3,7 @@
   python3 tools/dotart/build_judge_faces.py [出力フォルダ]   (既定は images/px2。先に build_judges.py)
 judge_manda.png の目と眉をドット単位で描き替え、変わったドットだけを face_manda_warai.png に書き出す(ほかのキャラと同じ紙芝居方式)。
 - 笑顔(warai): 目を ∩ 型に閉じる(弧は主人公の笑顔と同じ形 = build_faces_dots.py)+眉を1ドット上げる。
-  目の下の線は、閉じた目とつながって「<」に見えるので、笑顔のときだけ消す(KEEP_BAG)。口は描かない。
+  目の下の線は残す(同日ユーザー「ほうれい線ありの笑顔ドット絵で」。KEEP_BAG)。口は描かない。
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -14,7 +14,7 @@ LINE, SKIN = (2, 1, 2), (254, 207, 168)
 EYE = {'L': (71, 79, 66, 91), 'R': (71, 79, 102, 128)}   # 目のまわり(y0,y1,x0,x1)
 BAG = {'L': (79, 84, 78, 92), 'R': (79, 84, 101, 115)}   # 目の下の線
 BROW = {'L': (59, 65, 68, 86), 'R': (59, 65, 106, 128)}
-KEEP_BAG = False
+KEEP_BAG = True
 ARC_DY = 0                                               # 弧を目の中心から下げる量
 
 def part(A, box, thr=330):
