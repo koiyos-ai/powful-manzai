@@ -733,7 +733,8 @@ function migrate(save){
   }
   return save;
 }
-function saveGame(){ try{ localStorage.setItem("pm_save", JSON.stringify(S)); }catch(e){} }
+let _saveHold=false;   // true のあいだは保存しない(大喜利の結果の台本の再生中。js/story.js)
+function saveGame(){ if(_saveHold) return; try{ localStorage.setItem("pm_save", JSON.stringify(S)); }catch(e){} }
 // loadGame(): 既存セーブがあればそれを読んで継続(名前入力・OPは発生しない)。
 // 既存セーブが無い場合だけ true を返し、呼び出し側(起動シーケンス)で
 // 名前入力→S-00再生の新規開始フローに回す(P1-03)。
@@ -1714,7 +1715,7 @@ Promise.all([
     playScenario(dbgScript);
   }
   else if(_needsNewGame){ startNewGameSequence(); } // 名前入力→S-00→通常開始(P1-03)
-  else if(ogiriResume()){}   // 大喜利のミニゲームから戻った(または途中で閉じた)
+  else if(ogiriResume()){}   // 大喜利のミニゲームから戻った、または前後の台本の途中で閉じていた
   else if(!S.busy && tutorialDue(S.turn)){ storyOnTurnStart(S.turn, null); }   // 週の始まりのチュートリアルの前に閉じていた
   if(!_needsNewGame) lineupDedupe();   // 同じツカミ/オチが両方の打線に入ったセーブを直す(2026-12-14)
 }).catch(e=>{ console.warn("[scenario] data読込中に例外", e); SCRIPTS_DATA=SCRIPTS_DATA||{}; CHARAS_DATA=CHARAS_DATA||{}; });
@@ -1838,6 +1839,7 @@ function evEnv(){
 // opt.append: 変わった数値をコマンドの結果の後ろに足す(結びつくイベント) / opt.noGate: 読み待ちをしない
 function playEventScript(ev, done, opt){
   opt=opt||{};
+  if(OGIRI[ev.id]) ogiriPre(ev.id, opt.after||"none");   // 台本の途中で閉じても、この台本から再開する
   playScenario(ev.script, ()=>{
     FLAGS.seen[ev.id]=1; saveFlags();               // once判定・チェーンの前の話の記録
     if(OGIRI[ev.id]){ ogiriGo(ev.id, opt.after||"none"); return; }   // 台本の後に大喜利のミニゲーム。続きは戻ってから(js/story.js の ogiriResume)
@@ -2612,8 +2614,7 @@ document.getElementById("menu-tab").addEventListener("click",()=>{ ensureAudio()
 document.getElementById("abil-strip").addEventListener("click",()=>{ ensureAudio(); openStatus(); });
 // 既存セーブ継続時はここで即描画。新規開始時(_needsNewGame)はSCRIPTS_DATA読込後の
 // startNewGameSequence()完了時(finishBoot内のrender())に初めて描画される(P1-03)。
-if(!_needsNewGame){
-  if(S.story && S.story.ogiri){ S.busy=true; document.body.classList.toggle("trip", !!localStorage.getItem("pm_ogiri_result")); }   // 大喜利の結果の台本を読むまで、コマンドを押せない(続きは台本の読込の後)
+if(!_needsNewGame && !ogiriBoot()){   // ミニゲームの途中で閉じていたら、ホーム画面を描かずにミニゲームへ
   render(); maybeApplyHonbanResult();
   // タップ待ちのまま離脱/リロードした場合(結果を持ち帰っていない)は、出番のタップ待ちを再開する
   if(S.honbanPending){ const _hb=(S.story&&S.story.pendingHb)||honbanAt(S.turn); if(_hb) beginHonbanWait(_hb); else S.honbanPending=false; }
