@@ -5,7 +5,6 @@
 
 原画: images/bg/src/ogiri_venue.jpg(会場) / ogiri_board.jpg(ボード)
 出力: images/bg/own/ogiri_top.png(照明と板) / ogiri_mid.png(無地の壁。縦に繰り返す) / ogiri_bottom.png(黄色い光と台) / ogiri_board.png(ボード)
-      images/px2/ogiri_rivals.png(ほかの参加者のシルエット。原画は使わず、今あるキャラの立ち絵を黒く塗る)
 - 会場は上・中・下に分ける。スマホの形で縦の長さが変わっても、中の無地の壁だけが伸び、照明は上、台は下にそろう。
 - 粗さと色数は、ほかの背景(tools/bg/build_bg.py)と同じ(画面で1点=約1.25、48色)。
 """
@@ -79,40 +78,5 @@ def board():
     print('ボード', (w, h), '\n 左', L, '\n 右', R)
 
 
-# ほかの参加者。(立ち絵, 中心のx) 画面の横幅390のうちの位置。真ん中は主人公が立つので空ける
-RIVALS = (('hirakata_base', 40), ('takeda_base', 101), ('shinbashi_base', 289), ('ogura_base', 350))
-DOT = 164 / 192              # 主人公の1点の大きさ(画面の横幅390に対して)。シルエットも同じ粗さにする
-RIVAL = 0.74                 # 主人公に対する大きさ(うしろに立つので小さい)
-BODY, RIM, EDGE = (13, 13, 18), (214, 170, 66), (74, 66, 48)   # 体・光が当たる側のふち・反対側のふち
-
-
-def rivals():
-    n = round(192 * RIVAL)
-    w = round(390 / DOT)
-    out = np.zeros((n, w, 4), 'uint8')
-    for name, cx in RIVALS:
-        m = Image.open(os.path.join(ROOT, 'images', 'px2', name + '.png')).convert('RGBA').getchannel('A')
-        m = np.asarray(m.resize((n, n), Image.BOX)) >= 128
-        f = Image.fromarray((np.pad(m, 1) * 255).astype('uint8')).copy()   # 写しにしないと塗りが反映されない
-        ImageDraw.floodfill(f, (0, 0), 128)
-        m = np.asarray(f)[1:-1, 1:-1] != 128      # 腕と体の間などの小さな穴を埋める
-        g = np.pad(m, 1)
-        lit = 1 if cx < 195 else -1     # 光は画面の真ん中から
-        side = m & ~(np.roll(g, -lit, 1) & np.roll(np.roll(g, -lit, 1), 1, 0))[1:-1, 1:-1]   # 真横と斜め上。線が途切れない
-        edge = m & ~(np.roll(g, 1, 0) & np.roll(g, -1, 0) & np.roll(g, 1, 1) & np.roll(g, -1, 1))[1:-1, 1:-1]
-        c = np.zeros((n, n, 4), 'uint8')
-        c[m] = BODY + (255,)
-        c[edge] = EDGE + (255,)
-        c[side] = RIM + (255,)
-        x = round(cx / DOT) - n // 2
-        for i in range(n):              # 画面の外へ出る列は捨てる
-            if 0 <= x + i < w:
-                k = c[:, i, 3] > 0
-                out[k, x + i] = c[k, i]
-    Image.fromarray(out).save(os.path.join(ROOT, 'images', 'px2', 'ogiri_rivals.png'), optimize=True)
-    print('参加者', (w, n))
-
-
 venue()
 board()
-rivals()

@@ -8,8 +8,8 @@
 | 1 | バラエティ番組のスタジオ | ひな壇ガヤの上半分 | なし | まだ |
 | 2 | マイクを持つ景品 | ひな壇ガヤの左(MC) | `images/parts/keihin_source.jpg` | まだ |
 | 3 | 丸いボタン(無地) | ひな壇ガヤの下半分。4つとも同じ絵を使う | なし | まだ |
-| 4A・4B | 大喜利ライブの会場(2案のどちらか1枚) | 大喜利ライブの画面全体 | なし | 4Aの原画が届き、試作に組み込んだ(2026-12-23・採用は返事待ち)。原画 `images/bg/src/ogiri_venue.jpg` → `images/bg/own/ogiri_top/mid/bottom.png` |
-| 5 | お題のボード(無地) | 大喜利ライブの右上 | なし | 原画が届き、試作に組み込んだ(同上)。`images/bg/src/ogiri_board.jpg` → `images/bg/own/ogiri_board.png` |
+| 4A・4B | 大喜利ライブの会場(2案のどちらか1枚) | 大喜利ライブの画面全体 | なし | 4Aの原画が届き、組み込んだ(2026-12-23)。原画 `images/bg/src/ogiri_venue.jpg` → `images/bg/own/ogiri_top/mid/bottom.png` |
+| 5 | お題のボード(無地) | 大喜利ライブの右上 | なし | 原画が届き、組み込んだ(同上)。`images/bg/src/ogiri_board.jpg` → `images/bg/own/ogiri_board.png` |
 | 6 | フリップに書いている主人公 | 大喜利ライブのいちばん下 | `images/parts/gemini_ref_hero.png` | **採用(2026-12-23)** `images/px2/hero_flip_write.png` |
 | 7 | フリップを見せる主人公 | 同じ場所(回答した瞬間) | 6でできた絵 | **採用(2026-12-23)** `hero_flip_show.png`。指のある手は丸い手に替えた |
 
