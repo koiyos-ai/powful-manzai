@@ -147,7 +147,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="tips" id="tips"></div>
 <p>得点は、審査員4人の点の<b>かけ算</b>で、満点は<b>81点</b>。パーツは増え続けて、<b>12個</b>をこえると<b>頭が真っ白</b>。お題は、真っ白になるか30秒たつと変わります。</p>
 <div class="set">
-<label for="lv">難しさ</label><select id="lv" class="w"><option value="easy">やさしい</option><option value="normal">ふつう</option><option value="hard">むずかしい</option></select>
+<label for="lv">難しさ</label><select id="lv" class="w"><option value="easy">やさしい</option><option value="normal">ふつう</option></select>
 <label for="bgm">BGM</label><select id="bgm" class="w"><option value="on">あり(後半は速くなる)</option><option value="off">なし</option></select>
 </div>
 <div class="foot"><p id="line"></p><button class="go" id="go">スタート</button></div>
@@ -163,8 +163,8 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 {
 const $=s=>document.querySelector(s);
 /*RULES ここから(計算の確認は、この範囲を抜き出して回す)*/
-// 値は仮(PARAMS §15)。お題が30秒ごと・真っ白で変わることと、得点が審査員4人の掛け算なことは、ユーザー決定。k=形の数(序盤・中盤・終盤) col=色の数 iv=パーツが増える間隔(秒・始め→終わり) mid=中パーツの割合 mess=要らない形が混ざる割合 goal=成功ライン
-const LV={easy:{k:[3,3,4],col:3,iv:[1.6,1.2],mid:[.3,.38],mess:[.15,.25],goal:110},normal:{k:[3,4,5],col:3,iv:[1.15,.8],mid:[.34,.44],mess:[.2,.35],goal:130},hard:{k:[4,5,6],col:4,iv:[1,.68],mid:[.38,.48],mess:[.25,.4],goal:150}};
+// 値の状態は PARAMS §15。難しさは、元の「ふつう・むずかしい」を「やさしい・ふつう」にした(ユーザー決定)。お題が30秒ごと・真っ白で変わることと、得点が審査員4人の掛け算なことは、ユーザー決定。k=形の数(序盤・中盤・終盤) col=色の数 iv=パーツが増える間隔(秒・始め→終わり) mid=中パーツの割合 mess=要らない形が混ざる割合 goal=成功ライン
+const LV={easy:{k:[3,4,5],col:3,iv:[1.15,.8],mid:[.34,.44],mess:[.2,.35],goal:130},normal:{k:[4,5,6],col:4,iv:[1,.68],mid:[.38,.48],mess:[.25,.4],goal:150}};
 const ORDER=['tri','maru','kaku','giza','heko','futa'];
 const CAP=12,FIRST=6,WHITE=3,GRACE=2; // 上限・最初の数・真っ白の秒数・満杯からあふれるまでの最短
 const TIME=60; // 制限時間(ユーザー決定)
@@ -455,6 +455,8 @@ function bgmStage(i){ // 序盤100→中盤120→終盤140。小節の頭で切�
 let SET={lv:'normal',bgm:'on'};
 try{const o=JSON.parse(localStorage.getItem('ogiriProto1')||'{}');for(const n in SET)if([...$('#'+n).options].some(v=>v.value===o[n]))SET[n]=o[n];}catch(e){}
 const goal=()=>LV[SET.lv].goal;
+// 結果の言葉: 成功ラインから50点刻みの6段
+const RANK=['し〜ん…','クスクス…','ウケた！','大ウケ！','爆笑！！','会場が揺れた！！'],rank=(s,g)=>RANK[Math.max(0,Math.min(5,2+Math.floor((s-g)/50)))];
 function sync(){for(const n in SET)$('#'+n).value=SET[n];$('#line').textContent=`${TIME}秒で${goal()}点とれば成功。`;}
 for(const n in SET)$('#'+n).addEventListener('change',()=>{SET[n]=$('#'+n).value;try{localStorage.setItem('ogiriProto1',JSON.stringify(SET));}catch(e){}sync();if(SET.bgm==='on')BGM.forEach(load);});
 {const fig=(...A)=>A.map(p=>{const a=art(p);return `<svg viewBox="-2 -2 ${a.w+16} 48" style="width:${(a.w+16)*.62}px" aria-hidden="true">${a.svg}</svg>`;}),L=r=>part('L',null,r,'◯◯は',0),R=l=>part('R',l,null,'△△だ',1),M_=part('M','maru','tri','□□に'),chip=(t,c)=>`<i style="background:${COL[c]}">${t}</i>`;
@@ -472,7 +474,7 @@ async function start(){
 function end(){G.st='end';G.w=0;for(const g of hold.values())g.c.g=null;hold.clear();$('#head').classList.remove('shake');if(G.white>0&&G.msg)G.msg.remove();text('そこまで！',195,(ct+cb)/2,46,'hold');SE.end();if(bg){bg.g.gain.setTargetAtTime(0,ctx.currentTime,.15);bg.s.stop(ctx.currentTime+1);bg=null;}}
 function result(){
   const r=G,ok=r.score>=r.goal;look(ok?'warai':'kuyashii');G=null;
-  $('#rN').textContent=r.score;const v=$('#rV');v.textContent=ok?'大喜利ライブ 成功！':'失敗…';v.classList.toggle('ok',ok);
+  $('#rN').textContent=r.score;const v=$('#rV');v.textContent=rank(r.score,r.goal);v.classList.toggle('ok',ok);
   const row=(a,b)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return [t,d];};
   $('#rD').replaceChildren(...row('成功ライン',`${r.goal}`),...row('答えた本数',`${r.ans.length}本`),...row('お題ボーナス',`${r.hits}回`),...row('捨てたパーツ',`${r.tossed}個`),...row('満点(81点)',`${r.full}回`),...row('いちばん長い答え',r.best?`${r.best.n}個つなぎ`:'なし'),...row('頭が真っ白',`${r.over}回`));
   $('#ovR').hidden=false;$('#ovR').scrollTop=0;window.__ogiri.last=r;
