@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>大喜利ライブ試作</title>
-<meta name="claude:search" content="パズルのミニゲーム「大喜利ライブ」の試作。頭の中の雲に浮かぶパーツを、境目の形を合わせてつなぎ、できた答えを下のフリップへフリックする。いらないパーツは雲の外へフリックして捨てる。得点は審査員4人の点のかけ算。お題の◯◯と△△の色に合わせるとボーナス。パーツは増え続け、いっぱいになると頭が真っ白になる。難しさを選んで60秒で遊べる、スマホ向けの縦画面のゲーム。">
+<meta name="claude:search" content="パズルのミニゲーム「大喜利ライブ」の試作。頭の中の雲に浮かぶパーツを、境目の形を合わせてつなぎ、できた答えを下のフリップへフリックする。いらないパーツは雲の外へフリックして捨てる。得点は審査員4人の点のかけ算。お題の◯◯と△△の色に合わせるとボーナス。パーツは増え続け、いっぱいになると頭が真っ白になる。会場は、司会と参加者のいる「ダイナミック関西」と、小倉と二人で遊ぶ喫茶店の2つ。難しさを選んで60秒で遊べる、スマホ向けの縦画面のゲーム。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -21,6 +21,10 @@ claude-header>span{flex:1}
 .st{position:absolute;left:50%;top:0;height:100%;width:calc(390*var(--u));transform:translateX(-50%);touch-action:none;image-rendering:pixelated;
   /* 会場: 照明は上、台は下にそろえ、間の無地の壁だけが伸びる */
   background:url(images/bg/own/ogiri_top.png) 0 0/100% auto no-repeat,url(images/bg/own/ogiri_bottom.png) 0 calc(100% + 26*var(--k)*var(--u))/100% auto no-repeat,url(images/bg/own/ogiri_mid.png) 0 0/100% auto repeat-y #2e2e2d}
+/* 喫茶店: 小倉と二人で遊ぶ。ほかの参加者はいない */
+.st.kissa{background:url(images/bg/mc/cafe_day.png) 72% 0/auto 100% no-repeat #4a2a1e}
+.st.kissa .mate{display:none}
+.st.kissa .top::after{background:#a8623a}
 .st>*{position:absolute}
 img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 /* 上: 司会とお題 */
@@ -134,7 +138,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <!-- 試作(テストモデル)。仕組みと音は採用、値は仮(EVENTS §4・PARAMS §15)。ゲーム本体には未組み込み -->
 <claude-header><span>大喜利ライブ(試作)</span></claude-header>
 <div class="app" id="app"><div class="st" id="st">
-<div class="top"><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
+<div class="top"><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="萬田"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
 <div class="odai" id="odB"><small>お題</small><span id="od"></span><div class="ot"><div id="otB"></div></div></div>
 <div class="pill tm" id="tmP">のこり <b id="tm">60</b></div><div class="pill sc" id="scP">得点 <b id="sc">0</b><small id="goal"></small></div></div>
 <img class="mate" style="--x:-101" alt=""><img class="mate" style="--x:101" src="images/px2/kawanishi_flip.png" alt="川西"><img class="mate" style="--x:-160" alt=""><img class="mate" style="--x:160" alt="">
@@ -148,10 +152,11 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="fx" id="fx"></div>
 </div>
 <div class="ov" id="ovS"><div class="card">
-<h1>大喜利ライブ</h1>
+<h1 id="ttl">大喜利ライブ</h1>
 <div class="tips" id="tips"></div>
 <p>得点は、審査員4人の点の<b>かけ算</b>で、満点は<b>81点</b>。パーツは増え続けて、<b>12個</b>をこえると<b>頭が真っ白</b>。お題は、真っ白になるか30秒たつと変わります。</p>
 <div class="set">
+<label for="ba">場面</label><select id="ba" class="w"><option value="kansai">ダイナミック関西(司会は萬田)</option><option value="kissa">喫茶店(小倉と二人)</option></select>
 <label for="lv">難しさ</label><select id="lv" class="w"><option value="easy">やさしい</option><option value="normal">ふつう</option></select>
 <label for="bgm">BGM</label><select id="bgm" class="w"><option value="on">あり(後半は速くなる)</option><option value="off">なし</option></select>
 </div>
@@ -421,8 +426,8 @@ function look(f,s=0){const w=!f,sh=f==='show';$('#pose').src=`images/px2/hero_${
 ['flip_write','flip_show','flip_hand','base'].forEach(f=>{new Image().src=`images/px2/hero_${f}.png`;});
 ['warai','odoroki','suberi','kuyashii'].forEach(f=>{new Image().src=`images/px2/face_hero_${f}.png`;});
 
-// ほかの参加者: 川西は必ず出る(ユーザー決定)。あとの3人は、モブ5人から毎回選ぶ
-const MOB=['01','03','05','08','09'].map(n=>`images/px2/mob_${n}_flip.png`);MOB.forEach(s=>{new Image().src=s;});
+// ほかの参加者: 川西は必ず出る(ユーザー決定)。あとの3人は、モブ8人から毎回選ぶ
+const MOB=['01','03','05','08','09','12','13','14'].map(n=>`images/px2/mob_${n}_flip.png`);MOB.forEach(s=>{new Image().src=s;});
 function mates(){const a=[...MOB];document.querySelectorAll('.mate:not([alt="川西"])').forEach(e=>{e.src=a.splice(Math.random()*a.length|0,1)[0];});}
 
 // ---- 文字と火花 ----
@@ -461,12 +466,15 @@ function bgmStage(i){ // 序盤100→中盤120→終盤140。小節の頭で切�
   s.buffer=b;s.loop=true;s.loopStart=b.t0;s.loopEnd=b.t0+BARS*bar;const g=ctx.createGain();g.gain.value=.52;s.connect(g);g.connect(out);s.start(T,b.t0+m*bar);bg={s,g,i,bar,T,m};}
 
 // ---- はじめと終わり ----
-let SET={lv:'normal',bgm:'on'};
+let SET={ba:'kansai',lv:'normal',bgm:'on'};
 try{const o=JSON.parse(localStorage.getItem('ogiriProto1')||'{}');for(const n in SET)if([...$('#'+n).options].some(v=>v.value===o[n]))SET[n]=o[n];}catch(e){}
 const goal=()=>LV[SET.lv].goal;
 // 結果の言葉: 成功ラインから50点刻みの6段
 const RANK=['し〜ん…','クスクス…','ウケた！','大ウケ！','爆笑！！','会場が揺れた！！'],rank=(s,g)=>RANK[Math.max(0,Math.min(5,2+Math.floor((s-g)/50)))];
-function sync(){for(const n in SET)$('#'+n).value=SET[n];$('#line').textContent=`${TIME}秒で${goal()}点とれば成功。`;}
+// 場面(2026-12-23 ユーザー決定): 固定イベント=萬田が主催する「ダイナミック関西」 / ランダムイベント=喫茶店で小倉と二人。ちがうのは司会の位置の人・背景・ほかの参加者だけで、遊び方と点の付け方は同じ
+const BA={kansai:{t:'ダイナミック関西',mc:'judge_manda',f:'face_manda_warai',alt:'萬田'},kissa:{t:'小倉と大喜利',mc:'ogura_base',f:'face_ogura_warai',alt:'小倉'}};
+function scene(){const b=BA[SET.ba];$('#st').classList.toggle('kissa',SET.ba==='kissa');$('#ttl').textContent=b.t;$('#mc').src=`images/px2/${b.mc}.png`;$('#mc').alt=b.alt;$('#mcF').src=`images/px2/${b.f}.png`;}
+function sync(){scene();for(const n in SET)$('#'+n).value=SET[n];$('#line').textContent=`${TIME}秒で${goal()}点とれば成功。`;}
 for(const n in SET)$('#'+n).addEventListener('change',()=>{SET[n]=$('#'+n).value;try{localStorage.setItem('ogiriProto1',JSON.stringify(SET));}catch(e){}sync();if(SET.bgm==='on')BGM.forEach(load);});
 {const fig=(...A)=>A.map(p=>{const a=art(p);return `<svg viewBox="-2 -2 ${a.w+16} 48" style="width:${(a.w+16)*.62}px" aria-hidden="true">${a.svg}</svg>`;}),L=r=>part('L',null,r,'◯◯は',0),R=l=>part('R',l,null,'△△だ',1),M_=part('M','maru','tri','□□に'),chip=(t,c)=>`<i style="background:${COL[c]}">${t}</i>`;
 const f=fig([L('maru'),M_,R('tri')],[M_]);

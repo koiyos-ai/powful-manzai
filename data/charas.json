@@ -162,7 +162,11 @@
   },
   "senpai": {
     "name": "先輩芸人",
-    "silhouette": true
+    "sprite": {
+      "body": "images/px2/mob_02.png",
+      "faces": [],
+      "poses": []
+    }
   },
   "manager": {
     "name": "マネージャー",
@@ -184,14 +188,6 @@
     "name": "大物作家",
     "sprite": {
       "body": "images/px2/sakka_base.png",
-      "faces": [],
-      "poses": []
-    }
-  },
-  "senpai_quit": {
-    "name": "辞める先輩",
-    "sprite": {
-      "body": "images/px2/mob_02.png",
       "faces": [],
       "poses": []
     }

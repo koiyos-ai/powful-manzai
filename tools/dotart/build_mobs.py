@@ -7,7 +7,7 @@
   2026-12-23 ユーザー「4に3の身体をつけて、マネージャーに。7を姉さんのランダムイベントに。」
 sakka_base.png(大物作家)・mob_{01,02,03,05,08,09}.png(モブ。02 は 06「先輩芸人の引退」の辞める先輩だけに使う)
   2026-12-23 ユーザー「1,2,3,5,8,9をモブとして採用。6を大物作家とする。」
-11〜15番は同日ユーザー「あと4,5人モブ作って。全部男性で。」の候補(採用は返事待ち。出力フォルダを指定したときだけ書き出す)。10番(美咲がもと)は不採用(同日ユーザー「不採用です」)
+mob_{12,13,14}.png(同日ユーザー「あと4,5人モブ作って。全部男性で。」→「11、15は却下。他は採用。大喜利ライブにも出して。」)。10番(美咲がもと)は不採用(同日ユーザー「不採用です」)
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -208,16 +208,9 @@ def build(m, B):
         if len(c) <= 8 and c[:, 0].min() > HEAD[m['hair']]['eye'] - 8: H[c[:, 0], c[:, 1], :3] = SKS
     F = parts(m['face'])[1].copy()
     for k, v in (m.get('facec') or {}).items(): F[eq(F, hx(k)), :3] = hx(v)
-    if m.get('eyesonly'):                                 # 前髪に隠れた眉の切れはしと、ほおのしわは使わない
-        e = HEAD[m['face']]['eye']; F[(YY < e - m['eyesonly']) | ((YY > e + 6) & ~eq(F, CHEEK))] = 0
     dy = HEAD[m['hair']]['eye'] - HEAD[m['face']]['eye'] + m.get('fy', 0)
     if m.get('keepbrow'):                                 # 髪型の側の眉を残す
         G = parts(m['hair'])[1]; up_ = (G[..., 3] > 0) & (YY < HEAD[m['hair']]['eye'] - 8) & ~isskin(G)
-        if m.get('browflip'):                             # 左右の眉を上下に返して、つり眉を下がり眉にする
-            for s_ in (XX < 96, XX >= 96):
-                r_ = np.where((up_ & s_).any(1))[0]; q = np.zeros_like(G); q[r_.min():r_.max() + 1] = G[r_.min():r_.max() + 1][::-1]
-                G = np.where(s_[..., None], q, G)
-            up_ = (G[..., 3] > 0) & (YY < HEAD[m['hair']]['eye'] - 8) & ~isskin(G)
         H[up_] = G[up_]; H[up_, :3] = hx(m['keepbrow'])
     head = paste(H, F, 0, dy, only=ring(face, 2) & (H[..., 3] > 0))
     out = dress(B[m['body']], m['body'], m['suit'])
@@ -282,9 +275,7 @@ MOBS = {
     '09': dict(hair='judge_watanuki', hairc=N('1a2030', '2c3650', '6a7ca4'), face='judge_umeda', facec={'fdeabd': 'faccaa', 'de7a58': 'faccaa'},
               body='takeda_base', hy=2, suit={'8c5a34': 'e8dcb8', '623a1e': 'bcae88', '422614': '6c5c3c', '96b8e6': 'fafafa',
                     '6886bc': 'c4cce8', '34447c': '2c4a8c', '202854': '1a2e5c'}),
-    # 2026-12-23 ユーザー「もろもろ考えてあと4,5人モブ作って。全部男性で。」【採用は返事待ち】
-    '11': dict(hair='hirakata_base', hairc=N('4a4038', '7c6c5c', 'b8a48c'), keepbrow='4a4038', face='judge_manda', eyesonly=8, body='hirakata_base',
-              suit={'764092': '8c2c40', '461e60': '601a2c', '321446': '34101a'}),
+    # 2026-12-23 ユーザー「もろもろ考えてあと4,5人モブ作って。全部男性で。」→ 12・13・14を採用、11・15は却下(同日ユーザー決定)
     '12': dict(hair='ogura_base', capc={'1a1a1e': '1c3c78', '2f3238': '2c5cac', '686c74': '86aee0', '48484e': '2c5cac', '504f53': '2c5cac', '3a302c': '5e3a22'},
               face='judge_nakatsu', body='ogura_base',
               suit={'727274': 'e4bc3c', '504f53': 'b88c1c', '5c5c62': 'd0a42c', '48484e': '8a6410', 'a09f9e': 'f8e08c'}),
@@ -292,18 +283,12 @@ MOBS = {
               suit=dict(suit='1f8a90', sh='13606a', crease='0a343c', tie='2e2c32', tiesh='1a1216')),
     '14': dict(tidy=tidy_14, hair='judge_asahi', hairc=N('2e2c32', '4a4850', '86848e'), face='hirakata_base', body='shinbashi_base',
               suit={'2e3a64': '6a5a50', '1e2646': '483c36', '161c36': '282020', '4870b6': '8a9a5a', '2e4c84': '5e6c38'}),
-    '15': dict(hair='shinbashi_base', hairc=N('b06a2c', 'd8903c', 'f4c884'), keepbrow='7c4418', browflip=True, face='judge_kitamura', eyesonly=8, body='takeda_base', hy=2,
-              suit={'8c5a34': 'e09ab4', '623a1e': 'b46a88', '422614': '6c344c', '96b8e6': 'fafafa', '6886bc': 'c4cce8',
-                    '34447c': '6c4a9c', '202854': '46306c'}),
 }
-
-TRIAL = ('11', '12', '13', '14', '15')            # 採用が決まるまで、出力フォルダを指定したときだけ書き出す
 
 if __name__ == '__main__':
     out_dir = sys.argv[1] if len(sys.argv) > 1 else PX
     B = bodies()
     for k, m in MOBS.items():
-        if k in TRIAL and out_dir == PX: continue
         o, hol = build(m, B)
         if 'tidy' in m: m['tidy'](o)
         Image.fromarray(o).save(os.path.join(out_dir, ('mob_%s.png' if k.isdigit() else '%s_base.png') % k), optimize=True)

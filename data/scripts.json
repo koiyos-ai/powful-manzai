@@ -3380,11 +3380,12 @@
     }
    },
    {
-    "chara": "senpai",
-    "pos": "C"
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
    },
    {
-    "say": "先輩芸人",
+    "say": "新橋",
     "text": "「おう、おつかれ。……なんだお前ら、今日はやけに静かだな」",
     "faces": {
      "hero": "suberi",
@@ -3403,7 +3404,7 @@
     }
    },
    {
-    "say": "先輩芸人",
+    "say": "新橋",
     "text": "「ふうん。ま、舞台でいつも通りやれりゃいいけどな」",
     "faces": {
      "hero": "suberi",
@@ -3484,11 +3485,12 @@
     }
    },
    {
-    "chara": "senpai",
-    "pos": "C"
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
    },
    {
-    "say": "先輩芸人",
+    "say": "新橋",
     "text": "「……今日の客、最後まで固かったな」",
     "faces": {
      "hero": "suberi"
@@ -3502,21 +3504,21 @@
     }
    },
    {
-    "say": "先輩芸人",
+    "say": "新橋",
     "text": "「謝る相手、俺じゃないだろ」",
     "faces": {
      "hero": "suberi"
     }
    },
    {
-    "say": "先輩芸人",
+    "say": "新橋",
     "text": "「客はな、舞台の二人が噛み合ってないの、一発で見抜くぞ。……早いとこ、なんとかしろよ」",
     "faces": {
      "hero": "suberi"
     }
    },
    {
-    "hide": "senpai"
+    "hide": "shinbashi"
    }
   ]
  },
@@ -9144,8 +9146,9 @@
     "face": "base"
    },
    {
-    "chara": "senpai_quit",
-    "pos": "C"
+    "chara": "senpai",
+    "pos": "C",
+    "face": "base"
    },
    {
     "say": "先輩",
@@ -9212,7 +9215,7 @@
     }
    },
    {
-    "hide": "senpai_quit"
+    "hide": "senpai"
    },
    {
     "say": "",
