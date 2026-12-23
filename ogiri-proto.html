@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>大喜利ライブ試作</title>
-<meta name="claude:search" content="パズルのミニゲーム「大喜利ライブ」の試作。頭の中の雲に浮かぶパーツを、タップで形を変えながら、境目を合わせてつなぎ、できた答えを下のフリップへフリックする。お題の◯◯と△△の色に合わせるとボーナス。パーツは増え続け、いっぱいになると頭が真っ白になる。難しさと制限時間を選んで遊べる、スマホ向けの縦画面のゲーム。">
+<meta name="claude:search" content="パズルのミニゲーム「大喜利ライブ」の試作。頭の中の雲に浮かぶパーツを、境目の形を合わせてつなぎ、できた答えを下のフリップへフリックする。いらないパーツは雲の外へフリックして捨てる。お題の◯◯と△△の色に合わせるとボーナス。パーツは増え続け、いっぱいになると頭が真っ白になる。難しさと制限時間を選んで遊べる、スマホ向けの縦画面のゲーム。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -40,6 +40,8 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 .odai small{font-size:calc(14*var(--u))}
 .odai span{min-height:1.4em;white-space:nowrap}
 .odai i{font-style:normal;display:inline-block;line-height:1.15;padding:0 .12em;margin:0 .06em;border:calc(2.5*var(--u)) solid var(--ink);border-radius:calc(6*var(--u))}
+.ot{position:absolute;left:0;right:0;bottom:0;height:calc(5*var(--u));background:#e6e0cc}
+.ot div{height:100%;background:#e8303a;transform-origin:0 50%}
 .odai.clr{animation:clr .45s ease-out}
 @keyframes clr{25%{transform:scale(1.12);background:#ffe66b}}
 /* 真ん中: 頭の中 */
@@ -123,7 +125,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <claude-header><span>大喜利ライブ(試作)</span></claude-header>
 <div class="app" id="app"><div class="st" id="st">
 <div class="top"><img class="bg" src="images/bg/stage_yose.png" alt=""><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会">
-<div class="odai" id="odB"><small>お題</small><span id="od"></span></div>
+<div class="odai" id="odB"><small>お題</small><span id="od"></span><div class="ot"><div id="otB"></div></div></div>
 <div class="pill tm" id="tmP">のこり <b id="tm">60</b></div><div class="pill sc" id="scP">回答 <b id="sc">0</b><small id="goal"></small></div></div>
 <div class="head" id="head"><svg class="cloud" id="cloud" aria-hidden="true"></svg></div>
 <div class="hero"><img src="images/px2/hero_base.png" alt="主人公"><img id="face" src="images/px2/face_hero_shinken.png" alt=""></div>
@@ -135,7 +137,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="ov" id="ovS"><div class="card">
 <h1>大喜利ライブ</h1>
 <div class="tips" id="tips"></div>
-<p>長いほど回答数が増えます。でもパーツは増え続けて、<b>12個</b>をこえると<b>頭が真っ白</b>。</p>
+<p>長いほど回答数が増えます。でもパーツは増え続けて、<b>12個</b>をこえると<b>頭が真っ白</b>。お題は、真っ白になるか30秒たつと変わります。</p>
 <div class="set">
 <label for="lv">難しさ</label><select id="lv"><option value="easy">やさしい</option><option value="normal">ふつう</option><option value="hard">むずかしい</option></select>
 <label for="tl">時間</label><select id="tl"><option value="30">30秒</option><option value="60">60秒</option></select>
@@ -154,24 +156,33 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 {
 const $=s=>document.querySelector(s);
 /*RULES ここから(計算の確認は、この範囲を抜き出して回す)*/
-// 値はすべて【提案・未承認】。k=形の数(序盤・中盤・終盤) col=色の数 iv=パーツが増える間隔(秒・始め→終わり) mid=中パーツの割合 goal=成功ライン(60秒。30秒は半分)
-const LV={easy:{k:[3,3,4],col:3,iv:[1.7,1.25],mid:[.3,.38],goal:60},normal:{k:[3,4,5],col:3,iv:[1.3,.9],mid:[.34,.44],goal:70},hard:{k:[4,5,6],col:4,iv:[1.1,.75],mid:[.38,.48],goal:80}};
-const ORDER=['tri','maru','kaku','giza','heko','futa']; // タップで変わる順番
-const CAP=12,FIRST=6,WHITE=3,GRACE=2,RESCUE=.35; // 上限・最初の数・真っ白の秒数・満杯からあふれるまでの最短・手詰まりのとき次が来るまで
-const BONUS=5,HELP=.2; // お題の色がそろったときの加点・お題の色が頭の中に無いとき、次にその色を出す割合
+// 値はすべて【提案・未承認】(お題が30秒ごと・真っ白で変わることだけ、ユーザー決定)。k=形の数(序盤・中盤・終盤) col=色の数 iv=パーツが増える間隔(秒・始め→終わり) mid=中パーツの割合 mess=要らない形が混ざる割合 goal=成功ライン(60秒。30秒は半分)
+const LV={easy:{k:[3,3,4],col:3,iv:[1.6,1.2],mid:[.3,.38],mess:[.15,.25],goal:50},normal:{k:[3,4,5],col:3,iv:[1.15,.8],mid:[.34,.44],mess:[.2,.35],goal:60},hard:{k:[4,5,6],col:4,iv:[1,.68],mid:[.38,.48],mess:[.25,.4],goal:70}};
+const ORDER=['tri','maru','kaku','giza','heko','futa'];
+const CAP=12,FIRST=6,WHITE=3,GRACE=2; // 上限・最初の数・真っ白の秒数・満杯からあふれるまでの最短
+const TOPIC=30; // お題が変わるまでの秒数(ユーザー決定)。頭が真っ白になっても変わる
+const BONUS=5,HELP=.35; // お題の色がそろったときの加点・お題の色が頭の中に無いとき、次にその色を出す割合
 const mix=(a,p)=>a[0]+(a[1]-a[0])*p,pts=n=>n*(n-1)/2; // 2個=1 3個=3 4個=6 5個=10 回答ぶん
-const kinds=(lv,p)=>ORDER.slice(0,lv.k[Math.min(2,p*3|0)]);
 // かたまり b: l=左の形 r=右の形(平らなら null) a=前文の色 z=後文の色(無ければ null)
-const turn=(b,S)=>{const f=v=>v&&S[(S.indexOf(v)+1)%S.length];return {l:f(b.l),r:f(b.r)};}; // タップ: つながっていない端の形が、いっしょに1つ進む
 const hit=(b,od)=>!b.l&&!b.r&&b.a===od.a&&b.z===od.z;
-// 形は変えられるので、前文と後文が1つずつあれば必ず答えを作れる
-const solvable=B=>B.some(b=>!b.l&&!b.r)||(B.some(b=>!b.l&&b.r)&&B.some(b=>!b.r&&b.l));
-function topic(old,lv,rnd=Math.random){let o;do o={a:rnd()*lv.col|0,z:rnd()*lv.col|0};while(old&&old.a===o.a&&old.z===o.z);return o;}
+// 1つでも答えを完成させられるか
+function solvable(B){
+  if(B.some(b=>!b.l&&!b.r))return true;
+  const s=new Set(B.filter(b=>!b.l).map(b=>b.r));let g=1;
+  while(g){g=0;for(const b of B)if(b.l&&b.r&&s.has(b.l)&&!s.has(b.r)){s.add(b.r);g=1;}}
+  return B.some(b=>!b.r&&s.has(b.l));
+}
+function topic(old,lv,rnd=Math.random){let o;do o={a:rnd()*lv.col|0,z:rnd()*lv.col|0};while(old&&(old.a===o.a||old.z===o.z));return o;} // 次のお題は、両方の色が変わる
+// 次に浮かぶパーツ。足りない形を優先し、ときどき要らない形も混ぜる。何も完成できないときは、必ず完成できる1つを出す
 function draw(B,p,lv,od,rnd=Math.random){
-  const S=kinds(lv,p),any=()=>S[rnd()*S.length|0],c=()=>rnd()*lv.col|0,L=B.filter(b=>!b.l&&b.r),R=B.filter(b=>!b.r&&b.l);
-  const na=!L.some(b=>b.a===od.a),nz=!R.some(b=>b.z===od.z),h=(na||nz)&&rnd()<HELP; // お題の色が足りない
-  const k=!L.length?'L':!R.length?'R':h?(na&&(!nz||rnd()<.5)?'L':'R'):rnd()<mix(lv.mid,p)?'M':rnd()<R.length/(L.length+R.length)?'L':'R';
-  return {n:1,l:k==='L'?null:any(),r:k==='R'?null:any(),a:k==='L'?(h&&na?od.a:c()):null,z:k==='R'?(h&&nz?od.z:c()):null};
+  const S=ORDER.slice(0,lv.k[Math.min(2,p*3|0)]),any=a=>a[rnd()*a.length|0],mess=mix(lv.mess,p),c=()=>rnd()*lv.col|0;
+  const R={},L={};for(const b of B){if(b.r)R[b.r]=(R[b.r]||0)+1;if(b.l)L[b.l]=(L[b.l]||0)+1;}
+  const need=(H,G)=>{if(rnd()<mess)return any(S);const d=[...new Set([...S,...Object.keys(H)])].map(s=>[s,(H[s]||0)-(G[s]||0)]),m=Math.max(...d.map(v=>v[1]));return any(m>0?d.filter(v=>v[1]===m).map(v=>v[0]):S);};
+  const st=B.filter(b=>!b.l&&b.r),en=B.filter(b=>!b.r&&b.l),na=!st.some(b=>b.a===od.a),nz=!en.some(b=>b.z===od.z),h=(na||nz)&&rnd()<HELP; // お題の色が足りない
+  const k=!st.length?'L':!en.length?'R':h?(na&&(!nz||rnd()<.5)?'L':'R'):rnd()<mix(lv.mid,p)?'M':rnd()<en.length/(st.length+en.length)?'L':'R';
+  let q=k==='L'?{l:null,r:need(L,R)}:k==='R'?{l:need(R,L),r:null}:{l:need(R,L),r:need(L,R)};
+  if(!solvable([...B,q])&&(st.length||en.length))q=st.length?{l:any(st).r,r:null}:{l:null,r:any(en).l};
+  q.n=1;q.a=q.l?null:h&&na?od.a:c();q.z=q.r?null:h&&nz?od.z:c();return q;
 }
 /*RULES ここまで*/
 
@@ -228,10 +239,19 @@ function paint(c){
   const a=art(c.ps),fin=!c.l&&!c.r,on=fin&&G&&G.od&&hit(c,G.od),bw=on?58:40;c.w=a.w;c.el.classList.toggle('fin',fin);
   c.el.innerHTML=`<div><svg viewBox="-20 -20 ${a.w+40} ${PH+40}"><rect class="ring" x="-5" y="-5" width="${a.w+10}" height="${PH+10}" rx="14"/>${a.svg}${fin?`<g><rect x="${a.w+6-bw}" y="-17" width="${bw}" height="22" rx="11" fill="${on?'#e8303a':'#ff7a1a'}" stroke="#16234f" stroke-width="2.5"/><text x="${a.w+6-bw/2}" y="-1" font-size="16" style="fill:#fff">${on?'★':''}+${gain(c)}</text><path class="down" d="M${a.w/2-9} ${PH+7}h18l-9 10z"/></g>`:''}</svg></div>`;size(c);
 }
-// タップ: つながっていない端の形が、いっしょに次へ変わる
-function change(c){
-  if(!c.l&&!c.r)return;const t=turn(c,kinds(G.lv,Math.min(1,G.t/G.T))),n=c.ps.length-1;if(c.l)c.ps[0].l=c.l=t.l;if(c.r)c.ps[n].r=c.r=t.r;
-  c.el.classList.remove('pop');paint(c);void c.el.offsetWidth;c.el.classList.add('pop');SE.turn();G.taps++;
+// 雲の外へはじく(または外で離す)と捨てる。のびる先が雲の外なら「はじいた」とみなす。下は回答の向きなので捨てない
+function away(c,g,v){
+  if(g.fused&&g.far<40)return false; // 端の相手につないだ直後は、そこから動かさないかぎり捨てない
+  const m=Math.hypot(...v);if(c.n===1&&(g.x<14||g.x>376||c.x<14||c.x>376||g.y<ct-6))return c.y<cb; // つないだものは、うっかり捨てないように、はじいたときだけ
+  if(m<420||(v[1]>0&&v[1]>Math.abs(v[0])*.8))return false;const x=c.x+v[0]*.4,y=c.y+v[1]*.4;return x<14||x>376||y<ct+8;
+}
+function toss(c,v){
+  drop(c);G.tossed+=c.n;level();SE.toss();const m=Math.max(1,Math.hypot(...v)),f=m<300?[c.x<195?-1:1,-.3]:[v[0]/m,v[1]/m],x=c.x+f[0]*240,y=c.y+f[1]*240;
+  c.el.style.transition='transform .34s ease-out,opacity .34s ease-in';c.el.style.opacity=0;c.el.style.transform=`translate3d(${x*u}px,${y*u}px,0) rotate(${calm?0:f[0]*200}deg) scale(.5)`;setTimeout(()=>c.el.remove(),380);
+  text('ポイッ',Math.max(48,Math.min(342,c.x+f[0]*60)),Math.max(ct+20,c.y+f[1]*50),20,'fly');
+}
+function newOdai(){ // 次のお題へ(頭が真っ白になったとき・30秒たったとき)
+  const o=topic(G.od,G.lv);o.s=ODAI[(ODAI.indexOf(G.od.s)+1+(Math.random()*2|0))%3];G.od=o;G.ot=0;G.ods++;G.typed=99;odai();again($('#odB'),'clr');SE.odai();text('お題チェンジ',264,ct+22,21,'fly');G.ch.forEach(q=>{if(!q.l&&!q.r)paint(q);});
 }
 function odai(){ // お題の板。◯◯と△△は、ねらう色の札にする
   const e=$('#od');e.textContent='';[...G.od.s].slice(0,G.typed).join('').split(/(◯+|△+)/).forEach(w=>{if(!w)return;const m=/^[◯△]/.test(w),x=document.createElement(m?'i':'span');x.textContent=w;if(m)x.style.background=COL[w[0]==='◯'?G.od.a:G.od.z];e.append(x);});
@@ -257,7 +277,7 @@ function fuse(b,c){ // c=動かしていた方
   m.x=jx-wa+m.w/2;m.y=jy;drop(a);drop(z);a.el.remove();z.el.remove();G.ch.push(m);
   m.el.classList.add('pop');burst(jx,jy);SE.join(m.n);
   if(!m.l&&!m.r)SE.fin();
-  if(g){m.g=g;g.c=m;const e=m.w/2-10;g.ox=Math.max(-e,Math.min(e,m.x-g.x));g.oy=m.y-g.y+g.lift;g.far=0;g.sx=g.x;g.sy=g.y;m.x=g.x+g.ox;}
+  if(g){m.g=g;g.c=m;g.fused=1;const e=m.w/2-10;g.ox=Math.max(-e,Math.min(e,m.x-g.x));g.oy=m.y-g.y+g.lift;g.far=0;g.sx=g.x;g.sy=g.y;m.x=g.x+g.ox;}
   level();return m;
 }
 function clash(b,c,g){ // 形が合わない: はね返って元の場所へもどる(減点なし)
@@ -267,7 +287,7 @@ function clash(b,c,g){ // 形が合わない: はね返って元の場所へも�
 function reply(c){ // フリップへ飛ばして回答
   const on=hit(c,G.od),p=gain(c);drop(c);G.score+=p;G.ans.push(c.ps.map(q=>q.t).join(''));if(c.n>(G.best?G.best.n:0))G.best={n:c.n,t:c.ps.map(q=>q.t).join('')};
   c.out={t:0,x:c.x,y:c.y,p,on};G.outs.push(c);SE.flick();level();
-  if(on){G.hits++;const o=topic(G.od,G.lv);o.s=ODAI[(ODAI.indexOf(G.od.s)+1+(Math.random()*2|0))%3];G.od=o;G.typed=99;odai();again($('#odB'),'clr');SE.bonus();text('お題ボーナス +'+BONUS,264,ct+22,21,'fly');G.ch.forEach(q=>{if(!q.l&&!q.r)paint(q);});}
+  if(on){G.hits++;again($('#odB'),'clr');SE.bonus();text('お題ボーナス +'+BONUS,264,ct+22,21,'fly');}
 }
 function wrote(c){
   const s=c.ps.map(q=>q.t).join(''),f=$('#flip'),n=c.n,p=c.out.p;c.el.remove();
@@ -281,7 +301,7 @@ function wrote(c){
 function blank(){ // 頭が真っ白
   G.over++;G.white=WHITE;for(const g of [...hold.values()])hold.delete(g.id);
   for(const c of G.ch){c.el.classList.add('bye');setTimeout(()=>c.el.remove(),400);}
-  G.ch=[];level();$('#cf').setAttribute('fill','#f3f3f7');G.msg=text('頭が真っ白…',195,(ct+cb)/2,38,'hold');G.msg.style.color='#8a8fa5';look('odoroki',WHITE);SE.white();
+  G.ch=[];level();$('#cf').setAttribute('fill','#f3f3f7');G.msg=text('頭が真っ白…',195,(ct+cb)/2,38,'hold');G.msg.style.color='#8a8fa5';look('odoroki',WHITE);SE.white();newOdai();
 }
 
 // ---- 指の動き ----
@@ -291,7 +311,7 @@ st.addEventListener('pointerdown',e=>{
   e.preventDefault();if(ctx&&ctx.state!=='running'&&ctx.resume)ctx.resume();if(!G||G.st!=='play'||G.white>0||hold.size>1)return;
   const [x,y]=at(e);let b=null,s=15;for(const c of G.ch){if(c.g)continue;const d=Math.hypot(Math.max(0,Math.abs(x-c.x)-c.w/2),Math.max(0,Math.abs(y-c.y)-PH/2))+Math.hypot(x-c.x,y-c.y)/1e3;if(d<s){s=d;b=c;}}
   if(!b)return;
-  const g={id:e.pointerId,c:b,x,y,x0:b.x,y0:b.y,ox:b.x-x,oy:b.y-y,sx:x,sy:y,far:0,t0:e.timeStamp,mv:0,up:e.pointerType==='mouse'?0:20,lift:0,tr:[[e.timeStamp,x,y]]};
+  const g={id:e.pointerId,c:b,x,y,x0:b.x,y0:b.y,ox:b.x-x,oy:b.y-y,sx:x,sy:y,far:0,mv:0,up:e.pointerType==='mouse'?0:20,lift:0,tr:[[e.timeStamp,x,y]]};
   b.g=g;b.fly=null;b.vx=b.vy=0;hold.set(g.id,g);pcs.append(b.el);try{st.setPointerCapture(g.id);}catch(_){}SE.pick();
 });
 function speed(g,t){const q=g.tr.filter(v=>t-v[0]<90),a=q[0]||g.tr[g.tr.length-1],z=g.tr[g.tr.length-1],d=Math.max(8,z[0]-a[0])/1000;return [(z[1]-a[1])/d,(z[2]-a[2])/d];}
@@ -305,14 +325,16 @@ st.addEventListener('pointermove',e=>{
 function place(g){g.c.x=g.x+g.ox;g.c.y=g.y+g.oy-g.lift;}
 function let_(e){
   const g=hold.get(e.pointerId);if(!g)return;hold.delete(g.id);const c=g.c;c.g=null;if(!G||G.st!=='play'||!G.ch.includes(c))return;
-  if(!g.mv){if(e.type==='pointerup'&&e.timeStamp-g.t0<450)change(c);return;}
+  if(!g.mv)return;
   const v=e.type==='pointerup'?speed(g,e.timeStamp):[0,0],dy=g.y-g.sy;
   // できあがった答えは、はじいても、ゆっくり下げても出せる
   const down=c.y>cb-8||(dy>36&&dy>Math.abs(g.x-g.sx)*.8)||(dy>10&&v[1]>250&&v[1]>Math.abs(v[0])*.8);
   if(!c.l&&!c.r){if(down)return reply(c);}
   else if(g.far>10){
+    const b=mate(c,70,52),out=e.type==='pointerup'&&away(c,g,v);
+    if(out&&!(b&&b.m&&(Math.hypot(b.dx,b.dy)<34||Math.hypot(...v)<900)))return toss(c,v);
     if(c.y>cb-8){text('まだ途中',195,cb-6,24,'fly');SE.kan();c.fly={x:g.x0,y:g.y0,t:0};return;}
-    else{const b=mate(c,70,52);if(b){if(b.m)fuse(b,c);else clash(b,c,g);return;}}
+    if(b){if(b.m)fuse(b,c);else clash(b,c,g);return;}
   }
   c.vx=Math.max(-500,Math.min(500,v[0]*.4));c.vy=Math.max(-500,Math.min(500,v[1]*.4));
 }
@@ -358,11 +380,12 @@ function step(d,now){
     if(G.white>0){G.white-=d;if(G.white<=0){G.msg.remove();$('#cf').setAttribute('fill','#fff');look('');G.q=FIRST-1;G.qt=0;G.nxt=G.t+mix(G.lv.iv,p);}}
     else if(G.q>0){if((G.qt-=d)<=0){spawn();G.q--;G.qt=.08;level();}}
     else{
-      const ok=solvable(G.ch);if(!ok&&G.nxt>G.t+RESCUE)G.nxt=G.t+RESCUE; // 手詰まりなら、すぐ次を出す
-      if(G.t>=G.nxt&&G.t<G.T){if(count()>=CAP&&ok)blank();else{spawn();level();const full=count()>=CAP;G.nxt=G.t+Math.max(mix(G.lv.iv,p),full?GRACE:0);G.al=0;}}
+      if((G.ot+=d)>=TOPIC&&G.T-G.t>3)newOdai();
+      if(G.t>=G.nxt&&G.t<G.T){if(count()>=CAP&&solvable(G.ch))blank();else{spawn();level();const full=count()>=CAP;G.nxt=G.t+Math.max(mix(G.lv.iv,p),full?GRACE:0);G.al=0;}}
       if(G.white<=0&&count()>=CAP&&(G.al-=d)<=0){SE.warn();G.al=.4;}
     }
     const s=Math.max(0,Math.ceil(G.T-G.t));if(s!==G.sec){G.sec=s;$('#tm').textContent=s;$('#tmP').classList.toggle('hurry',s<=10);if(s<=10&&s>0)SE.tick();}
+    $('#otB').style.transform=`scaleX(${Math.max(0,1-G.ot/TOPIC)})`;
     bgmStage(Math.min(2,p*3|0));
     if(G.t>=G.T)end();
   }else if(G.st==='end'&&(G.w+=d)>1.5&&!G.outs.length)return result();
@@ -387,7 +410,7 @@ function noise(t,d,v,f,f2,q=1){if(!ctx)return;if(!nz){nz=ctx.createBuffer(1,ctx.
 const UP=[523,587,659,784,1047,1319,1568,2093];
 const SE={blip:()=>osc(1050+Math.random()*350,0,.028,.06,'square'),pop:()=>osc(330,0,.09,.11,'sine',620),pick:()=>osc(620,0,.05,.14,'triangle',820),
   join:n=>{noise(0,.03,.8,3200,2600,.8);osc(UP[Math.min(n,7)],.01,.24,.3,'triangle');},fin:()=>{osc(1568,.1,.12,.13,'square');osc(2093,.19,.24,.13,'square');},
-  turn:()=>{osc(740,0,.05,.2,'square',1100);},bonus:()=>[1047,1319,1568,2093].forEach((f,i)=>osc(f,.05+i*.07,.2,.17,'square')),
+  toss:()=>noise(0,.22,1.1,2400,600,1),odai:()=>{osc(988,.05,.12,.14,'square');osc(1319,.16,.2,.14,'square');},bonus:()=>[1047,1319,1568,2093].forEach((f,i)=>osc(f,.05+i*.07,.2,.17,'square')),
   kan:()=>{osc(1870,0,.12,.17,'square');osc(2710,0,.2,.13,'square');},flick:()=>noise(0,.2,1.3,900,3600,1.2),write:()=>{osc(1900,0,.06,.14,'sine',2700);osc(2100,.08,.07,.14,'sine',2900);},
   warn:()=>osc(880,0,.12,.13,'square'),tick:()=>osc(1500,0,.05,.13,'square'),start:()=>{osc(784,0,.12,.14,'square');osc(1047,.11,.28,.14,'square');},
   white:()=>{play('shin_bell',.9)||[1,2.76,5.4].forEach((m,i)=>osc(880*m,0,1.6/(i+1),.12/(i+1)));osc(150,0,.5,.35,'sine',50);},
@@ -414,15 +437,15 @@ const goal=()=>LV[SET.lv].goal*(+SET.tl)/60;
 function sync(){for(const n in SET)$('#'+n).value=SET[n];$('#line').textContent=`${SET.tl}秒で${goal()}回答すれば成功。`;}
 for(const n in SET)$('#'+n).addEventListener('change',()=>{SET[n]=$('#'+n).value;try{localStorage.setItem('ogiriProto1',JSON.stringify(SET));}catch(e){}sync();if(SET.bgm==='on')BGM.forEach(load);});
 {const fig=(...A)=>A.map(p=>{const a=art(p);return `<svg viewBox="-2 -2 ${a.w+16} 48" style="width:${(a.w+16)*.62}px" aria-hidden="true">${a.svg}</svg>`;}),L=r=>part('L',null,r,'◯◯は',0),R=l=>part('R',l,null,'△△だ',1),M_=part('M','maru','tri','□□に'),chip=(t,c)=>`<i style="background:${COL[c]}">${t}</i>`;
-const f=fig([L('tri')],[L('maru')],[L('maru'),R('maru')],[L('maru'),M_,R('tri')]);
-$('#tips').innerHTML=[['タップ',`${f[0]}<b>→</b>${f[1]}`,'端の形が変わる'],['つなぐ',f[3],'形を合わせて重ねる'],['フリック','<b>↓</b>','両はしが平らになったら下へ'],['ボーナス',`<span>${chip('◯◯',0)}は${chip('△△',1)}</span>`,`お題と同じ色なら +${BONUS}`]].map(([a,b,c])=>`<div><strong>${a}</strong><span class="g">${b}</span><small>${c}</small></div>`).join('');}
+const f=fig([L('maru'),M_,R('tri')],[M_]);
+$('#tips').innerHTML=[['つなぐ',f[0],'境目の形が合うパーツを重ねる'],['答える','<b>↓</b>','両はしが平らになったら下へフリック'],['捨てる',`<b>←</b>${f[1]}<b>→</b>`,'いらないパーツは雲の外へフリック'],['ボーナス',`<span>${chip('◯◯',0)}は${chip('△△',1)}</span>`,`お題と両方同じ色なら +${BONUS}`]].map(([a,b,c])=>`<div><strong>${a}</strong><span class="g">${b}</span><small>${c}</small></div>`).join('');}
 function clear(){fxL.textContent='';pcs.textContent='';hold.clear();$('#flip').textContent='';$('#cf')&&$('#cf').setAttribute('fill','#fff');$('#head').classList.remove('shake');}
 let busy=false;
 async function start(){
   if(busy)return;busy=true;audio();const c=ctx;[...FILES,...(SET.bgm==='on'?BGM:[])].forEach(load);
   await Promise.race([Promise.all((SET.bgm==='on'?BGM.slice(0,1):[]).map(load)),new Promise(r=>setTimeout(r,2500))]);busy=false;if(ctx!==c)return;
-  clear();const T=+SET.tl;G={st:'intro',w:0,typed:0,od:{...topic(null,LV[SET.lv]),s:ODAI[Math.random()*ODAI.length|0]},hits:0,taps:0,lv:LV[SET.lv],T,t:0,sec:T,nxt:0,q:0,qt:0,white:0,al:0,ch:[],outs:[],score:0,shown:0,ans:[],best:null,over:0,msg:null,fc:0,goal:goal()};
-  $('#od').textContent='';$('#tm').textContent=T;$('#tmP').classList.remove('hurry');$('#sc').textContent=0;$('#goal').textContent=' / '+G.goal;look('');level();
+  clear();const T=+SET.tl;G={st:'intro',w:0,typed:0,od:{...topic(null,LV[SET.lv]),s:ODAI[Math.random()*ODAI.length|0]},hits:0,tossed:0,ods:1,ot:0,lv:LV[SET.lv],T,t:0,sec:T,nxt:0,q:0,qt:0,white:0,al:0,ch:[],outs:[],score:0,shown:0,ans:[],best:null,over:0,msg:null,fc:0,goal:goal()};
+  $('#od').textContent='';$('#otB').style.transform='';$('#tm').textContent=T;$('#tmP').classList.remove('hurry');$('#sc').textContent=0;$('#goal').textContent=' / '+G.goal;look('');level();
   $('#ovS').hidden=$('#ovR').hidden=true;last=performance.now();requestAnimationFrame(loop);
 }
 function end(){G.st='end';G.w=0;for(const g of hold.values())g.c.g=null;hold.clear();$('#head').classList.remove('shake');if(G.white>0&&G.msg)G.msg.remove();text('そこまで！',195,(ct+cb)/2,46,'hold');SE.end();if(bg){bg.g.gain.setTargetAtTime(0,ctx.currentTime,.15);bg.s.stop(ctx.currentTime+1);bg=null;}}
@@ -430,7 +453,7 @@ function result(){
   const r=G,ok=r.score>=r.goal;look(ok?'warai':'kuyashii');G=null;
   $('#rN').textContent=r.score;const v=$('#rV');v.textContent=ok?'大喜利ライブ 成功！':'失敗…';v.classList.toggle('ok',ok);
   const row=(a,b)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return [t,d];};
-  $('#rD').replaceChildren(...row('成功ライン',`${r.goal}`),...row('答えた本数',`${r.ans.length}本`),...row('お題ボーナス',`${r.hits}回(+${r.hits*BONUS})`),...row('いちばん長い答え',r.best?`${r.best.n}個つなぎ(${pts(r.best.n)}回答ぶん)`:'なし'),...row('頭が真っ白',`${r.over}回`));
+  $('#rD').replaceChildren(...row('成功ライン',`${r.goal}`),...row('答えた本数',`${r.ans.length}本`),...row('お題ボーナス',`${r.hits}回(+${r.hits*BONUS})`),...row('捨てたパーツ',`${r.tossed}個`),...row('いちばん長い答え',r.best?`${r.best.n}個つなぎ(${pts(r.best.n)}回答ぶん)`:'なし'),...row('頭が真っ白',`${r.over}回`));
   $('#ovR').hidden=false;$('#ovR').scrollTop=0;window.__ogiri.last=r;
 }
 $('#go').addEventListener('click',start);$('#again').addEventListener('click',start);$('#toS').addEventListener('click',()=>{$('#ovR').hidden=true;$('#ovS').hidden=false;});
@@ -438,7 +461,7 @@ $('#go').addEventListener('click',start);$('#again').addEventListener('click',st
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume();});
 const ro=new ResizeObserver(layout);ro.observe($('#app'));
 sync();layout();
-window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,change,odai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,BONUS,mix,pts,kinds,turn,hit,topic,solvable,draw},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgm:()=>bg};
+window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TOPIC,BONUS,mix,pts,hit,topic,solvable,draw},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgm:()=>bg};
 }
 </script>
 </body>
