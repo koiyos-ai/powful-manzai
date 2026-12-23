@@ -165,16 +165,16 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 const $=s=>document.querySelector(s);
 /*RULES ここから(計算の確認は、この範囲を抜き出して回す)*/
 // 値は仮(PARAMS §15)。お題が30秒ごと・真っ白で変わることと、得点が審査員4人の掛け算なことは、ユーザー決定。k=形の数(序盤・中盤・終盤) col=色の数 iv=パーツが増える間隔(秒・始め→終わり) mid=中パーツの割合 mess=要らない形が混ざる割合 goal=成功ライン(60秒。30秒は半分)
-const LV={easy:{k:[3,3,4],col:3,iv:[1.6,1.2],mid:[.3,.38],mess:[.15,.25],goal:200},normal:{k:[3,4,5],col:3,iv:[1.15,.8],mid:[.34,.44],mess:[.2,.35],goal:250},hard:{k:[4,5,6],col:4,iv:[1,.68],mid:[.38,.48],mess:[.25,.4],goal:300}};
+const LV={easy:{k:[3,3,4],col:3,iv:[1.6,1.2],mid:[.3,.38],mess:[.15,.25],goal:140},normal:{k:[3,4,5],col:3,iv:[1.15,.8],mid:[.34,.44],mess:[.2,.35],goal:160},hard:{k:[4,5,6],col:4,iv:[1,.68],mid:[.38,.48],mess:[.25,.4],goal:180}};
 const ORDER=['tri','maru','kaku','giza','heko','futa'];
 const CAP=12,FIRST=6,WHITE=3,GRACE=2; // 上限・最初の数・真っ白の秒数・満杯からあふれるまでの最短
 const TOPIC=30; // お題が変わるまでの秒数(ユーザー決定)。頭が真っ白になっても変わる
 const HELP=.35; // お題の色が頭の中に無いとき、次にその色を出す割合
 const mix=(a,p)=>a[0]+(a[1]-a[0])*p;
-// 得点は、審査員4人の点(1〜3)の掛け算。4人は見る所がちがう(ユーザー決定。秒数は仮)。乱数・能力値は入れない。理由は画面に出さない
-// x: n=つないだ数 on=お題の色が両方そろったか dt=前の答えからの秒数 toss=その間に捨てたパーツの数 rep=同じ長さが続いた回数(0=前とちがう)
+// 得点は、審査員4人の点(1〜3)の掛け算。4人は見る所がちがう(ユーザー決定)。乱数・能力値は入れない。理由は画面に出さない
+// x: n=つないだ数 on=お題の色が両方そろったか dt=前の答えからの秒数 toss=その間に捨てたパーツの数(何個でも下がるのは1点まで=ユーザー決定) rep=同じ長さが続いた回数(0=前とちがう)
 const FAST=[4,7],step3=v=>Math.max(1,Math.min(3,v));
-const marks=x=>[step3(x.n-1),x.on?3:1,step3(3-(x.dt>FAST[0])-(x.dt>FAST[1])-x.toss),step3(3-x.rep)],pts=x=>marks(x).reduce((a,b)=>a*b,1);
+const marks=x=>[step3(x.n-1),x.on?3:1,step3(3-(x.dt>FAST[0])-(x.dt>FAST[1])-(x.toss>0)),step3(3-x.rep)],pts=x=>marks(x).reduce((a,b)=>a*b,1);
 // かたまり b: l=左の形 r=右の形(平らなら null) a=前文の色 z=後文の色(無ければ null)
 const hit=(b,od)=>!b.l&&!b.r&&b.a===od.a&&b.z===od.z;
 // 1つでも答えを完成させられるか
