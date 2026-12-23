@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ひな壇ガヤ試作</title>
-<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、司会の島本が◯✕△□の言葉で話し続け、黄色いフキダシの言葉だけを、島本がネクタイを直すしぐさに合わせて、同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
+<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、司会の島本が◯✕△□の言葉で話し続け、黄色いフキダシの言葉だけを、島本がネクタイを右・左と直した次の拍から、同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -82,7 +82,7 @@ claude-header>span{flex:1}
 </div></div>
 <div class="ov" id="ovS">
 <h1>ひな壇ガヤ</h1>
-<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。島本が<b>ネクタイを直し始めたら</b>、<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
+<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。そのあと島本が拍に合わせてネクタイを<b>右、左</b>と直すので、<b>次の3拍目</b>から<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
 <div class="set">
 <label for="bpm">テンポ</label><select id="bpm"><option value="100">100</option><option value="120">120</option><option value="140">140</option></select>
 <label for="win">判定の幅</label><select id="win"><option value="100">±100ms</option><option value="150">±150ms</option><option value="200">±200ms</option></select>
@@ -118,7 +118,7 @@ const BUB={c0:[4,8,118,46,46,70,''],c1:[50,38,118,46,88,100,''],c2:[6,66,118,46,
 const outline=(x,y,w,h,tx,ty)=>{const r=Math.min(21.6,h/2),b=Math.min(Math.max(tx,x+r+11),x+w-r-11),R=x+w,B=y+h,a=(X,Y)=>`A${r} ${r} 0 0 1 ${X} ${Y}`;
   return `M${x+r} ${y}H${R-r}${a(R,y+r)}V${B-r}${a(R-r,B)}H${b+11}L${tx} ${ty}L${b-11} ${B}H${x+r}${a(x,B-r)}V${y+r}${a(x+r,y)}Z`;};
 // 司会の島本。ネクタイを直すしぐさのコマを重ねて置き、1枚だけ見せる(絵は tools/dotart/build_shimamoto_tie.py)
-const TIE=['','_tie_up','_tie_l','_tie_c','_tie_r'];
+const TIE=['','_tie_up','_tie_c','_tie_r2','_tie_r','_tie_l2','_tie_l'];
 const bubs=Object.entries(BUB).map(([k,[x,y,w,h,tx,ty,c]])=>`<div class="bub ${c}" id="b-${k}" style="transform-origin:${P(tx)} ${P(ty)}"><svg viewBox="0 0 360 360"><path d="${outline(x,y,w,h,tx,ty)}"/></svg><div class="tx" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(h)}"></div></div>`).join('');
 $('#sc').innerHTML=bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('shinbashi_base',244,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far')
   +`<div class="riser" style="left:${P(168)};top:${P(273)};width:${P(192)};height:${P(87)}"></div>`
@@ -204,8 +204,8 @@ const CH=[[0,.5,1],[0,1,1.5],[0,.5,1.5],[0,.5,1,1.5],[0,.5,1,1.5,2]];
 const SY=['◯','✕','△','□'];
 function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*4|0];}while(i>=2&&s===a[i-1]&&s===a[i-2]);a.push(s);}}while(new Set(a).size<2);return a;}
 
-// 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す=自分の番 → 反応 → また話
-// 【提案】話は1〜3個 / しぐさは、言い終わって1拍以上あとの最初の拍から / 手は1拍で左→右→左(半拍ごと) / 出だしの猶予はしぐさの始まりから数える
+// 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す(1拍目=右、2拍目=左) → 3拍目から自分の番 → 反応 → また話
+// 【提案】話は1〜3個 / 真似する言葉は小節の頭から。しぐさは次の小節の頭から=BGMの1・2拍目が右・左、3拍目が押す拍 / 出だしの猶予は3拍目から数える
 let G=null,busy=false;
 async function start(){
   if(busy)return;busy=true;stopPv();readUI();audio();
@@ -217,7 +217,7 @@ async function start(){
   bgmStart(G.T0);
   $('#ovS').hidden=true;$('#ovR').hidden=true;clear();requestAnimationFrame(loop);
 }
-function talk(){return 1+(Math.random()*3|0);}
+function talk(){return 1+(Math.random()*2|0);} // このあと、小節の頭までのすき間に入れば、もう1個
 function at(t,f){G.ev.push([t,f]);G.ev.sort((a,b)=>a[0]-b[0]);}
 function loop(){
   if(!G)return;
@@ -226,7 +226,8 @@ function loop(){
   while(G&&G.ev.length&&G.ev[0][0]<=now)G.ev.shift()[1]();
   if(!G)return;
   const p=G.cur;
-  if(p&&!p.res&&now>=p.open-G.B/2){const q=(now-p.open)/G.B;tie(q<0?1:[2,3,4,3][Math.floor(q*4)%4]);} // 手が上がるのは半拍前
+  if(p&&!p.res){const q=(now-p.g)/G.B,s=(q-Math.floor(q))*G.B<.07; // 手は拍の頭で一気に動き(0.07秒だけ行きすぎて)、次の拍まで止まる。上がるのは半拍前、3拍目で下ろす
+    tie(q<-.5?0:q<-.25?1:q<0?2:q<1?(s?3:4):q<2?(s?5:6):q<2.2?1:0);}
   if(p&&p.turn&&!p.res){
     if(p.idx===0){if(now>p.open+G.L)fail(p,'saki',now);}
     else if(now>p.anchor+p.r[p.idx]*G.B+G.W)fail(p,'suberi',now);
@@ -244,24 +245,28 @@ function beat(i,t){
   }
   if(G.st!=='chat')return;
   if(i<G.next)return;
-  if(G.left-->0)G.next=i+chat(t);else{G.st='wait';code(t);}
+  const d=(4-i%4)%4; // 次の小節の頭まで何拍か
+  if(G.left>0){G.left--;G.next=i+chat(t);}else if(d>1)G.next=i+chat(t,d);else if(!d){G.st='wait';code(t);}
 }
 // 関係のない話。次の話(または真似する言葉)まで何拍かを返す
-function chat(t){
-  const k='c'+(G.slot++%3),r=CH[Math.random()*CH.length|0],syms=rand(r.length),end=r[r.length-1],tok={};
+function chat(t,max=9){
+  const c=CH.filter(r=>r[r.length-1]<max-.4),k='c'+(G.slot++%3),r=c[Math.random()*c.length|0],syms=rand(r.length),end=r[r.length-1],tok={};
   r.forEach((o,j)=>{const u=t+o*G.B;tone(syms[j],u,LV.chat);at(u,()=>{if(j===0){G.tok[k]=tok;bub(k,true,r);}if(G.tok[k]===tok)say(k,syms[j]);});});
   at(t+(end+2)*G.B,()=>{if(G.tok[k]===tok)bub(k,false);});
   return Math.floor(end)+1;
 }
 function code(t){
   const r=RH[Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))],syms=rand(r.length);
-  const p={r,syms,idx:0,res:null,turn:false,open:t+Math.ceil(r[r.length-1]+1)*G.B,anchor:0}; // open=しぐさの始まり(拍の頭)
+  const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+4*G.B,open:t+6*G.B,anchor:0}; // g=しぐさの1拍目(次の小節の頭)、open=3拍目
   G.cur=p;
   r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);});});
-  at(p.open-G.W,()=>{p.turn=true;pad(true);bub('me',true,r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);setFace('shinken');}); // しぐさの拍より判定の幅だけ早く押してもよい
+  at(p.g,()=>setFace('shinken'));
+  at(p.open-G.W,()=>{p.turn=true;}); // 3拍目より判定の幅だけ早く押してもよい。見た目の合図は3拍目ちょうど
+  at(p.open,()=>myTurn(p));
 }
+function myTurn(p){if(p.ready||G.cur!==p)return;p.ready=true;pad(true);bub('me',true,p.r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);}
 function pad(on){$('.pad').classList.toggle('off',!on);}
-function done(p,kind,t,dur){p.res=kind;pad(false);tie(1);at(t+.12,()=>tie(0));G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
+function done(p,kind,t,dur){p.res=kind;pad(false);tie(0);G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
 function win(p,t){done(p,'uke',t,1.5);setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');laugh(ctx.currentTime);}
 function fail(p,k,t){
   if(k==='suberi'){done(p,k,t,1.5);setFace('suberi');['#shin','#tint'].forEach(s=>{const e=$(s);restart(e);e.classList.add('go');});hush(ctx.currentTime);return;}
@@ -273,7 +278,7 @@ function fail(p,k,t){
 function tap(s,ts){
   const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
   const p=G&&G.cur;if(!p||!p.turn||p.res)return;
-  tone(s,ctx.currentTime);
+  myTurn(p);tone(s,ctx.currentTime);
   const t=heard(ts),w=$('#b-me .wait');if(w)w.remove();
   if(p.idx===0){
     if(t>p.open+G.L){fail(p,'saki',t);return;}

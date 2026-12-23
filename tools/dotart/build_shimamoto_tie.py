@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """島本伸一が、首元に手をやってネクタイを直すしぐさ(ひな壇ガヤの司会。2026-12-23 ユーザー指示
-「島本はネクタイを直すしぐさがポイント。首元に手をやって左右に手を細かく動かします」)。
+「島本はネクタイを直すしぐさがポイント。首元に手をやって左右に手を細かく動かします」
+「ゴシゴシではなく、BGMのテンポにあわせてチャッチャッと。手が右に(1拍目)、左に(2拍目)、3拍目でプレイヤーが押す」)。
   python3 tools/dotart/build_shimamoto_tie.py [出力フォルダ]
 体と顔は承認済みの judge_shimamoto.png のまま1ドットも変えず、その上に 前腕(袖)・袖口・手 を重ねる。
 手は指のない丸い手で、大きさは本人の原画(shimamoto_source.jpg)の拳と同じ約20ドット。光は右上(影は左下)。
-コマ: _tie_up=手を上げる途中 / _tie_c・_tie_l・_tie_r=首元で中央・左・右(手が動くとネクタイの下も1ドット動く)
-出力: judge_shimamoto_tie_{up,c,l,r}.png (192x192・既定は images/px2)
+コマ: _tie_up=手を上げる途中 / _tie_c=首元 / _tie_r・_tie_l=画面の右・左で止まる / _tie_r2・_tie_l2=動いた瞬間の行きすぎ(手が動くとネクタイの下も1ドット動く)
+出力: judge_shimamoto_tie_{up,c,r,r2,l,l2}.png (192x192・既定は images/px2)
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -16,8 +17,8 @@ ELBOW = (66.0, 141.0)            # ひじ(切り口の少し下)
 HAND = (95.0, 116.0)             # 首元の手の中心
 R = 9.6                          # 手の半径(線を含む)
 SLEEVE = 8.2                     # 袖の半分の太さ(線を含む)
-STEP = 3                         # 左右に動かすドット数
-FRAMES = {'up': (-9, 11), 'c': (0, 0), 'l': (-STEP, 0), 'r': (STEP, 0)}
+STEP, OVER = 4, 6                # 左右に動かすドット数 / 動いた瞬間だけ行きすぎるドット数(「チャッ」と止まって見せる)
+FRAMES = {'up': (-9, 11), 'c': (0, 0), 'r': (STEP, 0), 'r2': (OVER, 0), 'l': (-STEP, 0), 'l2': (-OVER, 0)}
 
 def frame(base, col, dx, dy):
     o = base.copy(); put = lambda m, c: o.__setitem__(m & (Y <= BOTTOM), col[c] + (255,))
