@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ひな壇ガヤ試作</title>
-<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、司会の島本が◯✕△□の言葉で話し続け、黄色いフキダシの言葉だけを、島本がネクタイを右・左と直した次の拍から、同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
+<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、司会の島本が◯✕△□の言葉で話し続け、黄色いフキダシの言葉だけを、島本がネクタイをチャチャッと直した次の拍から、同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +50,9 @@ claude-header>span{flex:1}
 .btn{border-radius:50%;background:#262b3d;border:.9cqmin solid #4a5170;color:#fff;display:flex;align-items:center;justify-content:center;font:400 17cqmin/1 'DotGothic16',sans-serif;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .pad.off .btn{opacity:.4}
 .btn.hit{background:#3d4566;transform:scale(.95)}
+.beats{flex:none;display:flex;justify-content:center;gap:22px;padding:2px 0 14px}
+.beats i{width:18px;height:18px;border-radius:50%;border:2px solid #6b7399}
+.beats i.on{background:#fff;border-color:#fff}
 .ov{position:absolute;inset:0;background:rgba(8,10,18,.93);display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 18px 0;text-align:center;overflow:auto;z-index:5}
 .ov>:first-child{margin-top:auto!important}.ov>:last-child{margin-bottom:auto!important}
 .ov h1,.ov h2{font-weight:400;margin:0;line-height:1.1}
@@ -80,9 +83,10 @@ claude-header>span{flex:1}
 <div class="ctl"><div class="pad off">
 <button class="btn" data-s="△" aria-label="さんかく">△</button><button class="btn" data-s="◯" aria-label="まる">◯</button><button class="btn" data-s="□" aria-label="しかく">□</button><button class="btn" data-s="✕" aria-label="ばつ">✕</button>
 </div></div>
+<div class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="ov" id="ovS">
 <h1>ひな壇ガヤ</h1>
-<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。そのあと島本が拍に合わせてネクタイを<b>右、左</b>と直すので、<b>次の3拍目</b>から<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
+<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。言い終わると島本がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
 <div class="set">
 <label for="bpm">テンポ</label><select id="bpm"><option value="100">100</option><option value="120">120</option><option value="140">140</option></select>
 <label for="win">判定の幅</label><select id="win"><option value="100">±100ms</option><option value="150">±150ms</option><option value="200">±200ms</option></select>
@@ -143,6 +147,9 @@ setFace('');
 let tieN=-1;const ties=document.querySelectorAll('.tie');
 function tie(n){if(n===tieN)return;tieN=n;ties.forEach((e,i)=>{e.style.visibility=i===n?'visible':'hidden';});}
 tie(0);
+// 画面のいちばん下の◯4つ: 小節の何拍目かを光らせる
+let lampN=-1;const lamps=document.querySelectorAll('.beats i');
+function lamp(n){if(n===lampN)return;lampN=n;lamps.forEach((e,i)=>e.classList.toggle('on',i===n));}
 
 // 音【提案】: 上の段が高く、右が高い
 let ctx=null,master=null,noiseBuf=null,bgm=null;
@@ -204,8 +211,8 @@ const CH=[[0,.5,1],[0,1,1.5],[0,.5,1.5],[0,.5,1,1.5],[0,.5,1,1.5,2]];
 const SY=['◯','✕','△','□'];
 function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*4|0];}while(i>=2&&s===a[i-1]&&s===a[i-2]);a.push(s);}}while(new Set(a).size<2);return a;}
 
-// 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す(1拍目=右、2拍目=左) → 3拍目から自分の番 → 反応 → また話
-// 【提案】話は1〜3個 / 真似する言葉は小節の頭から。しぐさは次の小節の頭から=BGMの1・2拍目が右・左、3拍目が押す拍 / 出だしの猶予は3拍目から数える
+// 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す(言い終わった次の拍で、半拍ずつ右・左) → 2拍目の頭から自分の番 → 反応 → また話
+// 【提案】話は1〜3個 / 真似する言葉は小節の頭から / 出だしの猶予は押し始めの拍から数える
 let G=null,busy=false;
 async function start(){
   if(busy)return;busy=true;stopPv();readUI();audio();
@@ -226,8 +233,9 @@ function loop(){
   while(G&&G.ev.length&&G.ev[0][0]<=now)G.ev.shift()[1]();
   if(!G)return;
   const p=G.cur;
-  if(p&&!p.res){const q=(now-p.g)/G.B,s=(q-Math.floor(q))*G.B<.07; // 手は拍の頭で一気に動き(0.07秒だけ行きすぎて)、次の拍まで止まる。上がるのは半拍前、3拍目で下ろす
-    tie(q<-.5?0:q<-.25?1:q<0?2:q<1?(s?3:4):q<2?(s?5:6):q<2.2?1:0);}
+  if(p&&!p.res){const q=(now-p.g)/G.B,s=(q*2-Math.floor(q*2))*G.B/2<.07; // 手は半拍ごとに一気に動き(0.07秒だけ行きすぎて)止まる。上がるのは半拍前、押し始めの拍で下ろす
+    tie(q<-.5?0:q<-.25?1:q<0?2:q<.5?(s?3:4):q<1?(s?5:6):q<1.2?1:0);}
+  const n=Math.floor((now-G.T0)/G.B);lamp(n<0?-1:n%4);
   if(p&&p.turn&&!p.res){
     if(p.idx===0){if(now>p.open+G.L)fail(p,'saki',now);}
     else if(now>p.anchor+p.r[p.idx]*G.B+G.W)fail(p,'suberi',now);
@@ -257,11 +265,12 @@ function chat(t,max=9){
 }
 function code(t){
   const r=RH[Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))],syms=rand(r.length);
-  const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+4*G.B,open:t+6*G.B,anchor:0}; // g=しぐさの1拍目(次の小節の頭)、open=3拍目
+  const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+(Math.floor(r[r.length-1])+1)*G.B,open:0,anchor:0}; // g=言い終わった次の拍(しぐさ)
+  p.open=p.g+G.B; // 言い終わってから2拍目の頭=押し始め
   G.cur=p;
   r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);});});
   at(p.g,()=>setFace('shinken'));
-  at(p.open-G.W,()=>{p.turn=true;}); // 3拍目より判定の幅だけ早く押してもよい。見た目の合図は3拍目ちょうど
+  at(p.open-G.W,()=>{p.turn=true;}); // 押し始めの拍より判定の幅だけ早く押してもよい。見た目の合図は拍の頭ちょうど
   at(p.open,()=>myTurn(p));
 }
 function myTurn(p){if(p.ready||G.cur!==p)return;p.ready=true;pad(true);bub('me',true,p.r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);}
@@ -290,7 +299,7 @@ function tap(s,ts){
   if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi',t);return;}
   say('me',s);G.errs.push(t-exp);p.idx++;if(p.idx===p.r.length)win(p,t);
 }
-function clear(){pad(false);tie(0);Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}}
+function clear(){pad(false);tie(0);Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
 function finish(){
   const r=G.res,e=G.errs,ms=G.miss;G=null;clear();
   const avg=e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*1000):0,mad=e.length?Math.round(e.reduce((a,b)=>a+Math.abs(b),0)/e.length*1000):0;
