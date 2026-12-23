@@ -180,6 +180,14 @@
       "poses": []
     }
   },
+  "sakka": {
+    "name": "大物作家",
+    "sprite": {
+      "body": "images/px2/sakka_base.png",
+      "faces": [],
+      "poses": []
+    }
+  },
   "umeda": {
     "name": "梅田一志",
     "sprite": {

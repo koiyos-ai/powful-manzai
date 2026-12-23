@@ -23,9 +23,10 @@ OUT = os.path.join(ROOT, 'data', 'scripts.json')
 NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田': 'takeda', '小倉': 'ogura',
          '美咲': 'misaki', '新橋': 'shinbashi', '先輩芸人': 'senpai', 'マネージャー': 'manager',
          '姉さん': 'neesan',   # 24 の差し入れの先輩(2026-12-23 立ち絵ができた)
+         '放送作家': 'sakka',   # 02 の作家=大物作家(2026-12-23 ユーザー決定「同じ人です」)
          '梅田': 'umeda'}   # 梅田一志=18 の来場(2026-12-19 名無しの超大物から。立ち絵は審査員のバストアップ・表情なし)
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
-       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'umeda': 'C'}
+       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'sakka': 'C', 'umeda': 'C'}
 QUAD = {'hero': 'L', 'partner': 'LC', 'hirakata': 'RC', 'takeda': 'R'}   # 4人そろう場面(最終決戦の袖・結果発表)
 _CHARAS = json.load(open(os.path.join(ROOT, 'data', 'charas.json'), encoding='utf-8'))
 FACES = {c: set(d['sprite']['faces']) for c, d in _CHARAS.items() if 'sprite' in d}   # キャラごとの表情の絵(base は体の顔)
@@ -476,6 +477,7 @@ class Conv:
             if base.endswith(sn) and base[:-len(sn)] in NAMES:
                 base = base[:-len(sn)]
         if base in NAMES: return [NAMES[base]]
+        if base == '作家' and 'sakka' in self.on: return ['sakka']   # 02 の「作家、去る」(稽古の作家など、ほかの作家は別人)
         if base.startswith('平成レトロの二人') or base == '枚方と竹田': return ['hirakata', 'takeda']
         if base.startswith('主人公と矢田'): return ['hero', 'partner']
         if base == '二人':   # 平成レトロがいる場面の「二人、去る」は平成レトロの二人

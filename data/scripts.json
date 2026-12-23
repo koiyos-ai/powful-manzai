@@ -12241,6 +12241,11 @@
     "face": "base"
    },
    {
+    "chara": "sakka",
+    "pos": "C",
+    "face": "base"
+   },
+   {
     "say": "放送作家",
     "text": "「……君ら、今のネタ、見てたよ」",
     "faces": {
@@ -12357,6 +12362,9 @@
      "hero": "shinken",
      "partner": "suberi"
     }
+   },
+   {
+    "hide": "sakka"
    },
    {
     "say": "矢田",

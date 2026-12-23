@@ -7,7 +7,7 @@
   2026-12-23 ユーザー「4に3の身体をつけて、マネージャーに。7を姉さんのランダムイベントに。」
 sakka_base.png(大物作家)・mob_{01,02,03,05,08,09}.png(モブ)
   2026-12-23 ユーザー「1,2,3,5,8,9をモブとして採用。6を大物作家とする。」
-10番(美咲がもと)は返事が無いので、出力フォルダを指定したときだけ、そこに書き出す
+10番(美咲がもと)は不採用(同日ユーザー「不採用です」)
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -213,19 +213,6 @@ def build(m, B):
     sp = qc.spurs(np.where(out[..., 3] > 0, 1, -1)) & (YY > CHIN - 4); out[sp] = 0
     return out, int(hol.sum())
 
-def build_whole(m):
-    """髪が肩にかかる美咲は、頭と体を分けずに1枚のまま使い、顔の部品と色だけを替える"""
-    n = m['hair']; a = load(n); H, _, face, chin = parts(n); G = parts(n)[1]
-    out = a.copy(); sk = isskin(a); g = a[..., 1].astype(int)
-    out[sk, :3] = SK; out[sk & (g < 190), :3] = SKS
-    out[G[..., 3] > 0, :3] = SK
-    for c, d in zip(HEAD[n]['hair'], m['hairc']): out[eq(a, hx(c)), :3] = hx(d)
-    for c, d in m['suit'].items(): out[eq(a, hx(c)), :3] = hx(d)
-    F = parts(m['face'])[1].copy(); e = HEAD[m['face']]['eye']
-    F[YY > e + 14] = 0; F[(YY < e - 6)] = 0
-    paste(out, F, 0, HEAD[n]['eye'] - e, only=ring(face, 1))
-    return out, 0
-
 X = np.mgrid[0:192, 0:192][1]
 
 def tidy_manager(o):
@@ -264,17 +251,13 @@ MOBS = {
     '09': dict(hair='judge_watanuki', hairc=N('1a2030', '2c3650', '6a7ca4'), face='judge_umeda', facec={'fdeabd': 'faccaa', 'de7a58': 'faccaa'},
               body='takeda_base', hy=2, suit={'8c5a34': 'e8dcb8', '623a1e': 'bcae88', '422614': '6c5c3c', '96b8e6': 'fafafa',
                     '6886bc': 'c4cce8', '34447c': '2c4a8c', '202854': '1a2e5c'}),
-    '10': dict(hair='misaki_base', hairc=N('8a5428', 'c48444', 'ecc084'), face='judge_kugenuma',
-              suit={'48302c': '9a6234', '806056': 'd8a468', '422e2a': '8a5428', '2c1a16': '6a3c1c',
-                    'ec342c': 'f2d24a', 'b41c1a': 'c89a24', '6e0e0c': '7a5a10', '5e8cb4': '4a4a5a', '3e5e86': '32323e', '30405a': '20202a', '1c2638': '16161e'}),
 }
 
 if __name__ == '__main__':
     out_dir = sys.argv[1] if len(sys.argv) > 1 else PX
     B = bodies()
     for k, m in MOBS.items():
-        if k == '10' and out_dir == PX: continue
-        o, hol = build(m, B) if m.get('body') else build_whole(m)
+        o, hol = build(m, B)
         if 'tidy' in m: m['tidy'](o)
         Image.fromarray(o).save(os.path.join(out_dir, ('mob_%s.png' if k.isdigit() else '%s_base.png') % k), optimize=True)
         L = np.where(o[..., 3] > 0, 1, -1)

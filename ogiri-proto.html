@@ -68,7 +68,7 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 .near .ring{stroke:#1f8fff;animation:none}
 .down{fill:#ff7a1a;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;animation:down .5s ease-in-out infinite alternate}
 @keyframes down{to{transform:translateY(5px)}}
-/* 下: 主人公とフリップ。うしろに、ほかの参加者4人(少し小さく、少し暗く) */
+/* 下: 主人公とフリップ。うしろに、フリップに書きながら考えているほかの参加者4人(少し小さく、少し暗く) */
 .mate{--w:calc(130*var(--k)*var(--u));left:calc(195*var(--u) + var(--x)*var(--k)*var(--u) - var(--w)/2);bottom:calc(12*var(--k)*var(--u));width:var(--w);filter:brightness(.84)}
 .hero{left:calc(195*var(--u) - 82*var(--k)*var(--u));bottom:calc(-6*var(--k)*var(--u));width:calc(164*var(--k)*var(--u));aspect-ratio:1}
 .hero img{position:absolute;left:0;top:0;width:100%}
@@ -137,7 +137,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="top"><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="司会"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
 <div class="odai" id="odB"><small>お題</small><span id="od"></span><div class="ot"><div id="otB"></div></div></div>
 <div class="pill tm" id="tmP">のこり <b id="tm">60</b></div><div class="pill sc" id="scP">得点 <b id="sc">0</b><small id="goal"></small></div></div>
-<img class="mate" style="--x:-101" alt=""><img class="mate" style="--x:101" src="images/px2/kawanishi_base.png" alt="川西"><img class="mate" style="--x:-160" alt=""><img class="mate" style="--x:160" alt="">
+<img class="mate" style="--x:-101" alt=""><img class="mate" style="--x:101" src="images/px2/kawanishi_flip.png" alt="川西"><img class="mate" style="--x:-160" alt=""><img class="mate" style="--x:160" alt="">
 <div class="head" id="head"><svg class="cloud" id="cloud" aria-hidden="true"></svg></div>
 <div class="hero" id="hero"><img id="pose" src="images/px2/hero_flip_write.png" alt="主人公"><img id="face" alt="" hidden></div>
 <div class="flip" id="flip" hidden></div>
@@ -422,7 +422,7 @@ function look(f,s=0){const w=!f,sh=f==='show';$('#pose').src=`images/px2/hero_${
 ['warai','odoroki','suberi','kuyashii'].forEach(f=>{new Image().src=`images/px2/face_hero_${f}.png`;});
 
 // ほかの参加者: 川西は必ず出る(ユーザー決定)。あとの3人は、モブ6人から毎回選ぶ
-const MOB=['01','02','03','05','08','09'].map(n=>`images/px2/mob_${n}.png`);MOB.forEach(s=>{new Image().src=s;});
+const MOB=['01','02','03','05','08','09'].map(n=>`images/px2/mob_${n}_flip.png`);MOB.forEach(s=>{new Image().src=s;});
 function mates(){const a=[...MOB];document.querySelectorAll('.mate:not([alt="川西"])').forEach(e=>{e.src=a.splice(Math.random()*a.length|0,1)[0];});}
 
 // ---- 文字と火花 ----
