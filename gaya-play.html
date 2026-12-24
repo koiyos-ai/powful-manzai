@@ -23,6 +23,7 @@ claude-header>span{flex:1}
 .game .foot,.game #again{margin-bottom:auto!important}
 .sp{height:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
 .sil{filter:brightness(0)}
+.near{filter:brightness(0) drop-shadow(1.2px 0 0 #5a5148) drop-shadow(-1.2px 0 0 #5a5148) drop-shadow(0 -1.2px 0 #5a5148)}
 .far{filter:brightness(0) invert(.38) sepia(.3) drop-shadow(1.2px 0 0 #3a342e) drop-shadow(-1.2px 0 0 #3a342e) drop-shadow(0 -1.2px 0 #3a342e)}
 .bub,.bub svg{left:0;top:0;width:100%;height:100%}
 .bub{color:#111;visibility:hidden;pointer-events:none}
@@ -135,8 +136,8 @@ const MC={hon:{b:'judge_shimamoto',t:'judge_shimamoto',f:{uke:'face_shimamoto_re
 const grp=(ba,h)=>`<div class="g" data-ba="${ba}">${h}</div>`;
 $('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far'))
   +grp('ren','<img class="room" src="images/bg/own/backstage_day.png" alt="">')
-  // 主人公の席: 収録=ひな壇の上の段の左から3番目(2026-12-24 ユーザー決定)。座った絵は無いので、前の段の芸人の影で腰から下を隠す / 練習=楽屋の右の手前
-  +grp('hon',img('hero_base',244,172,.7)+img('face_hero_shinken',244,172,.7,'face')+img('shinbashi_base',126,260,.85,'sil',1)+img('takeda_base',220,264,.85,'sil')+img('ogura_base',312,260,.85,'sil',1))
+  // 主人公の席: 収録=ひな壇の上の段の左から3番目(2026-12-24 ユーザー決定)。座った絵は無いので、前の段の芸人の影をすき間なく並べて、うしろの列の足元を隠す / 練習=楽屋の右の手前
+  +grp('hon',img('hero_base',244,172,.7)+img('face_hero_shinken',244,172,.7,'face')+[['shinbashi',1],['takeda',0],['shinbashi',0],['ogura',1]].map(([n,f],i)=>img(n+'_base',117+64*i,260,.85,'sil near',f)).join(''))
   +grp('ren',img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'face'))
   +Object.entries(MC).map(([k,m])=>grp(k,TIE.map(f=>img(f?m.t+f:m.b,-66,192,1.25,'tie')).join('')+Object.entries(m.f).map(([r,n])=>img(n,-66,192,1.25,'mcf '+r)).join(''))).join('')
   +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div>';
@@ -285,8 +286,8 @@ function beat(i,t){
   const d=(4-i%4)%4; // 次の小節の頭まで何拍か
   if(G.left>0){G.left--;G.next=i+chat(t);}else if(d>1)G.next=i+chat(t,d);else if(!d){G.st='wait';code(t);}
 }
-// 小節の頭tを新しい0拍目にして、曲も速いほうの1小節目から鳴らす
-function speedUp(t){G.up=false;G.T0=t;G.nb=0;G.next=0;G.B=60/UP.bpm;
+// 小節の頭tを新しい0拍目にして、曲も速いほうの1小節目から鳴らす。最初の1小節は曲だけを聞かせ、島本の話は2小節目から(2026-12-24 ユーザー決定)
+function speedUp(t){G.up=false;G.T0=t;G.nb=0;G.next=4;G.B=60/UP.bpm;
   if(bgm){bgm.g.gain.setTargetAtTime(0,t,.008);bgm.s.stop(t+.06);bgm=null;}bgmStart(t,UP.bpm);}
 // 関係のない話。次の話(または真似する言葉)まで何拍かを返す
 function chat(t,max=9){
