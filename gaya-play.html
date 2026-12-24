@@ -122,7 +122,7 @@ const img=(s,x,y,k,c='',f=0,id='')=>`<img${id?` id="${id}"`:''} class="sp ${c}" 
 // 収録のスタジオ(ユーザーの原画をドット絵に。tools/minigame/build_gaya_bg.py)。ひな壇も絵の中にある
 const bg='<img class="room" src="images/bg/own/gaya_studio.png" alt="">';
 // フキダシ【提案】: [x,y,幅,高さ,しっぽの先x,y,色] 島本=左(c0〜c2=関係のない話=白、mc=真似する言葉=黄色) / 自分=白・右上 / ほかの芸人=黒・右上
-const BUB={c0:[4,8,118,46,46,70,''],c1:[50,38,118,46,88,100,''],c2:[6,66,118,46,48,128,''],mc:[6,100,172,76,56,194,'yl'],me:[170,8,184,74,292,236,''],ot:[170,8,184,74,311,174,'dk']};
+const BUB={c0:[4,8,118,46,46,70,''],c1:[50,38,118,46,88,100,''],c2:[6,66,118,46,48,128,''],mc:[6,100,172,76,56,194,'yl'],me:[170,8,184,74,311,176,''],ot:[170,8,184,74,258,176,'dk']};
 // 四角としっぽを1本の輪郭で描く(つなぎ目に線を出さない)
 const outline=(x,y,w,h,tx,ty)=>{const r=Math.min(21.6,h/2),b=Math.min(Math.max(tx,x+r+11),x+w-r-11),R=x+w,B=y+h,a=(X,Y)=>`A${r} ${r} 0 0 1 ${X} ${Y}`;
   return `M${x+r} ${y}H${R-r}${a(R,y+r)}V${B-r}${a(R-r,B)}H${b+11}L${tx} ${ty}L${b-11} ${B}H${x+r}${a(x,B-r)}V${y+r}${a(x+r,y)}Z`;};
@@ -133,15 +133,16 @@ const bubs=Object.entries(BUB).map(([k,[x,y,w,h,tx,ty,c]])=>`<div class="bub ${c
 // 司会の顔(同日ユーザー決定「ウケたときはリラックス、スベると怒り」)。新橋はウケたら笑顔、スベったらふだんの顔【提案】。先に言われたときは変えない【提案】
 const MC={hon:{b:'judge_shimamoto',t:'judge_shimamoto',f:{uke:'face_shimamoto_relax',suberi:'face_shimamoto_ikari'}},ren:{b:'shinbashi_base',t:'shinbashi',f:{uke:'face_shinbashi_warai'}}};
 const grp=(ba,h)=>`<div class="g" data-ba="${ba}">${h}</div>`;
-$('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('shinbashi_base',244,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far')
-  +img('shinbashi_base',140,234,.85,'sil',1)+img('ogura_base',280,234,.85,'sil',1))
+$('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far'))
   +grp('ren','<img class="room" src="images/bg/own/backstage_day.png" alt="">')
-  +img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'',0,'face')
+  // 主人公の席: 収録=ひな壇の上の段の左から3番目(2026-12-24 ユーザー決定)。座った絵は無いので、前の段の芸人の影で腰から下を隠す / 練習=楽屋の右の手前
+  +grp('hon',img('hero_base',244,172,.7)+img('face_hero_shinken',244,172,.7,'face')+img('shinbashi_base',126,260,.85,'sil',1)+img('takeda_base',220,264,.85,'sil')+img('ogura_base',312,260,.85,'sil',1))
+  +grp('ren',img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'face'))
   +Object.entries(MC).map(([k,m])=>grp(k,TIE.map(f=>img(f?m.t+f:m.b,-66,192,1.25,'tie')).join('')+Object.entries(m.f).map(([r,n])=>img(n,-66,192,1.25,'mcf '+r)).join(''))).join('')
   +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div>';
 ['warai','suberi','odoroki'].forEach(f=>{new Image().src=`${IMG}face_hero_${f}.png`;});
-const face=$('#face');
-function setFace(f){if(f){face.src=`${IMG}face_hero_${f}.png`;face.style.visibility='visible';}else face.style.visibility='hidden';}
+const faces=document.querySelectorAll('.face');
+function setFace(f){faces.forEach(e=>{if(f)e.src=`${IMG}face_hero_${f}.png`;e.style.visibility=f?'visible':'hidden';});}
 // 文字の間隔でリズムを見せる【提案】: 8分=0.15em、4分=0.55em、2拍=1.35em
 const gap=d=>.15+.8*(d-.5);
 let zc=0; // 新しい話ほど手前。真似する言葉のフキダシは必ずその手前
@@ -186,10 +187,12 @@ function load(n){return job[n]||(job[n]=(async()=>{
   // BGMの頭は、0.05秒の所に入れた目印の音から測る(mp3は読み方によって頭が最大0.05秒ほどずれる)。1小節目は目印の0.1秒あと
   if(n.startsWith('bgm')){const d=b.getChannelData(0),e=.108*b.sampleRate;let m=0;for(let i=1;i<e;i++)if(Math.abs(d[i])>Math.abs(d[m]))m=i;b.t0=m/b.sampleRate+.1;}
   return buf[n]=b;})().catch(()=>{delete job[n];return null;}));}
-function files(k){const o={bgm:SET.bgm==='none'?[]:[`bgm_${SET.bgm}_${SET.bpm}`],laugh:Array.from({length:TAKES[SET.laugh]},(_,i)=>`laugh_${SET.laugh}_${i+1}`),hush:['shin_'+SET.hush]};return k?o[k]:Object.values(o).flat();}
+// 収録の8・9・10回目のフレーズは、テンポを140に上げる(2026-12-24 ユーザー決定)
+const UP={from:7,bpm:140};
+function files(k){const o={bgm:SET.bgm==='none'?[]:[...new Set([SET.bpm,...(SET.ba==='hon'&&SET.n>UP.from?[UP.bpm]:[])])].map(b=>`bgm_${SET.bgm}_${b}`),laugh:Array.from({length:TAKES[SET.laugh]},(_,i)=>`laugh_${SET.laugh}_${i+1}`),hush:['shin_'+SET.hush]};return k?o[k]:Object.values(o).flat();}
 function play(n,t,rate=1,v=1){const b=buf[n];if(!b)return false;const s=ctx.createBufferSource();s.buffer=b;const g=ctx.createGain();g.gain.value=v;s.playbackRate.value=rate;s.connect(g);g.connect(master);s.start(t);return true;}
 // BGMは拍に合わせて鳴らし続け、「し〜ん」のあいだだけ音を消す【提案】(止めないので、戻ったときも拍がずれない)
-function bgmStart(t){const b=buf[files('bgm')[0]];if(!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=b.t0;s.loopEnd=b.t0+BARS[SET.bgm]*240/SET.bpm;
+function bgmStart(t,bpm=SET.bpm){const b=buf[`bgm_${SET.bgm}_${bpm}`];if(!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=b.t0;s.loopEnd=b.t0+BARS[SET.bgm]*240/bpm;
   g.gain.value=VOL[SET.vol];s.connect(g);g.connect(master);s.start(t,b.t0);bgm={s,g};}
 function bgmTo(v,t,k=.015){if(bgm)bgm.g.gain.setTargetAtTime(v*VOL[SET.vol],t,k);}
 let take=0;
@@ -257,7 +260,7 @@ function loop(){
   const p=G.cur;
   if(p&&!p.res){const q=(now-p.g)/G.B,s=(q*2-Math.floor(q*2))*G.B/2<.07; // 手は半拍ごとに一気に動き(0.07秒だけ行きすぎて)止まる。上がるのは半拍前、押し始めの拍で下ろす
     tie(q<-.5?0:q<-.25?1:q<0?2:q<.5?(s?3:4):q<1?(s?5:6):q<1.2?1:0);}
-  const n=Math.floor((now-G.T0)/G.B);lamp(n<0?-1:n%4);
+  const n=Math.floor((now-G.T0)/G.B);lamp(n<0?(G.k?3:-1):n%4);
   if(p&&p.turn&&!p.res){
     if(p.idx===0){if(now>p.open+G.L)fail(p,'saki',p.open+G.L);}
     else if(now>p.anchor+p.r[p.idx]*G.B+G.W)fail(p,'suberi',now);
@@ -274,12 +277,17 @@ function beat(i,t){
     if(G.k>=G.n){G.st='end';bgmTo(0,t,.2);if(bgm)bgm.s.stop(t+1.5);at(t,finish);return;}
     bgmTo(1,t);
     G.st='chat';G.left=talk();G.next=i+i%2;
+    if(SET.ba==='hon'&&G.k===UP.from&&SET.bpm<UP.bpm){G.up=true;G.next=i+(4-i%4)%4;} // 次の小節の頭まで待ってから速くする
   }
+  if(G.up&&i%4===0){speedUp(t);i=0;}
   if(G.st!=='chat')return;
   if(i<G.next)return;
   const d=(4-i%4)%4; // 次の小節の頭まで何拍か
   if(G.left>0){G.left--;G.next=i+chat(t);}else if(d>1)G.next=i+chat(t,d);else if(!d){G.st='wait';code(t);}
 }
+// 小節の頭tを新しい0拍目にして、曲も速いほうの1小節目から鳴らす
+function speedUp(t){G.up=false;G.T0=t;G.nb=0;G.next=0;G.B=60/UP.bpm;
+  if(bgm){bgm.g.gain.setTargetAtTime(0,t,.008);bgm.s.stop(t+.06);bgm=null;}bgmStart(t,UP.bpm);}
 // 関係のない話。次の話(または真似する言葉)まで何拍かを返す
 function chat(t,max=9){
   const c=CH.filter(r=>r[r.length-1]<max-.4),k='c'+(G.slot++%3),r=c[Math.random()*c.length|0],syms=rand(r.length),end=r[r.length-1],tok={};
