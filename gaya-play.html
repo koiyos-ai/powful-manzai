@@ -46,6 +46,9 @@ claude-header>span{flex:1}
 .shin{top:41%;left:100%;font-size:18cqw;color:#3f8cff;--o:#0a1838;visibility:hidden}
 .koko{z-index:700;left:33.5%;top:47%;font-size:13.5cqw;color:#ffe14d;--o:#a3200c;visibility:hidden}
 .koko.on{visibility:visible;animation:bpop .12s ease-out}
+.hya{z-index:900;left:33%;top:78%;font-size:13.5cqw;color:#fff;--o:#a3200c;visibility:hidden}
+.hya.oso{--o:#123a9c}
+.hya.on{visibility:visible;animation:bpop .12s ease-out}
 .spd{z-index:900;top:41%;left:100%;font-size:14cqw;color:#ffe14d;--o:#a3200c;visibility:hidden}
 .spd.go{visibility:visible;animation:flow var(--t) linear forwards}
 .tint.go{animation:tintk 1.5s linear forwards}
@@ -84,7 +87,7 @@ claude-header>span{flex:1}
 .res{font-size:20px;line-height:1.8}
 .res small{display:block;font-size:13px;color:#aab2d6;line-height:1.5}
 :focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.sfx.on,.wait,.bub.on{animation:none}.shin.go{animation:none;left:20%}.spd.go{animation:none;left:5%;font-size:11cqw}.koko.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.sfx.on,.wait,.bub.on{animation:none}.shin.go{animation:none;left:20%}.spd.go{animation:none;left:5%;font-size:11cqw}.koko.on,.hya.on{animation:none}}
 </style>
 </head>
 <body>
@@ -147,7 +150,7 @@ $('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hira
   +grp('hon',img('hero_base',244,172,.7)+img('face_hero_shinken',244,172,.7,'face')+[['shinbashi',1],['takeda',0],['shinbashi',0],['ogura',1]].map(([n,f],i)=>img(n+'_base',117+64*i,260,.85,'sil near',f)).join(''))
   +grp('ren',img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'face'))
   +Object.entries(MC).map(([k,m])=>grp(k,TIE.map(f=>img(f?m.t+f:m.b,-66,192,1.25,'tie')).join('')+Object.entries(m.f).map(([r,n])=>img(n,-66,192,1.25,'mcf '+r)).join(''))).join('')
-  +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div><div class="koko fxo" id="koko">ココ！</div><div class="spd fxo" id="spd">スピードアップ!!</div>';
+  +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div><div class="koko fxo" id="koko">ココ！</div><div class="hya fxo" id="hya"></div><div class="spd fxo" id="spd">スピードアップ!!</div>';
 ['warai','suberi','odoroki'].forEach(f=>{new Image().src=`${IMG}face_hero_${f}.png`;});
 const faces=document.querySelectorAll('.face');
 function setFace(f){faces.forEach(e=>{if(f)e.src=`${IMG}face_hero_${f}.png`;e.style.visibility=f?'visible':'hidden';});}
@@ -286,7 +289,7 @@ function loop(){
   const n=Math.floor((now-G.T0)/G.B);lamp(n<0?(G.k?3:-1):n%4);
   if(p&&p.turn&&!p.res){
     const x=p.idx?p.anchor+p.r[p.idx]*G.B:p.open; // 次に押すはずの時刻
-    if(now>x+(p.idx?G.W+LAG:G.L))fail(p,p.idx?'suberi':'saki',p.idx?now:p.open+G.L);
+    if(now>x+(p.idx?G.W+LAG:G.L))fail(p,p.idx?'suberi':'saki',p.idx?now:p.open+G.L,'遅い！');
   }
   requestAnimationFrame(loop);
 }
@@ -339,9 +342,12 @@ function pad(on){$('.pad').classList.toggle('off',!on);}
 function glow(s){const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.remove('lit');void b.offsetWidth;b.classList.add('lit');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('lit'),G.B*400);}
 function done(p,kind,t,dur){p.res=kind;$('#koko').classList.remove('on');pad(false);tie(0);G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
 function win(p,t){done(p,'uke',t,1.5);mcFace('uke');setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');laugh(ctx.currentTime);}
-function fail(p,k,t){
+// スベったわけを、システムの表示で出す(2026-12-24 ユーザー決定。誰かの台詞ではない)。遅い！/早い！。ボタンだけを間違えたときは出さない
+// 押し始めの判定より前に押していた(=無視された)1音目が原因なら「早い！」
+function hya(p,w){if(!p.idx&&p.pre)w='早い！';if(!w)return;const e=$('#hya');e.textContent=w;e.classList.toggle('oso',w==='遅い！');e.classList.add('on');}
+function fail(p,k,t,w){
   if(SET.ba==='ren')k='suberi'; // 練習には先に言う芸人がいないので、遅れても「し〜ん」(2026-12-24 ユーザー決定)
-  if(k==='suberi'){done(p,k,t,1.5);mcFace(k);setFace('suberi');['#shin','#tint'].forEach(s=>{const e=$(s);restart(e);e.classList.add('go');});hush(ctx.currentTime);return;}
+  if(k==='suberi'){done(p,k,t,1.5);hya(p,w);mcFace(k);setFace('suberi');['#shin','#tint'].forEach(s=>{const e=$(s);restart(e);e.classList.add('go');});hush(ctx.currentTime);return;}
   // 先に言われた: ほかの芸人(黒いフキダシ)が真似する言葉を言う
   done(p,k,t,p.r[p.r.length-1]*G.B+1);
   setFace('odoroki');bub('me',false);bub('ot',true,p.r);
@@ -350,22 +356,23 @@ function fail(p,k,t){
 function tap(s,ts){
   const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
   const p=G&&G.cur,pn=performance.now(),t=G?heard(ts>pn-1000&&ts<=pn?ts:pn):0;
-  if(!p||p.res||t<p.open-G.W)return;
+  if(!p||p.res)return;
+  if(t<p.open-G.W){if(t>p.open-G.B/2)p.pre=true;return;}
   myTurn(p);tone(s,ctx.currentTime);glow(s);
   const w=$('#b-me .wait');if(w)w.remove();
   if(p.idx===0){
     // 1音目もBGMの拍の頭で判定する(2026-12-24 ユーザー決定)。猶予2拍なら、押し始めの拍かその次の拍【採用】。2音目からは、その拍を基準にする
-    if(t>p.open+G.L){fail(p,'saki',p.open+G.L);return;}
+    if(t>p.open+G.L){fail(p,'saki',p.open+G.L,'遅い！');return;}
     const k=Math.round((t-p.open)/G.B),a=p.open+k*G.B;
-    if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){say('me',s,true);fail(p,'suberi',t);return;}
+    if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){say('me',s,true);fail(p,'suberi',t,t>p.open+G.W&&Math.abs(t-a)>G.W?'遅い！':'');return;}
     p.anchor=a;say('me',s);G.errs.push(t-a);p.idx=1;return;
   }
   const exp=p.anchor+p.r[p.idx]*G.B;
-  if(t>exp+G.W){fail(p,'suberi',t);return;}
-  if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi',t);return;}
+  if(t>exp+G.W){fail(p,'suberi',t,'遅い！');return;}
+  if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi',t,t<exp-G.W?'早い！':'');return;}
   say('me',s);G.errs.push(t-exp);p.idx++;if(p.idx===p.r.length)win(p,t);
 }
-function clear(){pad(false);tie(0);mcFace('');Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint','#koko','#spd'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
+function clear(){pad(false);tie(0);mcFace('');Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint','#koko','#hya','#spd'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
 function finish(){
   const r=G.res,e=G.errs,ms=G.miss;G=null;clear();
   if(REQ){try{localStorage.setItem('pm_mini_result',JSON.stringify({id:REQ.id,ba:REQ.ba,uke:r.uke}));}catch(e){}
