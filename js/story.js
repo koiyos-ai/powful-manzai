@@ -1,7 +1,7 @@
 /* =========================================================================
    パワフル漫才 ─ メインシナリオの固定発生・分岐
    正本: 01_SUCCESS §5.1.1(3年間のカレンダー)・§6.5 / 04_STORY §2 /
-         SCRIPTS.md(S-xx・チ-xx・ス-xx)/ events/chain.md(TV-1〜3B)/
+         SCRIPTS.md(S-xx・チ-xx・ス-xx)/ events/chain.md(TV-1〜3B・多-1〜2)/
          PARAMS §11(2026-12-08 ユーザー承認のテスト用の仮の値)
    success-play.html のグローバル(S, FLAGS, SCRIPTS_DATA, playScenario, advanceTurn,
    beginHonbanWait, openEnding, openModal, ...)を実行時に使う。読み込み順は success-play の本体より前でよい
@@ -25,6 +25,20 @@ function storyState(){
   return S.story;
 }
 function storyOnce(id){ return !(FLAGS.seen && FLAGS.seen[id]); }
+
+/* ---- 審査員に教わるチェーン(03 §3.6・2026-12-24ユーザー決定) ----
+   2年目のM-1で決勝に進み、その審査員5人の中に本人がいたときだけ始まる。3年目の決まった週に2話とも必ず起きる(時期は仮・PARAMS §11)。
+   1話目=週の始まり / 2話目=劇場出番の後(コンボを教わる)。教わるコンボの名前がもう開いていれば起きない */
+const JUDGE_CHAINS = [
+  {judge: "tamagawa", combo: "奇想天外", ids: ["多-1", "多-2"], weeks: [3, 22]},
+];
+// 週 t に起きる n 話目(0か1)。無ければ undefined
+function judgeChain(t, n){
+  const s = storyState(), y = yearOf(t), w = weekInYear(t);
+  if(y !== 3 || (s.m1Reach[2] || 0) < M1_ROUNDS.length - 1) return undefined;
+  return JUDGE_CHAINS.find(c => w === c.weeks[n] && ((s.judges || {})[2] || []).includes(c.judge) && storyOnce(c.ids[n])
+    && (n === 0 || !storyOnce(c.ids[0])) && ComboBook.hidden(c.combo).length);
+}
 
 // 台本を順に再生する。データの読込が終わっていなければ待つ。再生中は操作を止める
 function playStory(ids, done){
@@ -195,6 +209,7 @@ function storyOnTurnStart(t, next){
   else if(y === 3 && w >= M1_ROUNDS[0].week && S.money < 0 && !s.debtOk && storyOnce("S-22")){
     ids = ["S-22"];                                                                    // 新橋のツケ: 以後は金欠でもコマンド制限なし(01 §5.3.1・2026-12-15)
   }
+  else if(judgeChain(t, 0)) ids = [judgeChain(t, 0).ids[0]];                           // 審査員に教わるチェーン1話目
   else if(s.tvStage === 1 && t >= (s.tv1Turn || 0) + STORY_VALUES.tvGap && !honbanAt(t) && w !== 53 && storyOnce("TV-2")){
     ids = ["TV-2"]; after = () => { s.tvStage = 2; s.tv2Turn = t; };                  // テレビ初出演チェーン2話目
   }
@@ -220,6 +235,9 @@ function storyTheaterPlan(t){
   }
   else if(y === 3 && w === 14 && storyOnce("S-13-post")) ids = ["S-13-post"];
   else if(y === 3 && w === 38 && storyOnce("S-21")) ids = ["S-21"];                  // 勝負服(スーツ購入・01 §5.3.1)
+  else if(judgeChain(t, 1)){                                                          // 審査員に教わるチェーン2話目: 見終わると名前が開く
+    const c = judgeChain(t, 1); ids = [c.ids[1]]; after = () => { const learned = comboTeach(c.combo); if(learned) learned(); };
+  }
   else if(!s.tvStage && S.pop >= STORY_VALUES.tvPop){
     ids = ["TV-1"]; after = () => { s.tvStage = 1; s.tv1Turn = t; };
   }
@@ -511,6 +529,8 @@ function storyDate(){
    テスト用ジャンプ(実機テスト版のみ)。画面右下の🧪から開く。
    遠い週のイベントをすぐ確かめるため、週と状態を直接書き換える
    ========================================================================= */
+// 審査員に教わるチェーンの条件をそろえる(2年目の決勝に進出・審査員に多摩川・「奇想天外」は未発見)
+const jumpTama = s => { s.m1Reach[2] = 5; s.judges = Object.assign({}, s.judges, {2: ["tamagawa", "asahi", "umeda", "keihin", "nakatsu"]}); delete META.combos["奇想天外"]; saveMeta(); };
 const STORY_JUMPS = [
   {label:"1年目 第8週(初出番→小倉 S-09)", y:1, w:8},
   {label:"1年目 第24週(旧友 S-01)", y:1, w:24},
@@ -526,7 +546,9 @@ const STORY_JUMPS = [
   {label:"2年目 第52週 決勝に出場(S-24→審査員採点→S-06B)", y:2, w:52, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
   {label:"2年目 第52週 敗者復活戦(S-26=負けイベント)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 4; s.revival = {year:2, state:"pending"}; }},
   {label:"2年目 第52週 決勝に届かず(S-06A)→12/25(S-18)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 2; }},
+  {label:"3年目 第3週(多摩川① 多-1)", y:3, w:3, prep:jumpTama},
   {label:"3年目 第6週(優勝祝い S-07)", y:3, w:6, reach:true},
+  {label:"3年目 第22週(出番の後に多摩川② 多-2)", y:3, w:22, prep:s=>{ jumpTama(s); FLAGS.seen["多-1"] = 1; }},
   {label:"3年目 第13週(解散危機 S-12〜S-15)", y:3, w:13, trust:true},
   {label:"3年目 第26週(ダイナミック関西 S-28→大喜利のミニゲーム)", y:3, w:26},
   {label:"3年目 第38週(出番の後にスーツ S-21)", y:3, w:38},
@@ -538,7 +560,7 @@ const STORY_JUMPS = [
   {label:"3年目 第52週 敗者復活戦(S-26)→決勝", y:3, w:52, route:true, prep:s=>{ S.m1Alive = 0; s.m1Reach[3] = 4; s.revival = {year:3, state:"pending"}; }},
   {label:"3年目 第52週 決勝に届かず(S-16-D)", y:3, w:52, prep:s=>{ S.m1Alive = 0; }},
 ];
-const STORY_IDS_ALL = () => Object.keys(SCRIPTS_DATA || {}).filter(k => /^(S-|TV-)/.test(k) && k !== "S-00" && k !== "S-11");
+const STORY_IDS_ALL = () => Object.keys(SCRIPTS_DATA || {}).filter(k => /^(S-|TV-|多-)/.test(k) && k !== "S-00" && k !== "S-11");
 
 function storyDebugOpen(){
   const s = storyState();

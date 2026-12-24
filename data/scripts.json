@@ -21686,5 +21686,121 @@
     "face": "base"
    }
   ]
+ },
+ "多-1": {
+  "title": "割り箸",
+  "steps": [
+   {
+    "bg": "izakaya"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "矢田",
+    "text": "「{player}くん……となりの席、多摩川師匠でげす」"
+   },
+   {
+    "say": "{player}",
+    "text": "「ほんまや。M-1の審査員の……」"
+   },
+   {
+    "chara": "tamagawa",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "多摩川",
+    "text": "「割り箸ってのは、なんで割る前から割り箸なんだろうねえ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「……はい?」"
+   },
+   {
+    "say": "多摩川",
+    "text": "「意味はないよ。ごちそうさん」"
+   },
+   {
+    "hide": "tamagawa"
+   },
+   {
+    "eff": {
+     "idea": 10
+    }
+   },
+   {
+    "say": "",
+    "text": "妙なひとことが、頭から離れない。（発想力 小アップ）"
+   },
+   {
+    "say": "矢田",
+    "text": "「……気になって、味がしないでげす」"
+   }
+  ]
+ },
+ "多-2": {
+  "title": "意味のないもの",
+  "steps": [
+   {
+    "bg": "theater_front"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "tamagawa",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "多摩川",
+    "text": "「割り箸の答えは、出たかい」"
+   },
+   {
+    "say": "{player}",
+    "text": "「多摩川師匠! いえ、まだ……」"
+   },
+   {
+    "say": "多摩川",
+    "text": "「出ないよ。意味がないんだから」"
+   },
+   {
+    "say": "多摩川",
+    "text": "「客も、意味がわからないまま笑わせてごらん。うちの師匠は『奇想天外』と呼んでたがね」"
+   },
+   {
+    "say": "",
+    "text": "コンボ「奇想天外」を教わった！",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「……意味はわからないけど、しびれたでげす」"
+   }
+  ]
  }
 }
