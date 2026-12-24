@@ -49,9 +49,11 @@ claude-header>span{flex:1}
 .pad{width:min(84cqw,84cqh);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5cqmin}
 .btn{border-radius:50%;background:#262b3d;border:.9cqmin solid #4a5170;color:#fff;display:flex;align-items:center;justify-content:center;font:400 17cqmin/1 'DotGothic16',sans-serif;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .pad.off .btn{opacity:.4}
-.btn.cue{opacity:1!important;color:#2a1a00;border-color:#fff;background:#d9b92f;animation:cue var(--b,.5s) ease-out infinite}
-@keyframes cue{0%{background:#fff6b0;box-shadow:0 0 0 3cqmin rgba(255,225,77,.75)}100%{background:#d9b92f;box-shadow:0 0 0 0 rgba(255,225,77,0)}}
-.btn.hit{background:#3d4566;transform:scale(.95)}
+.btn.lit,.btn.soft{opacity:1!important}
+.btn.lit{color:#2a1a00;border-color:#fff;background:#ffe14d;box-shadow:0 0 0 2.4cqmin rgba(255,225,77,.5)}
+.btn.soft{border-color:#aab2d6;background:#59618a}
+.btn.hit{transform:scale(.95)}
+.btn.hit:not(.lit){background:#3d4566}
 .beats{flex:none;display:flex;justify-content:center;gap:22px;padding:2px 0 14px}
 .beats i{width:18px;height:18px;border-radius:50%;border:2px solid #6b7399}
 .beats i.on{background:#fff;border-color:#fff}
@@ -74,7 +76,7 @@ claude-header>span{flex:1}
 .res{font-size:20px;line-height:1.8}
 .res small{display:block;font-size:13px;color:#aab2d6;line-height:1.5}
 :focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.sfx.on,.wait,.bub.on,.btn.cue{animation:none}.shin.go{animation:none;left:20%}}
+@media (prefers-reduced-motion:reduce){.sfx.on,.wait,.bub.on{animation:none}.shin.go{animation:none;left:20%}}
 </style>
 </head>
 <body>
@@ -88,7 +90,7 @@ claude-header>span{flex:1}
 <div class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="ov" id="ovS">
 <h1>ひな壇ガヤ</h1>
-<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。言い終わると島本がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>で光ったボタンから、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
+<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。言い終わると島本がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
 <div class="set">
 <label for="bpm">テンポ</label><select id="bpm"><option value="100">100</option><option value="120">120</option><option value="140">140</option></select>
 <label for="win">判定の幅</label><select id="win"><option value="100">±100ms</option><option value="150">±150ms</option><option value="200">±200ms</option></select>
@@ -190,13 +192,13 @@ function heard(perf){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():nu
   return ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-(performance.now()-perf)/1000;}
 
 // 設定【提案】
-const OPT={bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={bpm:120,win:150,lim:2,n:8,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true},IDS=Object.keys(OPT);
+const OPT={bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={bpm:120,win:100,lim:1,n:10,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true},IDS=Object.keys(OPT);
 let SET={...DEF};
-try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto2')||'{}'));}catch(e){}
+try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto3')||'{}'));}catch(e){}
 for(const k of IDS)if(!OPT[k].includes(SET[k]))SET[k]=DEF[k];
 function syncUI(){IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;ready();}
 function ready(){files().forEach(load);$('[data-pv=bgm]').disabled=SET.bgm==='none';} // 選んだ音を先に読んでおく
-function readUI(){IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;try{localStorage.setItem('gayaProto2',JSON.stringify(SET));}catch(e){}}
+function readUI(){IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;try{localStorage.setItem('gayaProto3',JSON.stringify(SET));}catch(e){}}
 [...IDS,'met'].forEach(k=>$('#'+k).addEventListener('change',()=>{stopPv();readUI();ready();}));
 // 試聴: もう一度押すと止まる。BGMは8秒
 let pv=null;
@@ -266,7 +268,7 @@ function beat(i,t){
 // 関係のない話。次の話(または真似する言葉)まで何拍かを返す
 function chat(t,max=9){
   const c=CH.filter(r=>r[r.length-1]<max-.4),k='c'+(G.slot++%3),r=c[Math.random()*c.length|0],syms=rand(r.length),end=r[r.length-1],tok={};
-  r.forEach((o,j)=>{const u=t+o*G.B;tone(syms[j],u,LV.chat);at(u,()=>{if(j===0){G.tok[k]=tok;bub(k,true,r);}if(G.tok[k]===tok)say(k,syms[j]);});});
+  r.forEach((o,j)=>{const u=t+o*G.B;tone(syms[j],u,LV.chat);at(u,()=>{if(j===0){G.tok[k]=tok;bub(k,true,r);}if(G.tok[k]===tok)say(k,syms[j]);glow(syms[j],'soft');});});
   at(t+(end+2)*G.B,()=>{if(G.tok[k]===tok)bub(k,false);});
   return end<2?2:4; // 次も表の拍(小節の1・3拍目)から始まるようにする
 }
@@ -275,15 +277,15 @@ function code(t){
   const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+3*G.B,open:t+4*G.B,anchor:0}; // 小節の1〜3拍目=島本の言葉、4拍目(g)=しぐさ、次の小節の1拍目(open)=押し始め
   count(p.g);count(p.g+G.B/2);
   G.cur=p;
-  r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);});});
+  r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);glow(syms[j],'lit');});});
   at(p.g,()=>setFace('shinken'));
   at(p.open-G.W,()=>{p.turn=true;}); // 押し始めの拍より判定の幅だけ早く押してもよい。見た目の合図は拍の頭ちょうど
   at(p.open,()=>myTurn(p));
 }
-function myTurn(p){if(p.ready||G.cur!==p)return;p.ready=true;cue(p.syms[0]);bub('me',true,p.r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);}
-function pad(on){$('.pad').classList.toggle('off',!on);document.querySelectorAll('.btn.cue').forEach(b=>b.classList.remove('cue'));}
-// 最初に押すボタン1つだけを、押し始めの拍に合わせて光らせる(2026-12-24 ユーザー決定)。まだ押さないうちは拍ごとに光り直す【提案】
-function cue(s){$('.pad').style.setProperty('--b',G.B+'s');document.querySelector(`.btn[data-s="${s}"]`).classList.add('cue');}
+function myTurn(p){if(p.ready||G.cur!==p)return;p.ready=true;pad(true);bub('me',true,p.r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);}
+function pad(on){$('.pad').classList.toggle('off',!on);}
+// ボタンを光らせる(2026-12-24 ユーザー決定): 島本が言った記号と、プレイヤーが押したボタン。【提案】真似する言葉と自分=黄色(lit) / 関係のない話=弱い白(soft) / 長さは0.4拍
+function glow(s,c){const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.remove('lit','soft');void b.offsetWidth;b.classList.add(c);clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('lit','soft'),G.B*400);}
 function done(p,kind,t,dur){p.res=kind;pad(false);tie(0);G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
 function win(p,t){done(p,'uke',t,1.5);setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');laugh(ctx.currentTime);}
 function fail(p,k,t){
@@ -296,14 +298,14 @@ function fail(p,k,t){
 function tap(s,ts){
   const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
   const p=G&&G.cur;if(!p||!p.turn||p.res)return;
-  myTurn(p);tone(s,ctx.currentTime);
+  myTurn(p);tone(s,ctx.currentTime);glow(s,'lit');
   const t=heard(ts),w=$('#b-me .wait');if(w)w.remove();
   if(p.idx===0){
     // 1音目もBGMの拍の頭で判定する(2026-12-24 ユーザー決定)。猶予2拍なら、押し始めの拍かその次の拍【提案】。2音目からは、その拍を基準にする
     if(t>p.open+G.L){fail(p,'saki',p.open+G.L);return;}
     const k=Math.round((t-p.open)/G.B),a=p.open+k*G.B;
     if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){say('me',s,true);fail(p,'suberi',t);return;}
-    p.anchor=a;pad(true);say('me',s);G.errs.push(t-a);p.idx=1;return;
+    p.anchor=a;say('me',s);G.errs.push(t-a);p.idx=1;return;
   }
   const exp=p.anchor+p.r[p.idx]*G.B;
   if(t>exp+G.W){fail(p,'suberi',t);return;}
