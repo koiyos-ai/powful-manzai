@@ -1001,7 +1001,8 @@ function floatPop(text,color){
 // 文字送りSE(パワプロ風の電子音)。AudioContextはユーザー操作で起動する。
 let actx=null;
 function ensureAudio(){
-  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; } }
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; }
+    try{ if(actx.baseLatency) localStorage.setItem("pm_snd0",actx.baseLatency); }catch(e){} }   // ふつうの音の出口の大きさ(秒)。gaya-play が、これと違う大きさの出口を開くために使う
   if(actx && actx.state!=="running") actx.resume();   // iPhoneは、電話やほかのアプリから戻ると "suspended" ではなく "interrupted" になる
 }
 let _blipN=0;

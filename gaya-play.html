@@ -73,9 +73,12 @@ claude-header>span{flex:1}
 .start{font:inherit;font-size:20px;min-height:52px;padding:0 40px;border-radius:26px;border:0;background:#ffd34d;color:#2a1a00;cursor:pointer}
 .sub{font:inherit;font-size:15px;min-height:44px;padding:0 22px;border-radius:22px;border:1px solid #4a5170;background:transparent;color:#eef0f8;cursor:pointer}
 .note{font-size:13px;color:#aab2d6;max-width:340px;margin:0;padding-bottom:16px}
+.tapb{font:inherit;font-size:30px;width:min(60vw,220px);aspect-ratio:1;flex:none;border-radius:50%;border:4px solid #4a5170;background:#262b3d;color:#fff;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.tapb:active{background:#3d4566}
 .msg{color:#ff8d82;margin:0}.msg:empty{display:none}
 .res{font-size:20px;line-height:1.8}
 .res small{display:block;font-size:13px;color:#aab2d6;line-height:1.5}
+.res .hint{color:#ffe14d;max-width:340px;margin:6px auto 0}
 :focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sfx.on,.wait,.bub.on{animation:none}.shin.go{animation:none;left:20%}}
 </style>
@@ -104,10 +107,16 @@ claude-header>span{flex:1}
 <label for="hush">し〜ん</label><select id="hush" class="w"><option value="wind">風</option><option value="cricket">虫の声</option><option value="bell">おりん(チーン)</option></select><button class="sub" data-pv="hush" aria-label="し〜んの試聴">試聴</button>
 <label for="vol">BGMの音量</label><select id="vol"><option value="s">小</option><option value="m">中</option><option value="l">大</option></select>
 <label for="met">拍の音</label><input type="checkbox" id="met">
+<span>音合わせ</span><span id="calV" class="w"></span><button class="sub" id="calB" aria-label="音合わせをする">測る</button>
 </div>
 <p class="msg" id="msg"></p>
 <div class="foot"><button class="start" id="go">スタート</button></div>
 <p class="note">スマホはマナーモードだと音が出ないことがあります。キーボード: Q=△ W=◯ A=□ S=✕<br>BGM・笑い声・し〜んの音は、商用利用できるFreesoundの素材(CC0)です。</p>
+</div>
+<div class="ov" id="ovC" hidden>
+<h2>音合わせ</h2>
+<p class="rule">「カッ」に合わせて、ボタンを8回押す。</p>
+<button class="tapb" id="calT"></button><button class="sub" id="calX">やめる</button>
 </div>
 <div class="ov" id="ovR" hidden>
 <h2 id="ttlR">収録終了</h2><div class="res" id="res"></div>
@@ -168,7 +177,16 @@ function lamp(n){if(n===lampN)return;lampN=n;lamps.forEach((e,i)=>e.classList.to
 
 // 音【提案】: 上の段が高く、右が高い
 let ctx=null,master=null,noiseBuf=null,bgm=null;
-function audio(){bgm=null;offs=[];if(ctx){try{ctx.close();}catch(e){}}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
+// 音の出口(AudioContext)の開き方。AndroidのChromeは、動いている間に出口を作り直すと、音が0.05〜0.15秒遅れて出ることがあり、その遅れをページに教えない(判定の幅は±0.1秒)
+// → Androidでは、①同じ画面の中では閉じずに使い続ける ②画面が変わったら、ふつうの出口の1.5倍と2.5倍の大きさを交互に使う。大きさが同じ出口は、止めて5秒のあいだ使い回される(遅れの原因とみている)ので、いつも新しい出口にするため
+// pm_snd0=ふつうの出口の大きさ(秒。success-play が書く) / pm_snd=前回の倍率。ほかの端末は、これまでどおり毎回作り直す
+const AND=/Android/.test(navigator.userAgent),mem=(k,v)=>{try{return v?localStorage.setItem(k,v):localStorage.getItem(k);}catch(e){return null;}};
+function shut(){if(ctx){try{ctx.close();}catch(e){}ctx=null;}bgm=null;}
+function drop(){if(AND&&ctx&&ctx.state==='running'){if(bgm)try{bgm.s.stop();}catch(e){}bgm=null;master.disconnect();}else shut();}
+function audio(){drop();
+  if(!ctx){let o;if(AND){const k=mem('pm_snd')==='1.5'?2.5:1.5;mem('pm_snd',k);o={latencyHint:(+mem('pm_snd0')||.009)*k};}
+    ctx=new (window.AudioContext||window.webkitAudioContext)(o);}
+  master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
 const NOTE={'△':[523.25,'triangle',.24],'◯':[659.25,'sine',.2],'□':[261.63,'square',.18],'✕':[392,'sawtooth',.23]};
 function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
 function tone(s,t,k=LV.say){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v*k,.005,.16);o.start(t);o.stop(t+.18);}
@@ -199,11 +217,12 @@ function bgmTo(v,t,k=.015){if(bgm)bgm.g.gain.setTargetAtTime(v*VOL[SET.vol],t,k)
 let take=0;
 function laugh(t){const f=files('laugh');let i;do{i=Math.random()*f.length|0;}while(f.length>1&&i===take);take=i;play(f[i],t,.96+Math.random()*.08,LV.laugh)||doh(t);} // 同じ笑い声を続けない・高さを少し変える
 function hush(t){bgmTo(0,t);play(files('hush')[0],t,1,LV.hush)||shinS(t);}
-// 聞こえている音の時刻(出力の遅れを差し引く)。音の時計と画面の時計の差は、測るたびに細かくぶれる端末があるので、画面の更新ごとに測り、直近45回の真ん中の値を使う
-let offs=[];
-function clock(){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():null;
-  offs.push(ts&&ts.contextTime>0&&ts.performanceTime>0?ts.contextTime-ts.performanceTime/1000:ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-performance.now()/1000);if(offs.length>45)offs.shift();}
-function heard(perf){if(!offs.length)clock();return perf/1000+[...offs].sort((a,b)=>a-b)[offs.length>>1];}
+// 聞こえている音の時刻(端末の答える出力の遅れを差し引く)。Androidは数十秒というありえない答えを返すことがあるので、0.6秒を超えたら、作った音の先頭の0.045秒前とみなす
+// SET.cal は、試し遊びの「音合わせ」で測った、端末が教えてくれない遅れ(ミリ秒)。ゲームの中では使わない
+function heard(perf){const pn=performance.now(),ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():null,c=ctx.currentTime;
+  let t=ts&&ts.contextTime>0&&ts.performanceTime>0?ts.contextTime+(pn-ts.performanceTime)/1000:c-(ctx.outputLatency||ctx.baseLatency||0);
+  if(c-t>.6)t=c-.045;
+  return t-(pn-perf+(SET.cal||0))/1000;}
 // 指が触れた時刻は、少し遅れてページに届く。押し忘れの時間切れは、この分だけ待ってから決める(判定の幅は変えない。押した時刻が幅の外なら tap() で失敗になる)
 const LAG=.15;
 
@@ -216,21 +235,37 @@ const back=()=>location.replace('success-play.html');
 if(REQ){SET.ba=REQ.ba;document.documentElement.classList.add('game');document.title='ひな壇ガヤ - パワフル漫才';$('#again').textContent='つづける';if(localStorage.getItem('pm_mini_result'))back();}
 else try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto3')||'{}'));}catch(e){}
 for(const k of IDS)if(!OPT[k].includes(SET[k]))SET[k]=DEF[k];
+if(REQ||!(Math.abs(SET.cal)<600))SET.cal=0;
 const RULE={hon:`島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。言い終わると島本がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。`,ren:`新橋が島本の役。<b>黄色いフキダシ</b>だけを真似する。言い終わると新橋がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。遅れたり、ボタンやリズムを間違えると「し〜ん」。3フレーズで終わり。`};
 function scene(){document.querySelectorAll('.g').forEach(e=>{e.hidden=e.dataset.ba!==SET.ba;});$('#rule').innerHTML=RULE[SET.ba];$('#ttl').textContent=SET.ba==='ren'?'ガヤの練習':'ひな壇ガヤ';$('#ttlR').textContent=SET.ba==='ren'?'練習終了':'収録終了';}
-function syncUI(){scene();IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;ready();}
+function syncUI(){scene();IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;calShow();ready();}
 function ready(){files().forEach(load);$('[data-pv=bgm]').disabled=SET.bgm==='none';} // 選んだ音を先に読んでおく
 function readUI(){if(REQ)return;IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;try{localStorage.setItem('gayaProto3',JSON.stringify(SET));}catch(e){}}
 [...IDS,'met'].forEach(k=>$('#'+k).addEventListener('change',()=>{stopPv();readUI();scene();ready();}));
 // 試聴: もう一度押すと止まる。BGMは8秒
 let pv=null;
-function stopPv(){if(!pv)return;pv.textContent='試聴';pv=null;if(ctx){try{ctx.close();}catch(e){}ctx=null;}}
-async function preview(b){const k=b.dataset.pv,was=pv;stopPv();if(was===b)return;audio();const c=ctx;pv=b;b.textContent='止める';
-  await Promise.all(files(k).map(load));if(ctx!==c||pv!==b)return;
+function stopPv(){if(!pv)return;pv.textContent='試聴';pv=null;drop();}
+async function preview(b){const k=b.dataset.pv,was=pv;stopPv();if(was===b)return;audio();const c=master;pv=b;b.textContent='止める';
+  await Promise.all(files(k).map(load));if(master!==c||pv!==b)return;
   $('#msg').textContent=files(k).some(n=>!buf[n])?'音のファイルを読めませんでした':'';
   const t=ctx.currentTime+.05;({bgm:bgmStart,laugh,hush})[k](t);
-  setTimeout(()=>{if(ctx===c&&pv===b)stopPv();},k==='bgm'&&bgm?8000:2500);}
+  setTimeout(()=>{if(master===c&&pv===b)stopPv();},k==='bgm'&&bgm?8000:2500);}
 document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>preview(b)));
+// 音合わせ【提案】(試し遊びのページだけ): 端末が教えてくれない音の遅れ(無線イヤホンなど)を、「カッ」に合わせて押してもらって測る。
+// 0.75秒ごとに8回。はじめの2回は捨て、残り6回の真ん中を使う。60msより小さいずれは指のくせなので、直さない
+const CAL={gap:.75,n:8,min:60};
+let cal=null,calM=null;
+function calShow(){const m=calM??SET.cal;$('#calV').textContent=m||calM===0?`${m>0?'+':''}${m}ms・補正${SET.cal?'あり':'なし'}`:'まだ測っていない';}
+function calEnd(v){if(!cal)return;SET.cal=v;cal=null;$('#ovC').hidden=true;$('#ovS').hidden=false;drop();readUI();calShow();}
+function calStart(){stopPv();$('#msg').textContent='';audio();cal={t0:ctx.currentTime+1,e:[],old:SET.cal||0};SET.cal=0;for(let i=0;i<20;i++)count(cal.t0+i*CAL.gap,1.6);
+  $('#calT').textContent='0 / '+CAL.n;$('#ovS').hidden=true;$('#ovC').hidden=false;}
+function calTap(ev){ev.preventDefault();if(!cal)return;
+  const pn=performance.now(),ts=ev.timeStamp,t=heard(ts>pn-1000&&ts<=pn?ts:pn)-cal.t0;if(t<-.2)return;
+  cal.e.push((t+.2)%CAL.gap-.2);$('#calT').textContent=cal.e.length+' / '+CAL.n;if(cal.e.length<CAL.n)return;
+  const v=cal.e.slice(2).sort((a,b)=>a-b),m=Math.round((v[2]+v[3])*500);
+  if(v[4]-v[1]>.09){calEnd(cal.old);$('#msg').textContent='押す間隔がばらついて、測れませんでした。もう一度どうぞ';return;}
+  calM=m;calEnd(Math.abs(m)<CAL.min?0:m);}
+$('#calB').addEventListener('click',calStart);$('#calX').addEventListener('click',()=>calEnd(cal.old));$('#calT').addEventListener('pointerdown',calTap);
 syncUI();
 
 // 真似する言葉のリズム(拍の位置。8分音符まで)。必ず3拍に収める(2026-12-24 ユーザー指示)。並びは【提案】: 後ろほど難しい
@@ -245,11 +280,11 @@ function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*
 let G=null,busy=false;
 async function start(){
   if(busy)return;busy=true;stopPv();readUI();audio();
-  const c=ctx,w=setTimeout(()=>{$('#msg').textContent='音を読み込み中…';},300);
+  const c=master,w=setTimeout(()=>{$('#msg').textContent='音を読み込み中…';},300);
   await Promise.race([Promise.all(files().map(load)),new Promise(r=>setTimeout(r,10000))]);
-  clearTimeout(w);busy=false;$('#msg').textContent='';if(ctx!==c||document.hidden)return;
+  clearTimeout(w);busy=false;$('#msg').textContent='';if(master!==c||!ctx||document.hidden)return;
   zc=0;const B=60/SET.bpm;
-  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.ba==='ren'?3:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',left:talk(),next:0,resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],miss:files().some(n=>!buf[n])};
+  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.ba==='ren'?3:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',left:talk(),next:0,resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],why:{early:0,late:0,btn:0,none:0},o:[9e9,-9e9],miss:files().some(n=>!buf[n])};
   bgmStart(G.T0);
   $('#ovS').hidden=true;$('#ovR').hidden=true;clear();requestAnimationFrame(loop);
 }
@@ -258,7 +293,8 @@ function at(t,f){G.ev.push([t,f]);G.ev.sort((a,b)=>a[0]-b[0]);}
 function loop(){
   if(!G)return;
   while(G.T0+G.nb*G.B<ctx.currentTime+.15){beat(G.nb,G.T0+G.nb*G.B);G.nb++;}
-  clock();const now=heard(performance.now());
+  const pn=performance.now(),now=heard(pn);
+  if(now>G.T0){const o=now-pn/1000;G.o=[Math.min(G.o[0],o),Math.max(G.o[1],o)];}
   while(G&&G.ev.length&&G.ev[0][0]<=now)G.ev.shift()[1]();
   if(!G)return;
   const p=G.cur;
@@ -266,8 +302,8 @@ function loop(){
     tie(q<-.5?0:q<-.25?1:q<0?2:q<.5?(s?3:4):q<1?(s?5:6):q<1.2?1:0);}
   const n=Math.floor((now-G.T0)/G.B);lamp(n<0?(G.k?3:-1):n%4);
   if(p&&p.turn&&!p.res){
-    if(p.idx===0){if(now>p.open+G.L)fail(p,'saki',p.open+G.L);}
-    else if(now>p.anchor+p.r[p.idx]*G.B+G.W+LAG)fail(p,'suberi',now);
+    const x=p.idx?p.anchor+p.r[p.idx]*G.B:p.open; // 次に押すはずの時刻
+    if(now>x+(p.idx?G.W+LAG:G.L)){p.out=x;miss('none');fail(p,p.idx?'suberi':'saki',p.idx?now:p.open+G.L);}
   }
   requestAnimationFrame(loop);
 }
@@ -290,7 +326,7 @@ function beat(i,t){
   if(G.left>0){G.left--;G.next=i+chat(t);}else if(d>1)G.next=i+chat(t,d);else if(!d){G.st='wait';code(t);}
 }
 // 小節の頭tを新しい0拍目にして、曲も速いほうの1小節目から鳴らす。最初の1小節は曲だけを聞かせ、島本の話は2小節目から(2026-12-24 ユーザー決定)
-function speedUp(t){G.up=false;G.T0=t;G.nb=0;G.next=4;G.B=60/UP.bpm;
+function speedUp(t){G.up=false;G.T0=t;G.nb=0;G.next=4;G.B=60/UP.bpm;G.L=SET.lim*G.B;
   if(bgm){bgm.g.gain.setTargetAtTime(0,t,.008);bgm.s.stop(t+.06);bgm=null;}bgmStart(t,UP.bpm);}
 // 関係のない話。次の話(または真似する言葉)まで何拍かを返す
 function chat(t,max=9){
@@ -324,30 +360,39 @@ function fail(p,k,t){
   setFace('odoroki');bub('me',false);bub('ot',true,p.r);
   p.r.forEach((o,j)=>{const u=t+o*G.B;tone(p.syms[j],Math.max(u,ctx.currentTime));at(u,()=>say('ot',p.syms[j]));});
 }
+// 試し遊びの結果に出す、失敗のわけと、押した時刻のずれ(失敗した分もふくむ)
+function miss(k,e){G.why[k]++;if(e!==undefined)G.errs.push(e);}
 function tap(s,ts){
   const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
-  const p=G&&G.cur,pn=performance.now(),t=G?heard(ts>pn-1000&&ts<=pn?ts:pn):0;if(!p||p.res||t<p.open-G.W)return;
+  const p=G&&G.cur,pn=performance.now(),t=G?heard(ts>pn-1000&&ts<=pn?ts:pn):0;
+  if(p&&p.out){if(t-p.out<1){G.why.none--;miss('late',t-p.out);}p.out=0;} // 時間切れのあとに届いた分は「遅い」に数え直す
+  if(!p||p.res||t<p.open-G.W)return;
   myTurn(p);tone(s,ctx.currentTime);glow(s);
   const w=$('#b-me .wait');if(w)w.remove();
   if(p.idx===0){
     // 1音目もBGMの拍の頭で判定する(2026-12-24 ユーザー決定)。猶予2拍なら、押し始めの拍かその次の拍【提案】。2音目からは、その拍を基準にする
-    if(t>p.open+G.L){fail(p,'saki',p.open+G.L);return;}
+    if(t>p.open+G.L){miss('late',t-p.open);fail(p,'saki',p.open+G.L);return;}
     const k=Math.round((t-p.open)/G.B),a=p.open+k*G.B;
-    if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){say('me',s,true);fail(p,'suberi',t);return;}
+    if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){const e=k*G.B>G.L-.01?t-p.open:t-a;miss(Math.abs(e)>G.W?e>0?'late':'early':'btn',e);say('me',s,true);fail(p,'suberi',t);return;}
     p.anchor=a;say('me',s);G.errs.push(t-a);p.idx=1;return;
   }
   const exp=p.anchor+p.r[p.idx]*G.B;
-  if(t>exp+G.W){fail(p,'suberi',t);return;}
-  if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi',t);return;}
+  if(t>exp+G.W){miss('late',t-exp);fail(p,'suberi',t);return;}
+  if(t<exp-G.W||s!==p.syms[p.idx]){miss(t<exp-G.W?'early':'btn',t-exp);say('me',s,true);fail(p,'suberi',t);return;}
   say('me',s);G.errs.push(t-exp);p.idx++;if(p.idx===p.r.length)win(p,t);
 }
 function clear(){pad(false);tie(0);mcFace('');Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
 function finish(){
-  const r=G.res,e=G.errs,ms=G.miss;G=null;clear();
+  const r=G.res,e=G.errs.map(x=>x*1000),y=G.why,ms=G.miss,yure=Math.round((G.o[1]-G.o[0])*1000),kotae=ctx.outputLatency===undefined?'なし':Math.round(ctx.outputLatency*1000)+'ms',deguchi=Math.round(ctx.baseLatency*1000);G=null;clear();
   if(REQ){try{localStorage.setItem('pm_mini_result',JSON.stringify({id:REQ.id,ba:REQ.ba,uke:r.uke}));}catch(e){}
     if(REQ.ba==='ren'){back();return;}} // 練習は結果の画面を出さず、新橋の「もう一回やっとくか?」に戻る
-  const avg=e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*1000):0,mad=e.length?Math.round(e.reduce((a,b)=>a+Math.abs(b),0)/e.length*1000):0;
-  $('#res').innerHTML=`ウケ ${r.uke}回<small>スベり ${r.suberi}回 / 先に言われた ${r.saki}回</small>${REQ?'':`<small>BGMの拍からのずれ: 平均 ${avg>0?'+':''}${avg}ms(+は遅い)・大きさの平均 ${mad}ms</small>`}${ms?'<small>音のファイルを読めなかったので、一部は合成音です</small>':''}`;
+  const n=e.length,avg=n?Math.round(e.reduce((a,b)=>a+b,0)/n):0,sd=n?Math.round(Math.sqrt(e.reduce((a,b)=>a+(b-avg)**2,0)/n)):0,sm=h=>`<small>${h}</small>`;
+  // 測定。押した時刻がそろって大きくずれているときは、指ではなく音が遅れて(早く)聞こえている。
+  // ゲームの収録では、失敗したときだけ出す(「合っているのに失敗」の調査用。原因が分かったら消す)
+  const ng=r.suberi+r.saki,soku=REQ&&!ng?'':(ng?sm(`失敗のわけ: 早い${y.early}・遅い${y.late}・ボタンちがい${y.btn}・押していない${y.none}`):'')
+    +(n?sm(`BGMの拍からのずれ: 平均 ${avg>0?'+':''}${avg}ms(+は遅い)・ばらつき ${sd}ms`):'')+sm(`端末の答える音の遅れ ${kotae}・出口 ${deguchi}ms・時計のゆれ ${yure}ms`+(REQ?'':`・音合わせ ${SET.cal||0}ms`))
+    +(n>2&&Math.abs(avg)>=CAL.min&&sd<60?`<small class="hint">音が約${(Math.abs(avg)/1000).toFixed(2)}秒${avg>0?'おそく':'はやく'}聞こえているようです${REQ?'':'。設定の「音合わせ」で直せます'}</small>`:'');
+  $('#res').innerHTML=`ウケ ${r.uke}回<small>スベり ${r.suberi}回 / 先に言われた ${r.saki}回</small>${soku}${ms?sm('音のファイルを読めなかったので、一部は合成音です'):''}`;
   $('#ovR').hidden=false;
 }
 document.querySelectorAll('.btn').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tap(b.dataset.s,e.timeStamp);});b.addEventListener('contextmenu',e=>e.preventDefault());});
@@ -355,8 +400,8 @@ const KEY={q:'△',w:'◯',a:'□',s:'✕'};
 addEventListener('keydown',e=>{const s=KEY[(e.key||'').toLowerCase()];if(s&&!e.repeat&&G){e.preventDefault();tap(s,e.timeStamp);}});
 $('#go').addEventListener('click',start);$('#again').addEventListener('click',()=>REQ?back():start());
 $('#toS').addEventListener('click',()=>{$('#ovR').hidden=true;$('#ovS').hidden=false;});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPv();if(document.hidden&&G){G=null;try{ctx.close();}catch(e){}ctx=null;clear();$('#ovR').hidden=true;$('#ovS').hidden=false;$('#msg').textContent='中断しました。もう一度スタートしてください';}});
-window.__gaya={get:()=>G,now:()=>ctx?heard(performance.now()):0,buf,load,audio,tone,tick,count,laugh,hush,bgmStart,SET,LV};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;stopPv();if(cal)calEnd(cal.old);shut();if(G){G=null;clear();$('#ovR').hidden=true;$('#ovS').hidden=false;$('#msg').textContent='中断しました。もう一度スタートしてください';}});
+window.__gaya={get:()=>G,cal:()=>cal,now:()=>ctx?heard(performance.now()):0,buf,load,audio,tone,tick,count,laugh,hush,bgmStart,SET,LV};
 }
 </script>
 </body>

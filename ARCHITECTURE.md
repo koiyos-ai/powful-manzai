@@ -69,6 +69,7 @@ index.html(タイトル)
 | `pm_mini_result` | ogiri-play・gaya-play | success | 結果。大喜利ライブ `{id, ok, score}` / ひな壇ガヤ `{id, ba, uke:ウケた回数}`(消費削除) |
 | `pm_flow` | success(打線の組み替えだけ neta-builder も書く) | success | 途中で閉じた場面から再開するための控え(§3.4)。`{v, kind, arg, seed, ui, snap, log}`。流れが終わると消す |
 | `pm_gacha_fx` | success | success | ネタ作りの演出のスイッチ `"1"`=オン / `"0"`=オフ(2026-12-22)。端末ごとの好みなので、`clearSave()` でも `?newgame=1` でも**消さない**。まだ無いときはオン(端末が「動きを減らす」の設定ならオフ) |
+| `pm_snd0`・`pm_snd` | success・gaya-play | gaya-play | ひな壇ガヤが、Androidで音の出口(AudioContext)を開くときの控え(2026-12-24)。`pm_snd0`=文字送りの音の出口の大きさ(`baseLatency`・秒)、`pm_snd`=前回その何倍で開いたか(`"1.5"`/`"2.5"`)。Androidのブラウザは、大きさが同じ出口を、止めて5秒のあいだ使い回す。作り直した出口では音が0.05〜0.15秒遅れて出ることがあり、ページには分からないので、毎回違う大きさにして新しい出口を開く。無くても動く |
 
 **`pm_honban`**
 
@@ -133,7 +134,7 @@ index.html(タイトル)
 
 - 版数 `v` を上げ、`migrate(save)` に1つ前の版からの変換を足す(旧版は順送りで今の版になる)。フィールドの追加は「デフォルト値を与えるだけ」の後方互換を基本とする。
 - `story` の中の記録を足すだけなら版数は上げない(欠けていれば未発生扱い)。
-- 消費削除キー(`pm_honban`/`pm_result`/`pm_mini`/`pm_mini_result`)と `pm_flow` は揮発なので、`pm_save` の版数は不要(`pm_flow` は中身の形を変えたら自分の `v` を上げる。古い控えは捨てる)。
+- 消費削除キー(`pm_honban`/`pm_result`/`pm_mini`/`pm_mini_result`)と `pm_flow`・`pm_snd0`・`pm_snd` は揮発なので、`pm_save` の版数は不要(`pm_flow` は中身の形を変えたら自分の `v` を上げる。古い控えは捨てる)。
 - **これまでの版**: v2=`tokusyu` を追加 / v3=1年を53ターンに(同じ年・週へ付け替え)・`story` を追加 / v4=`payMult`・`slump` を追加 / v5=最大体力 `hpMax` を150に(2026-12-17ユーザー決定。今の体力 `hp` はそのまま)。`pm_flags.seen` の古いイベントID(`EV_MISAKI_01`・`EV_JIKKA_01`)は、`loadFlags()` が今のID(N-38・N-30)にも付ける(1周1回の判定を引き継ぐ)。
 
 ### 3.4 途中で閉じたときの再開(2026-12-23ユーザー決定)
