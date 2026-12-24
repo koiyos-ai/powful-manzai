@@ -26,6 +26,7 @@
 | `js/gacha.js` | ネタ作りの画面: 回数を選ぶ札・演出・結果(`03 §3.2`)。見せるだけで、発想力を引くのもパーツを足すのも success-play の `drawParts()`(演出の前に確定して保存) | success-play |
 | `js/gacha-sound.js` | ネタ作りの演出の音を、演出の時刻に合わせて鳴らす(§6.2)。`js/gacha.js` が呼ぶので、先に読む | success-play |
 | `js/combos.js` | ネタコンボの判定(`03 §3.5`) | neta-builder・manzai-play |
+| `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・success-play |
 
 ## 2. 画面構成と遷移
 
@@ -59,7 +60,7 @@ index.html(タイトル)
 |------|--------|--------|------|
 | `pm_save` | success | success | 育成状態一式(§3.2) |
 | `pm_flags` | success | success | シナリオ・イベントの記録 `{seen:{"S-00":1,...}, vars:{playerName:"", ...}}`。周回で消えてよいもの。`newGame()` でクリア |
-| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。いま書いているのは `runs` だけで、`endings`・`combos` は図鑑(PLAYBOOK P3-04・P1-09)で使う |
+| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`combos` は `{コンボ名:1}`=名前の開いたコンボ(コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は図鑑(PLAYBOOK P3-04)で使う |
 | `pm_parts` | success | neta-builder | 所持パーツの配列。各パーツは `{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。`03 §3.3.1`) |
 | `pm_abil` | success | neta-builder | 実効能力 `{ボケ,ツッコミ,大喜利,トーク,演技}`(表示値+特殊能力のマスク加算。`pm_honban.abil` と同じ値)。`enterKousei()` で置く。ネタ構成画面で役満の能力条件を見るため(`03 §3.5.6`)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない |
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
@@ -94,7 +95,8 @@ index.html(タイトル)
   turn, hp, hpMax, idea, money, pop, trust,
   abil:{ボケ,ツッコミ,大喜利,トーク,演技},  // 0..100(03 §2.1・コードの ABILS と同じ)
   parts:[{kind,pow,tag,fmt?}...],           // 所持パーツ
-  combos:[], tokusyu:[],                    // 習得コンボ・特殊能力の入れ物(まだ増える所が無い。PLAYBOOK P1-08・P1-09)
+  combos:[],                                // この周に本番で成立したコンボの名前。`pm_meta.combos` に無いものが「発見待ち」(js/story.js の comboFind が開く)
+  tokusyu:[],                               // 特殊能力の入れ物(まだ増える所が無い。PLAYBOOK P1-08)
   kontoUnlocked,  // コント形式解禁済みか(S-11 で解禁。03_NETA §3.3.1)
   honbanPending,  // 出番日に行動済み・タップ待ちで舞台へ出発前(リロードで再開。01_SUCCESS §5.4)
   m1Alive,        // その年のM-1で勝ち残っている年(落ちたら0)

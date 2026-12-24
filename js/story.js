@@ -266,6 +266,22 @@ function storyAfterTheater(done){
   return true;
 }
 
+/* ---- コンボ発見イベント(03 §3.6・2026-12-24ユーザー決定) ----
+   劇場出番のあとに強制で起きる。固定シナリオ・劇場イベントとは別枠で、その後ろに重ねて起きる。
+   本番で成立したのに名前が開いていないコンボ(M-1・演芸グランプリのぶんも含む)を、1回でまとめて開く。無ければ起きない */
+function comboFind(done){
+  const names = ComboBook.sort(S.combos.filter(n => !META.combos[n]));
+  if(!names.length){ done(); return; }
+  const feel = ComboBook.feel(names[0]), v = FLAGS.vars;                       // 台詞に入れるのは、いちばん難しいコンボ
+  v["コンボ"] = feel; v["まるでコンボ"] = (/みたい$/.test(feel) ? "まるで" : "") + feel; v["発見コンボ"] = names.map(n => "「" + n + "」").join("");
+  const id = storyState().silence || Math.random() < 0.5 ? "コ-02" : "コ-01";   // 矢田と小倉は半々。解散危機の沈黙中は小倉
+  playStory([id], () => {
+    names.forEach(n => { META.combos[n] = 1; }); saveMeta();
+    ["コンボ", "まるでコンボ", "発見コンボ"].forEach(k => delete v[k]); saveFlags();
+    done();
+  });
+}
+
 /* ---- 舞台に上がる直前(タップ後)。必要なら台本を挟んでから go(extra) ---- */
 function storyBeforeStage(hb, go){
   const t = S.turn, y = yearOf(t), w = weekInYear(t), s = storyState();

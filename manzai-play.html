@@ -484,6 +484,7 @@ if(STAGES[STAGE_KEY].front) document.body.style.setProperty("--stage-front", 'ur
 </div>
 
 <script src="js/combos.js"></script>
+<script src="js/combo-book.js"></script>
 <script>
 /* =========================================================================
    パワフル漫才 ─ 漫才プレイ（リズムゲーム）
@@ -1296,8 +1297,8 @@ function _pumpBanner(){
   const s=document.createElement("span");
   s.className="combo-banner"+(c.tier==="中"?" t-mid":c.tier==="役満"?" t-yaku":"");
   const tierLabel=c.tier==="役満"?"役満":c.tier+"コンボ";
-  // 倍率・加点値は開示しない(ユーザー決定)。技名だけをドンと見せる
-  s.innerHTML=`<span class="cb-tier">${tierLabel}</span>「${c.name}」`;
+  // 倍率・加点値は開示しない(ユーザー決定)。技名だけをドンと見せる(名前の開いていないコンボは「???」。03 §3.6)
+  s.innerHTML=`<span class="cb-tier">${tierLabel}</span>「${ComboBook.label(c.name)}」`;
   zone.appendChild(s);
   setTimeout(()=>{ if(s.parentNode) s.remove(); _bannerBusy=false; _pumpBanner(); }, 1450);
 }
@@ -1508,7 +1509,7 @@ function finishGame(){
     `<span class="rc-chip miss">シーン <b>${c.miss}</b></span>`;
   document.getElementById("resultCombos").innerHTML =
     G.firedCombos.length
-      ? firedComboGroups().map(c=>`<span class="rc-chip cmb">${c.tier==="役満"?"👑":"💥"}${c.name} ×${c.mult}${c.n>1?`(${c.n}組)`:""}</span>`).join("")
+      ? firedComboGroups().map(c=>`<span class="rc-chip cmb">${c.tier==="役満"?"👑":"💥"}${ComboBook.label(c.name)} ×${c.mult}${c.n>1?`(${c.n}組)`:""}</span>`).join("")
       : `<span class="rc-chip cmb-none">コンボ成立なし</span>`;
   document.getElementById("resultCombo").textContent=`最大 ${G.maxCombo} れんぞく ・ 達成度 ${acc}%`;
   const t=G.temp;
@@ -1523,7 +1524,7 @@ function finishGame(){
   if(HONBAN){
     const _neta=getNeta(G.songKey); const _np=_neta.length? _neta.reduce((s,p)=>s+(p.pow||0),0)/_neta.length : 0;
     // style=使った形式(M-1のネタバレ減点の判定にも使う。01_SUCCESS §6.1)
-    // combos=このプレイで成立披露したコンボ名。P1-09の「マスク→披露で開示・図鑑登録」の入力になる
+    // combos=このプレイで成立披露したコンボ名。育成側の発見イベントで名前を開く入力になる(03 §3.6)
     // deki=出来%。育成側はこれを人気ゲートに掛けるだけで再計算しない。
     // acc/netaPow は診断ヒント用、counts は審査員の加減点用、score/finalTemp はバランス確認機(tools/balance_check.html)用
     try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, forceSuberi:!!HONBAN.forceSuberi, style:G.songKey, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, combos:firedComboGroups().map(x=>x.name),
