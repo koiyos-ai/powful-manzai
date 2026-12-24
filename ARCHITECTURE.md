@@ -288,7 +288,7 @@ index.html(タイトル)
   once:false,                     // true=1周1回(pm_flags.seenで管理)
   weight:6.7,                     // 重み(普通=10・当たり/レア=2・チェーンの1話目=1。PARAMS §13)
   cond:{} }                       // 条件(§9.1 の語彙)
-// ほかの項目: chance・prio(theater-cond)/ after・chance(linked)
+// ほかの項目: chance・prio(theater-cond)/ after・chance(linked)/ teach(教わるコンボの段か名前。始まる前に1つ選んで台詞の {コンボ} に入れ、終わったら名前を開く)
 // 生成: python3 tools/scenario/make_events.py data/scripts.json data/events.json
 ```
 
@@ -430,6 +430,7 @@ index.html(タイトル)
 | `noHonban` | 劇場出番・M-1のない週 |
 | `verdict` | その日の劇場評価(`"suberi"`) |
 | `minSuberiStreak` | 「スべった…」の連続回数がその値以上 |
+| `comboLeft` | まだ名前の開いていないコンボがある(`"小"`・`"中"`・`"役満"` かコンボの名前) |
 
 - 効果(`eff`)は §4.1 の宣言形式(`{"idea": 5, "money": -2000}`)。
 

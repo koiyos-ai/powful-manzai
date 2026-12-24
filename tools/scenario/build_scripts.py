@@ -119,6 +119,7 @@ FACE_PICK = {
     '12-win': [('ほんまっすか', {'hero': 'warai'})],
     '12-lose': [('すんません', {'hero': 'suberi'})],
     # 2026-12-24 ユーザー「OK」: コンボ発見のシステム表示で2人とも笑顔
+    '劇-06': [('を教わった', {'hero': 'warai', 'partner': 'warai'})],
     'コ-01': [('を発見した', {'hero': 'warai', 'partner': 'warai'})],
     'コ-02': [('を発見した', {'hero': 'warai', 'ogura': 'warai'})],
 }
@@ -807,6 +808,7 @@ def build_events(out, srcs, S, E):
         '03': {0: {'pop': 1, 'hp': 10}}, '05': {0: {'abil.random': 1}, 1: {'money': -5000}}, '17': {0: {'pop': -1}},
         '18': {0: {'parts.max9': 1}}, '24': {0: {'hp': 10}}, '25': {0: {'parts.lose': 1}},
         '劇-02': {0: {'trust': 1}}, '劇-04': {0: {'idea': 10}},
+        '劇-06': {},   # 新橋がコンボを教える(2026-12-24)。{コンボ} は実行時に入る(js/story.js の comboTeach)
         'コ-01': {}, 'コ-02': {},   # コンボ発見(2026-12-24)。抽選には入れない(js/story.js の comboFind が出す)。{コンボ} などは実行時に入る
         # ランダムイベント
         '日-02': {0: {'idea': 10}}, '日-03': {0: {'trust': 1, 'hp': 10}}, '日-05': {1: {'trust': 2, 'hp': 10}},
@@ -861,9 +863,8 @@ def build_events(out, srcs, S, E):
 
     R = lambda *x: ('raw', list(x))
 
-    # 02 放送作家の説教(コンボ助言の分岐は今回入れない)
-    b = ev('02'); main = until(b, '## ◆低確率')
-    put('02', *seq(S_(main, {0: {'abil.random': 2}, 1: {'idea': -10, 'hp': -10}})))
+    # 02 放送作家の説教
+    put('02', *seq(S_(ev('02'), {0: {'abil.random': 2}, 1: {'idea': -10, 'hp': -10}})))
     # 04 酔っ払い客(5%でパーツ)
     b = ev('04'); main = until(b, '## ◆低確率'); bonus = block(b, '## ◆低確率', ('## ',))
     put('04', *seq(S_(main, {0: {'hp': -20, 'idea': -10}}), R({'roll': [{'w': 5, 'goto': 'BONUS'}, {'w': 95, 'goto': 'END'}]}, {'label': 'BONUS'}),

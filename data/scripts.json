@@ -21622,5 +21622,69 @@
     }
    }
   ]
+ },
+ "劇-06": {
+  "title": "新橋の型(コンボを教わる)",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「よう、{player}。お前らのネタ、つなぎがもったいねえんだよ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「つなぎ、っすか」"
+   },
+   {
+    "say": "新橋",
+    "text": "「『{コンボ}』って型がある。ハマったら、客がドッと沸くぞ」"
+   },
+   {
+    "say": "",
+    "text": "コンボ「{コンボ}」を教わった！",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「新橋さん、太っ腹でげす!」"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "warai"
+   },
+   {
+    "say": "新橋",
+    "text": "「ふっ。使いこなせりゃ、の話だけどな」"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   }
+  ]
  }
 }

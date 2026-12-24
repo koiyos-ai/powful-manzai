@@ -111,6 +111,17 @@
     "weight": 2,
     "cond": {}
   },
+  "劇-06": {
+    "id": "劇-06",
+    "pool": "theater-post",
+    "script": "劇-06",
+    "once": false,
+    "weight": 2,
+    "cond": {
+      "comboLeft": "中"
+    },
+    "teach": "中"
+  },
   "劇-02": {
     "id": "劇-02",
     "pool": "theater-post",

@@ -46,6 +46,8 @@
   const TIERS = ["役満", "中", "小"];
   const COLOR = {"ツカミ": "#8e4fd0", "フリ": "#1f7fc0", "ボケ": "#c98a00", "ツッコミ": "#c0392b", "オチ": "#2a8f4a"};
 
+  // まだ名前の開いていないコンボ。k は段(小・中・役満)かコンボの名前
+  function hidden(k){ const m = known(); return LIST.filter(c => (c[0] === k || c[1] === k) && !m[c[1]]).map(c => c[1]); }
   function known(){ try{ const m = JSON.parse(localStorage.getItem("pm_meta") || "null"); return (m && m.combos) || {}; }catch(e){ return {}; } }
   const label = name => known()[name] ? name : "???";
   const at = name => LIST.findIndex(x => x[1] === name);
@@ -90,7 +92,7 @@
     document.body.appendChild(d);
   }
 
-  const api = {LIST, label, feel, sort, count, open, MITAI};
+  const api = {LIST, hidden, label, feel, sort, count, open, MITAI};
   root.ComboBook = api;
   if(typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -282,6 +282,15 @@ function comboFind(done){
   });
 }
 
+/* ---- コンボを教わるイベント(03 §3.6・2026-12-24ユーザー決定) ----
+   まだ名前の開いていないものから1つ選んで台詞の {コンボ} に入れ、台本が終わったら名前を開く(返す関数)。k は段かコンボの名前 */
+function comboTeach(k){
+  const left = ComboBook.hidden(k), name = left[Math.floor(Math.random() * left.length)];
+  if(!name) return null;
+  FLAGS.vars["コンボ"] = name;
+  return () => { META.combos[name] = 1; saveMeta(); delete FLAGS.vars["コンボ"]; };
+}
+
 /* ---- 舞台に上がる直前(タップ後)。必要なら台本を挟んでから go(extra) ---- */
 function storyBeforeStage(hb, go){
   const t = S.turn, y = yearOf(t), w = weekInYear(t), s = storyState();

@@ -17,6 +17,7 @@ add("劇-03","theater-pre",once=True)
 # ---- 劇場イベント(出番の後) ----
 for i in ["02","03","04","05","17","24","25","劇-05","小-01","小-02"]: add(i,"theater-post")
 add("18","theater-post",w=RARE,once=True)
+add("劇-06","theater-post",w=RARE,cond={"comboLeft":"中"},teach="中")   # 新橋が中コンボを1つ教える(2026-12-24)
 # 劇-02はスべった…(ウケない…を含む)の日だけ出番の後の候補に入り、ほかと同じ重みで抽選(優先しない・2026-12-19ユーザー決定)
 add("劇-02","theater-post",cond={"verdict":"suberi"})
 # ---- 劇場イベント(条件つき=優先。prioの小さい順に判定) ----
