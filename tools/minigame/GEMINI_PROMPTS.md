@@ -7,7 +7,7 @@
 |------|----|----------|----------------------|------|
 | 1 | 島本のトーク番組のスタジオ | ひな壇ガヤの収録の上半分(練習は、今ある楽屋の絵 `backstage_day.png` を使うので不要) | なし | 洋館の広間ふう(2回目のプロンプト)の原画が届き、組み込んだ。**採用**(2026-12-24 ユーザー「OK」)。原画 `images/bg/src/gaya_studio.jpg` → `build_gaya_bg.py` → `images/bg/own/gaya_studio.png` |
 | 2 | (取りやめ)マイクを持つ景品 | ─ | ─ | 不要。司会が島本に変わり、絵は今ある島本のドット絵から作った(2026-12-23) |
-| 3 | 丸いボタン(無地) | ひな壇ガヤの下半分。4つとも同じ絵を使う | なし | 原画が届き、組み込んだ(2026-12-24)。色は【提案・未承認】。原画 `images/bg/src/gaya_button.jpg` → `build_gaya_btn.py` → `images/bg/own/gaya_btn.png` |
+| 3 | 丸いボタン(無地) | ひな壇ガヤの下半分。4つとも同じ絵を使う | なし | **採用**(2026-12-24 ユーザー「OK」)。原画 `images/bg/src/gaya_button.jpg` → `build_gaya_btn.py` → `images/bg/own/gaya_btn.png` |
 | 4A・4B | 大喜利ライブの会場(2案のどちらか1枚) | 大喜利ライブの画面全体 | なし | 4Aの原画が届き、組み込んだ(2026-12-23)。原画 `images/bg/src/ogiri_venue.jpg` → `images/bg/own/ogiri_top/mid/bottom.png` |
 | 5 | お題のボード(無地) | 大喜利ライブの右上 | なし | 原画が届き、組み込んだ(同上)。`images/bg/src/ogiri_board.jpg` → `images/bg/own/ogiri_board.png` |
 | 6 | フリップに書いている主人公 | 大喜利ライブのいちばん下 | `images/parts/gemini_ref_hero.png` | **採用(2026-12-23)** `images/px2/hero_flip_write.png` |
