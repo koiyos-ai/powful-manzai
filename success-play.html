@@ -767,10 +767,12 @@ function loadFlags(){ try{ const raw=localStorage.getItem("pm_flags"); if(raw){ 
   return { seen, vars:o.vars||{} }; } } }catch(e){} return { seen:{}, vars:{} }; }
 function saveFlags(){ try{ localStorage.setItem("pm_flags", JSON.stringify(FLAGS)); }catch(e){} }
 // pm_meta: 周回をまたいで永続する図鑑類。clearSave()では絶対に消さない。
-function loadMeta(){ try{ const raw=localStorage.getItem("pm_meta"); if(raw){ const o=JSON.parse(raw); if(o) return { endings:o.endings||{}, combos:o.combos||{}, runs:o.runs||0 }; } }catch(e){} return { endings:{}, combos:{}, runs:0 }; }
+// 図鑑の記録の版。上げると、次に開いたとき図鑑が1度だけ空になる(2026-12-24ユーザー指示「今はデバッグなので一旦全部消して」)
+const BOOK_V=1;
+function loadMeta(){ try{ const raw=localStorage.getItem("pm_meta"); if(raw){ const o=JSON.parse(raw); if(o) return { endings:o.endings||{}, combos:(o.bookV===BOOK_V&&o.combos)||{}, runs:o.runs||0, bookV:BOOK_V }; } }catch(e){} return { endings:{}, combos:{}, runs:0, bookV:BOOK_V }; }
 function saveMeta(){ try{ localStorage.setItem("pm_meta", JSON.stringify(META)); }catch(e){} }
 let FLAGS=loadFlags();
-let META=loadMeta();
+let META=loadMeta(); saveMeta();   // 消した図鑑をネタ構成・舞台にもすぐ反映する
 // ネタ構成画面へ: 所持パーツを渡し、進行をセーブして遷移
 // ネタ構成へ: 所持パーツ(pm_parts)と、役満の能力条件に使う実効能力(pm_abil・舞台へ渡す値と同じ)を置いていく
 function enterKousei(){ try{ localStorage.setItem("pm_parts", JSON.stringify(S.parts)); localStorage.setItem("pm_abil", JSON.stringify(effAbils())); }catch(e){} saveGame(); location.href="neta-builder.html"; }
@@ -1343,7 +1345,7 @@ function openStatus(){
     openModal(`<h2 style="color:var(--ink)">最初からやり直しますか?</h2>
       <button class="modal-btn" id="reset-yes">やり直す</button>
       <button class="modal-btn ghost" id="reset-no" style="margin-top:8px">やめる</button>`);
-    document.getElementById("reset-yes").addEventListener("click",()=>{ clearSave(); startNewGameSequence(); });
+    document.getElementById("reset-yes").addEventListener("click",()=>{ clearSave(); META.combos={}; saveMeta(); startNewGameSequence(); });   // やり直すと図鑑も空(デバッグ中の扱い・03 §3.6)
     document.getElementById("reset-no").addEventListener("click",closeModal);
   });
 }

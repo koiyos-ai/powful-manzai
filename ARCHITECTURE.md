@@ -60,7 +60,7 @@ index.html(タイトル)
 |------|--------|--------|------|
 | `pm_save` | success | success | 育成状態一式(§3.2) |
 | `pm_flags` | success | success | シナリオ・イベントの記録 `{seen:{"S-00":1,...}, vars:{playerName:"", ...}}`。周回で消えてよいもの。`newGame()` でクリア |
-| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`combos` は `{コンボ名:1}`=名前の開いたコンボ(コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は図鑑(PLAYBOOK P3-04)で使う |
+| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`bookV` は図鑑の記録の版(`BOOK_V` を上げると図鑑が1度だけ空になる)。`combos` は `{コンボ名:1}`=名前の開いたコンボ(「最初からやり直す」では空にする。コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は図鑑(PLAYBOOK P3-04)で使う |
 | `pm_parts` | success | neta-builder | 所持パーツの配列。各パーツは `{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。`03 §3.3.1`) |
 | `pm_abil` | success | neta-builder | 実効能力 `{ボケ,ツッコミ,大喜利,トーク,演技}`(表示値+特殊能力のマスク加算。`pm_honban.abil` と同じ値)。`enterKousei()` で置く。ネタ構成画面で役満の能力条件を見るため(`03 §3.5.6`)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない |
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
