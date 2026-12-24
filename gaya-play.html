@@ -16,16 +16,15 @@ body{display:flex;flex-direction:column;background:#0d0f17;color:#eef0f8;font:15
 claude-header{display:flex;align-items:center;gap:8px;flex:none;padding:6px 12px;font-size:14px;color:#aab2d6;--claude-color:#eef0f8;--claude-background:#262b3d;--claude-height:32px}
 claude-header>span{flex:1}
 .app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
-.sc{position:relative;flex:none;width:min(100%,50vh);width:min(100%,50svh);aspect-ratio:1;margin:0 auto;overflow:hidden;container-type:inline-size;isolation:isolate;background:#eaa761}
+.sc{position:relative;flex:none;width:min(100%,50vh);width:min(100%,50svh);aspect-ratio:1;margin:0 auto;overflow:hidden;container-type:inline-size;isolation:isolate;background:#f0e6d4}
 .sc>*,.g>*{position:absolute}.g{inset:0}
 .room{left:0;top:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .game claude-header,.game .set,.game .note,.game #toS{display:none}
 .game .foot,.game #again{margin-bottom:auto!important}
 .sp{height:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
 .sil{filter:brightness(0)}
-.far{opacity:.55}
-.bg,.bub,.bub svg{left:0;top:0;width:100%;height:100%}
-.riser{background:#b8713c}
+.far{filter:brightness(0) invert(.38) sepia(.3) drop-shadow(1.2px 0 0 #3a342e) drop-shadow(-1.2px 0 0 #3a342e) drop-shadow(0 -1.2px 0 #3a342e)}
+.bub,.bub svg{left:0;top:0;width:100%;height:100%}
 .bub{color:#111;visibility:hidden;pointer-events:none}
 .bub>*{position:absolute}
 .bub path{fill:#fff;stroke:#111;stroke-width:2.2;stroke-linejoin:round}
@@ -120,9 +119,8 @@ const $=s=>document.querySelector(s);
 const IMG='images/px2/';
 const P=n=>(n/3.6).toFixed(2)+'%';
 const img=(s,x,y,k,c='',f=0,id='')=>`<img${id?` id="${id}"`:''} class="sp ${c}" src="${IMG}${s}.png" alt="" style="left:${P(x)};top:${P(y)};width:${P(192*k)}${f?';transform:scaleX(-1)':''}">`;
-const bulbs='<g fill="#fff6dc">'+Array.from({length:12},(_,i)=>`<circle cx="${15+i*30}" cy="12" r="5"/>`).join('')+'</g>';
-const flags=Array.from({length:12},(_,i)=>{const x=15+i*30,t=x/360,y=30+44*t*(1-t);return `<polygon points="${x-8},${y} ${x+8},${y} ${x},${y+16}" fill="${['#ff6b5e','#ffd34d','#5bbf9a','#5a9be6'][i%4]}"/>`;}).join('');
-const bg=`<svg class="bg" viewBox="0 0 360 360"><defs><pattern id="pl" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f0ad66"/><rect x="12" width="12" height="12" fill="#e79d57"/></pattern></defs><rect width="360" height="360" fill="url(#pl)"/>${bulbs}<path d="M0 30 Q180 52 360 30" fill="none" stroke="#7a4a2a" stroke-width="1.5"/>${flags}<g fill="#fff2d6" stroke="#7a4a2a" stroke-width="3"><rect x="14" y="64" width="44" height="34"/><rect x="70" y="58" width="30" height="42"/></g></svg>`;
+// 収録のスタジオ(ユーザーの原画をドット絵に。tools/minigame/build_gaya_bg.py)。ひな壇も絵の中にある
+const bg='<img class="room" src="images/bg/own/gaya_studio.png" alt="">';
 // フキダシ【提案】: [x,y,幅,高さ,しっぽの先x,y,色] 島本=左(c0〜c2=関係のない話=白、mc=真似する言葉=黄色) / 自分=白・右上 / ほかの芸人=黒・右上
 const BUB={c0:[4,8,118,46,46,70,''],c1:[50,38,118,46,88,100,''],c2:[6,66,118,46,48,128,''],mc:[6,100,172,76,56,194,'yl'],me:[170,8,184,74,292,236,''],ot:[170,8,184,74,311,174,'dk']};
 // 四角としっぽを1本の輪郭で描く(つなぎ目に線を出さない)
@@ -136,7 +134,6 @@ const bubs=Object.entries(BUB).map(([k,[x,y,w,h,tx,ty,c]])=>`<div class="bub ${c
 const MC={hon:{b:'judge_shimamoto',t:'judge_shimamoto',f:{uke:'face_shimamoto_relax',suberi:'face_shimamoto_ikari'}},ren:{b:'shinbashi_base',t:'shinbashi',f:{uke:'face_shinbashi_warai'}}};
 const grp=(ba,h)=>`<div class="g" data-ba="${ba}">${h}</div>`;
 $('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('shinbashi_base',244,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far')
-  +`<div class="riser" style="left:${P(168)};top:${P(273)};width:${P(192)};height:${P(87)}"></div>`
   +img('shinbashi_base',140,234,.85,'sil',1)+img('ogura_base',280,234,.85,'sil',1))
   +grp('ren','<img class="room" src="images/bg/own/backstage_day.png" alt="">')
   +img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'',0,'face')
