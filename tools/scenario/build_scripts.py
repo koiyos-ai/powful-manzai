@@ -127,6 +127,8 @@ POSE_SAY = [   # 話す人のポーズ。上から順に見て最初に当たっ
     ('reach', re.compile(r'見てください|これ見る|見てみ|おーい')),                        # 呼びかけ・見せる(相手に腕を伸ばす)
     ('low', re.compile(r'なんでやねん')),                                                  # ツッコミの手
 ]
+# 言葉では当たるが、腕を上げるとおかしい台詞(台本ID → 台詞の一部)。2026-12-24 ユーザー指摘「新橋の練習が挙動がおかしい」: 新橋が主人公に腕を振り上げて見えた
+POSE_NONE = {k: '俺が島本さんの役だ' for k in ('12', '12-2', '12-ren')}
 POSE_TOGAKI = [('up', ('拳を振り上げ', '手を上げ', '手を振'))]   # 立ち絵のト書き → 次の台詞の間のポーズ
 # 言葉では拾えないもの(台本ID → [(台詞の一部, {キャラ: ポーズ})])。台本が変わって当たらなくなったら止まる
 _OCHO = lambda *frags: [(f, {'partner': 'banzai'}) for f in frags]
@@ -268,7 +270,7 @@ def add_poses(out):
             if 'say' in st and not st.get('fx'):
                 pose = dict(st.get('pose', {}))
                 c = SAY_CHARA.get(st['say'])
-                if c:
+                if c and not (sid in POSE_NONE and POSE_NONE[sid] in st['text']):
                     t = st['text'].strip('「」').lstrip('…・ 　')
                     for p, rx in POSE_SAY:
                         if rx.search(t):

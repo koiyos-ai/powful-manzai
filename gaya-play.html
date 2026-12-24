@@ -110,7 +110,7 @@ claude-header>span{flex:1}
 <p class="note">スマホはマナーモードだと音が出ないことがあります。キーボード: Q=△ W=◯ A=□ S=✕<br>BGM・笑い声・し〜んの音は、商用利用できるFreesoundの素材(CC0)です。</p>
 </div>
 <div class="ov" id="ovR" hidden>
-<h2>収録終了</h2><div class="res" id="res"></div>
+<h2 id="ttlR">収録終了</h2><div class="res" id="res"></div>
 <button class="start" id="again">もう一度</button><button class="sub" id="toS">設定にもどる</button>
 </div>
 </div>
@@ -214,7 +214,7 @@ if(REQ){SET.ba=REQ.ba;document.documentElement.classList.add('game');document.ti
 else try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto3')||'{}'));}catch(e){}
 for(const k of IDS)if(!OPT[k].includes(SET[k]))SET[k]=DEF[k];
 const RULE={hon:`島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。言い終わると島本がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。`,ren:`新橋が島本の役。<b>黄色いフキダシ</b>だけを真似する。言い終わると新橋がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。遅れたり、ボタンやリズムを間違えると「し〜ん」。3フレーズで終わり。`};
-function scene(){document.querySelectorAll('.g').forEach(e=>{e.hidden=e.dataset.ba!==SET.ba;});$('#rule').innerHTML=RULE[SET.ba];$('#ttl').textContent=SET.ba==='ren'?'ガヤの練習':'ひな壇ガヤ';}
+function scene(){document.querySelectorAll('.g').forEach(e=>{e.hidden=e.dataset.ba!==SET.ba;});$('#rule').innerHTML=RULE[SET.ba];$('#ttl').textContent=SET.ba==='ren'?'ガヤの練習':'ひな壇ガヤ';$('#ttlR').textContent=SET.ba==='ren'?'練習終了':'収録終了';}
 function syncUI(){scene();IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;ready();}
 function ready(){files().forEach(load);$('[data-pv=bgm]').disabled=SET.bgm==='none';} // 選んだ音を先に読んでおく
 function readUI(){if(REQ)return;IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;try{localStorage.setItem('gayaProto3',JSON.stringify(SET));}catch(e){}}
