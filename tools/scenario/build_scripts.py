@@ -25,10 +25,10 @@ NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田
          '姉さん': 'neesan',   # 24 の差し入れの先輩(2026-12-23 立ち絵ができた)
          '放送作家': 'sakka',   # 02 の作家=大物作家(2026-12-23 ユーザー決定「同じ人です」)
          '萬田': 'manda', '川西': 'kawanishi',   # S-28 ダイナミック関西(2026-12-23)
-         '多摩川': 'tamagawa',   # 多-1・多-2(2026-12-24)
+         '多摩川': 'tamagawa', '朝日': 'asahi',   # 多-1〜・朝-1〜3(2026-12-24)
          '梅田': 'umeda'}   # 梅田一志=18 の来場(2026-12-19 名無しの超大物から。立ち絵は審査員のバストアップ・表情なし)
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
-       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'sakka': 'C', 'umeda': 'C', 'tamagawa': 'C', 'manda': 'R', 'kawanishi': 'C'}
+       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'sakka': 'C', 'umeda': 'C', 'tamagawa': 'C', 'asahi': 'C', 'manda': 'R', 'kawanishi': 'C'}
 QUAD = {'hero': 'L', 'partner': 'LC', 'hirakata': 'RC', 'takeda': 'R'}   # 4人そろう場面(最終決戦の袖・結果発表)
 _CHARAS = json.load(open(os.path.join(ROOT, 'data', 'charas.json'), encoding='utf-8'))
 FACES = {c: set(d['sprite']['faces']) for c, d in _CHARAS.items() if 'sprite' in d}   # キャラごとの表情の絵(base は体の顔)
@@ -122,6 +122,7 @@ FACE_PICK = {
     # 2026-12-24 ユーザー「OK」: コンボ発見のシステム表示で2人とも笑顔
     '劇-06': [('を教わった', {'hero': 'warai', 'partner': 'warai'})],
     '多-2': [('を教わった', {'hero': 'warai', 'partner': 'warai'})],
+    '朝-3': [('を教わった', {'hero': 'warai', 'partner': 'warai'}), ('モチモチやで', {'hero': 'warai', 'partner': 'warai'})],
     'コ-01': [('を発見した', {'hero': 'warai', 'partner': 'warai'})],
     'コ-02': [('を発見した', {'hero': 'warai', 'ogura': 'warai'})],
 }
@@ -738,6 +739,9 @@ def build():
     # 審査員に教わるチェーン(2026-12-24)
     add('多-1', '割り箸', ev('# 多-1.'), eff_at={'妙なひとことが': {'idea': 10}})
     add('多-2', '意味のないもの', ev('# 多-2.'))
+    add('朝-1', '弟子はとらない', ev('# 朝-1.'), eff_at={'火がついた': {'abil.トーク': 1}})
+    add('朝-2', 'となり', ev('# 朝-2.'), eff_at={'眠れなかった': {'hp': -10}})
+    add('朝-3', 'ただの雑談', ev('# 朝-3.'))
     add('小-01', '半拍の間', ev('# 小-01.'), eff_at={'間の取り方': {'abil.トーク': 2}})
     add('小-02', '理屈の沼', ev('# 小-02.'), eff_at={'ボケが鈍った': {'abil.ボケ': -2}})
     add('小-03', '新喜劇の稽古場', ev('# 小-03.'), eff_at={'演技の勘': {'abil.演技': 2}})

@@ -315,7 +315,7 @@ index.html(タイトル)
 | `storyAfterAward()` / `storySemiAnnounce()` / `storyFinalResult()` / `storyRevivalResult()` | M-1の結果の後(S-08/S-25/決勝の採点とS-06B・S-16/S-26の後半) |
 | `storyDate()` | 12/25のデート(S-17・S-18) |
 
-- 審査員に教わるチェーン(多-1・多-2)はランダムイベントの抽選で起きる。1話目の条件は `events.json` の `judged`(審査員のID)で、`js/story.js` の `judgedBy()` が `S.story` の記録(2年目の結果と審査員)を見る。周回では持ち越さない。
+- 審査員に教わるチェーン(多-1・多-2 / 朝-1〜3)はランダムイベントの抽選で起きる。1話目の条件は `events.json` の `judged`(審査員のID)で、`js/story.js` の `judgedBy()` が `S.story` の記録(2年目の結果と審査員)を見る。周回では持ち越さない。
 - 劇場出番の週は `isTheaterTurn()`、M-1のラウンドの週は `M1_ROUNDS` と `m1RoundAt()`(どちらも success-play)。
 - **エンジンへ移植するとき**は、この表を1つのデータファイルにまとめる(PLAYBOOK P7-02)。
 

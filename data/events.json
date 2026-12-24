@@ -687,6 +687,40 @@
     },
     "teach": "奇想天外"
   },
+  "朝-1": {
+    "id": "朝-1",
+    "pool": "random",
+    "script": "朝-1",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "judged": "asahi",
+      "comboLeft": "本格しゃべくり"
+    }
+  },
+  "朝-2": {
+    "id": "朝-2",
+    "pool": "random",
+    "script": "朝-2",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "朝-1",
+      "comboLeft": "本格しゃべくり"
+    }
+  },
+  "朝-3": {
+    "id": "朝-3",
+    "pool": "random",
+    "script": "朝-3",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "朝-2",
+      "comboLeft": "本格しゃべくり"
+    },
+    "teach": "本格しゃべくり"
+  },
   "B-01": {
     "id": "B-01",
     "pool": "cmd:baito",
