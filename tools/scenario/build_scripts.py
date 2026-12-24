@@ -118,6 +118,9 @@ FACE_PICK = {
     '12': [('あの、島本伸一さんっすか', {'hero': 'odoroki'}), ('浮かれてんじゃねえよ', {'hero': 'base'})],
     '12-win': [('ほんまっすか', {'hero': 'warai'})],
     '12-lose': [('すんません', {'hero': 'suberi'})],
+    # 2026-12-24 ユーザー「OK」: コンボ発見のシステム表示で2人とも笑顔
+    'コ-01': [('を発見した', {'hero': 'warai', 'partner': 'warai'})],
+    'コ-02': [('を発見した', {'hero': 'warai', 'ogura': 'warai'})],
 }
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
