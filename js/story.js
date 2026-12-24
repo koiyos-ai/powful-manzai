@@ -518,9 +518,9 @@ function storyDate(){
    テスト用ジャンプ(実機テスト版のみ)。画面右下の🧪から開く。
    遠い週のイベントをすぐ確かめるため、週と状態を直接書き換える
    ========================================================================= */
-// 審査員に教わるチェーンの条件をそろえる(2年目の決勝に進出・審査員に多摩川と朝日・教わるコンボは未発見)
-const jumpJudges = s => { s.m1Reach[2] = 5; s.judges = Object.assign({}, s.judges, {2: ["tamagawa", "asahi", "umeda", "keihin", "nakatsu"]});
-  ["奇想天外", "本格しゃべくり"].forEach(n => { delete META.combos[n]; }); saveMeta(); ["多-1", "多-2", "多-3", "朝-1", "朝-2", "朝-3"].forEach(id => { delete FLAGS.seen[id]; }); saveFlags(); };
+// 審査員に教わるチェーンの条件をそろえる(2年目の決勝に進出・審査員に多摩川・朝日・北村・教わるコンボは未発見)
+const jumpJudges = s => { s.m1Reach[2] = 5; s.judges = Object.assign({}, s.judges, {2: ["tamagawa", "asahi", "kitamura", "keihin", "nakatsu"]});
+  ["奇想天外", "本格しゃべくり", "演技派コント"].forEach(n => { delete META.combos[n]; }); saveMeta(); ["多-1", "多-2", "多-3", "朝-1", "朝-2", "朝-3", "北-1", "北-2", "北-3"].forEach(id => { delete FLAGS.seen[id]; }); saveFlags(); };
 const STORY_JUMPS = [
   {label:"1年目 第8週(初出番→小倉 S-09)", y:1, w:8},
   {label:"1年目 第24週(旧友 S-01)", y:1, w:24},
@@ -536,7 +536,7 @@ const STORY_JUMPS = [
   {label:"2年目 第52週 決勝に出場(S-24→審査員採点→S-06B)", y:2, w:52, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
   {label:"2年目 第52週 敗者復活戦(S-26=負けイベント)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 4; s.revival = {year:2, state:"pending"}; }},
   {label:"2年目 第52週 決勝に届かず(S-06A)→12/25(S-18)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 2; }},
-  {label:"3年目 第3週(2年目の決勝の審査員に多摩川・朝日=多-1・朝-1がランダムの候補に入る)", y:3, w:3, prep:jumpJudges},
+  {label:"3年目 第3週(2年目の決勝の審査員に多摩川・朝日・北村=多-1・朝-1・北-1がランダムの候補に入る)", y:3, w:3, prep:jumpJudges},
   {label:"3年目 第6週(優勝祝い S-07)", y:3, w:6, reach:true},
   {label:"3年目 第13週(解散危機 S-12〜S-15)", y:3, w:13, trust:true},
   {label:"3年目 第26週(ダイナミック関西 S-28→大喜利のミニゲーム)", y:3, w:26},

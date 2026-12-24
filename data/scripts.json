@@ -22099,5 +22099,230 @@
     "text": "「……意味はわからないけど、しびれたでげす」"
    }
   ]
+ },
+ "北-1": {
+  "title": "コントの極意",
+  "steps": [
+   {
+    "bg": "cafe"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "suberi"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "suberi"
+   },
+   {
+    "say": "{player}",
+    "text": "「あかん。俺ら、コントになると自信ないわ」"
+   },
+   {
+    "say": "矢田",
+    "text": "「オイラもでげす。演技って、どうやるんでげすか……」"
+   },
+   {
+    "chara": "kitamura",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "odoroki"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "odoroki"
+   },
+   {
+    "say": "北村",
+    "text": "「いま、コントって言ったよね!?」"
+   },
+   {
+    "say": "{player}",
+    "text": "「北村さん!? あの、芝居で引き込むコントの極意、教えてください!」"
+   },
+   {
+    "say": "北村",
+    "text": "「いいよ! 極意はね……能だよ!」"
+   },
+   {
+    "say": "矢田",
+    "text": "「……のう?」"
+   },
+   {
+    "say": "北村",
+    "text": "「能! 伝統芸能の! よし、明日から稽古だ!」"
+   },
+   {
+    "hide": "kitamura"
+   },
+   {
+    "eff": {
+     "hp": 10
+    }
+   },
+   {
+    "say": "",
+    "text": "勢いに押されて、元気が出た。（体力 小アップ）"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "katamayu"
+   },
+   {
+    "say": "{player}",
+    "text": "「……コントの話、やったよな?」"
+   }
+  ]
+ },
+ "北-2": {
+  "title": "すり足",
+  "steps": [
+   {
+    "bg": "apartment"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "kitamura",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "北村",
+    "text": "「おはよう! 稽古、行くよ!」"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "odoroki"
+   },
+   {
+    "say": "{player}",
+    "text": "「北村さん!? なんで、うちの家を……」"
+   },
+   {
+    "say": "北村",
+    "text": "「小倉くんに聞いた! いい子だねえ!」"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "suberi"
+   },
+   {
+    "say": "矢田",
+    "text": "「オイラ、きのうの『すり足』で、足がパンパンでげす……」"
+   },
+   {
+    "say": "北村",
+    "text": "「わかる! だから今日は、倍やろう!」"
+   },
+   {
+    "say": "{player}",
+    "text": "「何が『だから』なんすか!」"
+   },
+   {
+    "eff": {
+     "abil.演技": 1,
+     "hp": -10
+    }
+   },
+   {
+    "say": "",
+    "text": "すり足だけで、一日が終わった。（演技 小アップ・体力 小ダウン）"
+   },
+   {
+    "say": "矢田",
+    "text": "「……オイラたち、いつコントをやるでげすか」"
+   }
+  ]
+ },
+ "北-3": {
+  "title": "思てたんと違う",
+  "steps": [
+   {
+    "bg": "theater_front"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "warai"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "warai"
+   },
+   {
+    "chara": "kitamura",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "{player}",
+    "text": "「北村さん! 小倉に『動きだけで役が伝わる』って、ほめられたんす!」"
+   },
+   {
+    "say": "北村",
+    "text": "「でしょ! すり足は裏切らない! それが『演技派コント』だよ!」"
+   },
+   {
+    "say": "",
+    "text": "コンボ「演技派コント」を教わった！",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「……ほんとに、身についちゃったでげす」"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "katamayu"
+   },
+   {
+    "say": "{player}",
+    "text": "「いや、俺ら、ヌードルズさんみたいなんを聞いたつもりやったんすけど……」"
+   },
+   {
+    "say": "北村",
+    "text": "「ヌードル? いいねえ! よし、食べに行こう!」"
+   },
+   {
+    "hide": "kitamura"
+   },
+   {
+    "say": "{player}",
+    "text": "「……思てたんと違う」"
+   }
+  ]
  }
 }

@@ -52,6 +52,9 @@ add("多-3","random",w=CHAIN_NEXT,once=True,cond={"seen":"多-2","comboLeft":"�
 add("朝-1","random",once=True,cond={"judged":"asahi","comboLeft":"本格しゃべくり"})
 add("朝-2","random",w=CHAIN_NEXT,once=True,cond={"seen":"朝-1","comboLeft":"本格しゃべくり"})
 add("朝-3","random",w=CHAIN_NEXT,once=True,cond={"seen":"朝-2","comboLeft":"本格しゃべくり"},teach="本格しゃべくり")
+add("北-1","random",once=True,cond={"judged":"kitamura","comboLeft":"演技派コント"})
+add("北-2","random",w=CHAIN_NEXT,once=True,cond={"seen":"北-1","comboLeft":"演技派コント"})
+add("北-3","random",w=CHAIN_NEXT,once=True,cond={"seen":"北-2","comboLeft":"演技派コント"},teach="演技派コント")
 # ---- コマンドに結びつくイベント ----
 for i in ["B-01","B-02","B-03"]: add(i,"cmd:baito")
 for i in ["稽-01","稽-02","稽-03","N-22"]: add(i,"cmd:awase")   # 稽-03・休-02・休-03・入-01〜04 は2026-12-22確定

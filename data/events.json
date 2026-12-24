@@ -732,6 +732,40 @@
     },
     "teach": "本格しゃべくり"
   },
+  "北-1": {
+    "id": "北-1",
+    "pool": "random",
+    "script": "北-1",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "judged": "kitamura",
+      "comboLeft": "演技派コント"
+    }
+  },
+  "北-2": {
+    "id": "北-2",
+    "pool": "random",
+    "script": "北-2",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "北-1",
+      "comboLeft": "演技派コント"
+    }
+  },
+  "北-3": {
+    "id": "北-3",
+    "pool": "random",
+    "script": "北-3",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "北-2",
+      "comboLeft": "演技派コント"
+    },
+    "teach": "演技派コント"
+  },
   "B-01": {
     "id": "B-01",
     "pool": "cmd:baito",
