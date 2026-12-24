@@ -46,7 +46,7 @@
 | 場所 | 内容 |
 |------|------|
 | `face-editor.html` | イベントの台詞ごとに表情とポーズを決めるページ |
-| `gaya-proto.html` | ミニゲーム「ひな壇ガヤ」のテストモデル（ゲーム本体には未組み込み） |
+| `gaya-play.html` | ミニゲーム「ひな壇ガヤ」。育成画面から開く（直接開くと、収録と楽屋の練習を選んで試せる） |
 | `ogiri-play.html` | ミニゲーム「大喜利ライブ」。育成画面から開く（直接開くと、場面と難しさを選んで試せる）。難しさの試算は `tools/ogiri_sim.js` |
 | `tools/scenario/` | 台本md → `data/*.json` の変換 |
 | `tools/dotart/` | キャラの原画 → ドット絵の変換と検品（[README](tools/dotart/README.md)） |
@@ -65,7 +65,7 @@
 | `images/parts/` | キャラとネタ作りの演出の原画（[README](images/parts/README.md)） |
 | `images/bg/` | 背景・舞台・客席・マイク |
 | `racing_the_high_noon_1.mp3` / `against_the_curb.mp3` | 舞台の曲（しゃべくり / コント。どちらもBPM150） |
-| `audio/` | ネタ作りの演出の音（`gacha/`）・ひな壇ガヤ（試作）の音（`gaya/`）と、出典・ライセンス（[CREDITS](audio/CREDITS.md)） |
+| `audio/` | ネタ作りの演出の音（`gacha/`）・ひな壇ガヤの音（`gaya/`）と、出典・ライセンス（[CREDITS](audio/CREDITS.md)） |
 | [research/gacha-tuner.html](research/gacha-tuner.html) | ネタガチャの傾斜と発想力の収支の**調整ツール** |
 | [research/neta-gacha-design.md](research/neta-gacha-design.md) | ネタガチャ／発想力サイクルの**設計メモ**（確定値の計算の根拠） |
 | [research/powerpro-success-ux.md](research/powerpro-success-ux.md) | パワプロ／パワポケ サクセスUXの**リサーチ** |

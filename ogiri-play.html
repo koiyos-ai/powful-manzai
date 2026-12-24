@@ -139,7 +139,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 </head>
 <body>
 <!-- 大喜利のミニゲーム。値は PARAMS §15、決めたことは EVENTS §4。
-     育成画面から pm_ogiri を持って開くと、場面と難しさはその中身で決まり、結果を pm_ogiri_result に入れて育成画面へ戻る(ARCHITECTURE §2)。直接開くと試し遊び -->
+     育成画面から pm_mini を持って開くと、場面と難しさはその中身で決まり、結果を pm_mini_result に入れて育成画面へ戻る(ARCHITECTURE §2)。直接開くと試し遊び -->
 <claude-header><span>大喜利ライブ(試作)</span></claude-header>
 <div class="app" id="app"><div class="st" id="st">
 <div class="top"><img class="mc" id="mc" src="images/px2/judge_manda.png" alt="萬田"><img class="mc" id="mcF" src="images/px2/face_manda_warai.png" alt="" hidden>
@@ -474,9 +474,9 @@ function bgmStage(i){ // 序盤100→中盤120→終盤140。小節の頭で切�
 
 // ---- はじめと終わり ----
 let SET={ba:'kansai',lv:'normal',bgm:'on'};
-let REQ=null;try{REQ=JSON.parse(localStorage.getItem('pm_ogiri')||'null');}catch(e){}
+let REQ=null;try{REQ=JSON.parse(localStorage.getItem('pm_mini')||'null');}catch(e){}
 const back=()=>location.replace('success-play.html');
-if(REQ&&REQ.id){Object.assign(SET,{ba:REQ.ba,lv:REQ.lv});document.documentElement.classList.add('game');document.title=(REQ.ba==='kissa'?'小倉と大喜利':'ダイナミック関西')+' - パワフル漫才';$('#again').textContent='つづける';if(localStorage.getItem('pm_ogiri_result'))back();}
+if(REQ&&REQ.id){Object.assign(SET,{ba:REQ.ba,lv:REQ.lv});document.documentElement.classList.add('game');document.title=(REQ.ba==='kissa'?'小倉と大喜利':'ダイナミック関西')+' - パワフル漫才';$('#again').textContent='つづける';if(localStorage.getItem('pm_mini_result'))back();}
 else try{const o=JSON.parse(localStorage.getItem('ogiriProto1')||'{}');for(const n in SET)if([...$('#'+n).options].some(v=>v.value===o[n]))SET[n]=o[n];}catch(e){}
 const goal=()=>LV[SET.lv].goal;
 // 結果の言葉: 成功ラインから50点刻みの6段
@@ -504,7 +504,7 @@ async function start(){
 function end(){G.st='end';G.w=0;for(const g of hold.values())g.c.g=null;hold.clear();$('#head').classList.remove('shake');if(G.white>0&&G.msg)G.msg.remove();text('そこまで！',195,(ct+cb)/2,46,'hold');SE.end();if(bg){bg.g.gain.setTargetAtTime(0,ctx.currentTime,.15);bg.s.stop(ctx.currentTime+1);bg=null;}}
 function result(){
   const r=G,ok=r.score>=r.goal;look(ok?'warai':'kuyashii');G=null;
-  if(REQ&&REQ.id)try{localStorage.setItem('pm_ogiri_result',JSON.stringify({id:REQ.id,ok,score:r.score}));}catch(e){}
+  if(REQ&&REQ.id)try{localStorage.setItem('pm_mini_result',JSON.stringify({id:REQ.id,ok,score:r.score}));}catch(e){}
   $('#rN').textContent=r.score;const v=$('#rV');v.textContent=rank(r.score,r.goal);v.classList.toggle('ok',ok);
   const row=(a,b)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return [t,d];};
   $('#rD').replaceChildren(...row('成功ライン',`${r.goal}`),...row('答えた本数',`${r.ans.length}本`),...row('お題ボーナス',`${r.hits}回`),...row('捨てたパーツ',`${r.tossed}個`),...row('満点(81点)',`${r.full}回`),...row('いちばん長い答え',r.best?`${r.best.n}個つなぎ`:'なし'),...row('頭が真っ白',`${r.over}回`));

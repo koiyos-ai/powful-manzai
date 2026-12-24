@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ひな壇ガヤ試作</title>
-<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」の試作。深夜番組のひな壇で、司会の島本が◯✕△□の言葉で話し続け、黄色いフキダシの言葉だけを、島本がネクタイをチャチャッと直した次の拍から、同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのテストモデル。">
+<title>ひな壇ガヤ</title>
+<meta name="claude:search" content="リズムのミニゲーム「ひな壇ガヤ」。テレビ番組のひな壇で、司会の島本が◯✕△□の言葉で話し続け、黄色いフキダシの言葉だけを、島本がネクタイをチャチャッと直した次の拍から、同じボタン・同じリズムで返す。ウケると「どっ」、スベると青い「し〜ん」が流れる。ドット絵のキャラと2×2のボタンで遊ぶスマホ向けのゲーム。楽屋で先輩の新橋を相手に練習する場面もある。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +17,10 @@ claude-header{display:flex;align-items:center;gap:8px;flex:none;padding:6px 12px
 claude-header>span{flex:1}
 .app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
 .sc{position:relative;flex:none;width:min(100%,50vh);width:min(100%,50svh);aspect-ratio:1;margin:0 auto;overflow:hidden;container-type:inline-size;isolation:isolate;background:#eaa761}
-.sc>*{position:absolute}
+.sc>*,.g>*{position:absolute}.g{inset:0}
+.room{left:0;top:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.game claude-header,.game .set,.game .note,.game #toS{display:none}
+.game .foot,.game #again{margin-bottom:auto!important}
 .sp{height:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
 .sil{filter:brightness(0)}
 .far{opacity:.55}
@@ -62,7 +65,7 @@ claude-header>span{flex:1}
 .rule{max-width:340px;margin:0}
 .set{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:left;width:min(100%,360px);font-size:13px}
 .set select{font:inherit;font-size:16px;width:100%;min-height:44px;background:#1c2030;color:#fff;border:1px solid #4a5170;border-radius:8px;padding:0 6px}
-.set .w{grid-column:span 2}
+.set .w{grid-column:span 2}.set .w3{grid-column:span 3}
 .set .sub{padding:0 4px}
 .set .sub:disabled{opacity:.35}
 .set input[type=checkbox]{width:26px;height:26px}
@@ -78,7 +81,8 @@ claude-header>span{flex:1}
 </style>
 </head>
 <body>
-<!-- 試作(テストモデル)。値と決め方はすべて【提案・未承認】(EVENTS §4)。ゲーム本体には未組み込み -->
+<!-- ひな壇ガヤのミニゲーム。値は PARAMS §15、決めたことは EVENTS §4。
+     育成画面から pm_mini を持って開くと、場面(収録 hon / 楽屋の練習 ren)はその中身で決まり、結果を pm_mini_result に入れて育成画面へ戻る(ARCHITECTURE §2)。直接開くと試し遊び -->
 <claude-header><span>ひな壇ガヤ(試作)</span></claude-header>
 <div class="app">
 <div class="sc" id="sc"></div>
@@ -87,9 +91,10 @@ claude-header>span{flex:1}
 </div></div>
 <div class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="ov" id="ovS">
-<h1>ひな壇ガヤ</h1>
-<p class="rule">島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。言い終わると島本がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。</p>
+<h1 id="ttl">ひな壇ガヤ</h1>
+<p class="rule" id="rule"></p>
 <div class="set">
+<label for="ba">場面</label><select id="ba" class="w3"><option value="hon">収録(島本の番組)</option><option value="ren">楽屋の練習(新橋・3フレーズ)</option></select>
 <label for="bpm">テンポ</label><select id="bpm"><option value="100">100</option><option value="120">120</option><option value="140">140</option></select>
 <label for="win">判定の幅</label><select id="win"><option value="100">±100ms</option><option value="150">±150ms</option><option value="200">±200ms</option></select>
 <label for="lim">出だしの猶予</label><select id="lim"><option value="1">1拍</option><option value="2">2拍</option><option value="3">3拍</option></select>
@@ -102,7 +107,7 @@ claude-header>span{flex:1}
 </div>
 <p class="msg" id="msg"></p>
 <div class="foot"><button class="start" id="go">スタート</button></div>
-<p class="note">しぐさの速さや話の長さなど、細かい値はまだ【提案】です。スマホはマナーモードだと音が出ないことがあります。キーボード: Q=△ W=◯ A=□ S=✕<br>BGM・笑い声・し〜んの音は、商用利用できるFreesoundの素材(CC0)です。</p>
+<p class="note">スマホはマナーモードだと音が出ないことがあります。キーボード: Q=△ W=◯ A=□ S=✕<br>BGM・笑い声・し〜んの音は、商用利用できるFreesoundの素材(CC0)です。</p>
 </div>
 <div class="ov" id="ovR" hidden>
 <h2>収録終了</h2><div class="res" id="res"></div>
@@ -126,9 +131,16 @@ const outline=(x,y,w,h,tx,ty)=>{const r=Math.min(21.6,h/2),b=Math.min(Math.max(t
 // 司会の島本。ネクタイを直すしぐさのコマを重ねて置き、1枚だけ見せる(絵は tools/dotart/build_shimamoto_tie.py)
 const TIE=['','_tie_up','_tie_c','_tie_r2','_tie_r','_tie_l2','_tie_l'];
 const bubs=Object.entries(BUB).map(([k,[x,y,w,h,tx,ty,c]])=>`<div class="bub ${c}" id="b-${k}" style="transform-origin:${P(tx)} ${P(ty)}"><svg viewBox="0 0 360 360"><path d="${outline(x,y,w,h,tx,ty)}"/></svg><div class="tx" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(h)}"></div></div>`).join('');
-$('#sc').innerHTML=bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('shinbashi_base',244,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far')
+// 場面は2つ: 収録(hon)=スタジオのひな壇・司会は島本 / 練習(ren)=楽屋で、島本の位置に新橋。ほかの芸人はいない(2026-12-24 ユーザー決定)
+// 司会の顔(同日ユーザー決定「ウケたときはリラックス、スベると怒り」)。新橋はウケたら笑顔、スベったらふだんの顔【提案】。先に言われたときは変えない【提案】
+const MC={hon:{b:'judge_shimamoto',t:'judge_shimamoto',f:{uke:'face_shimamoto_relax',suberi:'face_shimamoto_ikari'}},ren:{b:'shinbashi_base',t:'shinbashi',f:{uke:'face_shinbashi_warai'}}};
+const grp=(ba,h)=>`<div class="g" data-ba="${ba}">${h}</div>`;
+$('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('shinbashi_base',244,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far')
   +`<div class="riser" style="left:${P(168)};top:${P(273)};width:${P(192)};height:${P(87)}"></div>`
-  +img('shinbashi_base',140,234,.85,'sil',1)+img('ogura_base',280,234,.85,'sil',1)+img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'',0,'face')+TIE.map(f=>img('judge_shimamoto'+f,-66,192,1.25,'tie')).join('')
+  +img('shinbashi_base',140,234,.85,'sil',1)+img('ogura_base',280,234,.85,'sil',1))
+  +grp('ren','<img class="room" src="images/bg/own/backstage_day.png" alt="">')
+  +img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'',0,'face')
+  +Object.entries(MC).map(([k,m])=>grp(k,TIE.map(f=>img(f?m.t+f:m.b,-66,192,1.25,'tie')).join('')+Object.entries(m.f).map(([r,n])=>img(n,-66,192,1.25,'mcf '+r)).join(''))).join('')
   +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div>';
 ['warai','suberi','odoroki'].forEach(f=>{new Image().src=`${IMG}face_hero_${f}.png`;});
 const face=$('#face');
@@ -147,8 +159,10 @@ function say(k,s,ng){const el=$('#b-'+k).lastChild,sp=document.createElement('sp
 function restart(el){el.classList.remove('go','on');void el.offsetWidth;}
 setFace('');
 let tieN=-1;const ties=document.querySelectorAll('.tie');
-function tie(n){if(n===tieN)return;tieN=n;ties.forEach((e,i)=>{e.style.visibility=i===n?'visible':'hidden';});}
+function tie(n){if(n===tieN)return;tieN=n;ties.forEach((e,i)=>{e.style.visibility=i%TIE.length===n?'visible':'hidden';});}
 tie(0);
+function mcFace(k){document.querySelectorAll('.mcf').forEach(e=>{e.style.visibility=k&&e.classList.contains(k)?'visible':'hidden';});}
+mcFace('');
 // 画面のいちばん下の◯4つ: 小節の何拍目かを光らせる
 let lampN=-1;const lamps=document.querySelectorAll('.beats i');
 function lamp(n){if(n===lampN)return;lampN=n;lamps.forEach((e,i)=>e.classList.toggle('on',i===n));}
@@ -190,14 +204,20 @@ function heard(perf){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():nu
   return ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-(performance.now()-perf)/1000;}
 
 // 設定【提案】
-const OPT={bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={bpm:120,win:100,lim:1,n:10,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true},IDS=Object.keys(OPT);
+const OPT={ba:['hon','ren'],bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={ba:'hon',bpm:120,win:100,lim:1,n:10,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true},IDS=Object.keys(OPT);
 let SET={...DEF};
-try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto3')||'{}'));}catch(e){}
+let REQ=null;try{REQ=JSON.parse(localStorage.getItem('pm_mini')||'null');}catch(e){}
+if(!(REQ&&REQ.id&&MC[REQ.ba]))REQ=null;
+const back=()=>location.replace('success-play.html');
+if(REQ){SET.ba=REQ.ba;document.documentElement.classList.add('game');document.title='ひな壇ガヤ - パワフル漫才';$('#again').textContent='つづける';if(localStorage.getItem('pm_mini_result'))back();}
+else try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto3')||'{}'));}catch(e){}
 for(const k of IDS)if(!OPT[k].includes(SET[k]))SET[k]=DEF[k];
-function syncUI(){IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;ready();}
+const RULE={hon:`島本の話のうち、<b>黄色いフキダシ</b>だけを真似する。言い終わると島本がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。出だしが遅いとほかの芸人に先に言われ、ボタンやリズムを間違えると「し〜ん」。`,ren:`新橋が島本の役。<b>黄色いフキダシ</b>だけを真似する。言い終わると新橋がネクタイを<b>チャチャッ</b>と直すので、<b>次の拍の頭</b>から、BGMの拍に合わせて<b>同じボタン・同じリズム</b>で返す。遅れたり、ボタンやリズムを間違えると「し〜ん」。3フレーズで終わり。`};
+function scene(){document.querySelectorAll('.g').forEach(e=>{e.hidden=e.dataset.ba!==SET.ba;});$('#rule').innerHTML=RULE[SET.ba];$('#ttl').textContent=SET.ba==='ren'?'ガヤの練習':'ひな壇ガヤ';}
+function syncUI(){scene();IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;ready();}
 function ready(){files().forEach(load);$('[data-pv=bgm]').disabled=SET.bgm==='none';} // 選んだ音を先に読んでおく
-function readUI(){IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;try{localStorage.setItem('gayaProto3',JSON.stringify(SET));}catch(e){}}
-[...IDS,'met'].forEach(k=>$('#'+k).addEventListener('change',()=>{stopPv();readUI();ready();}));
+function readUI(){if(REQ)return;IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;try{localStorage.setItem('gayaProto3',JSON.stringify(SET));}catch(e){}}
+[...IDS,'met'].forEach(k=>$('#'+k).addEventListener('change',()=>{stopPv();readUI();scene();ready();}));
 // 試聴: もう一度押すと止まる。BGMは8秒
 let pv=null;
 function stopPv(){if(!pv)return;pv.textContent='試聴';pv=null;if(ctx){try{ctx.close();}catch(e){}ctx=null;}}
@@ -225,7 +245,7 @@ async function start(){
   await Promise.race([Promise.all(files().map(load)),new Promise(r=>setTimeout(r,10000))]);
   clearTimeout(w);busy=false;$('#msg').textContent='';if(ctx!==c||document.hidden)return;
   zc=0;const B=60/SET.bpm;
-  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',left:talk(),next:0,resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],miss:files().some(n=>!buf[n])};
+  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.ba==='ren'?3:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',left:talk(),next:0,resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],miss:files().some(n=>!buf[n])};
   bgmStart(G.T0);
   $('#ovS').hidden=true;$('#ovR').hidden=true;clear();requestAnimationFrame(loop);
 }
@@ -271,7 +291,8 @@ function chat(t,max=9){
   return end<2?2:4; // 次も表の拍(小節の1・3拍目)から始まるようにする
 }
 function code(t){
-  const r=RH[Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))],syms=rand(r.length);
+  const r=RH[SET.ba==='ren'?G.k:Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))], // 練習は、やさしい順の最初の3つ【提案】
+    syms=rand(r.length);
   const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+3*G.B,open:t+4*G.B,anchor:0}; // 小節の1〜3拍目=島本の言葉、4拍目(g)=しぐさ、次の小節の1拍目(open)=押し始め
   count(p.g);count(p.g+G.B/2);
   G.cur=p;
@@ -285,9 +306,10 @@ function pad(on){$('.pad').classList.toggle('off',!on);}
 // ボタンを光らせる(2026-12-24 ユーザー決定): 島本の真似する言葉の記号と、プレイヤーが押したボタン。関係のない話では光らせない。黄色・0.4拍
 function glow(s){const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.remove('lit');void b.offsetWidth;b.classList.add('lit');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('lit'),G.B*400);}
 function done(p,kind,t,dur){p.res=kind;pad(false);tie(0);G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
-function win(p,t){done(p,'uke',t,1.5);setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');laugh(ctx.currentTime);}
+function win(p,t){done(p,'uke',t,1.5);mcFace('uke');setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');laugh(ctx.currentTime);}
 function fail(p,k,t){
-  if(k==='suberi'){done(p,k,t,1.5);setFace('suberi');['#shin','#tint'].forEach(s=>{const e=$(s);restart(e);e.classList.add('go');});hush(ctx.currentTime);return;}
+  if(SET.ba==='ren')k='suberi'; // 練習には先に言う芸人がいないので、遅れても「し〜ん」(2026-12-24 ユーザー決定)
+  if(k==='suberi'){done(p,k,t,1.5);mcFace(k);setFace('suberi');['#shin','#tint'].forEach(s=>{const e=$(s);restart(e);e.classList.add('go');});hush(ctx.currentTime);return;}
   // 先に言われた: ほかの芸人(黒いフキダシ)が真似する言葉を言う
   done(p,k,t,p.r[p.r.length-1]*G.B+1);
   setFace('odoroki');bub('me',false);bub('ot',true,p.r);
@@ -310,17 +332,19 @@ function tap(s,ts){
   if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi',t);return;}
   say('me',s);G.errs.push(t-exp);p.idx++;if(p.idx===p.r.length)win(p,t);
 }
-function clear(){pad(false);tie(0);Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
+function clear(){pad(false);tie(0);mcFace('');Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
 function finish(){
   const r=G.res,e=G.errs,ms=G.miss;G=null;clear();
+  if(REQ){try{localStorage.setItem('pm_mini_result',JSON.stringify({id:REQ.id,ba:REQ.ba,uke:r.uke}));}catch(e){}
+    if(REQ.ba==='ren'){back();return;}} // 練習は結果の画面を出さず、新橋の「もう一回やっとくか?」に戻る
   const avg=e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*1000):0,mad=e.length?Math.round(e.reduce((a,b)=>a+Math.abs(b),0)/e.length*1000):0;
-  $('#res').innerHTML=`ウケ ${r.uke} / スベり ${r.suberi} / 先に言われた ${r.saki}<small>BGMの拍からのずれ: 平均 ${avg>0?'+':''}${avg}ms(+は遅い)・大きさの平均 ${mad}ms</small>${ms?'<small>音のファイルを読めなかったので、一部は合成音です</small>':''}`;
+  $('#res').innerHTML=`ウケ ${r.uke}回<small>スベり ${r.suberi}回 / 先に言われた ${r.saki}回</small>${REQ?'':`<small>BGMの拍からのずれ: 平均 ${avg>0?'+':''}${avg}ms(+は遅い)・大きさの平均 ${mad}ms</small>`}${ms?'<small>音のファイルを読めなかったので、一部は合成音です</small>':''}`;
   $('#ovR').hidden=false;
 }
 document.querySelectorAll('.btn').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tap(b.dataset.s,e.timeStamp);});b.addEventListener('contextmenu',e=>e.preventDefault());});
 const KEY={q:'△',w:'◯',a:'□',s:'✕'};
 addEventListener('keydown',e=>{const s=KEY[(e.key||'').toLowerCase()];if(s&&!e.repeat&&G){e.preventDefault();tap(s,e.timeStamp);}});
-$('#go').addEventListener('click',start);$('#again').addEventListener('click',start);
+$('#go').addEventListener('click',start);$('#again').addEventListener('click',()=>REQ?back():start());
 $('#toS').addEventListener('click',()=>{$('#ovR').hidden=true;$('#ovS').hidden=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPv();if(document.hidden&&G){G=null;try{ctx.close();}catch(e){}ctx=null;clear();$('#ovR').hidden=true;$('#ovS').hidden=false;$('#msg').textContent='中断しました。もう一度スタートしてください';}});
 window.__gaya={get:()=>G,now:()=>ctx?heard(performance.now()):0,buf,load,audio,tone,tick,count,laugh,hush,bgmStart,SET,LV};

@@ -35,8 +35,8 @@ index.html(タイトル)
  │     ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()
  │     ├─→ manzai-play.html(本番モード)    … pm_honban を積んで遷移
  │     │     └─→ success-play.html         … pm_result を積んで戻る
- │     └─→ ogiri-play.html(大喜利のミニゲーム) … pm_ogiri を積んで遷移
- │           └─→ success-play.html         … pm_ogiri_result を積んで戻る
+ │     └─→ ogiri-play.html(大喜利ライブ)・gaya-play.html(ひな壇ガヤ) … pm_mini を積んで遷移
+ │           └─→ success-play.html         … pm_mini_result を積んで戻る
  ├─→ manzai-play.html(単体・フリープレイ)
  ├─→ neta-builder.html(単体)
  └─→ credits.html(素材の権利の表記)
@@ -47,7 +47,9 @@ index.html(タイトル)
   2. 漫才側: 起動時に `pm_honban` を読む。終演時に `pm_result` を set → 育成へ戻る
   3. 育成側: 起動時に `maybeApplyHonbanResult()` が `pm_result` を消費(読んだら即削除)
 - 新画面を足す場合もこの「**行きはリクエスト、帰りはリザルト、受信側が消費削除**」の形を踏襲する。
-- **大喜利のミニゲーム**(2026-12-23): 育成側の `OGIRI`(`js/story.js`)に、台本ID → 場面・難しさを書く。台本 `ID` を読み終えると `ogiriGo()` で移り、戻ると `ogiriEnd()` が `ID-win` か `ID-lose` の台本を流して、元の週の流れ(週の始まりの残り、またはコマンドの後)に戻す。途中で閉じたときの再開は §3.4。
+- **ミニゲーム**(大喜利ライブ=2026-12-23・ひな壇ガヤ=2026-12-24): 育成側の `MINI`(`js/story.js`)に、台本ID → ミニゲームの画面・場面・難しさを書く。台本 `ID` を読み終えると `miniGo()` で移り、戻ると `miniEnd()` が結果の台本を流して、元の週の流れ(週の始まりの残り、またはコマンドの後)に戻す。途中で閉じたときの再開は §3.4。
+  - 大喜利ライブ: 結果の台本は `ID-win` か `ID-lose`。
+  - ひな壇ガヤ(12): 「はい・いいえ」の答えを `S.story.gayaRen`(1=練習/0=収録)に残し、`miniGo()` がそれを見て場面を決める。練習から戻ると `12-ren`(もう一回やっとくか?)、収録から戻ると、ウケた回数で `12-win`/`12-mid`/`12-lose` に報酬(`gayaReward()`)を差し込んだ `12-run` を流す。2回目からの台本は `12-2`(`gayaRen` があるかで見分ける)。
 
 ## 3. データスキーマ(localStorage)
 
@@ -63,8 +65,8 @@ index.html(タイトル)
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
 | `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。中身は下の表 |
 | `pm_result` | manzai-play | success | 本番リザルト(消費削除)。中身は下の表 |
-| `pm_ogiri` | success | ogiri-play | 大喜利のミニゲームのリクエスト `{id, ba:"kansai"/"kissa", lv:"easy"/"normal"}`。戻ったときに success が消す |
-| `pm_ogiri_result` | ogiri-play | success | 結果 `{id, ok, score}`(消費削除) |
+| `pm_mini` | success | ogiri-play・gaya-play | ミニゲームのリクエスト。大喜利ライブ `{id, ba:"kansai"/"kissa", lv:"easy"/"normal"}` / ひな壇ガヤ `{id, ba:"ren"(練習)/"hon"(収録)}`。2026-12-24に `pm_ogiri` から改名。戻ったときに success が消す |
+| `pm_mini_result` | ogiri-play・gaya-play | success | 結果。大喜利ライブ `{id, ok, score}` / ひな壇ガヤ `{id, ba, uke:ウケた回数}`(消費削除) |
 | `pm_flow` | success(打線の組み替えだけ neta-builder も書く) | success | 途中で閉じた場面から再開するための控え(§3.4)。`{v, kind, arg, seed, ui, snap, log}`。流れが終わると消す |
 | `pm_gacha_fx` | success | success | ネタ作りの演出のスイッチ `"1"`=オン / `"0"`=オフ(2026-12-22)。端末ごとの好みなので、`clearSave()` でも `?newgame=1` でも**消さない**。まだ無いときはオン(端末が「動きを減らす」の設定ならオフ) |
 
@@ -121,7 +123,8 @@ index.html(タイトル)
     pendingHb,                  // 再開する出番(最終決戦・敗者復活戦。最終決戦の前にネタ構成画面へ行くときも先に保存する)
     revival,                    // {year, state:"pending"/"won"/"lost"} 準決勝で落ちた年の敗者復活戦
     revived,                    // {年: true} 敗者復活から決勝に上がった年(1Rの開始温度+10・S-24を出さない・決勝のモブの顔ぶれ)
-    ogiri,                      // {id, after, turn} 大喜利のミニゲームの途中(結果の台本に入ると null。after=戻った後の続き)
+    mini,                       // {id, after, turn, req} ミニゲームの途中(結果の台本に入ると null。after=戻った後の続き / req=ミニゲームに渡す場面)。2026-12-24に ogiri から改名(古い保存は miniBoot が読み替える)
+    gayaRen,                    // 12「島本さんの番組」の「練習しとくか?」の答え(1=練習 / 0=収録)。無ければ12をまだ見ていない
     s08Seen }                   // 好敵手(S-08)を見た(決勝の会話が変わる)
 }
 ```
@@ -130,7 +133,7 @@ index.html(タイトル)
 
 - 版数 `v` を上げ、`migrate(save)` に1つ前の版からの変換を足す(旧版は順送りで今の版になる)。フィールドの追加は「デフォルト値を与えるだけ」の後方互換を基本とする。
 - `story` の中の記録を足すだけなら版数は上げない(欠けていれば未発生扱い)。
-- 消費削除キー(`pm_honban`/`pm_result`/`pm_ogiri`/`pm_ogiri_result`)と `pm_flow` は揮発なので、`pm_save` の版数は不要(`pm_flow` は中身の形を変えたら自分の `v` を上げる。古い控えは捨てる)。
+- 消費削除キー(`pm_honban`/`pm_result`/`pm_mini`/`pm_mini_result`)と `pm_flow` は揮発なので、`pm_save` の版数は不要(`pm_flow` は中身の形を変えたら自分の `v` を上げる。古い控えは捨てる)。
 - **これまでの版**: v2=`tokusyu` を追加 / v3=1年を53ターンに(同じ年・週へ付け替え)・`story` を追加 / v4=`payMult`・`slump` を追加 / v5=最大体力 `hpMax` を150に(2026-12-17ユーザー決定。今の体力 `hp` はそのまま)。`pm_flags.seen` の古いイベントID(`EV_MISAKI_01`・`EV_JIKKA_01`)は、`loadFlags()` が今のID(N-38・N-30)にも付ける(1周1回の判定を引き継ぐ)。
 
 ### 3.4 途中で閉じたときの再開(2026-12-23ユーザー決定)
@@ -147,10 +150,10 @@ index.html(タイトル)
 | 最終決戦の前のネタ構成 | 最終決戦のタップ待ちから。組み替えは残る |
 
 - **仕組み**(`js/flow.js`): 「流れ」=プレイヤーがコマンドを選ぶ・舞台から戻るなどしてから、次にコマンドを選べるようになるまで。始まりに保存データの控え・乱数の種・何の流れかを `pm_flow` に置き、場面を1つ終えるたびに記録を足す。開き直すと控えに戻して同じ種で同じ流れを実行し、記録にある場面は画面に出さず早送りする。効果は二重に入らず、閉じて開き直しても抽選をやり直せない。
-- **流れの種類**は success-play の `FLOW_RUN`(cmd・date・stage・result・ogiri・open・tut・konto とテスト用の jump・ev・slump)。新しい流れは `Flow.begin(種類, 引数)` で始め、コマンドを選べる所・別の画面へ移る所で `Flow.end()` を呼ぶ。
+- **流れの種類**は success-play の `FLOW_RUN`(cmd・date・stage・result・mini・open・tut・konto とテスト用の jump・ev・slump)。新しい流れは `Flow.begin(種類, 引数)` で始め、コマンドを選べる所・別の画面へ移る所で `Flow.end()` を呼ぶ。
 - **流れの中の決まり**: 抽選は `Math.random`(`rint`)、見た目だけの乱数は `RND0` を使う。場面の区切りは `playScenario`・`waitTap`・`openModal` のボタンだけにし、流れを進めるボタンの id は `js/flow.js` の `BTN` に足す(足し忘れると、そのボタンより後で閉じたときに1つ前の札へ戻る)。
 - 台本を直した後などで記録と場面が合わなくなったら、合わなくなった所からふつうに進める。早送りが8秒で終わらないときも打ち切る(進めなくなるのを防ぐ)。
-- 舞台とミニゲームは、`pm_honban`/`pm_ogiri` が残っていれば、画面を描く前にそのまま移る(`stageBoot()`・`ogiriBoot()`)。
+- 舞台とミニゲームは、`pm_honban`/`S.story.mini` が残っていれば、画面を描く前にそのまま移る(`stageBoot()`・`miniBoot()`)。
 
 ## 4. エンジンの仕様
 

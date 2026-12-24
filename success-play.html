@@ -755,7 +755,7 @@ function loadGame(){
   }catch(e){}
   return true; // 新規開始が必要
 }
-function clearSave(){ Flow.drop(); try{ localStorage.removeItem("pm_save"); localStorage.removeItem("pm_lineup"); localStorage.removeItem("pm_parts"); localStorage.removeItem("pm_abil"); localStorage.removeItem("pm_honban"); localStorage.removeItem("pm_result"); ogiriClear(); }catch(e){} }
+function clearSave(){ Flow.drop(); try{ localStorage.removeItem("pm_save"); localStorage.removeItem("pm_lineup"); localStorage.removeItem("pm_parts"); localStorage.removeItem("pm_abil"); localStorage.removeItem("pm_honban"); localStorage.removeItem("pm_result"); miniClear(); }catch(e){} }
 // ===== 周回内フラグ(pm_flags)/周回をまたぐ図鑑(pm_meta) =====
 // pm_flags: シナリオ・イベントの発火記録。周回で消えてよいもの(newGame()でリセット)。
 // 2026-12-13: イベントIDをEVENTS.mdのIDにそろえた。旧IDで「見た」記録があれば新IDにも付ける(1周1回のもの)
@@ -775,7 +775,7 @@ function enterKousei(){ try{ localStorage.setItem("pm_parts", JSON.stringify(S.p
 // デバッグ起動: ?newgame=1 で全セーブ(pm_*)を消し、完全新規状態から始める。
 // スマホでサイトデータを消さずに名前入力→オープニングを毎回確認するための開発用パラメータ。
 if(new URLSearchParams(location.search).get("newgame")==="1"){
-  ["pm_save","pm_lineup","pm_parts","pm_abil","pm_flags","pm_honban","pm_result","pm_ogiri","pm_ogiri_result","pm_meta"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  ["pm_save","pm_lineup","pm_parts","pm_abil","pm_flags","pm_honban","pm_result","pm_mini","pm_mini_result","pm_meta"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
   FLAGS=loadFlags(); META=loadMeta(); // メモリ上のFLAGS/METAも空へ戻す
 }
 // 起動判定(P1-03): 既存セーブがあれば即読込(名前入力・OPは発生しない)。
@@ -1742,8 +1742,8 @@ Promise.all([
   else if(Flow.resume()){}   // 閉じた場面から(js/flow.js)
   else if(_needsNewGame){ startNewGameSequence(); } // 名前入力→S-00→通常開始(P1-03)
   else if(localStorage.getItem("pm_result")){ Flow.begin("result"); }   // 舞台から戻った
-  else if(ogiriResult()){ Flow.begin("ogiri"); }                         // 大喜利のミニゲームから戻った
-  else { ogiriClear(); if(!S.busy && tutorialDue(S.turn)) Flow.begin("tut"); }   // 週の始まりのチュートリアルの前に閉じていた
+  else if(miniResult()){ Flow.begin("mini"); }                           // ミニゲームから戻った
+  else { miniClear(); if(!S.busy && tutorialDue(S.turn)) Flow.begin("tut"); }   // 週の始まりのチュートリアルの前に閉じていた
 }).catch(e=>{ console.warn("[scenario] data読込中に例外", e); SCRIPTS_DATA=SCRIPTS_DATA||{}; CHARAS_DATA=CHARAS_DATA||{}; });
 
 let _scHandle=null;
@@ -1755,7 +1755,7 @@ const FLOW_RUN={
   date:()=>storyDate(),                                                    // 12/25
   stage:(a)=>honbanGo(pendingHonban(), a.skip),                            // 出番のタップ → 舞台の前の台本
   result:()=>maybeApplyHonbanResult(),                                     // 舞台の結果 → 後の台本 → 週送り
-  ogiri:()=>ogiriEnd(),                                                    // 大喜利のミニゲームの結果
+  mini:()=>miniEnd(),                                                      // ミニゲームの結果
   open:(a)=>newGameRun(a.name),                                            // 新規開始: オープニング → 第1週
   tut:()=>{ if(!storyOnTurnStart(S.turn, ()=>Flow.end())) Flow.end(); },
   konto:()=>{ S.busy=true; playKontoUnlockEvent(()=>{ S.busy=false; Flow.end(); }); },
@@ -1886,9 +1886,9 @@ function evEnv(){
 // opt.append: 変わった数値をコマンドの結果の後ろに足す(結びつくイベント) / opt.noGate: 読み待ちをしない
 function playEventScript(ev, done, opt){
   opt=opt||{};
-  playScenario(ev.script, ()=>{
+  playScenario(eventScriptId(ev), ()=>{
     FLAGS.seen[ev.id]=1; saveFlags();               // once判定・チェーンの前の話の記録
-    if(OGIRI[ev.id]){ ogiriGo(ev.id, opt.after||"none"); return; }   // 台本の後に大喜利のミニゲーム。続きは戻ってから(js/story.js の ogiriEnd)
+    if(MINI[ev.id]){ miniGo(ev.id, opt.after||"none"); return; }   // 台本の後にミニゲーム。続きは戻ってから(js/story.js の miniEnd)
     evResultMsg(!!opt.append, _scLastSkipped);      // 変わった数値を基本画面に出す(2026-12-14)
     if(done) done();
   }, {noGate:!!opt.noGate});
@@ -2098,7 +2098,7 @@ function playScenario(id, onEnd, opt){
     // スキップした場合は台詞を読んでいないので、効果(結果)だけをまとめて見せる。手に入れたパーツはその後に見せる
     const got=_scGotParts.splice(0);
     const fin=()=>{ if(got.length) showGotParts(got, onEnd); else if(onEnd) onEnd(); };
-    if(skipped && !OGIRI[id]) showSkipResult(fin);   // 大喜利のミニゲームの前の台本は、結果がまだ無いので出さずに進む
+    if(skipped && !miniBefore(id)) showSkipResult(fin);   // ミニゲームの前の台本は、結果がまだ無いので出さずに進む
     else fin();
     });
   };
@@ -2670,9 +2670,9 @@ document.getElementById("abil-strip").addEventListener("click",()=>{ ensureAudio
 // 途中で閉じていたら、ホーム画面を見せずに閉じた場面へ(js/flow.js)。ミニゲームと舞台の途中なら、その画面へそのまま移る
 let _leaving=false;
 if(!_needsNewGame){
-  const cont=Flow.pending() || !!localStorage.getItem("pm_result") || !!ogiriResult();   // 続きは台本の読込の後
+  const cont=Flow.pending() || !!localStorage.getItem("pm_result") || !!miniResult();   // 続きは台本の読込の後
   if(cont) document.body.classList.add("trip");
-  _leaving=!cont && (ogiriBoot() || stageBoot());
+  _leaving=!cont && (miniBoot() || stageBoot());
   if(!_leaving){
     render();
     if(!cont){
@@ -2682,7 +2682,7 @@ if(!_needsNewGame){
   }
 }
 // ブラウザの「戻る」で、別の画面へ行く直前の画面がそのまま出たときは、読み直して再開の形にする
-window.addEventListener("pageshow", e=>{ if(e.persisted && S && (S.honbanPending || (S.story && S.story.ogiri))) location.reload(); });
+window.addEventListener("pageshow", e=>{ if(e.persisted && S && (S.honbanPending || (S.story && S.story.mini))) location.reload(); });
 </script>
 </body>
 </html>

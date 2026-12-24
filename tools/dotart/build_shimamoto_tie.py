@@ -7,6 +7,8 @@
 手は指のない丸い手で、大きさは本人の原画(shimamoto_source.jpg)の拳と同じ約20ドット。光は右上(影は左下)。
 コマ: _tie_up=手を上げる途中 / _tie_c=首元 / _tie_r・_tie_l=画面の右・左で止まる / _tie_r2・_tie_l2=動いた瞬間の行きすぎ(手が動くとネクタイの下も1ドット動く)
 出力: judge_shimamoto_tie_{up,c,r,r2,l,l2}.png (192x192・既定は images/px2)
+新橋(2026-12-24 ユーザー指示「新橋のネクタイしぐさも作って」。練習で島本の役をする): 同じ腕の付け方で、体は shinbashi_base.png、
+袖=紺・袖口=黒いシャツ・手は本人の色。司会の位置では胸から上しか映らないので、島本と同じ高さで切る。出力 shinbashi_tie_*.png
 """
 import os, sys, numpy as np
 from PIL import Image
@@ -20,11 +22,11 @@ SLEEVE = 8.2                     # 袖の半分の太さ(線を含む)
 STEP, OVER = 4, 6                # 左右に動かすドット数 / 動いた瞬間だけ行きすぎるドット数(「チャッ」と止まって見せる)
 FRAMES = {'up': (-9, 11), 'c': (0, 0), 'r': (STEP, 0), 'r2': (OVER, 0), 'l': (-STEP, 0), 'l2': (-OVER, 0)}
 
-def frame(base, col, dx, dy):
+def frame(base, col, dx, dy, tie=(28, 30)):
     o = base.copy(); put = lambda m, c: o.__setitem__(m & (Y <= BOTTOM), col[c] + (255,))
     if dx and not dy:            # 手に引かれて、ネクタイの下のほうも1ドット動く
         s = 1 if dx > 0 else -1
-        ys, xs = np.where(np.isin(base[..., 0], (28, 30)) & (Y >= 118) & (Y <= 130) & (abs(X - 96) < 7))
+        ys, xs = np.where(np.isin(base[..., 0], tie) & (Y >= 118) & (Y <= 130) & (abs(X - 96) < 7))
         o[ys, xs + s] = base[ys, xs]
     hx, hy = HAND[0] + dx, HAND[1] + dy; ex, ey = ELBOW
     d = np.array([hx - ex, hy - ey]); L = np.hypot(*d); u = d / L
@@ -42,12 +44,19 @@ def frame(base, col, dx, dy):
     return o
 
 def main(out):
-    base = np.array(Image.open(os.path.join(PX, 'judge_shimamoto.png')).convert('RGBA'))
+    for src, dst, col, tie in CHARS: one(out, src, dst, col, tie)
+
+def one(out, src, dst, col, tie):
+    base = np.array(Image.open(os.path.join(PX, src)).convert('RGBA')); base[BOTTOM + 1:] = 0
+    print(dst)
     for n, (dx, dy) in FRAMES.items():
-        o = frame(base, COL, dx, dy); Image.fromarray(o).save(os.path.join(out, 'judge_shimamoto_tie_%s.png' % n), optimize=True)
+        o = frame(base, col, dx, dy, tie); Image.fromarray(o).save(os.path.join(out, dst + '_%s.png' % n), optimize=True)
         ch = (o != base).any(2); ys, xs = np.where(ch)
         print(n, '変えた範囲 x%d-%d y%d-%d' % (xs.min(), xs.max(), ys.min(), ys.max()), '切り口より下', int((o[BOTTOM + 1:, :, 3] > 0).sum()))
 # 色は judge_shimamoto.png にあるものだけを使う
 COL = dict(k=(6, 2, 2), suit=(58, 60, 68), suitsh=(48, 50, 58), shirt=(252, 252, 250), skin=(254, 205, 164), skinsh=(248, 158, 116), hi=(252, 252, 250))
+# 新橋(色は shinbashi_base.png にあるものだけ)
+COL_S = dict(k=(26, 18, 22), suit=(46, 58, 100), suitsh=(30, 38, 70), shirt=(50, 50, 58), skin=(250, 204, 170), skinsh=(238, 160, 125), hi=(250, 250, 250))
+CHARS = [('judge_shimamoto.png', 'judge_shimamoto_tie', COL, (28, 30)), ('shinbashi_base.png', 'shinbashi_tie', COL_S, (72, 46))]
 if __name__ == '__main__':
     main(sys.argv[1] if len(sys.argv) > 1 else PX)

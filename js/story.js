@@ -95,47 +95,73 @@ function tutorialOnTurnStart(t, next){
   return true;
 }
 
-/* ---- 大喜利のミニゲーム(ogiri-play.html)に行って戻る(EVENTS §4・PARAMS §15・2026-12-23ユーザー決定) ----
-   台本(id)を読み終える → ミニゲーム → 成功なら id-win、失敗なら id-lose の台本 → 元の週の流れに戻る。
-   行きは pm_ogiri、帰りは pm_ogiri_result(ARCHITECTURE §2 の往復と同じ形)。待っているあいだは S.story.ogiri に持つ。
+/* ---- ミニゲームに行って戻る(EVENTS §4・PARAMS §15) ----
+   大喜利ライブ(ogiri-play.html・2026-12-23ユーザー決定): 台本(id) → ミニゲーム → 成功なら id-win、失敗なら id-lose の台本 → 元の週の流れ。
+   ひな壇ガヤ(gaya-play.html・2026-12-24ユーザー決定): 台本 → (練習 → id-ren の台本)を何度でも → 収録 → ウケた回数で3つの台本 → 元の週の流れ。
+   行きは pm_mini、帰りは pm_mini_result(ARCHITECTURE §2 の往復と同じ形)。待っているあいだは S.story.mini に持つ。
    ba=場面 lv=難しさ(値はミニゲーム側の LV) */
-const OGIRI = {
-  "S-28": {ba: "kansai", lv: "normal"},    // 固定イベント「ダイナミック関西」
-  "日-47": {ba: "kissa", lv: "easy"},      // ランダムイベント「小倉と大喜利」
+const MINI = {
+  "S-28": {page: "ogiri-play.html", ba: "kansai", lv: "normal"},    // 固定イベント「ダイナミック関西」
+  "日-47": {page: "ogiri-play.html", ba: "kissa", lv: "easy"},      // ランダムイベント「小倉と大喜利」
+  "12": {page: "gaya-play.html"},                                   // ランダムイベント「島本さんの番組」。ba は直前の「はい・いいえ」で決まる(ren=練習 / hon=収録)
 };
-// S.story.ogiri = {id, after, turn}。ミニゲームの途中で閉じても、開き直すとそのままミニゲームに出る(前後の台本は js/flow.js の仕組みで再開)
+// この台本の後にミニゲームが続くか(12-2=2回目から / 12-ren=練習のあと)
+function miniBefore(id){ return !!MINI[id.replace(/^12-(2|ren)$/, "12")]; }
+// 起こすイベントの台本(12 は、2回目から遊び方の説明を省いた台本。1回目に「はい・いいえ」を選ぶと S.story.gayaRen が残る)
+function eventScriptId(ev){ return ev.id === "12" && storyState().gayaRen !== undefined ? "12-2" : ev.script; }
+// S.story.mini = {id, after, turn, req}。ミニゲームの途中で閉じても、開き直すとそのままミニゲームに出る(前後の台本は js/flow.js の仕組みで再開)
 //   after: 戻ってからの続き。"start"=週の始まりの残り / "week"=コマンドの後(出番か週送り) / "none"=何もしない(テスト用の再生)
-function ogiriGo(id, after, resume){
-  storyState().ogiri = {id, after, turn: S.turn};
+//   req: ミニゲームに渡す場面と難しさ
+function miniGo(id, after, req){
+  const {page, ...def} = MINI[id], s = storyState(), resume = !!req;
+  if(!req) req = def.ba ? def : {ba: s.gayaRen ? "ren" : "hon"};
+  s.mini = {id, after, turn: S.turn, req};
   S.busy = true; Flow.end(); saveGame(); document.body.classList.add("trip");
-  try{ localStorage.removeItem("pm_ogiri_result"); localStorage.setItem("pm_ogiri", JSON.stringify(Object.assign({id}, OGIRI[id]))); }catch(e){}
-  if(resume) location.replace("ogiri-play.html"); else location.href = "ogiri-play.html";
+  try{ localStorage.removeItem("pm_mini_result"); localStorage.setItem("pm_mini", JSON.stringify(Object.assign({id}, req))); }catch(e){}
+  if(resume) location.replace(page); else location.href = page;
 }
-function ogiriResult(){
-  const g = S && S.story && S.story.ogiri;
-  let r = null; try{ r = JSON.parse(localStorage.getItem("pm_ogiri_result") || "null"); }catch(e){}
+function miniResult(){
+  const g = S && S.story && S.story.mini;
+  let r = null; try{ r = JSON.parse(localStorage.getItem("pm_mini_result") || "null"); }catch(e){}
   return g && r && r.id === g.id ? r : null;
 }
 // 起動してすぐ(画面を描く前): ミニゲームの途中で閉じていたら、そのままミニゲームへ。移るなら true
-function ogiriBoot(){
-  const g = S.story && S.story.ogiri;
-  if(!g || ogiriResult()) return false;
-  ogiriGo(g.id, g.after, true); return true;
+function miniBoot(){
+  const s = S.story;
+  if(s && s.ogiri){ const {id, after, turn} = s.ogiri, {page, ...req} = MINI[id]; s.mini = {id, after, turn, req}; delete s.ogiri; }   // 2026-12-24 より前の名前で保存されたもの
+  const g = s && s.mini;
+  if(!g || miniResult()) return false;
+  miniGo(g.id, g.after, g.req); return true;
 }
-// ミニゲームから戻った: 結果の台本 → 元の週の流れ
-function ogiriEnd(){
-  const s = storyState(), g = s.ogiri, r = ogiriResult();
-  if(!g || !r){ ogiriClear(); Flow.end(); return; }
+// ミニゲームから戻った: 結果の台本 → 元の週の流れ(練習なら、もう一度 はい・いいえ)
+function miniEnd(){
+  const s = storyState(), g = s.mini, r = miniResult();
+  if(!g || !r){ miniClear(); Flow.end(); return; }
+  S.busy = true; s.mini = null; miniClear(); render();
+  if(g.req.ba === "ren"){ playScenario("12-ren", () => miniGo(g.id, g.after), {noGate: true}); return; }
   const fixed = /^S-/.test(g.id);
-  S.busy = true; s.ogiri = null; ogiriClear(); render();
-  playScenario(g.id + (r.ok ? "-win" : "-lose"), () => {
+  playScenario(g.id === "12" ? composeGaya(r.uke) : g.id + (r.ok ? "-win" : "-lose"), () => {
     S.busy = false;
     if(!fixed) evResultMsg(false, _scLastSkipped);                                 // ランダムイベントは、変わった数値を基本画面にも出す
     render();
     if(g.after === "week") afterCommand(); else if(g.after === "start") weekStartRest(g.turn); else Flow.end();
   }, {noGate: true});
 }
-function ogiriClear(){ try{ localStorage.removeItem("pm_ogiri"); localStorage.removeItem("pm_ogiri_result"); }catch(e){} }
+function miniClear(){ try{ localStorage.removeItem("pm_mini"); localStorage.removeItem("pm_mini_result"); }catch(e){} }
+// ひな壇ガヤの報酬(PARAMS §15・2026-12-24ユーザー決定): 10回のうちウケた回数 k で決まる
+function gayaReward(k){
+  const e = {hp: Math.min(0, -30 + 5*k), idea: 3*k, "abil.トーク": Math.floor(3*k/10), pop: Math.floor(2*k/10)};
+  Object.keys(e).forEach(x => { if(!e[x]) delete e[x]; });
+  return e;
+}
+// ウケた回数に合う台本の、システム表示の前に報酬を入れ、文の後ろに変わったものだけを添える
+function composeGaya(k){
+  const src = SCRIPTS_DATA[k >= 6 ? "12-win" : k >= 1 ? "12-mid" : "12-lose"], steps = src.steps.slice(), e = gayaReward(k);
+  const i = steps.findIndex(x => x.say === ""), t = [["pop", "人気"], ["abil.トーク", "トーク"], ["idea", "発想力"], ["hp", "体力"]].filter(x => e[x[0]]).map(x => x[1] + (e[x[0]] > 0 ? "アップ" : "ダウン"));
+  steps.splice(i, 1, {eff: e}, Object.assign({}, steps[i], {text: steps[i].text + "（" + t.join("・") + "）"}));
+  SCRIPTS_DATA["12-run"] = {title: src.title, steps};
+  return "12-run";
+}
 
 /* ---- 週の始まりに起きる固定シナリオ。再生したら true(続けてよいときは終わった後に next) ---- */
 function storyOnTurnStart(t, next){
@@ -164,7 +190,7 @@ function storyOnTurnStart(t, next){
     else ids.push(route === "max" ? "S-15-max" : "S-15");
   }
   else if(y === 3 && w === 26 && storyOnce("S-28")){                                   // ダイナミック関西(大喜利のミニゲーム・2026-12-23)
-    s.fixedTurn = t; playStory(["S-28"], () => ogiriGo("S-28", "start")); return true;
+    s.fixedTurn = t; playStory(["S-28"], () => miniGo("S-28", "start")); return true;
   }
   else if(y === 3 && w >= M1_ROUNDS[0].week && S.money < 0 && !s.debtOk && storyOnce("S-22")){
     ids = ["S-22"];                                                                    // 新橋のツケ: 以後は金欠でもコマンド制限なし(01 §5.3.1・2026-12-15)

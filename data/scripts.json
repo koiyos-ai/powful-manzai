@@ -13280,7 +13280,7 @@
   ]
  },
  "12": {
-  "title": "深夜番組出演",
+  "title": "島本さんの番組",
   "steps": [
    {
     "bg": "backstage"
@@ -13294,119 +13294,83 @@
     "face": "base"
    },
    {
-    "chara": "partner",
-    "pos": "R",
+    "chara": "shinbashi",
+    "pos": "C",
     "face": "base"
    },
    {
-    "say": "矢田",
-    "text": "「{player}くん、深夜番組から、声がかかったでげす! テレビでげすよ、テレビ!」",
-    "pose": {
-     "partner": "banzai"
-    },
-    "faces": {
-     "hero": "base",
-     "partner": "warai"
-    }
+    "say": "新橋",
+    "text": "「おう、{player}。俺が出てる島本さんのレギュラー番組な。いい若手いねえかって聞かれて、お前を推薦しといたぞ」"
    },
    {
     "say": "{player}",
-    "text": "「……マジか。深夜とはいえ、テレビは、テレビやな……」",
-    "faces": {
-     "hero": "odoroki",
-     "partner": "warai"
-    }
+    "text": "「島本さんって……あの、島本伸一さんっすか!?」"
    },
    {
-    "bg": "studio_night"
+    "say": "新橋",
+    "text": "「浮かれてんじゃねえよ。あの人のマシンガントークに、お前が入んのは難しい。せめてガヤで結果残せ」"
    },
    {
-    "hide": "all"
+    "say": "{player}",
+    "text": "「ガヤ……っすか」"
    },
    {
-    "chara": "hero",
-    "pos": "L",
-    "face": "base"
-   },
-   {
-    "chara": "partner",
-    "pos": "R",
-    "face": "base"
-   },
-   {
-    "say": "矢田",
-    "text": "「(本番中)どうも〜! オイラ、矢田でげす! ……彼女から『帰ってこい』て？　オイラは『や〜だ』。……なんちゃって。やだ、だけにね、ゲスゲス！」",
-    "pose": {
-     "partner": "banzai"
-    },
-    "faces": {
-     "hero": "shinken",
-     "partner": "warai"
-    }
+    "say": "新橋",
+    "text": "「島本さんはな、ネクタイを直す癖がある。その隙に、ガヤを入れ込め」"
    },
    {
     "say": "",
-    "text": "（ハハハ…）",
-    "fx": 1
+    "text": "黄色いフキダシが、ガヤのお手本。島本がネクタイを直したら、次の拍から、同じボタンを同じリズムで押そう。"
    },
    {
-    "say": "{player}",
-    "text": "「……(小声)おい、そのギャグ、テレビでやるんか」"
+    "say": "",
+    "text": "遅れると、ほかの芸人に先を越される。ボタンやリズムを間違えると、スベる。"
    },
    {
-    "roll": [
+    "say": "新橋",
+    "text": "「練習しとくか?」"
+   },
+   {
+    "choice": [
      {
-      "w": 1,
-      "goto": "A"
+      "label": "はい",
+      "goto": "YES"
      },
      {
-      "w": 1,
-      "goto": "B"
+      "label": "いいえ",
+      "goto": "NO"
      }
     ]
    },
    {
-    "label": "A"
+    "label": "YES"
    },
    {
     "eff": {
-     "pop": 2
+     "flag.gayaRen": 1
     }
    },
    {
-    "say": "",
-    "text": "深夜番組で爪痕を残した！　視聴者に名前が広まった。（人気アップ）"
-   },
-   {
-    "say": "矢田",
-    "text": "「……出ちゃったでげすね、深夜番組」"
-   },
-   {
-    "say": "{player}",
-    "text": "「……ああ。……深夜でも、見てくれてる人はおる。ここから、もっと上いくぞ」"
+    "say": "新橋",
+    "text": "「よし。俺が島本さんの役だ」",
+    "pose": {
+     "shinbashi": "up"
+    }
    },
    {
     "jump": "END"
    },
    {
-    "label": "B"
+    "label": "NO"
    },
    {
     "eff": {
-     "idea": 20
+     "flag.gayaRen": 0
     }
    },
    {
-    "say": "",
-    "text": "テレビ収録の刺激で、創作意欲が湧いてきた！（発想力アップ）"
-   },
-   {
-    "say": "矢田",
-    "text": "「……テレビの現場って、独特の空気でげしたね。なんか、ピリッとしたでげす」"
-   },
-   {
-    "say": "{player}",
-    "text": "「……ああ。ええ刺激もろたわ。新しいネタ、書きたなってきた」"
+    "say": "新橋",
+    "text": "「言っておくがな…島本さんは、怖ぇぞ、俺より。」"
    },
    {
     "label": "END"
@@ -21322,6 +21286,263 @@
    {
     "say": "",
     "text": "お題の山に、頭がへとへとになった。（体力 中ダウン）"
+   }
+  ]
+ },
+ "12-2": {
+  "title": "島本さんの番組(2回目から)",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「おう、{player}。島本さんの番組、また若手の席が空いたぞ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「行かせてください!」"
+   },
+   {
+    "say": "新橋",
+    "text": "「練習しとくか?」"
+   },
+   {
+    "choice": [
+     {
+      "label": "はい",
+      "goto": "YES"
+     },
+     {
+      "label": "いいえ",
+      "goto": "NO"
+     }
+    ]
+   },
+   {
+    "label": "YES"
+   },
+   {
+    "eff": {
+     "flag.gayaRen": 1
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「よし。俺が島本さんの役だ」",
+    "pose": {
+     "shinbashi": "up"
+    }
+   },
+   {
+    "jump": "END"
+   },
+   {
+    "label": "NO"
+   },
+   {
+    "eff": {
+     "flag.gayaRen": 0
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「言っておくがな…島本さんは、怖ぇぞ、俺より。」"
+   },
+   {
+    "label": "END"
+   }
+  ]
+ },
+ "12-ren": {
+  "title": "島本さんの番組(練習のあと)",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「もう一回やっとくか?」"
+   },
+   {
+    "choice": [
+     {
+      "label": "はい",
+      "goto": "YES"
+     },
+     {
+      "label": "いいえ",
+      "goto": "NO"
+     }
+    ]
+   },
+   {
+    "label": "YES"
+   },
+   {
+    "eff": {
+     "flag.gayaRen": 1
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「よし。俺が島本さんの役だ」",
+    "pose": {
+     "shinbashi": "up"
+    }
+   },
+   {
+    "jump": "END"
+   },
+   {
+    "label": "NO"
+   },
+   {
+    "eff": {
+     "flag.gayaRen": 0
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「言っておくがな…島本さんは、怖ぇぞ、俺より。」"
+   },
+   {
+    "label": "END"
+   }
+  ]
+ },
+ "12-win": {
+  "title": "島本さんの番組(ウケ6〜10回)",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "warai"
+   },
+   {
+    "say": "新橋",
+    "text": "「……ふっ。島本さんが、あの若いの誰だって聞いてたぞ」"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "{player}",
+    "text": "「ほんまっすか!?」"
+   },
+   {
+    "say": "",
+    "text": "島本の番組で、爪痕を残した！"
+   }
+  ]
+ },
+ "12-mid": {
+  "title": "島本さんの番組(ウケ1〜5回)",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「何発かは刺さってたな。外したのは、ネクタイ見てねえからだ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「……島本さんの顔ばっかり見てました」"
+   },
+   {
+    "say": "",
+    "text": "ウケた声も、外した声も、耳に残った。"
+   }
+  ]
+ },
+ "12-lose": {
+  "title": "島本さんの番組(ウケ0回)",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "{player}",
+    "text": "「推薦してもろたのに……すんません」"
+   },
+   {
+    "say": "新橋",
+    "text": "「謝ってるヒマがあったら、練習しろ」"
+   },
+   {
+    "say": "",
+    "text": "何を言っても、スタジオが静まり返った。"
    }
   ]
  }

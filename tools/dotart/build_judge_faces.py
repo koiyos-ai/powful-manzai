@@ -37,9 +37,91 @@ def warai(A):
         m = part(A, BROW[s]); ys, xs = np.where(m); B[m, :3] = SKIN; B[ys - 1, xs] = A[ys, xs]
     return B
 
-if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else bh.OUT
-    A = np.asarray(Image.open(os.path.join(bh.OUT, 'judge_manda.png')).convert('RGBA')); B = warai(A)
+# ---- 島本(ひな壇ガヤの司会)の リラックス relax・怒り ikari (2026-12-24 ユーザー指示「ウケたときはリラックス、スベると怒り。
+#      リラックス顔は主人公や矢田のものではなく、新橋のようにやや眉間にシワがあるもので」) ----
+SK2, K2, WH2, WHS2, IR2, CR2, SH2 = (254, 205, 164), (6, 2, 2), (252, 252, 250), (205, 203, 228), (82, 76, 73), (90, 52, 40), (248, 158, 116)
+S_EYE = {'L': (69, 82, 64, 91), 'R': (69, 82, 101, 128)}   # 目(y0,y1,x0,x1)
+S_BROW = {'L': (58, 72, 64, 90), 'R': (58, 72, 102, 128)}
+# 怒りの目(画面の左の目。右は左右を返し、光の点だけ右上へ置き直す)。k=線 w=白目 v=白目の影 i=黒目 .=肌
+IKARI_EYE = """
+.kkkk...................
+kkkkkkkk................
+.kkkkkkkkkkk............
+..kkvvkkkkkkkkk.........
+...kwwvvvkkkkkkkkk......
+...kwwwwwkkkkkkkkkkkk...
+....wwwwwkkkkkkkkkkkkkk.
+....wwwwwwkkikkvvkkkkkk.
+.....wwwwwkkikkwwwwkkk..
+.....wwwwwwkkkwwwwwk....
+......wwwwwwwwwwww......
+""".strip().split('\n')
+
+def s_split(A):
+    """眉(中の灰色から4方向につながる黒い縁まで)と、目(残りの黒・白・黒目)"""
+    c = A[..., :3].astype(int); is_ = lambda v: (abs(c - np.array(v)).sum(2) <= 3); out = {}
+    skin = is_(SK2) | is_(SH2) | is_((252, 160, 138)) | is_(CR2)
+    for s in 'LR':
+        a, b, x0, x1 = S_BROW[s]; m = np.zeros(A.shape[:2], bool); m[a:b, x0:x1] = ~skin[a:b, x0:x1]
+        seed = np.zeros_like(m); seed[a:b, x0:x1] = is_((46, 45, 45))[a:b, x0:x1]; todo = list(zip(*np.where(seed))); brow = seed.copy()
+        while todo:
+            y, x = todo.pop()
+            for q in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if m[q] and not brow[q]: brow[q] = True; todo.append(q)
+        a, b, x0, x1 = S_EYE[s]; e = np.zeros_like(m); e[a:b, x0:x1] = (~skin | is_(SH2))[a:b, x0:x1]
+        if s == 'R': e[:, 126:] = False                  # 顔の右はしの影は残す
+        out[s] = (brow, e & ~brow)
+    return out
+
+def s_brow(B, A, brow, side, fn):
+    """眉の列ごとに上下へずらす(形・縁・太さは元のまま)。fn(t): t=0 眉尻 → 1 眉頭。返り値=ずらす量(下が正)"""
+    xs = np.where(brow)[1]; o, i = (xs.min(), xs.max()) if side == 'L' else (xs.max(), xs.min())
+    B[brow, :3] = SK2
+    for x in range(xs.min(), xs.max() + 1):
+        ys = np.where(brow[:, x])[0]; d = int(round(fn((x - o) / float(i - o))))
+        B[ys + d, x] = A[ys, x]
+
+def s_clear(A):
+    B = A.copy(); sp = s_split(A)
+    for s in 'LR': B[sp[s][1], :3] = SK2
+    return B, sp
+
+def s_uncrease(B):
+    q = B[62:73, 97:104]; q[(abs(q[..., :3].astype(int) - np.array(CR2)).sum(2) <= 3), :3] = SK2   # 元の1本だけの皺
+
+def shimamoto_relax(A):
+    """閉じた ‿ の目(弧は主人公のリラックスと同じ)。眉は眉頭を上げてゆるめるが、少し下がったまま。眉間の皺は残し、左右にそろえる"""
+    B, sp = s_clear(A); arcs = fd.hero_closed_eyes(bh.OUT)
+    for s in 'LR':
+        ys, xs = np.where(sp[s][1]); pts, w = arcs[s]; ox = int(round((xs.min() + xs.max()) / 2 - (w - 1) / 2))
+        for dy, dx in pts: B[79 + dy, ox + dx, :3] = K2
+        s_brow(B, A, sp[s][0], s, lambda t: 1 - 4 * t)
+    s_uncrease(B)
+    for y in range(65, 69): B[y, 93, :3] = CR2; B[y, 98, :3] = CR2
+    return B
+
+def shimamoto_ikari(A):
+    """目を見開いてにらむ+眉頭をぐっと下げる+眉間の皺を深く"""
+    B, sp = s_clear(A); col = dict(k=K2, w=WH2, v=WHS2, i=IR2)
+    for s in 'LR':
+        s_brow(B, A, sp[s][0], s, lambda t: -2 + 5 * t)
+        for r, row in enumerate(IKARI_EYE):
+            for c, ch in enumerate(row):
+                x = 65 + c if s == 'L' else 126 - c
+                if ch != '.' and tuple(B[71 + r, x, :3]) not in ((46, 45, 45),): B[71 + r, x, :3] = col[ch]
+    s_uncrease(B)
+    for dy, dx in ((0, 0), (1, 0), (2, 1), (3, 1), (4, 1), (5, 0), (6, 0)):
+        B[66 + dy, 92 + dx, :3] = CR2; B[66 + dy, 99 - dx, :3] = CR2
+    return B
+
+def save(out, src, name, fn):
+    A = np.asarray(Image.open(os.path.join(bh.OUT, src)).convert('RGBA')); B = fn(A)
     ch = (A != B).any(2); P = np.zeros_like(A); P[ch] = B[ch]
     assert (A[..., 3] == B[..., 3]).all()                # 輪郭の外へはみ出さない
-    Image.fromarray(P, 'RGBA').save(os.path.join(out, 'face_manda_warai.png')); print('manda warai 変えたドット', int(ch.sum()))
+    Image.fromarray(P, 'RGBA').save(os.path.join(out, name)); print(name, '変えたドット', int(ch.sum()))
+
+if __name__ == '__main__':
+    out = sys.argv[1] if len(sys.argv) > 1 else bh.OUT
+    save(out, 'judge_manda.png', 'face_manda_warai.png', warai)
+    save(out, 'judge_shimamoto.png', 'face_shimamoto_relax.png', shimamoto_relax)
+    save(out, 'judge_shimamoto.png', 'face_shimamoto_ikari.png', shimamoto_ikari)

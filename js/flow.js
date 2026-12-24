@@ -14,7 +14,7 @@
 const RND0 = Math.random;   // 見た目だけの乱数(文字送りの音・浮き出る文字)はこれを使う。流れの種を進めないため
 const Flow = (() => {
   const KEY = "pm_flow", V = 1;
-  const SNAP = ["pm_save", "pm_flags", "pm_meta", "pm_lineup", "pm_parts", "pm_abil", "pm_result", "pm_honban", "pm_ogiri", "pm_ogiri_result"];
+  const SNAP = ["pm_save", "pm_flags", "pm_meta", "pm_lineup", "pm_parts", "pm_abil", "pm_result", "pm_honban", "pm_mini", "pm_mini_result"];
   const BTN = new Set(["th-ok", "aw-ok", "sa-ok", "rv-ok", "fin-ok", "f1-ok", "fb-next", "slump-ok", "gp-ok", "skipres-ok", "op-play", "op-skip"]);   // 流れを進める札のボタン
   const WATCH_MS = 8000;    // 早送りがこの時間で終わらなければ打ち切る(進めなくなるのを防ぐ)
   let cur = null, idx = 0, replay = false;
