@@ -309,13 +309,13 @@ index.html(タイトル)
 
 | 関数 | タイミング |
 |------|-----------|
-| `storyOnTurnStart()` | 週の始まり(チ-01〜07・S-10の打診・S-12・S-14・S-15・S-19・S-22・S-23・S-28・決勝をテレビで見る S-05・S-06A・S-16-D・TV-2・多-1) |
+| `storyOnTurnStart()` | 週の始まり(チ-01〜07・S-10の打診・S-12・S-14・S-15・S-19・S-22・S-23・S-28・決勝をテレビで見る S-05・S-06A・S-16-D・TV-2) |
 | `storyBeforeStage()` | 舞台に上がる直前(S-10・S-13の前半・S-16の楽屋・S-24・S-26の前半) |
-| `storyTheaterPlan()` / `storyAfterTheater()` | 劇場出番の結果の後(S-01〜04・S-07・S-09・S-13の後半・S-20・S-21・S-27・TV-1・TV-3・多-2) |
+| `storyTheaterPlan()` / `storyAfterTheater()` | 劇場出番の結果の後(S-01〜04・S-07・S-09・S-13の後半・S-20・S-21・S-27・TV-1・TV-3) |
 | `storyAfterAward()` / `storySemiAnnounce()` / `storyFinalResult()` / `storyRevivalResult()` | M-1の結果の後(S-08/S-25/決勝の採点とS-06B・S-16/S-26の後半) |
 | `storyDate()` | 12/25のデート(S-17・S-18) |
 
-- 審査員に教わるチェーン(多-1・多-2)は `JUDGE_CHAINS` の1行(審査員・コンボ・台本・週)で決まる。条件は `judgeChain()`。
+- 審査員に教わるチェーン(多-1・多-2)はランダムイベントの抽選で起きる。1話目の条件は `events.json` の `judged`(審査員のID)で、`js/story.js` の `judgedBy()` が `S.story` の記録(2年目の結果と審査員)を見る。周回では持ち越さない。
 - 劇場出番の週は `isTheaterTurn()`、M-1のラウンドの週は `M1_ROUNDS` と `m1RoundAt()`(どちらも success-play)。
 - **エンジンへ移植するとき**は、この表を1つのデータファイルにまとめる(PLAYBOOK P7-02)。
 

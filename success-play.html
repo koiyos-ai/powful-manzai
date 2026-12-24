@@ -1889,7 +1889,7 @@ let _lastRandomEvTurn=-1;
 // 抽選の環境: 今週の本番の有無(橋-1)・台本が無いもの/解散危機の沈黙中に矢田が出るもの(04 §2.6)を除く
 function evEnv(){
   const sil=!!(S.story && S.story.silence);
-  return { honbanToday:!!honbanAt(S.turn), comboLeft:(k)=> ComboBook.hidden(k).length>0, exclude:(ev)=> !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script] || (sil && scriptHasPartner(ev.script)) };
+  return { honbanToday:!!honbanAt(S.turn), comboLeft:(k)=> ComboBook.hidden(k).length>0, judgedBy, exclude:(ev)=> !SCRIPTS_DATA || !SCRIPTS_DATA[ev.script] || (sil && scriptHasPartner(ev.script)) };
 }
 // イベントの台本を再生し、終わったら「見た」を記録して done
 // opt.append: 変わった数値をコマンドの結果の後ろに足す(結びつくイベント) / opt.noGate: 読み待ちをしない

@@ -29,7 +29,8 @@
   //   minPop/maxPop, minTrust/maxTrust, minMoney/maxMoney, minTurn/maxTurn, kontoUnlocked(bool),
   //   seen(このイベントIDを見たあと), noHonban(劇場出番・M-1のない週),
   //   verdict(その日の劇場評価。"suberi"), minSuberiStreak(「スべった…」の連続回数),
-  //   comboLeft(まだ名前の開いていないコンボがある。"中" などの段か、コンボの名前)
+  //   comboLeft(まだ名前の開いていないコンボがある。"中" などの段か、コンボの名前),
+  //   judged(2年目の決勝に進出し、その審査員にこの人がいた3年目。審査員のID)
   function condOk(cond, S, env){
     if(!cond) return true;
     env = env || {};
@@ -49,6 +50,7 @@
         case "seen": { var seen=(env.flags&&env.flags.seen)||{}; if(!seen[v]) return false; break; }
         case "noHonban": if(!!env.honbanToday === !!v) return false; break;
         case "verdict": if(st.lastVerdict !== v) return false; break;
+        case "judged": if(!env.judgedBy || !env.judgedBy(v)) return false; break;
         case "comboLeft": if(!env.comboLeft || !env.comboLeft(v)) return false; break;
         case "minSuberiStreak": if((st.suberiStreak|0) < v) return false; break;
         default:

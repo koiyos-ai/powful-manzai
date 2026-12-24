@@ -664,6 +664,29 @@
       "seen": "橋-3"
     }
   },
+  "多-1": {
+    "id": "多-1",
+    "pool": "random",
+    "script": "多-1",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "judged": "tamagawa",
+      "comboLeft": "奇想天外"
+    }
+  },
+  "多-2": {
+    "id": "多-2",
+    "pool": "random",
+    "script": "多-2",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "seen": "多-1",
+      "comboLeft": "奇想天外"
+    },
+    "teach": "奇想天外"
+  },
   "B-01": {
     "id": "B-01",
     "pool": "cmd:baito",

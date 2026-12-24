@@ -44,6 +44,9 @@ add("橋-1","random",w=CH1,once=True,cond={"noHonban":True})
 add("橋-2","random",once=True,cond={"seen":"橋-1"})
 add("橋-3","random",once=True,cond={"seen":"橋-2"})
 add("橋-4","random",once=True,cond={"seen":"橋-3"})
+# 審査員に教わるチェーン(各話1回・前の話を見たあとだけ・2026-12-24)。2年目の決勝の審査員に本人がいた3年目だけ候補に入る。重みは仮
+add("多-1","random",once=True,cond={"judged":"tamagawa","comboLeft":"奇想天外"})
+add("多-2","random",once=True,cond={"seen":"多-1","comboLeft":"奇想天外"},teach="奇想天外")
 # ---- コマンドに結びつくイベント ----
 for i in ["B-01","B-02","B-03"]: add(i,"cmd:baito")
 for i in ["稽-01","稽-02","稽-03","N-22"]: add(i,"cmd:awase")   # 稽-03・休-02・休-03・入-01〜04 は2026-12-22確定

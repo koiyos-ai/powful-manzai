@@ -735,7 +735,7 @@ def build():
     srcs['TV-2'] = says_pre + says1 + says2
     add('TV-3A', '天狗', ev('# TV-3A.'), eff_at={'テレビで名前は売れたが': {'pop': 5, 'money': 10000, 'trust': -3, 'idea': -3}})
     add('TV-3B', '潰れる', ev('# TV-3B.'), eff_at={'テレビの話は途切れたが': {'abil.random': 2}})
-    # 審査員に教わるチェーン(2026-12-24。起こすのは js/story.js の JUDGE_CHAINS)
+    # 審査員に教わるチェーン(2026-12-24)
     add('多-1', '割り箸', ev('# 多-1.'), eff_at={'妙なひとことが': {'idea': 10}})
     add('多-2', '意味のないもの', ev('# 多-2.'))
     add('小-01', '半拍の間', ev('# 小-01.'), eff_at={'間の取り方': {'abil.トーク': 2}})
