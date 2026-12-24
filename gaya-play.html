@@ -126,7 +126,7 @@ const P=n=>(n/3.6).toFixed(2)+'%';
 const img=(s,x,y,k,c='',f=0,id='')=>`<img${id?` id="${id}"`:''} class="sp ${c}" src="${IMG}${s}.png" alt="" style="left:${P(x)};top:${P(y)};width:${P(192*k)}${f?';transform:scaleX(-1)':''}">`;
 // 収録のスタジオ(ユーザーの原画をドット絵に。tools/minigame/build_gaya_bg.py)。ひな壇も絵の中にある
 const bg='<img class="room" src="images/bg/own/gaya_studio.png" alt="">';
-// フキダシ【提案】: [x,y,幅,高さ,しっぽの先x,y,色] 島本=左(c0〜c2=関係のない話=白、mc=真似する言葉=黄色) / 自分=白・右上 / ほかの芸人=黒・右上
+// フキダシ【採用】: [x,y,幅,高さ,しっぽの先x,y,色] 島本=左(c0〜c2=関係のない話=白、mc=真似する言葉=黄色) / 自分=白・右上 / ほかの芸人=黒・右上
 const BUB={c0:[4,8,118,46,46,70,''],c1:[50,38,118,46,88,100,''],c2:[6,66,118,46,48,128,''],mc:[6,100,172,76,56,194,'yl'],me:[170,8,184,74,311,176,''],ot:[170,8,184,74,258,176,'dk']};
 // 四角としっぽを1本の輪郭で描く(つなぎ目に線を出さない)
 const outline=(x,y,w,h,tx,ty)=>{const r=Math.min(21.6,h/2),b=Math.min(Math.max(tx,x+r+11),x+w-r-11),R=x+w,B=y+h,a=(X,Y)=>`A${r} ${r} 0 0 1 ${X} ${Y}`;
@@ -135,7 +135,7 @@ const outline=(x,y,w,h,tx,ty)=>{const r=Math.min(21.6,h/2),b=Math.min(Math.max(t
 const TIE=['','_tie_up','_tie_c','_tie_r2','_tie_r','_tie_l2','_tie_l'];
 const bubs=Object.entries(BUB).map(([k,[x,y,w,h,tx,ty,c]])=>`<div class="bub ${c}" id="b-${k}" style="transform-origin:${P(tx)} ${P(ty)}"><svg viewBox="0 0 360 360"><path d="${outline(x,y,w,h,tx,ty)}"/></svg><div class="tx" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(h)}"></div></div>`).join('');
 // 場面は2つ: 収録(hon)=スタジオのひな壇・司会は島本 / 練習(ren)=楽屋で、島本の位置に新橋。ほかの芸人はいない(2026-12-24 ユーザー決定)
-// 司会の顔(同日ユーザー決定「ウケたときはリラックス、スベると怒り」)。新橋はウケたら笑顔、スベったらふだんの顔【提案】。先に言われたときは変えない【提案】
+// 司会の顔(同日ユーザー決定「ウケたときはリラックス、スベると怒り」)。新橋はウケたら笑顔、スベったらふだんの顔【採用】。先に言われたときは変えない【採用】
 const MC={hon:{b:'judge_shimamoto',t:'judge_shimamoto',f:{uke:'face_shimamoto_relax',suberi:'face_shimamoto_ikari'}},ren:{b:'shinbashi_base',t:'shinbashi',f:{uke:'face_shinbashi_warai'}}};
 const grp=(ba,h)=>`<div class="g" data-ba="${ba}">${h}</div>`;
 $('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hirakata_base',191,172,.7,'sil far')+img('takeda_base',297,172,.7,'sil far'))
@@ -148,7 +148,7 @@ $('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hira
 ['warai','suberi','odoroki'].forEach(f=>{new Image().src=`${IMG}face_hero_${f}.png`;});
 const faces=document.querySelectorAll('.face');
 function setFace(f){faces.forEach(e=>{if(f)e.src=`${IMG}face_hero_${f}.png`;e.style.visibility=f?'visible':'hidden';});}
-// 文字の間隔でリズムを見せる【提案】: 8分=0.15em、4分=0.55em、2拍=1.35em
+// 文字の間隔でリズムを見せる【採用】: 8分=0.15em、4分=0.55em、2拍=1.35em
 const gap=d=>.15+.8*(d-.5);
 let zc=0; // 新しい話ほど手前。真似する言葉のフキダシは必ずその手前
 function bub(k,on,r){const el=$('#b-'+k),tx=el.lastChild;el.classList.toggle('on',on);
@@ -170,7 +170,7 @@ mcFace('');
 let lampN=-1;const lamps=document.querySelectorAll('.beats i');
 function lamp(n){if(n===lampN)return;lampN=n;lamps.forEach((e,i)=>e.classList.toggle('on',i===n));}
 
-// 音【提案】: 上の段が高く、右が高い
+// 音【採用】: 上の段が高く、右が高い
 let ctx=null,master=null,noiseBuf=null,bgm=null;
 // 音の出口(AudioContext)の開き方。AndroidのChromeは、動いている間に出口を作り直すと、音が0.05〜0.15秒遅れて出ることがあり、その遅れをページに教えない(判定の幅は±0.1秒)
 // → Androidでは、①同じ画面の中では閉じずに使い続ける ②画面が変わったら、ふつうの出口の1.5倍と2.5倍の大きさを交互に使う。大きさが同じ出口は、止めて5秒のあいだ使い回される(遅れの原因とみている)ので、いつも新しい出口にするため
@@ -188,13 +188,13 @@ const NOTE={'△':[523.25,'triangle',.24],'◯':[659.25,'sine',.2],'□':[261.63
 function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
 function tone(s,t,k=LV.say){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v*k,.005,.16);o.start(t);o.stop(t+.18);}
 function tick(t,acc){const o=ctx.createOscillator();o.type='square';o.frequency.value=acc?1600:1100;env(o,t,(acc?.05:.03)*LV.tick,.001,.03);o.start(t);o.stop(t+.04);}
-// ネクタイを直すしぐさのカウント音(手が右・左に動く瞬間に「カッ」「カッ」)【提案】: 拍子木のような合成音。拍の音や記号の音と聞き分けられる高さ
+// ネクタイを直すしぐさのカウント音(手が右・左に動く瞬間に「カッ」「カッ」)【採用】: 拍子木のような合成音。拍の音や記号の音と聞き分けられる高さ
 function count(t,k=1){const o=ctx.createOscillator(),n=noise(),f=ctx.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(2300,t);o.frequency.exponentialRampToValueAtTime(1850,t+.03);
   env(o,t,LV.count*k,.001,.09);o.start(t);o.stop(t+.1);f.type='bandpass';f.frequency.value=3200;f.Q.value=1.2;n.connect(f);env(f,t,LV.count*.6*k,.001,.03);n.start(t);n.stop(t+.04);}
 function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=ctx.createBufferSource();s.buffer=noiseBuf;return s;}
 function doh(t){const s=noise(),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.7;s.connect(f);env(f,t,.55,.04,.9);s.start(t);s.stop(t+1);}
 function shinS(t){const o=ctx.createOscillator();o.frequency.value=2600;env(o,t,.025,.1,1.4);o.start(t);o.stop(t+1.5);}
-// 音のファイル(作り方は tools/audio/build_gaya.py、出典とライセンスは audio/CREDITS.md)。読めないときは合成音で代わりに鳴らす。音量は【提案】
+// 音のファイル(作り方は tools/audio/build_gaya.py、出典とライセンスは audio/CREDITS.md)。読めないときは合成音で代わりに鳴らす。音量は【採用】
 const SND='audio/gaya/',BARS={funk:8,pop:8,game:16},TAKES={room:3,hall:3,few:1},VOL={s:.42,m:.7,l:1},LV={count:.32,say:1.25,chat:.75,tick:1.6,laugh:.25,hush:.38},buf={},job={};
 function load(n){return job[n]||(job[n]=(async()=>{
   const q=await fetch(SND+n+'.mp3');if(!q.ok)throw 0;
@@ -207,7 +207,7 @@ function load(n){return job[n]||(job[n]=(async()=>{
 const UP={from:7,bpm:140};
 function files(k){const o={bgm:SET.bgm==='none'?[]:[...new Set([SET.bpm,...(SET.ba==='hon'&&SET.n>UP.from?[UP.bpm]:[])])].map(b=>`bgm_${SET.bgm}_${b}`),laugh:Array.from({length:TAKES[SET.laugh]},(_,i)=>`laugh_${SET.laugh}_${i+1}`),hush:['shin_'+SET.hush]};return k?o[k]:Object.values(o).flat();}
 function play(n,t,rate=1,v=1){const b=buf[n];if(!b)return false;const s=ctx.createBufferSource();s.buffer=b;const g=ctx.createGain();g.gain.value=v;s.playbackRate.value=rate;s.connect(g);g.connect(master);s.start(t);return true;}
-// BGMは拍に合わせて鳴らし続け、「し〜ん」のあいだだけ音を消す【提案】(止めないので、戻ったときも拍がずれない)
+// BGMは拍に合わせて鳴らし続け、「し〜ん」のあいだだけ音を消す【採用】(止めないので、戻ったときも拍がずれない)
 function bgmStart(t,bpm=SET.bpm){const b=buf[`bgm_${SET.bgm}_${bpm}`];if(!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=b.t0;s.loopEnd=b.t0+BARS[SET.bgm]*240/bpm;
   g.gain.value=VOL[SET.vol];s.connect(g);g.connect(master);s.start(t,b.t0);bgm={s,g};}
 function bgmTo(v,t,k=.015){if(bgm)bgm.g.gain.setTargetAtTime(v*VOL[SET.vol],t,k);}
@@ -222,7 +222,7 @@ function heard(perf){const pn=performance.now(),ts=ctx.getOutputTimestamp?ctx.ge
 // 指が触れた時刻は、少し遅れてページに届く。押し忘れの時間切れは、この分だけ待ってから決める(判定の幅は変えない。押した時刻が幅の外なら tap() で失敗になる)
 const LAG=.15;
 
-// 設定【提案】
+// 設定【採用】
 const OPT={ba:['hon','ren'],bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={ba:'hon',bpm:120,win:100,lim:1,n:10,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true},IDS=Object.keys(OPT);
 let SET={...DEF};
 let REQ=null;try{REQ=JSON.parse(localStorage.getItem('pm_mini')||'null');}catch(e){}
@@ -249,15 +249,15 @@ async function preview(b){const k=b.dataset.pv,was=pv;stopPv();if(was===b)return
 document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>preview(b)));
 syncUI();
 
-// 真似する言葉のリズム(拍の位置。8分音符まで)。必ず3拍に収める(2026-12-24 ユーザー指示)。並びは【提案】: 後ろほど難しい
+// 真似する言葉のリズム(拍の位置。8分音符まで)。必ず3拍に収める(2026-12-24 ユーザー指示)。並びは【採用】: 後ろほど難しい
 const RH=[[0,1,2],[0,1,1.5,2],[0,.5,1,2],[0,1,2,2.5],[0,.5,1,1.5,2],[0,1,1.5,2,2.5],[0,.5,1,2,2.5],[0,1.5,2,2.5],[0,.5,1.5,2,2.5],[0,.5,1,1.5,2,2.5]];
-// 関係のない話のリズム【提案】: 3〜5音(最短3つ=ユーザー決定)
+// 関係のない話のリズム【採用】: 3〜5音(最短3つ=ユーザー決定)
 const CH=[[0,.5,1],[0,1,1.5],[0,.5,1.5],[0,.5,1,1.5],[0,.5,1,1.5,2]];
 const SY=['◯','✕','△','□'];
 function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*4|0];}while(i>=2&&s===a[i-1]&&s===a[i-2]);a.push(s);}}while(new Set(a).size<2);return a;}
 
 // 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す(小節の4拍目に、半拍ずつ右・左) → 次の小節の1拍目から自分の番 → 反応 → また話
-// 【提案】話は1〜3個 / 島本の話はすべて表の拍(小節の1・3拍目)から始める=ユーザー決定。真似する言葉は1拍目から / 出だしの猶予は押し始めの拍から数える
+// 【採用】話は1〜3個 / 島本の話はすべて表の拍(小節の1・3拍目)から始める=ユーザー決定。真似する言葉は1拍目から / 出だしの猶予は押し始めの拍から数える
 let G=null,busy=false;
 async function start(){
   if(busy)return;busy=true;stopPv();readUI();audio();
@@ -290,7 +290,7 @@ function loop(){
 function beat(i,t){
   const back=G.st==='wait'&&G.resume!==null&&i>=G.resume;
   if(SET.met&&(back||!G.cur||G.cur.res!=='suberi'))tick(t,i%4===0); // 「し〜ん」のあいだは拍の音も消す
-  // 押す番も、押し始めの拍から4拍、拍子音を続ける(2026-12-24 ユーザー決定)。自分の押した音が埋もれないように音量は0.6倍【提案】。成功したら4拍目まで鳴らし、失敗したらそこで止める
+  // 押す番も、押し始めの拍から4拍、拍子音を続ける(2026-12-24 ユーザー決定)。自分の押した音が埋もれないように音量は0.6倍【採用】。成功したら4拍目まで鳴らし、失敗したらそこで止める
   const c=G.cur,m=c&&(!c.res||c.res==='uke')?Math.round((t-(c.anchor||c.open))/G.B):-1;if(m>=0&&m<4){count(t,.6);if(G.cl)G.cl.push(m);}
   if(back){
     G.resume=null;at(t-1e-3,clear);
@@ -318,7 +318,7 @@ function chat(t,max=9){
   return end<2?2:4; // 次も表の拍(小節の1・3拍目)から始まるようにする
 }
 function code(t){
-  const r=RH[SET.ba==='ren'?G.k:Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))], // 練習は、やさしい順の最初の3つ【提案】
+  const r=RH[SET.ba==='ren'?G.k:Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))], // 練習は、やさしい順の最初の3つ【採用】
     syms=rand(r.length);
   const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+3*G.B,open:t+4*G.B,anchor:0}; // 小節の1〜3拍目=島本の言葉、4拍目(g)=しぐさ、次の小節の1拍目(open)=押し始め
   count(p.g);count(p.g+G.B/2);
@@ -327,7 +327,7 @@ function code(t){
   at(p.g,()=>setFace('shinken'));
   at(p.open-G.W,()=>{p.turn=true;}); // 押し始めの拍より判定の幅だけ早く押してもよい。見た目の合図は拍の頭ちょうど
   at(p.open,()=>myTurn(p));
-  // 練習だけ、押し始めの拍ちょうどに「ココ！」を出す(2026-12-24 ユーザー決定)。1拍で消す【提案】
+  // 練習だけ、押し始めの拍ちょうどに「ココ！」を出す(2026-12-24 ユーザー決定)。1拍で消す【採用】
   if(SET.ba==='ren'){at(p.open,()=>{if(!p.res)$('#koko').classList.add('on');});at(p.open+G.B,()=>$('#koko').classList.remove('on'));}
 }
 function myTurn(p){if(p.ready||G.cur!==p)return;p.ready=true;pad(true);bub('me',true,p.r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);}
@@ -351,7 +351,7 @@ function tap(s,ts){
   myTurn(p);tone(s,ctx.currentTime);glow(s);
   const w=$('#b-me .wait');if(w)w.remove();
   if(p.idx===0){
-    // 1音目もBGMの拍の頭で判定する(2026-12-24 ユーザー決定)。猶予2拍なら、押し始めの拍かその次の拍【提案】。2音目からは、その拍を基準にする
+    // 1音目もBGMの拍の頭で判定する(2026-12-24 ユーザー決定)。猶予2拍なら、押し始めの拍かその次の拍【採用】。2音目からは、その拍を基準にする
     if(t>p.open+G.L){fail(p,'saki',p.open+G.L);return;}
     const k=Math.round((t-p.open)/G.B),a=p.open+k*G.B;
     if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){say('me',s,true);fail(p,'suberi',t);return;}
