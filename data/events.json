@@ -680,9 +680,20 @@
     "pool": "random",
     "script": "多-2",
     "once": true,
-    "weight": 10,
+    "weight": 50,
     "cond": {
       "seen": "多-1",
+      "comboLeft": "奇想天外"
+    }
+  },
+  "多-3": {
+    "id": "多-3",
+    "pool": "random",
+    "script": "多-3",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "多-2",
       "comboLeft": "奇想天外"
     },
     "teach": "奇想天外"

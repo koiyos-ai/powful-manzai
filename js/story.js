@@ -520,7 +520,7 @@ function storyDate(){
    ========================================================================= */
 // 審査員に教わるチェーンの条件をそろえる(2年目の決勝に進出・審査員に多摩川と朝日・教わるコンボは未発見)
 const jumpJudges = s => { s.m1Reach[2] = 5; s.judges = Object.assign({}, s.judges, {2: ["tamagawa", "asahi", "umeda", "keihin", "nakatsu"]});
-  ["奇想天外", "本格しゃべくり"].forEach(n => { delete META.combos[n]; }); saveMeta(); ["多-1", "多-2", "朝-1", "朝-2", "朝-3"].forEach(id => { delete FLAGS.seen[id]; }); saveFlags(); };
+  ["奇想天外", "本格しゃべくり"].forEach(n => { delete META.combos[n]; }); saveMeta(); ["多-1", "多-2", "多-3", "朝-1", "朝-2", "朝-3"].forEach(id => { delete FLAGS.seen[id]; }); saveFlags(); };
 const STORY_JUMPS = [
   {label:"1年目 第8週(初出番→小倉 S-09)", y:1, w:8},
   {label:"1年目 第24週(旧友 S-01)", y:1, w:24},

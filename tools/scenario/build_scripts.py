@@ -25,7 +25,7 @@ NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田
          '姉さん': 'neesan',   # 24 の差し入れの先輩(2026-12-23 立ち絵ができた)
          '放送作家': 'sakka',   # 02 の作家=大物作家(2026-12-23 ユーザー決定「同じ人です」)
          '萬田': 'manda', '川西': 'kawanishi',   # S-28 ダイナミック関西(2026-12-23)
-         '多摩川': 'tamagawa', '朝日': 'asahi',   # 多-1〜・朝-1〜3(2026-12-24)
+         '多摩川': 'tamagawa', '朝日': 'asahi',   # 多-1〜3・朝-1〜3(2026-12-24)
          '梅田': 'umeda'}   # 梅田一志=18 の来場(2026-12-19 名無しの超大物から。立ち絵は審査員のバストアップ・表情なし)
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
        'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'sakka': 'C', 'umeda': 'C', 'tamagawa': 'C', 'asahi': 'C', 'manda': 'R', 'kawanishi': 'C'}
@@ -121,7 +121,7 @@ FACE_PICK = {
     '12-lose': [('すんません', {'hero': 'suberi'})],
     # 2026-12-24 ユーザー「OK」: コンボ発見のシステム表示で2人とも笑顔
     '劇-06': [('を教わった', {'hero': 'warai', 'partner': 'warai'})],
-    '多-2': [('を教わった', {'hero': 'warai', 'partner': 'warai'})],
+    '多-3': [('を教わった', {'hero': 'warai', 'partner': 'warai'})],
     '朝-3': [('を教わった', {'hero': 'warai', 'partner': 'warai'}), ('モチモチやで', {'hero': 'warai', 'partner': 'warai'})],
     'コ-01': [('を発見した', {'hero': 'warai', 'partner': 'warai'})],
     'コ-02': [('を発見した', {'hero': 'warai', 'ogura': 'warai'})],
@@ -738,7 +738,8 @@ def build():
     add('TV-3B', '潰れる', ev('# TV-3B.'), eff_at={'テレビの話は途切れたが': {'abil.random': 2}})
     # 審査員に教わるチェーン(2026-12-24)
     add('多-1', '割り箸', ev('# 多-1.'), eff_at={'妙なひとことが': {'idea': 10}})
-    add('多-2', '意味のないもの', ev('# 多-2.'))
+    add('多-2', '割り箸の答え', ev('# 多-2.'), eff_at={'少しやわらかくなった': {'idea': 10}})
+    add('多-3', '意味のないもの', ev('# 多-3.'))
     add('朝-1', '弟子はとらない', ev('# 朝-1.'), eff_at={'火がついた': {'abil.トーク': 1}})
     add('朝-2', 'となり', ev('# 朝-2.'), eff_at={'眠れなかった': {'hp': -10}})
     add('朝-3', 'ただの雑談', ev('# 朝-3.'))
