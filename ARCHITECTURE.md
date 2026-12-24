@@ -69,7 +69,7 @@ index.html(タイトル)
 | `pm_mini_result` | ogiri-play・gaya-play | success | 結果。大喜利ライブ `{id, ok, score}` / ひな壇ガヤ `{id, ba, uke:ウケた回数}`(消費削除) |
 | `pm_flow` | success(打線の組み替えだけ neta-builder も書く) | success | 途中で閉じた場面から再開するための控え(§3.4)。`{v, kind, arg, seed, ui, snap, log}`。流れが終わると消す |
 | `pm_gacha_fx` | success | success | ネタ作りの演出のスイッチ `"1"`=オン / `"0"`=オフ(2026-12-22)。端末ごとの好みなので、`clearSave()` でも `?newgame=1` でも**消さない**。まだ無いときはオン(端末が「動きを減らす」の設定ならオフ) |
-| `pm_snd0`・`pm_snd` | success・gaya-play | gaya-play | ひな壇ガヤが、Androidで音の出口(AudioContext)を開くときの控え(2026-12-24)。`pm_snd0`=文字送りの音の出口の大きさ(`baseLatency`・秒)、`pm_snd`=前回その何倍で開いたか(`"1.5"`/`"2.5"`)。Androidのブラウザは、大きさが同じ出口を、止めて5秒のあいだ使い回す。作り直した出口では音が0.05〜0.15秒遅れて出ることがあり、ページには分からないので、毎回違う大きさにして新しい出口を開く。無くても動く |
+| `pm_snd0`・`pm_snd` | success・gaya-play | gaya-play | ひな壇ガヤが、Androidで音の出口(AudioContext)を開くときの控え(2026-12-24)。`pm_snd0`=文字送りの音の出口の大きさ(`baseLatency`・秒)、`pm_snd`=前回その何倍で開いたか(`"1.5"`/`"2.5"`)。Androidのブラウザは、大きさが同じ出口を、止めて5秒のあいだ使い回す。作り直した出口では音が0.05〜0.15秒遅れて出ることがあり、ページには分からないので、毎回違う大きさにして新しい出口を開く。開いているあいだは、聞こえない小さな信号(-120dB)を流し続ける(まったくの無音が30秒続くと、ブラウザが出口を止めて開き直すため)。無くても動く |
 
 **`pm_honban`**
 
