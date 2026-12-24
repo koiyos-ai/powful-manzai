@@ -61,6 +61,7 @@ claude-header>span{flex:1}
 .set{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:left;width:min(100%,360px);font-size:13px}
 .set select{font:inherit;font-size:16px;width:100%;min-height:44px;background:#1c2030;color:#fff;border:1px solid #4a5170;border-radius:8px;padding:0 6px}
 .set .w{grid-column:span 2}
+.set .w3{grid-column:span 3}
 .set .sub{padding:0 4px}
 .set .sub:disabled{opacity:.35}
 .set input[type=checkbox]{width:26px;height:26px}
@@ -97,6 +98,7 @@ claude-header>span{flex:1}
 <label for="hush">し〜ん</label><select id="hush" class="w"><option value="wind">風</option><option value="cricket">虫の声</option><option value="bell">おりん(チーン)</option></select><button class="sub" data-pv="hush" aria-label="し〜んの試聴">試聴</button>
 <label for="vol">BGMの音量</label><select id="vol"><option value="s">小</option><option value="m">中</option><option value="l">大</option></select>
 <label for="met">拍の音</label><input type="checkbox" id="met">
+<label for="cnt" class="w3">押す番も拍子音を4拍続ける</label><input type="checkbox" id="cnt">
 </div>
 <p class="msg" id="msg"></p>
 <div class="foot"><button class="start" id="go">スタート</button></div>
@@ -159,8 +161,8 @@ function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g
 function tone(s,t,k=LV.say){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v*k,.005,.16);o.start(t);o.stop(t+.18);}
 function tick(t,acc){const o=ctx.createOscillator();o.type='square';o.frequency.value=acc?1600:1100;env(o,t,(acc?.05:.03)*LV.tick,.001,.03);o.start(t);o.stop(t+.04);}
 // ネクタイを直すしぐさのカウント音(手が右・左に動く瞬間に「カッ」「カッ」)【提案】: 拍子木のような合成音。拍の音や記号の音と聞き分けられる高さ
-function count(t){const o=ctx.createOscillator(),n=noise(),f=ctx.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(2300,t);o.frequency.exponentialRampToValueAtTime(1850,t+.03);
-  env(o,t,LV.count,.001,.09);o.start(t);o.stop(t+.1);f.type='bandpass';f.frequency.value=3200;f.Q.value=1.2;n.connect(f);env(f,t,LV.count*.6,.001,.03);n.start(t);n.stop(t+.04);}
+function count(t,k=1){const o=ctx.createOscillator(),n=noise(),f=ctx.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(2300,t);o.frequency.exponentialRampToValueAtTime(1850,t+.03);
+  env(o,t,LV.count*k,.001,.09);o.start(t);o.stop(t+.1);f.type='bandpass';f.frequency.value=3200;f.Q.value=1.2;n.connect(f);env(f,t,LV.count*.6*k,.001,.03);n.start(t);n.stop(t+.04);}
 function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=ctx.createBufferSource();s.buffer=noiseBuf;return s;}
 function doh(t){const s=noise(),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.7;s.connect(f);env(f,t,.55,.04,.9);s.start(t);s.stop(t+1);}
 function shinS(t){const o=ctx.createOscillator();o.frequency.value=2600;env(o,t,.025,.1,1.4);o.start(t);o.stop(t+1.5);}
@@ -188,14 +190,14 @@ function heard(perf){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():nu
   return ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-(performance.now()-perf)/1000;}
 
 // 設定【提案】
-const OPT={bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={bpm:120,win:150,lim:2,n:8,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true},IDS=Object.keys(OPT);
+const OPT={bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={bpm:120,win:150,lim:2,n:8,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true,cnt:true},IDS=Object.keys(OPT);
 let SET={...DEF};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto2')||'{}'));}catch(e){}
 for(const k of IDS)if(!OPT[k].includes(SET[k]))SET[k]=DEF[k];
-function syncUI(){IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;ready();}
+function syncUI(){IDS.forEach(k=>{$('#'+k).value=SET[k];});$('#met').checked=!!SET.met;$('#cnt').checked=!!SET.cnt;ready();}
 function ready(){files().forEach(load);$('[data-pv=bgm]').disabled=SET.bgm==='none';} // 選んだ音を先に読んでおく
-function readUI(){IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;try{localStorage.setItem('gayaProto2',JSON.stringify(SET));}catch(e){}}
-[...IDS,'met'].forEach(k=>$('#'+k).addEventListener('change',()=>{stopPv();readUI();ready();}));
+function readUI(){IDS.forEach(k=>{const v=$('#'+k).value;SET[k]=typeof DEF[k]==='number'?+v:v;});SET.met=$('#met').checked;SET.cnt=$('#cnt').checked;try{localStorage.setItem('gayaProto2',JSON.stringify(SET));}catch(e){}}
+[...IDS,'met','cnt'].forEach(k=>$('#'+k).addEventListener('change',()=>{stopPv();readUI();ready();}));
 // 試聴: もう一度押すと止まる。BGMは8秒
 let pv=null;
 function stopPv(){if(!pv)return;pv.textContent='試聴';pv=null;if(ctx){try{ctx.close();}catch(e){}ctx=null;}}
@@ -248,6 +250,8 @@ function loop(){
 function beat(i,t){
   const back=G.st==='wait'&&G.resume!==null&&i>=G.resume;
   if(SET.met&&(back||!G.cur||G.cur.res!=='suberi'))tick(t,i%4===0); // 「し〜ん」のあいだは拍の音も消す
+  // 押す番も、押し始めの拍から4拍、拍子音を続ける(2026-12-24 ユーザー案)。自分の押した音が埋もれないように音量は0.6倍【提案】。成功したら4拍目まで鳴らし、失敗したらそこで止める
+  const c=G.cur,m=c&&(!c.res||c.res==='uke')?Math.round((t-c.open)/G.B):-1;if(SET.cnt&&m>=0&&m<4){count(t,.6);if(G.cl)G.cl.push(m);}
   if(back){
     G.resume=null;at(t-1e-3,clear);
     if(G.k>=G.n){G.st='end';bgmTo(0,t,.2);if(bgm)bgm.s.stop(t+1.5);at(t,finish);return;}
