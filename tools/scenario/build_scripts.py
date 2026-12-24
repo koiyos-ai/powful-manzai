@@ -112,6 +112,13 @@ SCENES = {
     'S-06B': [('優勝は――平成レトロ', {'show': [['hirakata', 'CL'], ['takeda', 'CR']]})],
 }
 POS_EVENT = {'S-06B': {'hero': 'BL', 'partner': 'BR'}}
+# 台詞ごとに決めた表情。台本 → [(台詞の一部, {キャラ: 表情})]。その台詞から変え、次に決めた台詞まで続く(step.faces)。step は増やさない
+# 2026-12-24 ユーザー「OK」: 12「島本さんの番組」の主人公(驚き・笑顔・困り顔)。台本が変わって当たらなくなったら止まる
+FACE_PICK = {
+    '12': [('あの、島本伸一さんっすか', {'hero': 'odoroki'}), ('浮かれてんじゃねえよ', {'hero': 'base'})],
+    '12-win': [('ほんまっすか', {'hero': 'warai'})],
+    '12-lose': [('すんません', {'hero': 'suberi'})],
+}
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
@@ -227,6 +234,16 @@ def apply_bg_event(out):
             if x.get('bg') in m:
                 x['bg'] = m[x['bg']]; hit += 1
         assert hit, (sid, '置き換える背景がない')
+
+
+def apply_face_pick(data):
+    """FACE_PICK を台詞の step に付ける(確定記録のあとに呼ぶ)"""
+    for sid, picks in FACE_PICK.items():
+        for frag, faces in picks:
+            hit = [st for st in data[sid]['steps'] if 'say' in st and frag in st['text']]
+            if len(hit) != 1:
+                raise SystemExit('FACE_PICK: %s「%s」に当たる台詞が %d 件' % (sid, frag, len(hit)))
+            hit[0].setdefault('faces', {}).update(faces)
 
 
 def apply_face_records(data):
@@ -1099,6 +1116,7 @@ if __name__ == '__main__':
     apply_scenes(out)   # 2026-12-20: 場面の差し替え・立ち位置(S-06 連覇宣言)
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
     apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(ポーズは自動の付け方より優先)
+    apply_face_pick(data)   # 2026-12-24: 台詞ごとに決めた表情(12「島本さんの番組」)
     if '--check' not in sys.argv:
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('書き込み:', OUT)
