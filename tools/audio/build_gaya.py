@@ -1,6 +1,6 @@
 """ひな壇ガヤの音(audio/gaya/)を、フリー音源(CC0)の原音から作る。出典とライセンスは audio/CREDITS.md。
 
-使い方: python3 -I tools/audio/build_gaya.py <原音のフォルダ>   (原音は <FreesoundのID>.mp3 の名前で置く。要 ffmpeg・numpy)
+使い方: python3 -I tools/audio/build_gaya.py <原音のフォルダ> [作り直す効果音の名前…]   (原音は <FreesoundのID>.mp3 の名前で置く。要 ffmpeg・numpy)
 """
 import os
 import re
@@ -25,6 +25,8 @@ SE = {
     'shin_wind': (331892, 5.80, 2.2, .15, 1.5, 300, -21), 'shin_cricket': (69439, .05, 1.9, .01, 1.5, 300, -24),
     'shin_bell': (76888, None, 2.4, .001, 1.0, 120, -20),
 }
+# 高さは変えずに、この倍率で縮める(2026-12-24 ユーザー「スベリの、ヒューをもっと短く。半分くらいの長さでいい」)
+FAST = {'shin_wind': 2}
 # BGMの頭: 0.15秒の前置き。0.05秒の所に目印の音を入れ、ページ側はその位置から、mp3の読み方による頭のずれを測る(前置きは鳴らさない)
 LEAD, MARK, TAIL, XF = .15, .05, .1, int(.02 * SR)
 
@@ -99,6 +101,11 @@ def se(src, name):
     y = x[round(a * SR):round((a + n) * SR)].copy()
     t = np.arange(len(y)) / SR
     y *= (np.sin(np.clip(t / fi, 0, 1) * np.pi / 2) ** 2 * np.cos(np.clip((t - fo) / (len(y) / SR - fo), 0, 1) * np.pi / 2) ** 2)[:, None]
+    if name in FAST:
+        z = np.frombuffer(pipe(y, ['-af', f'rubberband=tempo={FAST[name]}', '-f', 'f32le', '-']).stdout, np.float32).reshape(-1, 1).astype(np.float64)
+        y = z[:round(len(y) / FAST[name])].copy()
+        e = round(.02 * SR)
+        y[-e:] *= np.linspace(1, 0, e)[:, None]
     w = int(.4 * SR)
     p = np.convolve(y[:, 0] ** 2, np.ones(w) / w, 'valid').max() ** .5
     y *= 10 ** (db / 20) / p
@@ -109,6 +116,9 @@ def se(src, name):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     s = sys.argv[1]
+    if len(sys.argv) > 2:  # 効果音を名前で選んで作る
+        print(*[se(s, n) for n in sys.argv[2:]], sep='\n')
+        sys.exit()
     with ThreadPoolExecutor(4) as ex:
         for r in list(ex.map(lambda j: bgm(s, *j), [(n, t) for n in BGM for t in TEMPO])) + list(ex.map(lambda n: se(s, n), SE)):
             print(r)

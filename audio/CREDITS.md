@@ -14,7 +14,7 @@
 | `laugh_room_1〜3` | 客席 | [Audience laughing](https://freesound.org/people/Soundeffects4You/sounds/231258/) | Soundeffects4You | 笑い始めを3か所、2.4秒ずつ |
 | `laugh_hall_1〜3` | 大ホール | [Crowd Laughing](https://freesound.org/people/MDRivet/sounds/269461/)(3600人の劇場) | MDRivet | 同上 |
 | `laugh_few_1` | 少人数 | [Small Crowd Laughing](https://freesound.org/people/snakebarney/sounds/138112/) | snakebarney | 2.4秒 |
-| `shin_wind` | 風 | [wind whistling spooky haunted howling](https://freesound.org/people/squashy555/sounds/331892/) | squashy555 | 音が上がって下がる一吹きを2.2秒 |
+| `shin_wind` | 風 | [wind whistling spooky haunted howling](https://freesound.org/people/squashy555/sounds/331892/) | squashy555 | 音が上がって下がる一吹き2.2秒を、高さは変えずに1.1秒へ縮めた(2026-12-24) |
 | `shin_cricket` | 虫の声 | [synth-cricket](https://freesound.org/people/guitarguy1985/sounds/69439/) | guitarguy1985 | 1.9秒 |
 | `shin_bell` | おりん(チーン) | [Small bowl](https://freesound.org/people/airtaxi/sounds/76888/) | airtaxi | 1打を2.4秒 |
 
