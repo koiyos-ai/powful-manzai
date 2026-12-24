@@ -54,11 +54,14 @@ claude-header>span{flex:1}
 @keyframes tintk{0%,99%{opacity:1}100%{opacity:0}}
 .ctl{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
 .pad{width:min(84cqw,84cqh);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5cqmin}
-.btn{border-radius:50%;background:#262b3d;border:.9cqmin solid #4a5170;color:#fff;display:flex;align-items:center;justify-content:center;font:400 17cqmin/1 'DotGothic16',sans-serif;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.btn{position:relative;isolation:isolate;border-radius:50%;background:none;border:0;color:#fff;display:flex;align-items:center;justify-content:center;font:400 17cqmin/1 'DotGothic16',sans-serif;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+/* ボタンの絵: 3コマ(ふだん・押した瞬間・光る)を横に並べた1枚。1コマ114x120で、まわりに透明の1点(tools/minigame/build_gaya_btn.py) */
+.btn::before{content:"";position:absolute;z-index:-1;left:-.893%;top:-.893%;width:101.786%;height:107.143%;background:url(images/bg/own/gaya_btn.png) 0 0/300% 100% no-repeat;image-rendering:pixelated}
 .pad.off .btn{opacity:.4}
-.btn.lit{opacity:1!important;color:#2a1a00;border-color:#fff;background:#ffe14d;box-shadow:0 0 0 2.4cqmin rgba(255,225,77,.5)}
+.btn.lit{opacity:1!important;color:#2a1a00;box-shadow:0 0 0 2.4cqmin rgba(255,225,77,.5)}
 .btn.hit{transform:scale(.95)}
-.btn.hit:not(.lit){background:#3d4566}
+.btn.hit::before{background-position-x:50%}
+.btn.lit::before{background-position-x:100%}
 .beats{flex:none;display:flex;justify-content:center;gap:22px;padding:2px 0 14px}
 .beats i{width:18px;height:18px;border-radius:50%;border:2px solid #6b7399}
 .beats i.on{background:#fff;border-color:#fff}
