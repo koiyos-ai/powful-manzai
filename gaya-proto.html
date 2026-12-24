@@ -209,14 +209,14 @@ async function preview(b){const k=b.dataset.pv,was=pv;stopPv();if(was===b)return
 document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>preview(b)));
 syncUI();
 
-// 真似する言葉のリズム(拍の位置。8分音符まで)【提案】: 後ろほど難しい
-const RH=[[0,1,2],[0,1,2,3],[0,.5,1],[0,1,1.5,2],[0,.5,1,2],[0,1,1.5,2.5,3],[0,.5,1,2,2.5],[0,.5,1.5,2,3],[0,.5,1,1.5,2,3],[0,1,1.5,2,2.5,3]];
+// 真似する言葉のリズム(拍の位置。8分音符まで)。必ず3拍に収める(2026-12-24 ユーザー指示)。並びは【提案】: 後ろほど難しい
+const RH=[[0,1,2],[0,1,1.5,2],[0,.5,1,2],[0,1,2,2.5],[0,.5,1,1.5,2],[0,1,1.5,2,2.5],[0,.5,1,2,2.5],[0,1.5,2,2.5],[0,.5,1.5,2,2.5],[0,.5,1,1.5,2,2.5]];
 // 関係のない話のリズム【提案】: 3〜5音(最短3つ=ユーザー決定)
 const CH=[[0,.5,1],[0,1,1.5],[0,.5,1.5],[0,.5,1,1.5],[0,.5,1,1.5,2]];
 const SY=['◯','✕','△','□'];
 function rand(n){let a;do{a=[];for(let i=0;i<n;i++){let s;do{s=SY[Math.random()*4|0];}while(i>=2&&s===a[i-1]&&s===a[i-2]);a.push(s);}}while(new Set(a).size<2);return a;}
 
-// 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す(言い終わった次の拍で、半拍ずつ右・左) → 2拍目の頭から自分の番 → 反応 → また話
+// 流れ(2026-12-23 ユーザー決定): 関係のない話(白) → 真似する言葉(黄色) → 島本が拍に合わせてネクタイを直す(小節の4拍目に、半拍ずつ右・左) → 次の小節の1拍目から自分の番 → 反応 → また話
 // 【提案】話は1〜3個 / 島本の話はすべて表の拍(小節の1・3拍目)から始める=ユーザー決定。真似する言葉は1拍目から / 出だしの猶予は押し始めの拍から数える
 let G=null,busy=false;
 async function start(){
@@ -272,9 +272,8 @@ function chat(t,max=9){
 }
 function code(t){
   const r=RH[Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))],syms=rand(r.length);
-  const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+(Math.floor(r[r.length-1])+1)*G.B,open:0,anchor:0}; // g=言い終わった次の拍(しぐさ)
+  const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+3*G.B,open:t+4*G.B,anchor:0}; // 小節の1〜3拍目=島本の言葉、4拍目(g)=しぐさ、次の小節の1拍目(open)=押し始め
   count(p.g);count(p.g+G.B/2);
-  p.open=p.g+G.B; // 言い終わってから2拍目の頭=押し始め
   G.cur=p;
   r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);});});
   at(p.g,()=>setFace('shinken'));
