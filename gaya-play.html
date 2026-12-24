@@ -44,6 +44,10 @@ claude-header>span{flex:1}
 @keyframes pop{from{transform:rotate(-8deg) scale(.4)}to{transform:rotate(-8deg) scale(1)}}
 .tint{left:0;top:0;width:100%;height:100%;background:rgba(28,84,214,.38);opacity:0;pointer-events:none}
 .shin{top:41%;left:100%;font-size:18cqw;color:#3f8cff;--o:#0a1838;visibility:hidden}
+.koko{z-index:700;left:33.5%;top:47%;font-size:13.5cqw;color:#ffe14d;--o:#a3200c;visibility:hidden}
+.koko.on{visibility:visible;animation:bpop .12s ease-out}
+.spd{z-index:900;top:41%;left:100%;font-size:14cqw;color:#ffe14d;--o:#a3200c;visibility:hidden}
+.spd.go{visibility:visible;animation:flow var(--t) linear forwards}
 .tint.go{animation:tintk 1.5s linear forwards}
 .shin.go{visibility:visible;animation:flow 1.5s linear forwards}
 @keyframes flow{from{transform:translateX(0)}to{transform:translateX(calc(-100cqw - 100%))}}
@@ -76,9 +80,8 @@ claude-header>span{flex:1}
 .msg{color:#ff8d82;margin:0}.msg:empty{display:none}
 .res{font-size:20px;line-height:1.8}
 .res small{display:block;font-size:13px;color:#aab2d6;line-height:1.5}
-.res .log{max-width:340px;margin:4px auto 0}
 :focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.sfx.on,.wait,.bub.on{animation:none}.shin.go{animation:none;left:20%}}
+@media (prefers-reduced-motion:reduce){.sfx.on,.wait,.bub.on{animation:none}.shin.go{animation:none;left:20%}.spd.go{animation:none;left:5%;font-size:11cqw}.koko.on{animation:none}}
 </style>
 </head>
 <body>
@@ -141,7 +144,7 @@ $('#sc').innerHTML=grp('hon',bg+img('ogura_base',138,172,.7,'sil far')+img('hira
   +grp('hon',img('hero_base',244,172,.7)+img('face_hero_shinken',244,172,.7,'face')+[['shinbashi',1],['takeda',0],['shinbashi',0],['ogura',1]].map(([n,f],i)=>img(n+'_base',117+64*i,260,.85,'sil near',f)).join(''))
   +grp('ren',img('hero_base',210,234,.85)+img('face_hero_shinken',210,234,.85,'face'))
   +Object.entries(MC).map(([k,m])=>grp(k,TIE.map(f=>img(f?m.t+f:m.b,-66,192,1.25,'tie')).join('')+Object.entries(m.f).map(([r,n])=>img(n,-66,192,1.25,'mcf '+r)).join(''))).join('')
-  +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div>';
+  +bubs+'<div class="sfx fxo" id="doh">どっ</div><div class="tint" id="tint"></div><div class="shin fxo" id="shin">し〜ん</div><div class="koko fxo" id="koko">ココ！</div><div class="spd fxo" id="spd">スピードアップ!!</div>';
 ['warai','suberi','odoroki'].forEach(f=>{new Image().src=`${IMG}face_hero_${f}.png`;});
 const faces=document.querySelectorAll('.face');
 function setFace(f){faces.forEach(e=>{if(f)e.src=`${IMG}face_hero_${f}.png`;e.style.visibility=f?'visible':'hidden';});}
@@ -168,7 +171,7 @@ let lampN=-1;const lamps=document.querySelectorAll('.beats i');
 function lamp(n){if(n===lampN)return;lampN=n;lamps.forEach((e,i)=>e.classList.toggle('on',i===n));}
 
 // 音【提案】: 上の段が高く、右が高い
-let ctx=null,master=null,noiseBuf=null,bgm=null,outs=0,outN=0,outT=0; // outs/outN/outT=出口を開いた数・その出口で音を鳴らした回数・開いた時刻(調査用)
+let ctx=null,master=null,noiseBuf=null,bgm=null;
 // 音の出口(AudioContext)の開き方。AndroidのChromeは、動いている間に出口を作り直すと、音が0.05〜0.15秒遅れて出ることがあり、その遅れをページに教えない(判定の幅は±0.1秒)
 // → Androidでは、①同じ画面の中では閉じずに使い続ける ②画面が変わったら、ふつうの出口の1.5倍と2.5倍の大きさを交互に使う。大きさが同じ出口は、止めて5秒のあいだ使い回される(遅れの原因とみている)ので、いつも新しい出口にするため
 //   ③聞こえない小さな信号(-120dB)を流し続ける。まったくの無音が30秒続くと、ブラウザが出口を止めて、次の音で開き直してしまうため(Chromiumの SilentSinkSuspender)
@@ -178,9 +181,8 @@ function shut(){if(ctx){try{ctx.close();}catch(e){}ctx=null;}bgm=null;}
 function drop(){if(AND&&ctx&&ctx.state==='running'){if(bgm)try{bgm.s.stop();}catch(e){}bgm=null;master.disconnect();}else shut();}
 function audio(){drop();
   if(!ctx){let o;if(AND){const k=mem('pm_snd')==='1.5'?2.5:1.5;mem('pm_snd',k);o={latencyHint:(+mem('pm_snd0')||.009)*k};}
-    ctx=new (window.AudioContext||window.webkitAudioContext)(o);outs++;outN=0;outT=performance.now();
+    ctx=new (window.AudioContext||window.webkitAudioContext)(o);
     if(AND&&ctx.createConstantSource){const k=ctx.createConstantSource();k.offset.value=1e-6;k.connect(ctx.destination);k.start();}}
-  outN++;
   master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
 const NOTE={'△':[523.25,'triangle',.24],'◯':[659.25,'sine',.2],'□':[261.63,'square',.18],'✕':[392,'sawtooth',.23]};
 function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
@@ -263,7 +265,7 @@ async function start(){
   await Promise.race([Promise.all(files().map(load)),new Promise(r=>setTimeout(r,10000))]);
   clearTimeout(w);busy=false;$('#msg').textContent='';if(master!==c||!ctx||document.hidden)return;
   zc=0;const B=60/SET.bpm;
-  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.ba==='ren'?3:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',left:talk(),next:0,resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],why:{early:0,late:0,btn:0,none:0},o:[9e9,-9e9],f:0,d:0,pt:0,log:{},miss:files().some(n=>!buf[n])};
+  G={B,W:SET.win/1000,L:SET.lim*B,n:SET.ba==='ren'?3:SET.n,k:0,T0:ctx.currentTime+.6,nb:0,st:'chat',left:talk(),next:0,resume:null,cur:null,ev:[],slot:0,tok:{},res:{uke:0,suberi:0,saki:0},errs:[],miss:files().some(n=>!buf[n])};
   bgmStart(G.T0);
   $('#ovS').hidden=true;$('#ovR').hidden=true;clear();requestAnimationFrame(loop);
 }
@@ -272,9 +274,7 @@ function at(t,f){G.ev.push([t,f]);G.ev.sort((a,b)=>a[0]-b[0]);}
 function loop(){
   if(!G)return;
   while(G.T0+G.nb*G.B<ctx.currentTime+.15){beat(G.nb,G.T0+G.nb*G.B);G.nb++;}
-  const pn=performance.now(),now=heard(pn);
-  if(G.pt)G.f=Math.max(G.f,pn-G.pt);G.pt=pn;
-  if(now>G.T0){const o=now-pn/1000;G.o=[Math.min(G.o[0],o),Math.max(G.o[1],o)];}
+  const now=heard(performance.now());
   while(G&&G.ev.length&&G.ev[0][0]<=now)G.ev.shift()[1]();
   if(!G)return;
   const p=G.cur;
@@ -283,7 +283,7 @@ function loop(){
   const n=Math.floor((now-G.T0)/G.B);lamp(n<0?(G.k?3:-1):n%4);
   if(p&&p.turn&&!p.res){
     const x=p.idx?p.anchor+p.r[p.idx]*G.B:p.open; // 次に押すはずの時刻
-    if(now>x+(p.idx?G.W+LAG:G.L)){p.out=x;miss('none');fail(p,p.idx?'suberi':'saki',p.idx?now:p.open+G.L);}
+    if(now>x+(p.idx?G.W+LAG:G.L))fail(p,p.idx?'suberi':'saki',p.idx?now:p.open+G.L);
   }
   requestAnimationFrame(loop);
 }
@@ -307,7 +307,9 @@ function beat(i,t){
 }
 // 小節の頭tを新しい0拍目にして、曲も速いほうの1小節目から鳴らす。最初の1小節は曲だけを聞かせ、島本の話は2小節目から(2026-12-24 ユーザー決定)
 function speedUp(t){G.up=false;G.T0=t;G.nb=0;G.next=4;G.B=60/UP.bpm;G.L=SET.lim*G.B;
-  if(bgm){bgm.g.gain.setTargetAtTime(0,t,.008);bgm.s.stop(t+.06);bgm=null;}bgmStart(t,UP.bpm);}
+  if(bgm){bgm.g.gain.setTargetAtTime(0,t,.008);bgm.s.stop(t+.06);bgm=null;}bgmStart(t,UP.bpm);
+  // 曲だけの1小節のあいだに、「スピードアップ!!」が右から左へ流れきる(2026-12-24 ユーザー決定)
+  const e=$('#spd');e.style.setProperty('--t',4*G.B+'s');at(t,()=>{restart(e);e.classList.add('go');});at(t+4*G.B,()=>restart(e));}
 // 関係のない話。次の話(または真似する言葉)まで何拍かを返す
 function chat(t,max=9){
   const c=CH.filter(r=>r[r.length-1]<max-.4),k='c'+(G.slot++%3),r=c[Math.random()*c.length|0],syms=rand(r.length),end=r[r.length-1],tok={};
@@ -318,19 +320,21 @@ function chat(t,max=9){
 function code(t){
   const r=RH[SET.ba==='ren'?G.k:Math.round(G.k*(RH.length-1)/Math.max(G.n-1,1))], // 練習は、やさしい順の最初の3つ【提案】
     syms=rand(r.length);
-  const p={k:G.k,r,syms,idx:0,res:null,turn:false,ready:false,g:t+3*G.B,open:t+4*G.B,anchor:0}; // 小節の1〜3拍目=島本の言葉、4拍目(g)=しぐさ、次の小節の1拍目(open)=押し始め
+  const p={r,syms,idx:0,res:null,turn:false,ready:false,g:t+3*G.B,open:t+4*G.B,anchor:0}; // 小節の1〜3拍目=島本の言葉、4拍目(g)=しぐさ、次の小節の1拍目(open)=押し始め
   count(p.g);count(p.g+G.B/2);
   G.cur=p;
   r.forEach((o,j)=>{tone(syms[j],t+o*G.B);at(t+o*G.B,()=>{if(j===0)bub('mc',true,r);say('mc',syms[j]);glow(syms[j]);});});
   at(p.g,()=>setFace('shinken'));
   at(p.open-G.W,()=>{p.turn=true;}); // 押し始めの拍より判定の幅だけ早く押してもよい。見た目の合図は拍の頭ちょうど
   at(p.open,()=>myTurn(p));
+  // 練習だけ、押し始めの拍ちょうどに「ココ！」を出す(2026-12-24 ユーザー決定)。1拍で消す【提案】
+  if(SET.ba==='ren'){at(p.open,()=>{if(!p.res)$('#koko').classList.add('on');});at(p.open+G.B,()=>$('#koko').classList.remove('on'));}
 }
 function myTurn(p){if(p.ready||G.cur!==p)return;p.ready=true;pad(true);bub('me',true,p.r);const w=document.createElement('span');w.className='wait';w.textContent='・・・';$('#b-me').lastChild.append(w);}
 function pad(on){$('.pad').classList.toggle('off',!on);}
 // ボタンを光らせる(2026-12-24 ユーザー決定): 島本の真似する言葉の記号と、プレイヤーが押したボタン。関係のない話では光らせない。黄色・0.4拍
 function glow(s){const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.remove('lit');void b.offsetWidth;b.classList.add('lit');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('lit'),G.B*400);}
-function done(p,kind,t,dur){p.res=kind;pad(false);tie(0);G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
+function done(p,kind,t,dur){p.res=kind;$('#koko').classList.remove('on');pad(false);tie(0);G.res[kind]++;G.k++;G.resume=Math.max(G.nb,Math.ceil((t+dur-G.T0)/G.B));}
 function win(p,t){done(p,'uke',t,1.5);mcFace('uke');setFace('warai');const d=$('#doh');restart(d);d.classList.add('on');laugh(ctx.currentTime);}
 function fail(p,k,t){
   if(SET.ba==='ren')k='suberi'; // 練習には先に言う芸人がいないので、遅れても「し〜ん」(2026-12-24 ユーザー決定)
@@ -340,43 +344,31 @@ function fail(p,k,t){
   setFace('odoroki');bub('me',false);bub('ot',true,p.r);
   p.r.forEach((o,j)=>{const u=t+o*G.B;tone(p.syms[j],Math.max(u,ctx.currentTime));at(u,()=>say('ot',p.syms[j]));});
 }
-// 試し遊びの結果に出す、失敗のわけと、押した時刻のずれ(失敗した分もふくむ)
-const WHY={early:'早い',late:'遅い',btn:'ちがうボタン',none:'押していない'};
-function note(e,w=''){(G.log[G.cur.k]??=[]).push((e===undefined?'':(e>0?'+':'')+Math.round(e*1000))+w);if(e!==undefined)G.errs.push(e);}
-function miss(k,e){G.why[k]++;note(e,WHY[k]);}
 function tap(s,ts){
   const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
   const p=G&&G.cur,pn=performance.now(),t=G?heard(ts>pn-1000&&ts<=pn?ts:pn):0;
-  if(p&&p.out){if(t-p.out<1){G.why.none--;G.log[p.k].pop();miss('late',t-p.out);}p.out=0;} // 時間切れのあとに届いた分は「遅い」に数え直す
-  if(p&&ts<=pn)G.d=Math.max(G.d,pn-ts);
   if(!p||p.res||t<p.open-G.W)return;
   myTurn(p);tone(s,ctx.currentTime);glow(s);
   const w=$('#b-me .wait');if(w)w.remove();
   if(p.idx===0){
     // 1音目もBGMの拍の頭で判定する(2026-12-24 ユーザー決定)。猶予2拍なら、押し始めの拍かその次の拍【提案】。2音目からは、その拍を基準にする
-    if(t>p.open+G.L){miss('late',t-p.open);fail(p,'saki',p.open+G.L);return;}
+    if(t>p.open+G.L){fail(p,'saki',p.open+G.L);return;}
     const k=Math.round((t-p.open)/G.B),a=p.open+k*G.B;
-    if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){const e=k*G.B>G.L-.01?t-p.open:t-a;miss(Math.abs(e)>G.W?e>0?'late':'early':'btn',e);say('me',s,true);fail(p,'suberi',t);return;}
-    p.anchor=a;say('me',s);note(t-a);p.idx=1;return;
+    if(s!==p.syms[0]||k*G.B>G.L-.01||Math.abs(t-a)>G.W){say('me',s,true);fail(p,'suberi',t);return;}
+    p.anchor=a;say('me',s);G.errs.push(t-a);p.idx=1;return;
   }
   const exp=p.anchor+p.r[p.idx]*G.B;
-  if(t>exp+G.W){miss('late',t-exp);fail(p,'suberi',t);return;}
-  if(t<exp-G.W||s!==p.syms[p.idx]){miss(t<exp-G.W?'early':'btn',t-exp);say('me',s,true);fail(p,'suberi',t);return;}
-  say('me',s);note(t-exp);p.idx++;if(p.idx===p.r.length)win(p,t);
+  if(t>exp+G.W){fail(p,'suberi',t);return;}
+  if(t<exp-G.W||s!==p.syms[p.idx]){say('me',s,true);fail(p,'suberi',t);return;}
+  say('me',s);G.errs.push(t-exp);p.idx++;if(p.idx===p.r.length)win(p,t);
 }
-function clear(){pad(false);tie(0);mcFace('');Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
+function clear(){pad(false);tie(0);mcFace('');Object.keys(BUB).forEach(k=>bub(k,false));setFace('');['#doh','#shin','#tint','#koko','#spd'].forEach(s=>restart($(s)));if(G){G.cur=null;G.tok={};}else lamp(-1);}
 function finish(){
-  const r=G.res,e=G.errs.map(x=>x*1000),y=G.why,ms=G.miss,L=G.log,tome=Math.round(G.f),todoki=Math.round(G.d),yure=Math.round((G.o[1]-G.o[0])*1000),kotae=ctx.outputLatency===undefined?'なし':Math.round(ctx.outputLatency*1000)+'ms',deguchi=Math.round(ctx.baseLatency*1000);G=null;clear();
+  const r=G.res,e=G.errs,ms=G.miss;G=null;clear();
   if(REQ){try{localStorage.setItem('pm_mini_result',JSON.stringify({id:REQ.id,ba:REQ.ba,uke:r.uke}));}catch(e){}
     if(REQ.ba==='ren'){back();return;}} // 練習は結果の画面を出さず、新橋の「もう一回やっとくか?」に戻る
-  const n=e.length,avg=n?Math.round(e.reduce((a,b)=>a+b,0)/n):0,sd=n?Math.round(Math.sqrt(e.reduce((a,b)=>a+(b-avg)**2,0)/n)):0,sm=h=>`<small>${h}</small>`;
-  // 測定(「合っているのに失敗」の調査用。原因が分かったら消す)。ゲームの収録では、失敗したときだけ出す。
-  // log=失敗したフレーズの、1音ずつのずれ(ミリ秒。+は遅い)
-  const ng=r.suberi+r.saki,bad=Object.keys(L).filter(k=>/[^-+0-9,]/.test(L[k].join())),soku=REQ&&!ng?'':(ng?sm(`失敗のわけ: 早い${y.early}・遅い${y.late}・ボタンちがい${y.btn}・押していない${y.none}`):'')
-    +(n?sm(`BGMの拍からのずれ: 平均 ${avg>0?'+':''}${avg}ms(+は遅い)・ばらつき ${sd}ms`):'')
-    +(bad.length?`<small class="log">${bad.map(k=>`${+k+1}回目[${L[k].join(' ')}]`).join(' ')}</small>`:'')
-    +sm(`端末の答える音の遅れ ${kotae}・出口 ${deguchi}ms・時計のゆれ ${yure}ms<br>出口${outs}つ目の${outN}回目・開いて${Math.round((performance.now()-outT)/1000)}秒・画面の止まり ${tome}ms・指の届き ${todoki}ms`);
-  $('#res').innerHTML=`ウケ ${r.uke}回<small>スベり ${r.suberi}回 / 先に言われた ${r.saki}回</small>${soku}${ms?sm('音のファイルを読めなかったので、一部は合成音です'):''}`;
+  const avg=e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*1000):0,mad=e.length?Math.round(e.reduce((a,b)=>a+Math.abs(b),0)/e.length*1000):0;
+  $('#res').innerHTML=`ウケ ${r.uke}回<small>スベり ${r.suberi}回 / 先に言われた ${r.saki}回</small>${REQ?'':`<small>BGMの拍からのずれ: 平均 ${avg>0?'+':''}${avg}ms(+は遅い)・大きさの平均 ${mad}ms</small>`}${ms?'<small>音のファイルを読めなかったので、一部は合成音です</small>':''}`;
   $('#ovR').hidden=false;
 }
 document.querySelectorAll('.btn').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tap(b.dataset.s,e.timeStamp);});b.addEventListener('contextmenu',e=>e.preventDefault());});
