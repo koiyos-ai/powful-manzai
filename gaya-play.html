@@ -168,7 +168,7 @@ function lamp(n){if(n===lampN)return;lampN=n;lamps.forEach((e,i)=>e.classList.to
 
 // 音【提案】: 上の段が高く、右が高い
 let ctx=null,master=null,noiseBuf=null,bgm=null;
-function audio(){bgm=null;if(ctx){try{ctx.close();}catch(e){}}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
+function audio(){bgm=null;offs=[];if(ctx){try{ctx.close();}catch(e){}}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);noiseBuf=null;if(ctx.state==='suspended')ctx.resume();}
 const NOTE={'△':[523.25,'triangle',.24],'◯':[659.25,'sine',.2],'□':[261.63,'square',.18],'✕':[392,'sawtooth',.23]};
 function env(node,t,v,a,d){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+d);node.connect(g);g.connect(master);return g;}
 function tone(s,t,k=LV.say){const [f,ty,v]=NOTE[s],o=ctx.createOscillator();o.type=ty;o.frequency.value=f;env(o,t,v*k,.005,.16);o.start(t);o.stop(t+.18);}
@@ -199,10 +199,13 @@ function bgmTo(v,t,k=.015){if(bgm)bgm.g.gain.setTargetAtTime(v*VOL[SET.vol],t,k)
 let take=0;
 function laugh(t){const f=files('laugh');let i;do{i=Math.random()*f.length|0;}while(f.length>1&&i===take);take=i;play(f[i],t,.96+Math.random()*.08,LV.laugh)||doh(t);} // 同じ笑い声を続けない・高さを少し変える
 function hush(t){bgmTo(0,t);play(files('hush')[0],t,1,LV.hush)||shinS(t);}
-// 聞こえている音の時刻(出力の遅れを差し引く)
-function heard(perf){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():null;
-  if(ts&&ts.contextTime>0&&ts.performanceTime>0)return ts.contextTime+(perf-ts.performanceTime)/1000;
-  return ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-(performance.now()-perf)/1000;}
+// 聞こえている音の時刻(出力の遅れを差し引く)。音の時計と画面の時計の差は、測るたびに細かくぶれる端末があるので、画面の更新ごとに測り、直近45回の真ん中の値を使う
+let offs=[];
+function clock(){const ts=ctx.getOutputTimestamp?ctx.getOutputTimestamp():null;
+  offs.push(ts&&ts.contextTime>0&&ts.performanceTime>0?ts.contextTime-ts.performanceTime/1000:ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-performance.now()/1000);if(offs.length>45)offs.shift();}
+function heard(perf){if(!offs.length)clock();return perf/1000+[...offs].sort((a,b)=>a-b)[offs.length>>1];}
+// 指が触れた時刻は、少し遅れてページに届く。押し忘れの時間切れは、この分だけ待ってから決める(判定の幅は変えない。押した時刻が幅の外なら tap() で失敗になる)
+const LAG=.15;
 
 // 設定【提案】
 const OPT={ba:['hon','ren'],bpm:[100,120,140],win:[100,150,200],lim:[1,2,3],n:[5,8,10],bgm:['funk','pop','game','none'],vol:['s','m','l'],laugh:['room','hall','few'],hush:['wind','cricket','bell']},DEF={ba:'hon',bpm:120,win:100,lim:1,n:10,bgm:'funk',vol:'m',laugh:'room',hush:'wind',met:true},IDS=Object.keys(OPT);
@@ -255,7 +258,7 @@ function at(t,f){G.ev.push([t,f]);G.ev.sort((a,b)=>a[0]-b[0]);}
 function loop(){
   if(!G)return;
   while(G.T0+G.nb*G.B<ctx.currentTime+.15){beat(G.nb,G.T0+G.nb*G.B);G.nb++;}
-  const now=heard(performance.now());
+  clock();const now=heard(performance.now());
   while(G&&G.ev.length&&G.ev[0][0]<=now)G.ev.shift()[1]();
   if(!G)return;
   const p=G.cur;
@@ -264,7 +267,7 @@ function loop(){
   const n=Math.floor((now-G.T0)/G.B);lamp(n<0?(G.k?3:-1):n%4);
   if(p&&p.turn&&!p.res){
     if(p.idx===0){if(now>p.open+G.L)fail(p,'saki',p.open+G.L);}
-    else if(now>p.anchor+p.r[p.idx]*G.B+G.W)fail(p,'suberi',now);
+    else if(now>p.anchor+p.r[p.idx]*G.B+G.W+LAG)fail(p,'suberi',now);
   }
   requestAnimationFrame(loop);
 }
@@ -323,9 +326,9 @@ function fail(p,k,t){
 }
 function tap(s,ts){
   const b=document.querySelector(`.btn[data-s="${s}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
-  const p=G&&G.cur;if(!p||!p.turn||p.res)return;
+  const p=G&&G.cur,pn=performance.now(),t=G?heard(ts>pn-1000&&ts<=pn?ts:pn):0;if(!p||p.res||t<p.open-G.W)return;
   myTurn(p);tone(s,ctx.currentTime);glow(s);
-  const t=heard(ts),w=$('#b-me .wait');if(w)w.remove();
+  const w=$('#b-me .wait');if(w)w.remove();
   if(p.idx===0){
     // 1音目もBGMの拍の頭で判定する(2026-12-24 ユーザー決定)。猶予2拍なら、押し始めの拍かその次の拍【提案】。2音目からは、その拍を基準にする
     if(t>p.open+G.L){fail(p,'saki',p.open+G.L);return;}
