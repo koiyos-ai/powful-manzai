@@ -145,7 +145,7 @@ function contOf(id){
 // 場面の差し替え(台詞の step.scene・2026-12-20 S-06 連覇宣言。ゲームの onScene と同じ: 背景 → 下げる → 出す)
 function applyScene(sc, vis, bg){
   if(sc.bg) bg=sc.bg;
-  if(sc.hide==="all") vis={}; else if(sc.hide) Object.keys(vis).forEach(p=>{ if(vis[p].id===sc.hide) delete vis[p]; });
+  if(sc.hide==="all") vis={}; else if(sc.hide) Object.keys(vis).forEach(p=>{ if([].concat(sc.hide).includes(vis[p].id)) delete vis[p]; });
   (sc.show||[]).forEach(x=>{ Object.keys(vis).forEach(p=>{ if(vis[p].id===x[0]) delete vis[p]; }); vis[x[1]||"C"]={id:x[0], face:x[2]||"base"}; });
   return {vis, bg};
 }

@@ -80,7 +80,7 @@ BG_TIME = [('night', ('深夜', '夜', '明け方')), ('evening', ('夕方', '�
 # 右側四割に大阪背景の美咲を入れて」)。話者名 → (立ち絵ID, 右側の背景ID)。その話者の最初の台詞の前に phone step を入れる
 PHONE = {'美咲(電話)': ('misaki', 'osaka')}
 PHONE_OFF = {'日-53': '切れとる'}   # 場所が変わらずに電話が切れる台本 → 分割を閉じる台詞の一部(2026-12-25)
-# イベントごとの背景の指定(ト書きの場所より優先)。台本 → {ト書きの場所から決まった背景ID: 使う背景ID}
+# イベントごとの背景の指定(ト書きの場所より優先)。台本 → {ト書きの場所から決まった背景ID: 使う背景ID(同じ場所が2回以上なら並びで)}
 BG_EVENT = {
     '日-22': {'studio': 'backstage'},   # 2026-12-20 ユーザー指示「新橋のテレビ見学イベントは楽屋背景で」(ト書きは「テレビ局の廊下」)
     '小-03': {'keiko': 'wings'},        # 2026-12-20 ユーザー指示「小倉の新喜劇観覧イベントは舞台裏で」(ト書きは「劇場の稽古場」)
@@ -92,6 +92,9 @@ BG_EVENT = {
     'S-27': {'keiko_night': 'backstage_night'}, '倉-3': {'keiko_night': 'backstage_night'},
     'S-06B': {'final': 'm1_final'},   # 2026-12-20 ユーザー指示「主人公らも決勝進出している場合は決勝舞台背景で」(ト書きは「決勝会場のステージ袖」。下の SCENES)
     '補': {'office': 'm1_yosen'},      # 2026-12-25 ユーザー指示「事務所の本流の劇場（M1予選会場の背景で。）」(ト書きは「事務所の本流の劇場」)
+    # 2026-12-25 ユーザー指示「バラエティ番組のオファーイベントで…収録中の背景は島本ミニゲームにして」。gaya=ひな壇ガヤのスタジオの絵。
+    #   07 のひな壇の収録も同じ絵にする。TV-1 の「収録後の廊下」は、日-22(テレビ局の廊下)と同じ楽屋
+    'TV-1': {'studio': ['gaya', 'backstage']}, '07': {'studio': 'gaya'},
     '03': {'backstage': 'theater_front'},   # 2026-12-20 ユーザー指示「ファンからの差し入れが楽屋背景になっている。劇場前の背景にして」(ト書きは「劇場の楽屋裏」)
 }
 # 短い動き(エンジンの act)。台本 → (付ける step の条件, act)。step は増やさない(表情・ポーズ決めの記録の位置をずらさない)
@@ -117,6 +120,32 @@ SCENES = {
     'S-06B': [('優勝は――平成レトロ', {'show': [['hirakata', 'CL'], ['takeda', 'CR']]})],
 }
 POS_EVENT = {'S-06B': {'hero': 'BL', 'partner': 'BR'}}
+# 収録の場面のマネージャー(2026-12-25 ユーザー指示「収録中もマネージャーがいるまんまになっている。無くして」)。
+#   ト書きの登場にマネージャーがいるので、収録に入った最初の台詞で下げる(TV-1 の収録後の廊下にはいる)
+SCENES['TV-1'] = [('足、震えてるでげす', {'hide': 'manager'})]
+SCENES['07'] = [('ひな壇で爪痕を残した', {'hide': 'manager'})]
+# モブの立ち絵(2026-12-25 ユーザー指示「後輩におごるイベントでモブキャラを出して。その他にもモブキャラが出るイベントがあるが、せっかく作ったモブキャラたちが出てこない」)。
+#   今ある絵(images/px2/mob_*)だけを使う。台本 → {'who': {話者名: キャラ}, 'at': [(最初に出る台詞の一部, [キャラ…])], 'off': [立ち去ったあとの台詞の一部]}。
+#   だれをどの絵にしたかは CHARACTERS §11。step は増やさない(SCENES と同じ scene を台詞に付ける)
+_KOHAI, _GEININ = {'後輩': 'mob_01'}, {'芸人A': 'mob_05', '芸人B': 'mob_13'}
+MOBS = {
+    '日-08': {'who': _KOHAI, 'at': [('ネタが全然ウケなくて', ['mob_01'])]},
+    '05': {'who': _KOHAI, 'at': [('今日もお疲れさまっす', ['mob_01']), ('めっちゃ勉強になる', ['mob_01'])]},
+    '15': {'who': _GEININ, 'at': [('あの若手コンビ、最近すごいよな', ['mob_05', 'mob_13'])], 'off': ['ずっと後輩でげすよね']},
+    'S-06A': {'who': _GEININ, 'at': [('平成レトロ獲ったわ', ['mob_05', 'mob_13'])], 'off': ['「…………」']},
+    '20': {'who': {'同期A': 'mob_03', '同期B': 'mob_09'}, 'at': [('まだ漫才続けてるんやな', ['mob_03', 'mob_09'])], 'off': ['楽しかったでげすね']},
+    '劇-03': {'who': {'支配人': 'mob_08'}, 'at': [('相方はどこだ', ['mob_08'])], 'off': ['聞いたでげす']},
+    '04': {'who': {'酔っ払い客': 'mob_03'}, 'at': [('さっき出てた芸人さん', ['mob_03'])], 'off': ['やっと帰ってくれた']},
+    '11': {'who': {'作家': 'mob_14'}, 'at': [('はい、もういいよ', ['mob_14'])], 'off': ['ドンマイでげす']},
+    '日-17': {'who': {'作家': 'mob_14'}, 'at': [('三本見せてもらったけど', ['mob_14'])]},
+    'S-21': {'who': {'店主': 'mob_14'}, 'at': [('いらっしゃいませ', ['mob_14'])]},
+    '03': {'who': {'ファン': 'mob_12'}, 'at': [('今日も、最高でした', ['mob_12'])], 'off': ['《・・・》']},
+    '09': {'who': {'通行人': 'mob_12'}, 'at': [('じゃないですか!?', ['mob_12'])], 'off': ['《・・・》']},
+    '日-14': {'who': {'通行人': 'mob_12'}, 'at': [('雨の中、大変ですね', ['mob_12'])], 'off': ['配った甲斐があった']},
+    'B-01': {'who': {'常連客': 'mob_09'}, 'at': [('うちの妻がね', ['mob_09'])], 'off': ['バイトも、馬鹿に']},
+    'B-03': {'who': {'客': 'mob_09'}, 'at': [('こないだ劇場で見たよ', ['mob_09'])], 'off': ['地味にこたえた']},
+    '遊-01': {'who': {'友人': 'mob_09'}, 'at': [('うちの上司がほんと', ['mob_09'])]},
+}
 # 台詞ごとに決めた表情。台本 → [(台詞の一部, {キャラ: 表情})]。その台詞から変え、次に決めた台詞まで続く(step.faces)。step は増やさない
 # 2026-12-24 ユーザー「OK」: 12「島本さんの番組」の主人公(驚き・笑顔・困り顔)。台本が変わって当たらなくなったら止まる
 FACE_PICK = {
@@ -238,6 +267,21 @@ def apply_scenes(out):
             hits = [x for x in out[sid]['steps'] if 'say' in x and frag in x.get('text', '')]
             assert len(hits) == 1, (sid, frag, '場面を差し替える台詞が1つに決まらない')
             hits[0]['scene'] = sc
+    for sid, d in MOBS.items():
+        says = [x for x in out[sid]['steps'] if 'say' in x]
+        def one(frag):
+            hits = [x for x in says if frag in x['text']]
+            assert len(hits) == 1, (sid, frag, 'モブを出し入れする台詞が1つに決まらない')
+            assert 'scene' not in hits[0], (sid, frag, '場面の差し替えと重なる')
+            return hits[0]
+        for frag, ids in d['at']:
+            one(frag)['scene'] = {'show': [[c, p] for c, p in zip(ids, ('C', 'RC'))]}
+        for frag in d.get('off', []):
+            one(frag)['scene'] = {'hide': sorted(set(d['who'].values()))}
+        for x in says:   # だれがしゃべっているか(コンビの重ねで手前に出す)
+            c = d['who'].get(x['say'].replace('(モブ)', ''))
+            if c:
+                x['who'] = c
     for sid, m in POS_EVENT.items():
         hit = 0
         for x in out[sid]['steps']:
@@ -252,7 +296,9 @@ def apply_bg_event(out):
         hit = 0
         for x in out[sid]['steps']:
             if x.get('bg') in m:
-                x['bg'] = m[x['bg']]; hit += 1
+                to = m[x['bg']]
+                x['bg'] = to[hit] if isinstance(to, list) else to   # 並び=出てくる順に別の背景
+                hit += 1
         assert hit, (sid, '置き換える背景がない')
 
 
@@ -1190,6 +1236,10 @@ if __name__ == '__main__':
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
     apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(ポーズは自動の付け方より優先)
     apply_face_pick(data)   # 2026-12-24: 台詞ごとに決めた表情(12「島本さんの番組」)
+    for sc in data.values():   # 名前札に「(モブ)」は出さない(台本の中だけの目印)
+        for st in (sc.get('steps', []) if isinstance(sc, dict) else []):
+            if st.get('say', '').endswith('(モブ)'):
+                st['say'] = st['say'][:-len('(モブ)')]
     if '--check' not in sys.argv:
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('書き込み:', OUT)

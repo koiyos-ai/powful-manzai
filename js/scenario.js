@@ -292,7 +292,7 @@
         if(view && view.onActCancel) view.onActCancel();
         runStep(); return;
       }
-      if(view && view.onSkip) view.onSkip();           // 文字送り中なら打ち切る
+      if(view && view.onSkip) view.onSkip(true);       // 文字送り中なら打ち切る(true=残りのページもめくらない)
       fast = true;
       tapState = "busy";
       pc++;                                            // 表示中のstepを消費して次へ

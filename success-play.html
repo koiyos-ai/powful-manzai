@@ -491,7 +491,7 @@
   #msgbox{position:relative;}
   #msgbox .mb-next{position:absolute;right:10px;bottom:3px;font-size:12px;font-weight:900;color:var(--pop-red);
     display:none;animation:mbNext .8s ease infinite;}
-  #msgbox.wait .mb-next{display:block;}
+  #msgbox.wait .mb-next,#msgbox.more .mb-next{display:block;}   /* more=続きのページがある */
   @keyframes mbNext{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
   /* ミキサー: 消費パーツの手動選択UI(2026-07-11) */
   .mix-pool{display:flex;flex-wrap:wrap;gap:6px;max-height:36vh;overflow-y:auto;
@@ -898,7 +898,7 @@ function render(){
     : (nx ? ((nx.kind==="賞"?("M-1「"+(nx.name||"")+"」まで "):"次の出番まで ")+'<b>'+nx.in+'</b> 週') : '<b>千秋楽</b>');
 
   document.getElementById("msg-name").textContent=S.speaker;
-  typeText(document.getElementById("msg-txt"), S.lastMsg);
+  msgShow(S.lastMsg);
 
   // 能力の常時サマリー(折衷案)
   document.getElementById("as-pop-stars").textContent=popStars(S.pop);
@@ -948,9 +948,44 @@ function waitTap(next){
   const shield=document.createElement("div"); shield.id="tap-shield"; document.body.appendChild(shield);
   // 直前の操作のタップを誤って拾わないよう少し待ってから受付開始(出番のタップ待ちと同じ)
   setTimeout(()=>{ shield.addEventListener("pointerdown", ()=>{
-    ensureAudio(); shield.remove(); if(mb) mb.classList.remove("wait");
+    ensureAudio(); if(msgMore()) return;   // 続きのページがあれば、先にそれを読ませる
+    shield.remove(); if(mb) mb.classList.remove("wait");
     _msgUnread=""; S.busy=prevBusy; Flow.point({t:1}, next);
-  }, {once:true}); }, 350);
+  }); }, 350);
+}
+/* メッセージ窓のページ送り(2026-12-25ユーザー指示「3行を超えた文は文脈の途中でもページ送りにして」)。
+   コマンドの結果にイベントの結果が続くと4行以上になり、4行目から見えなかった。3行ごとに区切り、タップで続きを出す。
+   コマンドを選べるときはメッセージ窓のタップ、読み待ち・出番待ちのときは画面のどこでもタップ */
+let _msgPages=[""], _msgPage=0;
+function msgShow(html){ _msgPages=msgPaginate(document.getElementById("msg-txt"), html||""); msgPageTo(0); }
+function msgPageTo(i){
+  _msgPage=i; typeText(document.getElementById("msg-txt"), _msgPages[i]);
+  document.getElementById("msgbox").classList.toggle("more", i<_msgPages.length-1);
+}
+// 続きがあれば出して true(文字を送っている途中なら、まずそのページを全部出す)
+function msgMore(){
+  if(_msgPage>=_msgPages.length-1) return false;
+  if(_typer){ clearInterval(_typer); _typer=null; document.getElementById("msg-txt").innerHTML=_msgPages[_msgPage]; return true; }
+  msgPageTo(_msgPage+1); return true;
+}
+function msgPaginate(el, html){
+  const over=h=>{ el.innerHTML=h; return el.scrollHeight>el.clientHeight+LINE_SLACK; };
+  if(!el.clientWidth || !over(html)) return [html];
+  // タグはページの切れ目で閉じて、次のページの頭で開き直す
+  const toks=html.match(/<[^>]*>|&[#a-z0-9]+;|[^<]/giu)||[], pages=[]; let from=0, open=[];
+  const build=(to)=>{ const st=open.slice(); let h=st.join("");
+    for(let i=from;i<to;i++){ const t=toks[i]; h+=t; if(/^<br/i.test(t)) continue; if(t[0]==="<"&&t.length>1){ if(t[1]==="/") st.pop(); else st.push(t); } }
+    return {h:h+"</span>".repeat(st.length), st}; };
+  while(from<toks.length){
+    let end=toks.length;
+    if(over(build(end).h)){
+      let lo=from+1, hi=toks.length; while(lo<hi-1){ const m=(lo+hi)>>1; if(over(build(m).h)) hi=m; else lo=m; }
+      end=pageBreak(toks, from, lo);
+    }
+    const b=build(end); pages.push(b.h); from=end; open=b.st;
+    while(from<toks.length && (toks[from]===" " || /^<br/i.test(toks[from]))) from++;   // 次のページの頭の空白と改行は落とす
+  }
+  return pages;
 }
 function msgGate(next){ if(_msgUnread) waitTap(next); else next(); }
 // 効果の行の色: 減ったもの=赤(ll)・増えたもの=緑(lg)。基本画面とイベント中で同じ(2026-12-14)
@@ -1034,6 +1069,15 @@ function blip(){
 // パワプロ風タイプライター: HTMLタグは即時・文字は1文字ずつ表示(速め)＋送りSE
 const TYPE_MS=18;
 let _typer=null;
+// 3行の枠に収まるかを実物の窓で計るときの遊び(効果の行の上のすき間 2px + 端数)。4行目は約19pxはみ出すので取り違えない
+const LINE_SLACK=3;
+// ページの切れ目: 3行に入るところまで(max)。12字以内の手前に句読点・閉じかっこ・効果の区切りがあれば、そこで切る。次のページの頭に句読点を残さない
+const BREAK_AFTER="。、」』！？!?…）)/", NO_HEAD="。、」』！？!?…）)ーっゃゅょッャュョ・";
+function pageBreak(chars, from, max){
+  for(let k=max;k>max-12&&k>from+1;k--) if(BREAK_AFTER.includes(chars[k-1]) && !NO_HEAD.includes(chars[k]||"")) return k;
+  let k=max; while(k>from+1 && chars[k] && chars[k].length===1 && NO_HEAD.includes(chars[k])) k--;
+  return k;
+}
 function typeText(el, html){
   if(_typer){ clearInterval(_typer); _typer=null; }
   const toks=[]; let i=0;
@@ -1215,13 +1259,13 @@ function weekStartSteps(t, first, unread, tut){
 // 週の始まりの最後: コマンドを選ぶ画面に戻す(2026-12-19ユーザー指示「ホーム画面は今は直前のイベントとなっているが、毎回部屋にして。
 // テキスト表示は「今週はなにをしようかな」にして」)。前の結果(コマンド・イベント・家賃)が出ていれば、読んでから(タップ)戻す。
 // 背景は主人公の部屋・矢田は下がる。チュートリアルの週はチュートリアルの案内文を残す
-const WEEK_PROMPT="今週はなにをしようかな";
+const WEEK_PROMPT="今週はなにをしようかな", XMAS_PROMPT="今日はクリスマスだ！";   // 12/25 は週ではなく1日だけなので言い方を変える(2026-12-25ユーザー指示)
 function weekIdle(t, unread, tut){
   Flow.end();   // ここまでで流れは終わり(コマンドを選ぶ画面)
   const go=()=>{
     if(S.turn!==t || _scHandle || S.honbanPending) return;
     S.partnerVisible=false; _cmdPlace=null;
-    if(!tut) setMsg(WEEK_PROMPT, "主人公");
+    if(!tut) setMsg(isXmasTurn(t) ? XMAS_PROMPT : WEEK_PROMPT, "主人公");
     render();
   };
   if(unread || _msgUnread) waitTap(go); else go();
@@ -1531,10 +1575,10 @@ function beginHonbanWait(hb){
     dbg=document.createElement("button"); dbg.id="dbg-skip"; dbg.textContent="DEBUG ⏩ 出番スキップ(90%)";
     document.body.appendChild(dbg);
   }
-  const go=(skip)=>{ ensureAudio(); shield.remove(); b.remove(); if(dbg) dbg.remove(); Flow.begin("stage", {skip:!!skip}); };
+  const go=(skip)=>{ ensureAudio(); if(!skip && msgMore()) return; shield.remove(); b.remove(); if(dbg) dbg.remove(); Flow.begin("stage", {skip:!!skip}); };
   // 直前の操作のタップを誤って拾わないよう少し待ってから受付開始
   setTimeout(()=>{
-    shield.addEventListener("pointerdown", ()=>go(false), {once:true});
+    shield.addEventListener("pointerdown", ()=>go(false));
     if(dbg) dbg.addEventListener("click", e=>{ e.stopPropagation(); go(true); }, {once:true});
   }, 350);
 }
@@ -1765,7 +1809,7 @@ Promise.all([
   fetch("data/events.json").then(r=>r.ok?r.json():null).catch(()=>null),
   fetch("data/backgrounds.json").then(r=>r.ok?r.json():null).catch(()=>null),   // 場所の絵(無ければ色だけ)
 ]).then(([scripts,charas,events,bgs])=>{
-  SCRIPTS_DATA=scripts||{}; CHARAS_DATA=charas||{}; EVENTS_DATA=events||null; BG_DATA=bgs||null;
+  SCRIPTS_DATA=scripts||{}; CHARAS_DATA=charas||{}; EVENTS_DATA=events||null; BG_DATA=bgs||null; fontsForScripts();
   homeBgApply();
   if(!scripts) console.warn("[scenario] data/scripts.json の読込に失敗(シナリオ再生は無効)");
   if(!charas) console.warn("[scenario] data/charas.json の読込に失敗(立ち絵はフォールバック表示)");
@@ -2230,7 +2274,8 @@ function scPreloadPoses(id, sp){
 // コンビの重ね(2026-12-19ユーザー指示): 3人以上いる場面では、そろっているコンビを1か所に重ねる。
 // コンビごとに1つの組にして、組が2つなら画面の1/4と3/4に置く。組の中の2人は元の並び順のまま少しずらして重ねる。
 // 手前はしゃべった人(コンビの誰かがしゃべるまでは主人公・枚方)。組が3つ以上になる場面は今までどおり3等分・4等分
-const SC_PAIRS=[["hero","partner"],["hirakata","takeda"]];   // 先頭=基本で手前の人
+const SC_PAIRS=[["hero","partner"],["hirakata","takeda"],
+  ["mob_05","mob_13"],["mob_03","mob_09"]];   // 先頭=基本で手前の人。モブの2組=楽屋の芸人A・B(15・S-06A)/ 養成所の同期A・B(20)
 const SC_POS_ORDER=["L","LC","C","RC","R"];
 const SC_PAIR_SHIFT=10;   // 組の中心から左右にずらす量(画面幅の%)
 let _scPairFront={};
@@ -2256,10 +2301,11 @@ function scPairFront(){
   });
 }
 // しゃべった人をコンビの手前にする(台本の話者名 → キャラID。「枚方(声だけ)」などのかっこ書きは外して見る)
-function scPairSpeaker(say){
+// モブは台詞に付いている who(キャラID)で見る
+function scPairSpeaker(say, who){
   if(!say) return;
   const name=String(say).replace(/[(（].*$/,"");
-  const id = name==="{player}" ? "hero"
+  const id = who ? who : name==="{player}" ? "hero"
     : Object.keys(CHARAS_DATA||{}).find(k=>CHARAS_DATA[k] && CHARAS_DATA[k].name===name);
   const pr=id && SC_PAIRS.find(p=>p.includes(id));
   if(!pr) return;
@@ -2360,7 +2406,7 @@ function makeScenarioView(carry){
     backstage:"#241c30",
     river_night:"#1c2742", room:"#2e2a3a", studio:"#1f2f4a", stage:"#3a1f2a",
     office:"#2a3340", street:"#2c3b4a",
-    izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
+    gaya:"#e9dfca", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
     river:"#2c3b4a", conbini:"#2e3540", park:"#2c3b4a", cafe:"#3b2a22",
     wings:"#1a1620", final:"#3a1f2a", yada_room:"#2e2a3a", sento:"#2f4048", osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",
     sepia_flashback:"#6b5a3e",
@@ -2444,7 +2490,7 @@ function makeScenarioView(carry){
     // 場面の差し替え(step.scene・2026-12-20 S-06 連覇宣言): 背景 → 立ち絵を下げる → 立ち絵を出す の順
     onScene(sc){
       if(sc.bg) view.onBg(sc.bg);
-      if(sc.hide) view.onHide(sc.hide);
+      [].concat(sc.hide||[]).forEach(id=>view.onHide(id));
       (sc.show||[]).forEach(s=>view.onChara(s[0], s[2]||"base", s[1]||"C"));
     },
     // 表情・ポーズ決めページで確定した表情(台詞の step.faces={キャラ: 表情})。いる人の表情プレートだけ差し替える(次の記録まで続く)
@@ -2479,20 +2525,26 @@ function makeScenarioView(carry){
       if(speaker){ nameTab.textContent=speaker; nameTab.style.display="inline-block"; }
       else { nameTab.style.display="none"; }
       scApplyPoses(st && st.pose);   // 腕のポーズはこの台詞の間だけ(pose の無い台詞で全員 base に戻る)
-      scPairSpeaker(st && st.say);   // コンビを重ねているときは、しゃべった人を手前に
-      // 3行に入りきらない台詞はページ送り(2026-12-14ユーザー指示)。効果の行も最後のページに入れて数える
-      const pages=scPaginate(textEl, d.plain, eff);
-      const starts=[]; pages.reduce((a,p)=>{ starts.push(a); return a+p.length; }, 0);
-      const showPage=(i)=>{
-        const last = i===pages.length-1;
-        _scNextPage=null;
+      scPairSpeaker(st && st.say, st && st.who);   // コンビを重ねているときは、しゃべった人を手前に
+      // 3行に入りきらない台詞はページ送り(2026-12-14・2026-12-25ユーザー指示)。効果の行も最後のページに入れて数える。
+      // 実物の窓に入れて計り、文字の形(DotGothic16)が後から届いて行が増えたときは scRefit がその場で切り直す
+      const cs=d.cs, showFrom=(from, effs)=>{
+        const pg=scPage(textEl, cs, from, effs), last = pg.end>=cs.length && !pg.effs.length;
+        _scNextPage=null; _scRefit=null;
         tapCue.style.visibility="hidden";
         scAutoCancel();
-        scTypeDeco(textEl, d.cs.slice(starts[i], starts[i]+pages[i].length), ()=>{
-          if(last && eff){ const d=document.createElement("span"); d.className="sc-eff"; d.innerHTML=eff; textEl.appendChild(d); }
+        scTypeDeco(textEl, cs.slice(from, pg.end), ()=>{
+          if(pg.eff) scPutEff(textEl, pg.eff);
           tapCue.style.visibility="visible";
+          _scRefit=()=>{   // このページが4行になっていたら、入る分だけ残して続きを次のページへ
+            if(textEl.scrollHeight<=textEl.clientHeight+LINE_SLACK) return;
+            const q=scPage(textEl, cs, from, effs);
+            if(q.end===pg.end && q.eff===pg.eff) return;
+            _scRefit=null; textEl.textContent=""; cs.slice(from, q.end).forEach(o=>scPutChar(textEl,o)); if(q.eff) scPutEff(textEl, q.eff);
+            _scNextPage=()=>showFrom(q.end, q.effs);
+          };
           if(!last){   // 次のページはタップ(または自動送り)で
-            _scNextPage=()=>showPage(i+1);
+            _scNextPage=()=>showFrom(pg.end, pg.effs);
             if(_scAuto && _scHandle){ _scAutoTimer=setTimeout(()=>{ _scAutoTimer=null; if(_scAuto && _scNextPage) _scNextPage(); }, SC_AUTO_MS); }
             return;
           }
@@ -2500,13 +2552,17 @@ function makeScenarioView(carry){
           // 自動送り: 全文表示後に少し置いて次へ(タップと同じ経路を通す)
           if(_scAuto && _scHandle){
             scAutoCancel();
-            _scAutoTimer=setTimeout(()=>{ _scAutoTimer=null; if(_scAuto && _scHandle) _scHandle.onTap(); }, SC_AUTO_MS);
+            _scAutoTimer=setTimeout(()=>{ _scAutoTimer=null; if(!_scAuto || !_scHandle) return; if(_scNextPage) _scNextPage(); else _scHandle.onTap(); }, SC_AUTO_MS);
           }
         }, (st && st.fast) ? SC_FAST_MS : TYPE_MS);   // 早口の台詞は速く送る(2026-12-17)
       };
-      showPage(0);
+      showFrom(0, eff);
     },
-    onSkip(){ if(!_scTyper && _scNextPage){ _scNextPage(); return; } scSkipTyping(); },   // ページの途中ならタップで次のページへ
+    onSkip(drop){
+      if(drop){ sayDoneCb=null; scSkipTyping(); scAutoCancel(); _scNextPage=null; _scRefit=null; return; }   // スキップボタン: 残りのページはめくらない
+      if(!_scTyper && _scNextPage){ _scNextPage(); return; }   // ページの途中ならタップで次のページへ
+      scSkipTyping();
+    },
     // スキップ中に飛ばした台詞もログには残す(あとで読み返せる)
     onLog(speaker, text, st){ scLogPush(speaker, scDecoHtml(scDeco(st ? scRawText(st) : text, !!(st && st.fx)).cs)); },
     onChoice(options, choose){
@@ -2568,7 +2624,7 @@ function makeScenarioView(carry){
       view.onPanel(null); view.onPhone(null);
       _scLastScene={bg:curBg, charas:Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; })};
       homeFollowScene(curBg);   // ネタ合わせの週は、ホーム画面をイベントの終わりの場所にそろえる(2026-12-20ユーザー指示)
-      _scNextPage=null;
+      _scNextPage=null; _scRefit=null;
       Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; });
       nameTab.style.display="none"; textEl.textContent=""; choicesEl.style.display="none"; choicesEl.innerHTML="";
     }
@@ -2580,28 +2636,36 @@ function makeScenarioView(carry){
   return view;
 }
 
-// ページ送り(2026-12-14): 台詞窓の幅で3行に収まるところまでを1ページにする。句読点・閉じかっこの後で切れるなら少し手前で切る
-let _scNextPage=null, _scMeasurer=null;
-function scPaginate(el, text, effHtml){
-  const w=el.clientWidth; if(!w) return [text];
-  if(!_scMeasurer){ _scMeasurer=document.createElement("div"); _scMeasurer.setAttribute("aria-hidden","true");
-    _scMeasurer.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;"; document.body.appendChild(_scMeasurer); }
-  const cs=getComputedStyle(el), m=_scMeasurer;
-  m.style.width=w+"px"; m.style.fontFamily=cs.fontFamily; m.style.fontSize=cs.fontSize; m.style.fontWeight=cs.fontWeight;
-  m.style.lineHeight=cs.lineHeight; m.style.letterSpacing=cs.letterSpacing;
-  const maxH=parseFloat(cs.lineHeight)*3+3;   // 3行(+効果の行の上のすき間 .sc-eff の 2px)。2行の文+効果の行は同じページに収める
-  const effPart = effHtml ? `<span class="sc-eff">${effHtml}</span>` : "";
-  const fits=(t, withEff)=>{ m.textContent=t; if(withEff && effPart) m.insertAdjacentHTML("beforeend", effPart); return m.scrollHeight<=maxH; };
-  const pages=[]; let rest=text;
-  while(rest.length && !fits(rest, false)){
-    let n=1; while(n<rest.length && fits(rest.slice(0,n+1), false)) n++;
-    for(let k=n; k>n-12 && k>0; k--){ if("。、」！？!?…）)".includes(rest[k-1])){ n=k; break; } }
-    pages.push(rest.slice(0,n)); rest=rest.slice(n);
+// ページ送り(2026-12-14・2026-12-25): 実物の台詞窓に入れてみて、3行に収まるところまでを1ページにする。
+// 返り値: end=このページの終わり / eff=このページに出す効果の行 / effs=次のページに残した効果(HTML)
+let _scNextPage=null, _scRefit=null;
+function scPutEff(el, html){ const e=document.createElement("span"); e.className="sc-eff"; e.innerHTML=html; el.appendChild(e); }
+function scPage(el, cs, from, effs){
+  if(!el.clientWidth) return {end:cs.length, eff:effs, effs:""};
+  const over=(to, eff)=>{ el.textContent=""; for(let i=from;i<to;i++) scPutChar(el,cs[i]); if(eff) scPutEff(el, eff); return el.scrollHeight>el.clientHeight+LINE_SLACK; };
+  const n=cs.length; let r;
+  if(over(n, "")){
+    let lo=from+1, hi=n; while(lo<hi-1){ const m=(lo+hi)>>1; if(over(m, "")) hi=m; else lo=m; }
+    r={end:pageBreak(cs.map(o=>o.c), from, lo), eff:"", effs};
+  } else if(!effs || !over(n, effs)) r={end:n, eff:effs, effs:""};
+  else if(from<n) r={end:n, eff:"", effs};   // 効果の行が入らなければ次のページに
+  else {   // 効果だけで3行を超えるとき(項目の区切りで分ける)
+    const it=effs.split(" / "); let k=it.length-1; while(k>1 && over(n, it.slice(0,k).join(" / "))) k--;
+    r=k<1 ? {end:n, eff:effs, effs:""} : {end:n, eff:it.slice(0,k).join(" / "), effs:it.slice(k).join(" / ")};
   }
-  if(effPart && !fits(rest, true)){ pages.push(rest); rest=""; }   // 効果の行が入らなければ次のページに
-  pages.push(rest);
-  return pages;
+  el.textContent=""; return r;
 }
+// 文字の形(DotGothic16)は使う字の分だけ少しずつ届く。台本の字を先に取り寄せ、それでも後から届いたら計り直す
+function fontsForScripts(){
+  if(!document.fonts || !document.fonts.load) return;
+  let all=""; Object.values(SCRIPTS_DATA||{}).forEach(sc=>(sc.steps||[]).forEach(st=>{ if(st.text) all+=st.text; }));
+  document.fonts.load("13px DotGothic16", [...new Set(all)].join("")).catch(()=>{});
+}
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{
+  if(_scRefit) _scRefit();
+  const el=document.getElementById("msg-txt");
+  if(el && !_typer && _msgPage===0 && el.scrollHeight>el.clientHeight+LINE_SLACK) msgShow(S.lastMsg);
+});
 // ---- 台詞窓の文字の装飾(2026-12-16ユーザー決定・DESIGN Typography・CAST 量産時の共通書式/9) ----
 // 演出文字の行=青(.sc-fx) / 人名とコンビ名=オレンジ(.sc-nm) / 《 》で囲んだ文字=一字ずつゆっくり(《 》自体は出さない)
 const SC_SLOW_MS=300;   // 《 》の文字の間合い(1文字0.3秒・2026-12-16ユーザー決定)
@@ -2694,7 +2758,7 @@ document.getElementById("sc-btn-auto").addEventListener("click",(e)=>{
   // ONにした時点で既に全文表示済みなら、すぐ送り出す
   if(_scAuto && _scHandle && !_scTyper){
     scAutoCancel();
-    _scAutoTimer=setTimeout(()=>{ _scAutoTimer=null; if(_scAuto && _scHandle) _scHandle.onTap(); }, SC_AUTO_MS);
+    _scAutoTimer=setTimeout(()=>{ _scAutoTimer=null; if(!_scAuto || !_scHandle) return; if(_scNextPage) _scNextPage(); else _scHandle.onTap(); }, SC_AUTO_MS);
   }
 });
 document.getElementById("sc-btn-skip").addEventListener("click",(e)=>{
@@ -2707,6 +2771,7 @@ document.getElementById("sc-btn-skip").addEventListener("click",(e)=>{
 });
 
 document.querySelectorAll(".ico-btn[data-cmd]").forEach(b=>{ b.addEventListener("click",()=>{ ensureAudio(); doCommand(b.dataset.cmd); }); });
+document.getElementById("msgbox").addEventListener("click",()=>{ ensureAudio(); msgMore(); });   // コマンドを選べるとき、続きのページをめくる
 document.getElementById("menu-tab").addEventListener("click",()=>{ ensureAudio(); openStatus(); });
 document.getElementById("abil-strip").addEventListener("click",()=>{ ensureAudio(); openStatus(); });
 // 既存セーブ継続時はここで即描画。新規開始時(_needsNewGame)はSCRIPTS_DATA読込後の

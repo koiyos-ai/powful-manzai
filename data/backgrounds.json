@@ -82,6 +82,9 @@
   },
   "announce": {
    "day": "images/bg/own/announce_day.png"
+  },
+  "gaya": {
+   "day": "images/bg/own/gaya_studio.png"
   }
  }
 }
