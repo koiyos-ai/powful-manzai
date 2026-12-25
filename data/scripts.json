@@ -628,6 +628,18 @@
    {
     "say": "矢田",
     "text": "「……(小声){player}くん、平成レトロ……」",
+    "then": [
+     {
+      "say": "",
+      "text": "平成レトロ。養成所の同期や。……あの頃は、ライバルやった。",
+      "faces": {
+       "hero": "suberi",
+       "partner": "suberi",
+       "hirakata": "warai",
+       "takeda": "base"
+      }
+     }
+    ],
     "faces": {
      "hero": "odoroki",
      "hirakata": "warai",
@@ -637,7 +649,7 @@
    },
    {
     "say": "{player}",
-    "text": "「……枚方。竹田も。久しぶりやな」",
+    "text": "「……枚方。竹田も」",
     "faces": {
      "hero": "base",
      "hirakata": "base",
@@ -647,7 +659,7 @@
    },
    {
     "say": "竹田",
-    "text": "「お久しぶりです。お二人も、この劇場だったんですね」",
+    "text": "「ご無沙汰してます。お二人は、今もこの劇場なんですね」",
     "faces": {
      "hero": "base",
      "hirakata": "base",
@@ -657,7 +669,7 @@
    },
    {
     "say": "枚方",
-    "text": "「いや〜懐かしいなあ。養成所ぶりじゃない? 元気にしてた? 最近どう?」",
+    "text": "「いや〜懐かしいなあ。何年ぶり? 元気にしてた? 最近どう?」",
     "faces": {
      "hero": "base",
      "hirakata": "warai",
@@ -675,7 +687,7 @@
    },
    {
     "say": "{player}",
-    "text": "「……ぼちぼち、やってるよ」",
+    "text": "「……ぼちぼちや」",
     "faces": {
      "hero": "suberi",
      "hirakata": "warai",
@@ -773,7 +785,7 @@
    },
    {
     "say": "矢田",
-    "text": "「……向こうは、ホンマに旧友としか思ってないでげすね」",
+    "text": "「……向こうは、本当に、旧友としか思ってないでげすね」",
     "faces": {
      "hero": "suberi",
      "partner": "suberi"
@@ -784,7 +796,7 @@
    },
    {
     "say": "矢田",
-    "text": "「ライバルとも、なんとも……」",
+    "text": "「一位だったことも、覚えてないでげすよ」",
     "faces": {
      "hero": "suberi",
      "partner": "suberi"

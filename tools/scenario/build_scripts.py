@@ -734,6 +734,7 @@ def build():
     sec = lambda h: block(S, h)
     # 平成レトロ遭遇・観戦・連覇宣言
     add('S-01', '遭遇「旧友」', sec('# S-01.'))
+    tuck(out['S-01']['steps'], '(小声)', 1, {0: {'hero': 'suberi', 'partner': 'suberi', 'hirakata': 'warai', 'takeda': 'base'}})   # 2026-12-25 に足したモノローグ
     add('S-02', '遭遇「上京」', sec('# S-02.'))
     add('S-03', '遭遇「余裕」', sec('# S-03.'))
     add('S-04', '遭遇「善意」', sec('# S-04.'))
