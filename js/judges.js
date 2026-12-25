@@ -3,7 +3,7 @@
    正本: SCORING §7.1〜§7.4(式・軸・審査員プール)/ §7.6(決勝の流れ・値・モブの組)/
          SCRIPTS 審-01(審査員の一言・data/scripts.json の "審-01")/
          ARCHITECTURE §4.3(採点計算は育成側=success-play。舞台は pm_result.detail で材料を返すだけ)
-   success-play.html のグローバル(S, FLAGS, SCRIPTS_DATA, clamp, rint, effAbils, storyState)を実行時に使う。
+   success-play.html のグローバル(S, FLAGS, SCRIPTS_DATA, clamp, rint, storyState)を実行時に使う。
    ========================================================================= */
 
 // 質タグのカラー(SCORING §7.2)。[種別, タグ]。ひねりボケは意外性と発想の両方に入る
@@ -86,7 +86,7 @@ function judgeFeatures(res){
     comboN: typeof d.comboN === "number" ? d.comboN : ((res && res.combos) || []).length,
     tegotae: parts.reduce((s, p) => s + (p.pow || 0), 0),   // 手応え=9枚の威力の合計(SCORING §1)
     perfect: tot ? (c.perfect || 0) / tot : 0,              // 技術=Perfect率
-    abil: (typeof effAbils === "function") ? effAbils() : (S.abil || {}),
+    abil: d.abil || S.abil || {},                           // 能力=舞台で使った実効能力(特殊能力こみ)
   };
 }
 // 1軸の加減点(SCORING §7.2・構成の式は2026-12-16ユーザー承認)

@@ -92,7 +92,8 @@
       if(onEnd) onEnd();
       return null;
     }
-    const steps = script.steps;
+    // then(2026-12-25): step の直後に続ける小さな step の並び。元の step の番号を変えずに足せる(表情・ポーズ決めの記録は番号で引くため)
+    const steps = script.steps.flatMap(st=> st.then ? [st].concat(st.then) : [st]);
     const labelIdx = buildLabelIndex(steps);
 
     let pc = 0;              // program counter(現stepのindex)

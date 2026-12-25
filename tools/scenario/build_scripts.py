@@ -26,9 +26,11 @@ NAMES = {'主人公': 'hero', '矢田': 'partner', '枚方': 'hirakata', '竹田
          '放送作家': 'sakka',   # 02 の作家=大物作家(2026-12-23 ユーザー決定「同じ人です」)
          '萬田': 'manda', '川西': 'kawanishi',   # S-28 ダイナミック関西(2026-12-23)
          '多摩川': 'tamagawa', '朝日': 'asahi', '北村': 'kitamura',   # 多-1〜3・朝-1〜3・北-1〜3(2026-12-24)
+         '鵠沼': 'kugenuma', '島本': 'shimamoto', '綿貫': 'watanuki',   # 鵠-1〜3・島-1〜3・綿-1〜3(2026-12-25)
          '梅田': 'umeda'}   # 梅田一志=18 の来場(2026-12-19 名無しの超大物から。立ち絵は審査員のバストアップ・表情なし)
 POS = {'hero': 'L', 'partner': 'R', 'hirakata': 'C', 'takeda': 'R', 'ogura': 'C', 'misaki': 'R',
-       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'sakka': 'C', 'umeda': 'C', 'tamagawa': 'C', 'asahi': 'C', 'kitamura': 'C', 'manda': 'R', 'kawanishi': 'C'}
+       'shinbashi': 'C', 'senpai': 'C', 'manager': 'C', 'neesan': 'C', 'sakka': 'C', 'umeda': 'C', 'tamagawa': 'C', 'asahi': 'C', 'kitamura': 'C', 'manda': 'R', 'kawanishi': 'C',
+       'kugenuma': 'C', 'shimamoto': 'C', 'watanuki': 'C'}
 QUAD = {'hero': 'L', 'partner': 'LC', 'hirakata': 'RC', 'takeda': 'R'}   # 4人そろう場面(最終決戦の袖・結果発表)
 _CHARAS = json.load(open(os.path.join(ROOT, 'data', 'charas.json'), encoding='utf-8'))
 FACES = {c: set(d['sprite']['faces']) for c, d in _CHARAS.items() if 'sprite' in d}   # キャラごとの表情の絵(base は体の顔)
@@ -77,6 +79,7 @@ BG_TIME = [('night', ('深夜', '夜', '明け方')), ('evening', ('夕方', '�
 # 電話の相手を画面の右4割に出す(2026-12-19ユーザー指示「美咲との電話イベントは画面を6:4くらいで区切って左側に主人公の家背景で主人公、
 # 右側四割に大阪背景の美咲を入れて」)。話者名 → (立ち絵ID, 右側の背景ID)。その話者の最初の台詞の前に phone step を入れる
 PHONE = {'美咲(電話)': ('misaki', 'osaka')}
+PHONE_OFF = {'日-53': '切れとる'}   # 場所が変わらずに電話が切れる台本 → 分割を閉じる台詞の一部(2026-12-25)
 # イベントごとの背景の指定(ト書きの場所より優先)。台本 → {ト書きの場所から決まった背景ID: 使う背景ID}
 BG_EVENT = {
     '日-22': {'studio': 'backstage'},   # 2026-12-20 ユーザー指示「新橋のテレビ見学イベントは楽屋背景で」(ト書きは「テレビ局の廊下」)
@@ -88,6 +91,7 @@ BG_EVENT = {
     # 2026-12-20 ユーザー決定「S-27・倉-3は楽屋背景で」(ト書きは「劇場の稽古場。夜」「夜の稽古場」)
     'S-27': {'keiko_night': 'backstage_night'}, '倉-3': {'keiko_night': 'backstage_night'},
     'S-06B': {'final': 'm1_final'},   # 2026-12-20 ユーザー指示「主人公らも決勝進出している場合は決勝舞台背景で」(ト書きは「決勝会場のステージ袖」。下の SCENES)
+    '補': {'office': 'm1_yosen'},      # 2026-12-25 ユーザー指示「事務所の本流の劇場（M1予選会場の背景で。）」(ト書きは「事務所の本流の劇場」)
     '03': {'backstage': 'theater_front'},   # 2026-12-20 ユーザー指示「ファンからの差し入れが楽屋背景になっている。劇場前の背景にして」(ト書きは「劇場の楽屋裏」)
 }
 # 短い動き(エンジンの act)。台本 → (付ける step の条件, act)。step は増やさない(表情・ポーズ決めの記録の位置をずらさない)
@@ -129,6 +133,10 @@ FACE_PICK = {
 }
 MA_TEXT = '《・・・》'   # 【間】の表示(名前札なし)
 FX = '#fx'   # 演出文字の行の目印(parse_say→lines_to_steps)
+# 特殊能力が身につく行(2026-12-25・03_NETA §2.3 ④): 「> システム表示(50%・身についたとき): **◯天丼を身につけた!**」など。
+#   かっこの「50%」=その確率 / 「必ず・汎用の青」=汎用から1つ / かっこ無し=必ず(金特のイベント)。名前は js/tokusyu.js にあるものだけ
+TOK_LINE = re.compile(r'^> システム表示(?:\(([^)]*)\))?: \*\*(.+?)(を身につけた!|が身についてしまった…)\*\*$')
+TOK_NAMES = set(re.findall(r'^\s*\["([◯◎✕][^"]+)"', open(os.path.join(ROOT, 'js', 'tokusyu.js'), encoding='utf-8').read(), re.M))
 SKIP_TOGAKI = ('演出', 'テレビ画面', 'ステージ中央', '審査員', 'テキストウィンドウ', 'プレイヤーへ', '遠目に')
 
 
@@ -210,6 +218,10 @@ def add_phone(out):
             for i in range(st.index(x) + 1, len(st)):
                 if 'bg' in st[i]:
                     next(y for y in st[i:] if 'say' in y)['phone'] = None
+            if sid in PHONE_OFF:
+                hit = [y for y in st if PHONE_OFF[sid] in y.get('text', '')]
+                assert len(hit) == 1, (sid, '電話を閉じる台詞が1つに決まらない')
+                hit[0]['phone'] = None
 
 
 def apply_acts(out):
@@ -561,6 +573,35 @@ class Conv:
             self.relayout(steps)
 
 
+def tok_steps(steps, m):
+    """特殊能力が身につく行。身につかなければ何も表示しない。文は実行時に入る({特殊能力}・{消えた特殊能力}=success-play の tokEff)。
+    抽選つきの行は、直前の台詞の step の then に入れる(step の番号を変えない=表情・ポーズ決めの記録の位置をずらさない)。必ず身につく行は1つの step にする"""
+    note, name, tail = m.group(1) or '', m.group(2), m.group(3)
+    p, pool = re.search(r'(\d+)%', note), re.search(r'必ず・汎用の([青赤])', note)
+    if pool:
+        eff = {'pool': {'青': 'blue', '赤': 'red'}[pool.group(1)]}
+        red = pool.group(1) == '赤'
+    else:
+        if name not in TOK_NAMES:
+            raise SystemExit('js/tokusyu.js に無い特殊能力: ' + name)
+        eff = {'name': name, **({'p': int(p.group(1))} if p else {})}
+        red = name[0] == '✕'
+        if not p and name[0] != '◎':
+            raise SystemExit('確率の書かれていない特殊能力: ' + name)
+    if red != (tail != 'を身につけた!'):
+        raise SystemExit('身についたときの文が色と合わない: ' + name)
+    end = 'TOK-' + (name if name in TOK_NAMES else eff['pool'])
+    miss = lambda k: {'when': {'noVar': k}, 'goto': end}
+    got = {'say': '', 'text': '{特殊能力}'}
+    tail_steps = [miss('消えた特殊能力'), {'say': '', 'text': '{消えた特殊能力}が消えた!'}, {'label': end}]
+    prev = next(x for x in reversed(steps) if 'say' in x)
+    if p:
+        prev['then'] = [{'eff': {'tok': eff}}, miss('特殊能力'), got] + tail_steps
+    else:
+        prev['then'] = [{'eff': {'tok': eff}}, miss('特殊能力')]
+        steps.append({**got, 'tok': 1, 'then': tail_steps})
+
+
 def lines_to_steps(lines, conv=None, eff_at=None):
     """eff_at: {システム表示の本文の一部: eff dict} — その表示の直前に効果を入れる"""
     conv = conv or Conv()
@@ -583,6 +624,9 @@ def lines_to_steps(lines, conv=None, eff_at=None):
         if line.startswith('→'):          # 「→信頼度小ダウン」等の注記(表示しない。効果は eff_at で入れる)
             continue
         if line.startswith('>'):
+            tk = TOK_LINE.match(line)
+            if tk:
+                tok_steps(steps, tk); continue
             sv = parse_say(line)
             if sv is None:
                 continue
@@ -686,7 +730,7 @@ def build():
     add('S-14-low', '和解(低ルート)', s14low, post=[{'eff': {'trust': -3}}])
     add('S-14-mid', '和解(中ルート)', block(s14, '## 中ルート', ('## ',)), post=[{'eff': {'trust': 3}}])
     add('S-14-high', '和解(高・最高ルート)', block(s14, '## 高ルート・最高ルート', ('## ',)),
-        eff_at={'殴り合いの末': {'trust': 10}, '一心同体': {'flag.isshin': 1}})
+        eff_at={'殴り合いの末': {'trust': 10}, '一心同体': {'tok': {'name': '◎一心同体'}}})   # 高ルートは信頼度90以上なので、◯あうん(70で身につく)が必ず金に変わる
     s15 = sec('# S-15.')
     add('S-15', '平成レトロ「断ったんだって」(共通版)', block(s15, '## 共通版', ('## ',)))
     add('S-15-max', '平成レトロ(最高ルート版)', block(s15, '## 最高ルート専用版', ('## ',)))
@@ -850,9 +894,12 @@ def build_events(out, srcs, S, E):
         '遊-01': {0: {'idea': 10}}, '遊-02': {0: {'idea': 10}}, '遊-03': {0: {'abil.トーク': 1}}, '遊-04': {0: {'idea': 10}},
         '遊-06': {0: {'hp': 10}}, '遊-07': {0: {'trust': 1}}, '遊-08': {0: {'abil.大喜利': 1}}, '遊-09': {0: {'hp': 10}},
         '遊-10': {0: {'abil.演技': 1}}, '遊-11': {0: {'abil.ボケ': 1}}, '遊-12': {0: {'abil.ツッコミ': 1}},
-        # チェーン(最終話の見返り=特殊能力は保留)
+        '補': {0: {'abil.トーク': 1}},   # 師匠の背中(2026-12-25)。特殊能力は台本の「身についたとき」の行(tok_steps)
+        # チェーン(最終話の見返り=金の特殊能力)
         '倉-1': {0: {'idea': 10}}, '倉-2': {0: {'abil.演技': 1}}, '倉-3': {0: {'hp': -10}, 1: {'parts.gain': 1}}, '倉-4': {},
         '橋-1': {0: {'hp': -10}}, '橋-2': {0: {'abil.ツッコミ': 1}}, '橋-3': {0: {'idea': -10}}, '橋-4': {},
+        '鵠-1': {0: {'hp': -10}}, '鵠-2': {0: {'abil.トーク': 1}}, '鵠-3': {}, '島-1': {0: {'idea': 10}}, '島-2': {0: {'abil.ボケ': 1}}, '島-3': {},
+        '綿-1': {0: {'idea': 10}}, '綿-2': {0: {'abil.トーク': 1}}, '綿-3': {}, '梅-1': {0: {'hp': -10}}, '梅-2': {0: {'idea': 10}}, '梅-3': {},
     }
     for sid, effs in LINEAR.items():
         linear(sid, effs)
@@ -989,6 +1036,13 @@ def build_events(out, srcs, S, E):
     two('日-40', ('頼んでみる', {0: {'hp': 10}}), ('「自分で頼め」', None))   # 頼んでみる=電話から劇場の楽屋へ(分割を閉じるのは add_phone)
     two('日-42', ('ありがたく使わせてもらう', {0: {'money': 3000}}), ('「お前が持っとけ」', {0: {'trust': 1}}))
     two('稽-03', ('パーを出す', {0: {'idea': 10}}), ('チョキを出す', {0: {'trust': 1}}))
+    # 日-51〜55 特殊能力のイベント(2026-12-25確定)。成功5:失敗5
+    for sid, suc, fail in (('日-51', {'abil.トーク': 1}, {'hp': -10}), ('日-52', {'abil.演技': 1}, {'hp': -10}),
+                           ('日-53', {'abil.トーク': 1}, {'hp': -10}), ('日-54', None, None), ('日-55', None, None)):
+        b = ev(sid)
+        put(sid, *seq(S_(until(b, '◆成功')), R({'roll': [{'w': 1, 'goto': 'SUC'}, {'w': 1, 'goto': 'FAIL'}]}, {'label': 'SUC'}),
+                      S_(_between(b, '◆成功', '◆失敗'), suc and {0: suc}), R({'jump': 'END'}, {'label': 'FAIL'}),
+                      S_(_between(b, '◆失敗'), fail and {0: fail}), R({'label': 'END'})))
     # 日-47 小倉と大喜利(2026-12-23): ミニゲームの前・成功・失敗の3本。間のミニゲームは js/story.js の MINI
     b = ev('日-47')
     st, sa = _seg(until(b, '**成功**')); put('日-47', st, sa)
@@ -1002,7 +1056,7 @@ def build_events(out, srcs, S, E):
     b = ev('劇-05'); pre = until(b, '**パターン1')
     p1 = _between(b, '**パターン1', '**パターン2'); p2 = _between(b, '**パターン2', '**パターン3'); p3 = _between(b, '**パターン3', '**共通の締め**')
     com = _between(b, '**共通の締め**'); com_say = [l for l in com if not l.startswith('> システム表示')]
-    sysl = {i: [l for l in com if l.startswith('> システム表示(パターン%d)' % i)] for i in (1, 2, 3)}
+    sysl = {i: [l for l in com if l.startswith('> システム表示(パターン%d' % i)] for i in (1, 2, 3)}
     effp = {1: {'abil.トーク': 1}, 2: {'abil.ボケ': 1}, 3: {'abil.大喜利': 1}}
     parts = [S_(pre), R({'roll': [{'w': 1, 'goto': 'P1'}, {'w': 1, 'goto': 'P2'}, {'w': 1, 'goto': 'P3'}]})]
     for i, pl in ((1, p1), (2, p2), (3, p3)):
@@ -1100,7 +1154,7 @@ def verify(out, srcs):
     """変換後の say を元の台詞行と1行ずつ突き合わせる(順番・本文とも)"""
     bad = 0
     for sid, says in srcs.items():
-        got = [(s['say'], s['text']) for s in out[sid]['steps'] if 'say' in s]
+        got = [(s['say'], s['text']) for s in out[sid]['steps'] if 'say' in s and not s.get('tok')]   # 特殊能力の行は実行時に文が入る(名前と文の形は tok_steps が確かめる)
         exp = [(sp, tx) for _, sp, tx in says]
         if got != exp:
             bad += 1; print('NG', sid)

@@ -311,6 +311,12 @@
   .g-F{color:#39c5e0;} .g-G{color:#8a93a8;}
   .st-line{display:flex;justify-content:space-between;font-size:13px;padding:3px 2px;font-weight:900;}
   .st-line span:last-child{color:var(--ink);}
+  #st-tok{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px;}
+  #st-tok button{font-family:inherit;font-size:13px;font-weight:900;color:#fff;border:2.5px solid var(--ink);border-radius:8px;padding:4px 8px;box-shadow:0 2px 0 var(--ink);cursor:pointer;}
+  #st-tok .tk-blue{background:var(--pop-blue);} #st-tok .tk-red{background:var(--pop-red);}
+  #st-tok .tk-gold{color:var(--ink);background:linear-gradient(180deg,#fff3b0,#ffc91f 55%,#f5a400);}
+  #st-tok button.sel{outline:3px solid var(--pop-yellow);outline-offset:1px;}
+  #st-tok-d{font-size:11.5px;color:#5a6aa8;min-height:17px;margin:6px 0 2px;}
   #st-book{font-family:inherit;font-size:12px;font-weight:900;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 var(--ink);cursor:pointer;}
   #reset-link{display:block;margin:12px auto 0;font-size:11px;color:#8a93c0;font-weight:900;text-decoration:underline;cursor:pointer;}
 
@@ -624,6 +630,7 @@
 <script src="js/events.js"></script>
 <script src="js/judges.js"></script>
 <script src="js/combo-book.js"></script>
+<script src="js/tokusyu.js"></script>
 <script src="js/story.js"></script>
 <script src="js/gacha-sound.js"></script>
 <script src="js/gacha.js"></script>
@@ -748,6 +755,7 @@ function loadGame(){
       if(o&&o.turn){ S=o; S.busy=false; S.partnerVisible=false;   // 画面を開いたとき(舞台から戻ったときも)は、いつも主人公の部屋から
         if(!S.parts)S.parts=[]; if(!S.combos)S.combos=[]; if(S.m1Alive===undefined)S.m1Alive=0; if(S.m1Best===undefined)S.m1Best=-1;
         if(S.kontoUnlocked===undefined)S.kontoUnlocked=false; if(!S.m1Fps)S.m1Fps={year:0,fps:{}};
+        tokTrust();   // 特殊能力が入る前(〜2026-12-24)のセーブで、信頼度がもう70以上のとき
         if(!S.story) S.story={ m1Reach:{}, netaUnlocked:S.turn>8 }; if(!S.story.m1Reach) S.story.m1Reach={};
         if(typeof S.payMult!=="number") S.payMult=1; if(S.slump===undefined) S.slump=null;
         // 形式導入(2026-07-12)の移行: 既存の中間パーツ(フリ/ボケ/ツッコミ)はしゃべくり用とみなす
@@ -774,8 +782,8 @@ function saveMeta(){ try{ localStorage.setItem("pm_meta", JSON.stringify(META));
 let FLAGS=loadFlags();
 let META=loadMeta(); saveMeta();   // 消した図鑑をネタ構成・舞台にもすぐ反映する
 // ネタ構成画面へ: 所持パーツを渡し、進行をセーブして遷移
-// ネタ構成へ: 所持パーツ(pm_parts)と、役満の能力条件に使う実効能力(pm_abil・舞台へ渡す値と同じ)を置いていく
-function enterKousei(){ try{ localStorage.setItem("pm_parts", JSON.stringify(S.parts)); localStorage.setItem("pm_abil", JSON.stringify(effAbils())); }catch(e){} saveGame(); location.href="neta-builder.html"; }
+// ネタ構成へ: 所持パーツ(pm_parts)と、役満の能力条件に使う能力・特殊能力(pm_abil・舞台へ渡すものと同じ)を置いていく
+function enterKousei(){ try{ localStorage.setItem("pm_parts", JSON.stringify(S.parts)); localStorage.setItem("pm_abil", JSON.stringify(Object.assign({}, S.abil, {tok:S.tokusyu, tokEnv:tokEnv()}))); }catch(e){} saveGame(); location.href="neta-builder.html"; }
 // デバッグ起動: ?newgame=1 で全セーブ(pm_*)を消し、完全新規状態から始める。
 // スマホでサイトデータを消さずに名前入力→オープニングを毎回確認するための開発用パラメータ。
 if(new URLSearchParams(location.search).get("newgame")==="1"){
@@ -946,7 +954,7 @@ function waitTap(next){
 }
 function msgGate(next){ if(_msgUnread) waitTap(next); else next(); }
 // 効果の行の色: 減ったもの=赤(ll)・増えたもの=緑(lg)。基本画面とイベント中で同じ(2026-12-14)
-function effItemsHtml(list){ return list.map(t=>`<span class="${/ -|消滅/.test(t)?"ll":"lg"}">${t}</span>`).join(" / "); }
+function effItemsHtml(list){ return list.map(t=>`<span class="${/ -|消滅|^✕.*しまった/.test(t)?"ll":"lg"}">${t}</span>`).join(" / "); }
 // イベントで変わった数値を基本画面のメッセージに出す(append=コマンドの結果の後ろに足す)
 function evResultMsg(append, skipped){
   const list=_scEffLog.filter(Boolean);
@@ -1094,11 +1102,11 @@ function weekCommand(cmd){
     case "awase":{ // 信頼度が主。発想力はオマケ(振れ幅大)。コンボはイベント/本番発見(§3.6)でのみ習得
       // 2026-12-09〜13ユーザー決定(PARAMS §12-3): 能力は30%でボケかツッコミのどちらかが+1(上がらない回もある)。
       // 発想力は50%で17〜35、それ以外は5〜9で「はかどらなかった…」(2026-12-17ユーザー決定)。信頼度は+2〜4(2026-12-14ユーザー決定)
-      S.hp-=15; S.trust=clamp(S.trust+rint(2,4),0,100);
+      S.hp-=15; S.trust=clamp(S.trust+rint(2,4),0,100); const tok=tokTrust();
       const hi = Math.random()<0.50;
       const g = gainIdea(hi ? rint(17,35) : rint(5,9));
       let up=""; if(Math.random()<0.30){ const a=ABILS[rint(0,1)]; S.abil[a]=clamp(S.abil[a]+1,0,100); up=` / ${a}+1`; }
-      setMsg(`相方と稽古。${hi?"":"はかどらなかった…"}<span class="lg">信頼UP${up} / 発想力+${g}</span>`);
+      setMsg(`相方と稽古。${hi?"":"はかどらなかった…"}<span class="lg">信頼UP${up} / 発想力+${g}${tok?` / ${tok}`:""}</span>`);
       floatPop("信頼度UP↑", "#ff9a3c"); reactHero("both","warai","up"); break;
     }
     case "input":{ // 発想力の種供給(主力・唯一の安定源)
@@ -1118,7 +1126,7 @@ function weekCommand(cmd){
       const r=Math.random(); let extra="", none=false;
       if(r<0.30){ const g=gainIdea(rint(4,9)); extra=` / 発想力+${g}`; }
       else if(r<0.40){ S.abil["トーク"]=clamp(S.abil["トーク"]+1,0,100); extra=` / トーク+1`; }
-      else if(r<0.60){ S.trust=clamp(S.trust+rint(2,4),0,100); extra=` / 信頼度UP`; }
+      else if(r<0.60){ S.trust=clamp(S.trust+rint(2,4),0,100); const tok=tokTrust(); extra=` / 信頼度UP${tok?` / ${tok}`:""}`; }
       else if(r<0.80){ S.money+=3000; extra=` / 臨時収入¥3,000`; }
       else none=true;
       setMsg(`出かけて気分転換。<span class="lg">体力+15${extra}</span>${none?"　…今日は特に何もなかった。":""}`);
@@ -1321,6 +1329,10 @@ function newGameRun(name){
     }
 }
 
+// 特殊能力のチップ(金→青→赤の順。色は 金=金地 / 青=青地 / 赤=赤地)
+function tokChips(){
+  return ["gold","blue","red"].map(c=>S.tokusyu.filter(n=>Tokusyu.T[n] && Tokusyu.T[n].color===c).map(n=>`<button class="tk-${c}">${n}</button>`).join("")).join("");
+}
 function openStatus(){
   const abilRows=ABILS.map(a=>{ const v=Math.round(S.abil[a]),g=gradeOf(v);
     return `<div class="abil-row"><div class="abil-name">${a}</div>
@@ -1330,6 +1342,8 @@ function openStatus(){
     <div class="stat-sec-title" style="background:var(--pop-red)">人 気</div>
     <div class="st-pop"><span class="pn">${S.pop}</span><span class="ps">${popStars(S.pop)}</span></div>
     <div class="stat-sec-title">基礎能力</div>${abilRows}
+    <div class="stat-sec-title" style="background:var(--pop-green)">特殊能力</div>
+    <div id="st-tok">${tokChips()}</div><div id="st-tok-d">${S.tokusyu.length?"名前をタップすると、効果が見られます":"まだ何も身についていない"}</div>
     <div class="stat-sec-title" style="background:var(--pop-blue)">関係・収集</div>
     <div class="st-line"><span style="color:var(--pop-orange)">相方信頼度</span><span>${Math.round(S.trust)} / 100</span></div>
     <div style="font-size:10px;color:#8a93c0;text-align:right;margin:-4px 0 2px">本番の出来に影響(劇場・M-1とも)</div>
@@ -1340,6 +1354,10 @@ function openStatus(){
     <span id="reset-link">▶ 最初からやり直す</span>`);
   document.getElementById("st-close").addEventListener("click",closeModal);
   document.getElementById("st-book").addEventListener("click",()=>ComboBook.open());
+  document.querySelectorAll("#st-tok button").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#st-tok button").forEach(x=>x.classList.toggle("sel", x===b));
+    document.getElementById("st-tok-d").textContent=Tokusyu.T[b.textContent].desc;
+  }));
   // 確認はモーダル内で行う(claude.ai等の埋め込み表示ではconfirm()が無視されるため。文言は従来どおり)
   document.getElementById("reset-link").addEventListener("click",()=>{
     openModal(`<h2 style="color:var(--ink)">最初からやり直しますか?</h2>
@@ -1476,14 +1494,15 @@ const SUIT_TEMP={1:1, 2:5, 3:10};
 function startHonban(kind, extra){
   // 本番(劇場/M-1)を発注して漫才プレイへ。打線(pm_lineup)で勝負し、結果を持ち帰る。
   // 客入り(人気)で開始温度が変わる(02_MANZAI_PLAY §4.4・P2-01残タスク)。※値は仮、P5-01で最終調整。
-  let startTemp=Math.round(S.pop*0.25);
-  const st=storyState();
+  const st=storyState(), place = kind==="award" ? (/^final/.test((extra&&extra.stage)||"") ? "final" : "m1") : kind;
+  const env=tokEnv(place);
+  let startTemp=Math.round(Math.max(0, S.pop+Tokusyu.pop(S.tokusyu, env))*0.25);   // 特殊能力の人気±は開始温度にだけ効く(03 §2.3)
   if(kind==="theater" && st.stageTemp && st.stageTemp.turn===S.turn) startTemp=st.stageTemp.v;   // EVENTS 28 劇場大入り=25で固定
   if(kind==="award" && yearOf(S.turn)===3 && st.suit) startTemp+=(SUIT_TEMP[st.suit]||0);       // S-21 スーツ(3年目のM-1の本番すべて)
   if(kind==="award" && extra && extra.stage==="final1" && st.revived && st.revived[yearOf(S.turn)]) startTemp+=REVIVAL_TEMP;   // 敗者復活から上がった決勝の1Rだけ+ゲージ1つ分(01 §6.5)
-  // 2026-07-25方式変更: 品質計算は舞台側で完結するため、能力(実効値)と信頼度を同梱して渡す。
-  // 実効能力 = 表示値 + 特殊能力のマスク加算(100超を許容=パワプロ式。03_NETA §2.3)。
-  const ctx={kind, turn:S.turn, startTemp, abil:effAbils(), trust:S.trust}; if(extra) Object.assign(ctx, extra);
+  // 2026-07-25方式変更: 品質計算は舞台側で完結するため、能力・信頼度・特殊能力(tok=持っている名前 / tokEnv=効く条件)を同梱して渡す。
+  // 特殊能力を足した実効能力は舞台側で出す(形式・ネタ・温度で変わるため。判定は js/tokusyu.js・03_NETA §2.3)。
+  const ctx={kind, turn:S.turn, startTemp, abil:S.abil, trust:S.trust, tok:S.tokusyu, tokEnv:env}; if(extra) Object.assign(ctx, extra);
   if(kind==="theater" || kind==="award") ctx.perfectRef=perfectRefFor(S.pop);   // 満点基準は人気(★)で変わる(PARAMS §12-1)
   try{ localStorage.setItem("pm_honban", JSON.stringify(ctx)); }catch(e){}
   Flow.end(); saveGame(); document.body.classList.add("trip");
@@ -1538,14 +1557,24 @@ function stageBoot(){
 // 本番の出来(0〜100)。品質計算(威力×判定×能力×信頼×温度)は舞台側(manzai-play)で完結し、ここでは pm_result.deki を
 // 受け取るだけ(採点1箇所の原則=ARCHITECTURE §5・2026-07-25確定・02 §4.5)
 function honbanPerf(res){ return clamp(Math.round((res&&res.deki)||0),0,100); }
-// 特殊能力による基礎能力のマスク加算(P1-08)。取得しても育成画面の表示値は上がらず、
-// 本番の計算時のみ実効値として効く(パワプロ式・100超を許容)。03_NETA §2.3
-// 実効能力の一式(舞台の採点・ネタ構成の役満条件に渡す)
-function effAbils(){ const eff={}; ABILS.forEach(a=>{ eff[a]=S.abil[a]+tokusyuAbilBoost(a); }); return eff; }
-function tokusyuAbilBoost(name){
-  let b=0;
-  (S.tokusyu||[]).forEach(tk=>{ if(tk && tk.abil===name && typeof tk.value==="number") b+=tk.value; });
-  return b;
+/* 特殊能力(P1-08・03_NETA §2.3)。表と判定は js/tokusyu.js。S.tokusyu=持っている名前の配列(取った順)。
+   取得しても育成画面の表示値は上がらず、舞台の計算にだけ効く(パワプロ式) */
+// 舞台で効くかどうかの条件(形式・ネタは舞台側で足す)
+function tokEnv(place){ return {place:place||"", trust:S.trust, hp:S.hp, debt:S.money<0, after:!!storyState().afterSuberi}; }
+function tokLine(name){ return name[0]==="✕" ? `${name}が身についてしまった…` : `${name}を身につけた!`; }
+// 信頼度が初めて70に届いたら◯あうん。身についたら表示用の文を返す(信頼度を変えた所で呼ぶ)
+function tokTrust(){ return S.trust>=70 && Tokusyu.gain(S.tokusyu, Tokusyu.AUN).got ? tokLine(Tokusyu.AUN) : ""; }
+// イベントでもらう(台本の eff tok)。{name, p}=名前と確率(% ・無ければ必ず) / {pool:"blue"|"red"}=汎用から1つ
+// 台本の続きの表示は {特殊能力}・{消えた特殊能力} と cond noVar で出し分ける(身につかなかったら出さない)
+function tokEff(o){
+  tokTrust();
+  const name=o.pool ? Tokusyu.pick(S.tokusyu, o.pool) : o.name;
+  const r=name && (!o.p || Math.random()*100<o.p) ? Tokusyu.gain(S.tokusyu, name) : {};
+  const put=(k,v)=>{ if(v) FLAGS.vars[k]=v; else delete FLAGS.vars[k]; };
+  put("特殊能力", r.got && tokLine(r.got)); put("消えた特殊能力", r.lost);
+  if(r.got) _scEffLog.push(tokLine(r.got));
+  if(r.lost) _scEffLog.push(`${r.lost}が消えた!`);
+  saveFlags();
 }
 /* 診断ヒント(2026-07-25・01_SUCCESS §5.4.1)
    数値の内訳を消した代わりに、「何を伸ばすべきか」を言葉で伝える。
@@ -1590,6 +1619,7 @@ function applyTheaterResult(res){
   S.pop=clamp(S.pop+popDelta,0,100);
   // 劇場評価の記録: 劇-02(その日がスべった…)・劇-04(4回以上続いている)の条件に使う
   const sub=(r==="スべった…" || ukenai);
+  st.afterSuberi = sub;   // 特殊能力◯スベリ耐性(次の舞台だけ)
   st.lastVerdict = sub ? "suberi" : "ok"; st.suberiStreak = sub ? (st.suberiStreak|0)+1 : 0;
   st.lastStyle = res.style || "shab";   // EVENTS 18(今の打線)に使う
   const score = abilAvg()*0.6 + perf*0.4;
@@ -1623,6 +1653,7 @@ function maybeApplyHonbanResult(){
   try{ localStorage.removeItem("pm_result"); localStorage.removeItem("pm_honban"); }catch(e){}
   if(!res){ Flow.end(); return; }
   S.honbanPending=false;   // 出番を消化した(タップ待ち状態の解除)
+  storyState().afterSuberi=false;   // 前の出番でスベったか(劇場出番なら applyTheaterResult で入れ直す)
   (res.combos||[]).forEach(n=>{ if(!S.combos.includes(n)) S.combos.push(n); });   // この周に本番で成立したコンボ。名前が開くのは発見イベント(js/story.js の comboFind)
   if(res.kind==="theater") applyTheaterResult(res);
   else if(res.kind==="award") applyAwardResult(res);
@@ -1817,6 +1848,7 @@ function scEffToText(effObj){
 // イベント中に表示する効果: 効果が入った後の最初のシステム表示(話し手なし)の下に出す(2026-12-14ユーザー指示)
 let _scEffPending=[];
 function scenarioApplyEff(effObj){
+  if(effObj && effObj.tok){ tokEff(effObj.tok); effObj=Object.assign({}, effObj); delete effObj.tok; }   // 特殊能力は台本の中で1行として出すので、下の「変わった数値」には入れない
   const n0=_scEffLog.length;
   scenarioApplyEff0(effObj);
   _scEffLog.slice(n0).forEach(t=>_scEffPending.push(t));
@@ -1864,6 +1896,7 @@ function scenarioApplyEff0(effObj){
       S[key]=S[key]+delta; // 未知の数値フィールドはclampせず加算のみ
     }
   });
+  if(effObj.trust>0){ const t=tokTrust(); if(t) _scEffLog.push(t); }
   saveGame(); render();
 }
 // unlock: pm_flags.vars へ記録するだけ。実際の解放は、ネタ作り=S-09の後(js/story.js)・コント=S-11の後(grantKontoUnlock)

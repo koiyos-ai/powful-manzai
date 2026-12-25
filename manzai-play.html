@@ -484,6 +484,7 @@ if(STAGES[STAGE_KEY].front) document.body.style.setProperty("--stage-front", 'ur
 </div>
 
 <script src="js/combos.js"></script>
+<script src="js/tokusyu.js"></script>
 <script src="js/combo-book.js"></script>
 <script>
 /* =========================================================================
@@ -562,7 +563,7 @@ function hasLineup(style){ return getNeta(style)!==SAMPLE_NETA; }
      ウケ量 = 威力×10 × 判定倍率 × 能力係数 × 信頼度係数 × 温度倍率
      出来%  = ウケ量合計 ÷ (札数 × PERFECT_REF) × 100
    品質計算は全てこの舞台側で完結し、育成側は人気ゲートのみ担当する。
-   ※能力・信頼度は pm_honban のスナップショット(育成側が同梱)を使う。
+   ※能力・信頼度・特殊能力は pm_honban のスナップショット(育成側が同梱)を使う。
      フリープレイ(pm_honban無し)では中庸値(能力50・信頼度等倍)を仮定する。
    ========================================================================= */
 // 満点基準(1札あたり)。大きいほど出来が下がる=難しくなる。既定は118(2026-12-08ユーザー決定・02 §4.5・PARAMS §3)。
@@ -611,23 +612,24 @@ const TAG_ABIL={
 };
 // 未知タグ(フィナーレ等)のフォールバック=種別の代表タグ ※実装フォールバック(【提案】・PARAMS §3)
 const TAG_FALLBACK={"ツカミ":"自己紹介","フリ":"日常","ボケ":"あるある","ツッコミ":"直球","オチ":"回収"};
-// 実効能力(pm_honbanのスナップショット。フリープレイは中庸50)
-function effAbil(name){
-  const A=(HONBAN&&HONBAN.abil)?HONBAN.abil:null;
-  if(!A) return 50;
-  const v=A[name];
-  return (typeof v==="number")?v:50;
-}
-function abilMultOf(kind, tag, songKey){
+// 基礎能力(pm_honbanのスナップショット=育成画面の値。フリープレイは中庸50)
+function baseAbil(name){ const v=HONBAN&&HONBAN.abil&&HONBAN.abil[name]; return (typeof v==="number")?v:50; }
+/* 特殊能力(03_NETA §2.3・判定は js/tokusyu.js): 育成側が pm_honban.tok に持っている名前、tokEnv に舞台の場所・信頼度などを入れて渡す。
+   env=この舞台の条件(形式とネタを足したもの)。live={temp:今の温度, n:何番目の札か} は、途中で効いたり切れたりするもの(客いじり・逆境・時間オーバー)用 */
+const TOK=(HONBAN&&HONBAN.tok)||[];
+function tokEnvOf(songKey, neta){ return Object.assign({}, HONBAN&&HONBAN.tokEnv, {form:songKey, neta}); }
+// 実効能力 = 育成画面の値 + 特殊能力(100超を許容)
+function effAbil(name, live){ return baseAbil(name)+Tokusyu.abil(TOK, name, G.tokEnv, live); }
+function abilMultOf(kind, tag, songKey, live){
   const byKind=TAG_ABIL[kind]||TAG_ABIL["ボケ"];
   const dist=byKind[tag]||byKind[TAG_FALLBACK[kind]];
   const fName=(songKey==="konto")?"演技":"トーク";
   let score=0;
   Object.keys(dist).forEach(k=>{
     let v;
-    if(k==="f")       v=effAbil(fName);
-    else if(k==="ta") v=(effAbil("トーク")+effAbil("演技"))/2;
-    else              v=effAbil(k);
+    if(k==="f")       v=effAbil(fName, live);
+    else if(k==="ta") v=(effAbil("トーク", live)+effAbil("演技", live))/2;
+    else              v=effAbil(k, live);
     score += v*dist[k]/10;
   });
   return 0.80 + (score/100)*0.40;   // クランプなし(実効100超がそのまま効く)
@@ -733,10 +735,11 @@ function buildChart(neta){
    判定は js/combos.js(ネタ構成画面と共通の、ただ1つの判定)。
    配置からコンボ候補を割り出し、リズム成功(関与パーツにBad/Missなし)で成立。
    倍率: 小×1.10 / 中×1.25 / 役満×1.15(全体・小中と掛け算で両立)。小中は最上位のみ。
-   役満の能力条件は、採点と同じ実効能力(pm_honban.abil。フリープレイは中庸50)で見る。
+   役満の能力条件は、採点と同じ実効能力(育成画面の値+特殊能力。フリープレイは中庸50)で見る。
+   ただし途中で効いたり切れたりする特殊能力(客いじり・逆境・時間オーバー)は入れない。
    ========================================================================= */
-function comboAbil(){ const A={}; ["ボケ","ツッコミ","大喜利","トーク","演技"].forEach(k=>{ A[k]=effAbil(k); }); return A; }
-function analyzeCombos(neta, songKey){ return NetaCombos.detect(neta, {form:songKey, abil:comboAbil()}); }
+function stageAbils(neta, songKey){ const A={}; ["ボケ","ツッコミ","大喜利","トーク","演技"].forEach(k=>{ A[k]=baseAbil(k); }); return Tokusyu.abils(A, TOK, tokEnvOf(songKey, neta)); }
+function analyzeCombos(neta, songKey){ return NetaCombos.detect(neta, {form:songKey, abil:stageAbils(neta, songKey)}); }
 
 /* =========================================================================
    オーディオエンジン
@@ -838,7 +841,7 @@ function partNotesOf(chart){ const pn={}; chart.forEach(c=>{ if(c.partIdx>=0) pn
 // 1回の舞台の状態(採点に使うもの)。startGame と、デバッグの出番スキップ(debugSkipStage)が同じものを使う
 function newGState(songKey, neta, chart, startTemp, partNotes){
   return {
-      songKey, chart,
+      songKey, chart, tokEnv: tokEnvOf(songKey, neta),
       notes: chart.map((c,i)=>({...c, id:i, dom:null, judged:false, rollCount:0, holding:false})),
       score:0, combo:0, maxCombo:0,
       counts:{perfect:0,good:0,bad:0,miss:0},
@@ -1204,8 +1207,10 @@ function judgeNote(nt, j){
     // ウケ量(SCORING §0 / 02 §4.5):
     //   威力×10 × 判定倍率 × 基礎能力倍率 × 信頼度係数 × 温度倍率。オチは温度フィナーレ補正。
     // 基礎能力倍率はタグ別配分(SCORING §3.2)=タグ選びが育成方針と噛み合う。
-    gain=nt.pow*10*({perfect:1,good:0.6,bad:0.25}[j])
-        *abilMultOf(nt.kind, nt.tag, G.songKey)*trustMult()*tempMult();
+    // 特殊能力の威力の±は採点だけに入れる(札の表示・コンボの判定・手応えは元の威力のまま)。フィナーレ(partIdx=-1)はネタの札ではないので対象外
+    const pow=nt.pow+(nt.partIdx>=0 ? Tokusyu.pow(TOK, nt, G.tokEnv) : 0);
+    gain=pow*10*({perfect:1,good:0.6,bad:0.25}[j])
+        *abilMultOf(nt.kind, nt.tag, G.songKey, {temp:G.temp, n:nt.partIdx+1})*trustMult()*tempMult();
     if(nt.kind==="オチ") gain*=(1+G.temp/200);   // フィナーレ補正
     gain=Math.round(gain);
     G.score+=gain;
@@ -1529,7 +1534,8 @@ function finishGame(){
     // acc/netaPow は診断ヒント用、counts は審査員の加減点用、score/finalTemp はバランス確認機(tools/balance_check.html)用
     try{ localStorage.setItem("pm_result", JSON.stringify({kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, forceSuberi:!!HONBAN.forceSuberi, style:G.songKey, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, combos:firedComboGroups().map(x=>x.name),
       // detail=審査員の加減点の材料(ARCHITECTURE §4.3: 採点計算は育成側)。parts=使った9枚 / comboN=成立したコンボの数(同じコンボが複数の組なら組ごと)
-      detail:{parts:_neta.map(p=>({kind:p.kind, tag:p.tag, pow:p.pow||0})), comboN:G.firedCombos.length}})); }catch(e){}
+      // abil=この舞台の実効能力(特殊能力こみ。審査員の能力の好みに使う)
+      detail:{parts:_neta.map(p=>({kind:p.kind, tag:p.tag, pow:p.pow||0})), comboN:G.firedCombos.length, abil:stageAbils(_neta, G.songKey)}})); }catch(e){}
     // デバッグ: バランス確認機(tools/balance_check.html)が立てたフラグ時のみ、消費されない控えを残す
     try{ if(localStorage.getItem("_bal_mode")==="1"){
       localStorage.setItem("_bal_last", localStorage.getItem("pm_result")); } }catch(e){}

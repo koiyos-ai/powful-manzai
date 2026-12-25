@@ -36,6 +36,8 @@ for i in ["日-27","日-29","日-30"]: add(i,"random")   # 人気が増減する
 for i in ["日-32","日-33","日-34","日-35","日-36","日-37"]: add(i,"random")   # 既存の素材だけで作ったもの(2026-12-21確定)
 for i in ["日-38","日-40","日-41","日-42"]: add(i,"random")   # 2026-12-21確定(日-39は欠番)
 add("日-47","random")   # 小倉と大喜利(2026-12-23確定。日-43〜日-46は欠番)。台本の後にミニゲーム(js/story.js の MINI)
+add("補","random",once=True)   # 師匠の背中(2026-12-25)
+for i in ["日-51","日-52","日-53","日-54","日-55"]: add(i,"random")   # 特殊能力のイベント(2026-12-25確定。日-54・日-55=汎用)
 # 掘り下げチェーン(各話1回・前の話を見たあとだけ)
 add("倉-1","random",w=CH1,once=True)
 add("倉-2","random",w=CHAIN_NEXT,once=True,cond={"seen":"倉-1"})
@@ -55,6 +57,10 @@ add("朝-3","random",w=CHAIN_NEXT,once=True,cond={"seen":"朝-2","comboLeft":"�
 add("北-1","random",once=True,cond={"judged":"kitamura","comboLeft":"演技派コント"})
 add("北-2","random",w=CHAIN_NEXT,once=True,cond={"seen":"北-1","comboLeft":"演技派コント"})
 add("北-3","random",w=CHAIN_NEXT,once=True,cond={"seen":"北-2","comboLeft":"演技派コント"},teach="演技派コント")
+# 金の特殊能力をもらうチェーン(2026-12-25)。審査員に教わるチェーンと同じ形(各話1回・前の話を見たあとだけ・2年目の決勝の審査員に本人がいた3年目だけ)
+for c,judge in (("鵠","kugenuma"),("島","shimamoto"),("綿","watanuki"),("梅","umeda")):
+    add(c+"-1","random",once=True,cond={"judged":judge})
+    for k in (2,3): add("%s-%d"%(c,k),"random",w=CHAIN_NEXT,once=True,cond={"seen":"%s-%d"%(c,k-1)})
 # ---- コマンドに結びつくイベント ----
 for i in ["B-01","B-02","B-03"]: add(i,"cmd:baito")
 for i in ["稽-01","稽-02","稽-03","N-22"]: add(i,"cmd:awase")   # 稽-03・休-02・休-03・入-01〜04 は2026-12-22確定

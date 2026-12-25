@@ -586,7 +586,7 @@ function storyDebugOpen(){
     s.pendingHb = null; S.honbanPending = false;
     s.revival = null; s.revived = {}; s.finalRun = null; if(s.judges) delete s.judges[j.y];   // M-1決勝まわり(2026-12-16)
     if(j.reach) s.m1Reach[2] = +document.getElementById("dbg-reach").value;
-    if(j.trust) S.trust = Math.max(0, Math.min(100, +document.getElementById("dbg-trust").value || 0));
+    if(j.trust){ S.trust = Math.max(0, Math.min(100, +document.getElementById("dbg-trust").value || 0)); tokTrust(); }
     if(j.route) s.route = document.getElementById("dbg-route").value;
     if(j.w > 13 && j.y === 3 && !s.route) s.route = "mid";
     s.s08Seen = !!document.getElementById("dbg-s08").checked;

@@ -30,7 +30,8 @@
   //   seen(このイベントIDを見たあと), noHonban(劇場出番・M-1のない週),
   //   verdict(その日の劇場評価。"suberi"), minSuberiStreak(「スべった…」の連続回数),
   //   comboLeft(まだ名前の開いていないコンボがある。"中" などの段か、コンボの名前),
-  //   judged(2年目の決勝に進出し、その審査員にこの人がいた3年目。審査員のID)
+  //   judged(2年目の決勝に進出し、その審査員にこの人がいた3年目。審査員のID),
+  //   noVar(台本に入れる言葉がまだ無い。例: 特殊能力が身につかなかったときに、その1行を飛ばす)
   function condOk(cond, S, env){
     if(!cond) return true;
     env = env || {};
@@ -52,6 +53,7 @@
         case "verdict": if(st.lastVerdict !== v) return false; break;
         case "judged": if(!env.judgedBy || !env.judgedBy(v)) return false; break;
         case "comboLeft": if(!env.comboLeft || !env.comboLeft(v)) return false; break;
+        case "noVar": { var vars=(env.flags&&env.flags.vars)||{}; if(vars[v]) return false; break; }
         case "minSuberiStreak": if((st.suberiStreak|0) < v) return false; break;
         default:
           console.warn("[events] 未知のcondキー(真扱い):", k);

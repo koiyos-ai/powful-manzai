@@ -307,6 +307,7 @@
 </div>
 
 <script src="js/combos.js"></script>
+<script src="js/tokusyu.js"></script>
 <script src="js/combo-book.js"></script>
 <script>
 /* ===========================================================
@@ -394,14 +395,15 @@ function getPlacedParts(){
 }
 // 演じる順のパーツ(空き枠を詰める)
 function placedNeta(){ return getPlacedParts().filter(Boolean); }
-// 役満の能力条件に使う能力: 育成側がネタ構成へ来るときに pm_abil へ入れる実効能力(舞台の採点と同じ値)。
+// 役満の能力条件に使う能力: 育成側がネタ構成へ来るときに pm_abil へ入れる能力 + 特殊能力(舞台と同じ計算=js/tokusyu.js)。
 // 無いとき(単体のデモ)は条件を問わない
 let COMBO_ABIL=null;
 try{ const a=JSON.parse(localStorage.getItem("pm_abil")||"null"); if(a&&typeof a==="object") COMBO_ABIL=a; }catch(e){}
 const TIER_RANK={"小":"small","中":"medium","役満":"yakuman"};
 // 成立するコンボ → [{name, rank, src}]
 function detectCombos(){
-  return NetaCombos.detect(placedNeta(), {form:currentForm, abil:COMBO_ABIL})
+  const neta=placedNeta(), abil=COMBO_ABIL && Tokusyu.abils(COMBO_ABIL, COMBO_ABIL.tok, Object.assign({}, COMBO_ABIL.tokEnv, {form:currentForm, neta}));
+  return NetaCombos.detect(neta, {form:currentForm, abil})
     .map(c=>({name:c.name, rank:TIER_RANK[c.tier], src:c}));
 }
 // 手応え = 各パーツの 威力 × コンボ倍率(小中は最上位・役満は全体に掛け算)の合計。上限99(表示)

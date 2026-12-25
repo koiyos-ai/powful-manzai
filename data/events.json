@@ -586,6 +586,54 @@
     "weight": 10,
     "cond": {}
   },
+  "補": {
+    "id": "補",
+    "pool": "random",
+    "script": "補",
+    "once": true,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-51": {
+    "id": "日-51",
+    "pool": "random",
+    "script": "日-51",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-52": {
+    "id": "日-52",
+    "pool": "random",
+    "script": "日-52",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-53": {
+    "id": "日-53",
+    "pool": "random",
+    "script": "日-53",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-54": {
+    "id": "日-54",
+    "pool": "random",
+    "script": "日-54",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-55": {
+    "id": "日-55",
+    "pool": "random",
+    "script": "日-55",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "倉-1": {
     "id": "倉-1",
     "pool": "random",
@@ -765,6 +813,126 @@
       "comboLeft": "演技派コント"
     },
     "teach": "演技派コント"
+  },
+  "鵠-1": {
+    "id": "鵠-1",
+    "pool": "random",
+    "script": "鵠-1",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "judged": "kugenuma"
+    }
+  },
+  "鵠-2": {
+    "id": "鵠-2",
+    "pool": "random",
+    "script": "鵠-2",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "鵠-1"
+    }
+  },
+  "鵠-3": {
+    "id": "鵠-3",
+    "pool": "random",
+    "script": "鵠-3",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "鵠-2"
+    }
+  },
+  "島-1": {
+    "id": "島-1",
+    "pool": "random",
+    "script": "島-1",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "judged": "shimamoto"
+    }
+  },
+  "島-2": {
+    "id": "島-2",
+    "pool": "random",
+    "script": "島-2",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "島-1"
+    }
+  },
+  "島-3": {
+    "id": "島-3",
+    "pool": "random",
+    "script": "島-3",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "島-2"
+    }
+  },
+  "綿-1": {
+    "id": "綿-1",
+    "pool": "random",
+    "script": "綿-1",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "judged": "watanuki"
+    }
+  },
+  "綿-2": {
+    "id": "綿-2",
+    "pool": "random",
+    "script": "綿-2",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "綿-1"
+    }
+  },
+  "綿-3": {
+    "id": "綿-3",
+    "pool": "random",
+    "script": "綿-3",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "綿-2"
+    }
+  },
+  "梅-1": {
+    "id": "梅-1",
+    "pool": "random",
+    "script": "梅-1",
+    "once": true,
+    "weight": 10,
+    "cond": {
+      "judged": "umeda"
+    }
+  },
+  "梅-2": {
+    "id": "梅-2",
+    "pool": "random",
+    "script": "梅-2",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "梅-1"
+    }
+  },
+  "梅-3": {
+    "id": "梅-3",
+    "pool": "random",
+    "script": "梅-3",
+    "once": true,
+    "weight": 50,
+    "cond": {
+      "seen": "梅-2"
+    }
   },
   "B-01": {
     "id": "B-01",

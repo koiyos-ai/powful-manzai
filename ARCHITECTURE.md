@@ -4,7 +4,7 @@
 > 工程は [`ROADMAP.md`](ROADMAP.md)、ゲーム仕様は `00〜04_*.md` / `SCORING.md`、数値は `PARAMS.md`、UIは `DESIGN.md` を参照。
 > 新しい技術要素(エンジン・スキーマ)は**実装前に本書へ追記**する。
 
-最終更新: 2026-12-22
+最終更新: 2026-12-25
 
 ---
 
@@ -26,6 +26,7 @@
 | `js/gacha.js` | ネタ作りの画面: 回数を選ぶ札・演出・結果(`03 §3.2`)。見せるだけで、発想力を引くのもパーツを足すのも success-play の `drawParts()`(演出の前に確定して保存) | success-play |
 | `js/gacha-sound.js` | ネタ作りの演出の音を、演出の時刻に合わせて鳴らす(§6.2)。`js/gacha.js` が呼ぶので、先に読む | success-play |
 | `js/combos.js` | ネタコンボの判定(`03 §3.5`) | neta-builder・manzai-play |
+| `js/tokusyu.js` | 特殊能力の表と、どれが効いているかの判定(`03 §2.3`) | success-play・neta-builder・manzai-play |
 | `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・success-play |
 
 ## 2. 画面構成と遷移
@@ -62,7 +63,7 @@ index.html(タイトル)
 | `pm_flags` | success | success | シナリオ・イベントの記録 `{seen:{"S-00":1,...}, vars:{playerName:"", ...}}`。周回で消えてよいもの。`newGame()` でクリア |
 | `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`bookV` は図鑑の記録の版(`BOOK_V` を上げると図鑑が1度だけ空になる)。`combos` は `{コンボ名:1}`=名前の開いたコンボ(「最初からやり直す」では空にする。コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は図鑑(PLAYBOOK P3-04)で使う |
 | `pm_parts` | success | neta-builder | 所持パーツの配列。各パーツは `{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。`03 §3.3.1`) |
-| `pm_abil` | success | neta-builder | 実効能力 `{ボケ,ツッコミ,大喜利,トーク,演技}`(表示値+特殊能力のマスク加算。`pm_honban.abil` と同じ値)。`enterKousei()` で置く。ネタ構成画面で役満の能力条件を見るため(`03 §3.5.6`)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない |
+| `pm_abil` | success | neta-builder | 能力と特殊能力 `{ボケ,ツッコミ,大喜利,トーク,演技, tok, tokEnv}`(`pm_honban` の同じ項目と同じもの)。`enterKousei()` で置く。ネタ構成画面で役満の能力条件を見るため(`03 §3.5.6`。実効能力は `js/tokusyu.js` が形式とネタから出す)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない |
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
 | `pm_honban` | success | manzai-play | 本番リクエスト(消費削除)。中身は下の表 |
 | `pm_result` | manzai-play | success | 本番リザルト(消費削除)。中身は下の表 |
@@ -78,15 +79,16 @@ index.html(タイトル)
 |------|------|
 | `kind` | "theater"(劇場出番)/ "award"(M-1)/ "gp"(演芸グランプリ) |
 | `turn` | その週 |
-| `startTemp` | 開始温度=round(人気×0.25)。EVENTS 28 の日は25で固定、3年目のM-1はスーツ(S-21)の加算、敗者復活から上がった年の final1 は+10(`01 §6.5`) |
-| `abil`・`trust` | 実効能力(採点の基礎能力倍率と役満の能力条件)・信頼度 |
+| `startTemp` | 開始温度=round(人気×0.25)。人気には特殊能力の±を足す(0未満にはしない)。EVENTS 28 の日は25で固定、3年目のM-1はスーツ(S-21)の加算、敗者復活から上がった年の final1 は+10(`01 §6.5`) |
+| `abil`・`trust` | 能力(育成画面の値)・信頼度 |
+| `tok`・`tokEnv` | 持っている特殊能力の名前の配列・効く条件 `{place:"theater"/"m1"/"final"/"gp", trust, hp, debt(資金がマイナス), after(前の出番でスベった)}`。舞台側が形式・ネタ・温度を足して、実効能力(採点の基礎能力倍率と役満の能力条件)と札の威力を出す(`js/tokusyu.js`・`03 §2.3`) |
 | `perfectRef` | 満点基準。劇場とM-1は人気の★で 108/113/118(`PARAMS §12-1`)。無ければ118 |
 | `round`・`stage` | M-1のラウンド。`stage`="final1"(決勝ファーストラウンド)/"final2"(最終決戦)/"revival"(敗者復活戦) |
 | `forceStyle` | 形式の指定(最終決戦は1本目と別の形式)。無ければ漫才プレイ側でプレイヤーが選ぶ |
 | `freezeTemp`・`forceSuberi` | 温度を上げない・手応えを「スベった」に固定(3年目第14週の沈黙中の出番。`PARAMS §12-2`) |
 | `debugSkip` | デバッグの出番スキップ(§5) |
 
-**`pm_result`**: `kind`・`turn`・`round`・`stage`・`forceSuberi`(`pm_honban` の写し)/ `style`(使った形式。能力の重みとM-1のネタバレ減点に使う。`01 §6.1`)/ `deki`(出来%)/ `acc`・`netaPow`(診断ヒント用)/ `counts`(判定ごとの数。審査員の技術軸)/ `combos`(成立したコンボの名前)/ `detail={parts:[{kind,tag,pow}×9], comboN}`(審査員の材料。§4.3)/ `score`・`finalTemp`(バランス確認機 `tools/balance_check.html` 用)。
+**`pm_result`**: `kind`・`turn`・`round`・`stage`・`forceSuberi`(`pm_honban` の写し)/ `style`(使った形式。能力の重みとM-1のネタバレ減点に使う。`01 §6.1`)/ `deki`(出来%)/ `acc`・`netaPow`(診断ヒント用)/ `counts`(判定ごとの数。審査員の技術軸)/ `combos`(成立したコンボの名前)/ `detail={parts:[{kind,tag,pow}×9], comboN, abil}`(審査員の材料。`abil`=その舞台の実効能力。§4.3)/ `score`・`finalTemp`(バランス確認機 `tools/balance_check.html` 用)。
 
 ### 3.2 `pm_save` の主なフィールド(v5)
 
@@ -96,7 +98,7 @@ index.html(タイトル)
   abil:{ボケ,ツッコミ,大喜利,トーク,演技},  // 0..100(03 §2.1・コードの ABILS と同じ)
   parts:[{kind,pow,tag,fmt?}...],           // 所持パーツ
   combos:[],                                // この周に本番で成立したコンボの名前。`pm_meta.combos` に無いものが「発見待ち」(js/story.js の comboFind が開く)
-  tokusyu:[],                               // 特殊能力の入れ物(まだ増える所が無い。PLAYBOOK P1-08)
+  tokusyu:[],                               // 持っている特殊能力の名前(取った順。例 "◯天丼")。表と判定は js/tokusyu.js(03 §2.3)
   kontoUnlocked,  // コント形式解禁済みか(S-11 で解禁。03_NETA §3.3.1)
   honbanPending,  // 出番日に行動済み・タップ待ちで舞台へ出発前(リロードで再開。01_SUCCESS §5.4)
   m1Alive,        // その年のM-1で勝ち残っている年(落ちたら0)
@@ -112,6 +114,7 @@ index.html(タイトル)
     fixedTurn,                  // 週の始まりに固定シナリオを再生した週(その週はランダムイベントもコマンドに結びつくイベントも起こさない。§4.2)
     crisisTrust, silence, route,// 解散危機: 口論直前(第13週)の信頼度・沈黙中か・和解のルート
     tvStage, tv1Turn, tv2Turn, tvChoice,  // テレビ初出演チェーン(04 §2.11)
+    afterSuberi,                // 前の舞台でスベった(特殊能力◯スベリ耐性。次の舞台が終わると消える)
     lastVerdict, suberiStreak,  // その日の劇場評価("suberi"/"ok")・「スべった…」の連続回数(劇-02・劇-04の条件)
     lastStyle,                  // 直前の劇場出番で使った形式(EVENTS 18「今の打線」)
     thEv,                       // その出番の劇場イベント {turn,id,side:"pre"/"post",played?}
@@ -199,6 +202,7 @@ index.html(タイトル)
 | `roll` | `[{w, goto}…]` 重みつきの抽選で分岐(EVENTS 13 の見つかる3:見つからない7 など)。スキップ中も同じく抽選する |
 | `when`+`goto` | 条件が真ならラベルへ、偽なら次のstepへ(EVENTS 07 の人気50以上 など) |
 | `eff` | 効果を適用する(下) |
+| `then` | ほかの step に付けるキー。`[step…]` をその直後に続ける(読み込むときに並べ直す)。元の step の番号が動かないので、表情・ポーズの記録がずれない。特殊能力の1行(下の `tok`)に使う |
 | `unlock` | 解放の記録だけ。実際の解放は S-09・S-11 の後にコードが行う |
 | `wait` | 指定ミリ秒待つ |
 
@@ -217,6 +221,7 @@ index.html(タイトル)
 - **条件の判定**(`choice` の `cond`・`when`)は `ctx.cond`(育成画面では `EventEngine.condOk`。§4.2)。無ければエンジン内の簡易判定(minPop/maxPop/minMoney/maxMoney/minTrust/maxTrust)。
 - **効果(`eff`)**: `pm_save` のフィールド名と同じキーに増減を書く(`{pop:3, money:-2000}`・`"abil.ボケ"`)。そのほかのキー:
   - `stage.temp`(その出番の開始温度)/ `stage.pop`(その出番の評価だけに足す人気)/ `payMult`(出演料の倍率を掛ける)/ `parts.gain`・`parts.lose`(パーツを得る・失う。打線のパーツも対象で、`pm_lineup` も合わせる)/ `parts.max9`(今の打線のパーツ1つの威力を9に)/ `mark.sick`(次の週に日-05の抽選)/ `slump.end`(スランプを抜ける)/ `flag.X`(物語の記録)/ `abil.random`・`abil.all`。
+  - `tok`=特殊能力。`{name, p}`(名前と確率%。`p` が無ければ必ず)か `{pool:"blue"/"red"}`(汎用から1つ)。結果は `pm_flags.vars` の `特殊能力`・`消えた特殊能力` に入り、続く表示は `when:{noVar:…}` で、身につかなかったら飛ばす。
   - スランプ中は `idea` の増加を1/2にする。
 - **表情**: `data/charas.json` の `sprite.faces` にある名前。`base` はプレートなし=体の顔。
 
@@ -315,7 +320,7 @@ index.html(タイトル)
 | `storyAfterAward()` / `storySemiAnnounce()` / `storyFinalResult()` / `storyRevivalResult()` | M-1の結果の後(S-08/S-25/決勝の採点とS-06B・S-16/S-26の後半) |
 | `storyDate()` | 12/25のデート(S-17・S-18) |
 
-- 審査員に教わるチェーン(多-1〜3 / 朝-1〜3 / 北-1〜3)はランダムイベントの抽選で起きる。1話目の条件は `events.json` の `judged`(審査員のID)で、`js/story.js` の `judgedBy()` が `S.story` の記録(2年目の結果と審査員)を見る。周回では持ち越さない。
+- 審査員のチェーン(役満コンボ=多-1〜3 / 朝-1〜3 / 北-1〜3、金特=鵠-1〜3 / 島-1〜3 / 綿-1〜3 / 梅-1〜3)はランダムイベントの抽選で起きる。1話目の条件は `events.json` の `judged`(審査員のID)で、`js/story.js` の `judgedBy()` が `S.story` の記録(2年目の結果と審査員)を見る。周回では持ち越さない。
 - 劇場出番の週は `isTheaterTurn()`、M-1のラウンドの週は `M1_ROUNDS` と `m1RoundAt()`(どちらも success-play)。
 - **エンジンへ移植するとき**は、この表を1つのデータファイルにまとめる(PLAYBOOK P7-02)。
 
@@ -330,6 +335,7 @@ index.html(タイトル)
 |------|----------|------|
 | リズム判定(ピタッ!〜シーン) | manzai-play | 演奏そのもの |
 | 笑い量・出来%(威力×判定×能力×信頼×温度) | manzai-play → `pm_result.deki` | 舞台の上の計算は1か所(2026-07-25確定・`02 §4.5`) |
+| 特殊能力(どれが効いているか・いくつ足すか) | `js/tokusyu.js`(success-play・neta-builder・manzai-play が同じものを読み込む) | 開始温度は育成側、実効能力と札の威力は舞台側で使うため。採点の式そのものは manzai-play だけ |
 | ネタコンボの判定(どのコンボが成り立つか) | `js/combos.js`(neta-builder・manzai-play が同じものを読み込む) | 表示(ネタ構成の手応え)と採点(舞台の加点)で同じ判定を使うため。加点そのものは manzai-play だけが行う(`03 §3.5.6`) |
 | 客入りの上限(popCap)・劇場評価・人気/発想力/出演料への換算 | success-play | 育成状態(人気)を参照するため |
 | M-1の突破判定・ネタバレ減点 | success-play | 同上 |
@@ -431,6 +437,7 @@ index.html(タイトル)
 | `noHonban` | 劇場出番・M-1のない週 |
 | `verdict` | その日の劇場評価(`"suberi"`) |
 | `minSuberiStreak` | 「スべった…」の連続回数がその値以上 |
+| `noVar` | 台本に入れる言葉(`pm_flags.vars[名前]`)がまだ無い(例: `"特殊能力"`=身につかなかった) |
 | `comboLeft` | まだ名前の開いていないコンボがある(`"小"`・`"中"`・`"役満"` かコンボの名前) |
 
 - 効果(`eff`)は §4.1 の宣言形式(`{"idea": 5, "money": -2000}`)。
