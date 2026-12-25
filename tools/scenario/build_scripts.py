@@ -178,7 +178,7 @@ POSE_TOGAKI = [('up', ('拳を振り上げ', '手を上げ', '手を振'))]   # 
 _OCHO = lambda *frags: [(f, {'partner': 'banzai'}) for f in frags]
 POSE_PICK = {
     # 矢田のお調子者な発言 → バンザイ(2026-12-18ユーザー指示)
-    'S-00': _OCHO('や〜だ』。……なんちゃって'),
+    'S-00': _OCHO('や〜だ』。……矢田だけに'),
     'S-07': _OCHO('ゲスゲス! こういうの、断ったら失礼', 'ゲスゲス! ……ほな、お先でげす'),
     'S-07-3': _OCHO('お茶くみくらいしか能がない'),
     'S-14-mid': _OCHO('オイラは『や〜だ』', '十年スベってるでげす'),
@@ -875,6 +875,35 @@ def _between(lines, a, b=None):
     return out
 
 
+def sync_s00(data, md):
+    """S-00 は場面の step を手で組んである(この変換では作らない)。台詞の文だけ SCRIPTS.md から写す。話す人や行の数が違えば止める"""
+    i = md.index('# S-00. '); lines = []
+    for l in md[i:md.index('\n---', i)].split('\n'):
+        m = re.match(r'^> ([^:>▼]+?): (.*)$', l)
+        if l.startswith('【間】'):
+            lines.append(('', MA_TEXT))
+        elif m:
+            who = '' if m.group(1).startswith('モノローグ') or m.group(1) == '演出文字' else m.group(1).replace('主人公', '{player}')
+            lines.append((who, m.group(2).replace('〇〇', '{player}')))
+    says = [x for x in data['S-00']['steps'] if 'say' in x]
+    if [x['say'] for x in says] != [w for w, _ in lines]:
+        raise SystemExit('S-00: 台本とゲーム側のデータで、行の並びか話す人が違う')
+    for x, (_, t) in zip(says, lines):
+        x['text'] = t
+
+
+def tuck(steps, frag, n, faces=None):
+    """frag を含む step の後ろの n 行を、その step の then に移す(あとから足した台詞で step の番号を動かさない=ARCHITECTURE §4.1)。
+    faces={移した行の中の番号: 表情}(表情・ポーズ決めページには出ない行なので、ここで決める)"""
+    i = next(k for k, x in enumerate(steps) if frag in x.get('text', x.get('label', '')))
+    mv = steps[i + 1:i + 1 + n]
+    assert len(mv) == n and all('say' in x and 'then' not in x for x in mv), (frag, mv)
+    for k, f in (faces or {}).items():
+        mv[k]['faces'] = f
+    steps[i]['then'] = mv
+    del steps[i + 1:i + 1 + n]
+
+
 def build_events(out, srcs, S, E):
     ev = lambda eid: block(E, '# %s. ' % eid)
     title_of = {}
@@ -997,6 +1026,9 @@ def build_events(out, srcs, S, E):
                    S_(ypre), R({'roll': [{'w': 3, 'goto': 'OK'}, {'w': 7, 'goto': 'NG'}]}, {'label': 'OK'}),
                    S_(ok, {0: {'abil.random': 2}}), R({'jump': 'END'}, {'label': 'NG'}), S_(ng, {0: {'idea': -20}}),
                    R({'jump': 'END'}, {'label': 'NO'}), S_(no, {0: {'hp': 10}}), R({'label': 'END'})))
+    # 2026-12-25 に足した行(受けてから結果までの間)。表情は Claude の案
+    tuck(out['11']['steps'], 'やったるか', 3, {0: {'hero': 'shinken', 'partner': 'shinken'}, 2: {'hero': 'suberi', 'partner': 'suberi'}})
+    tuck(out['11']['steps'], 'OK', 1, {0: {'hero': 'odoroki', 'partner': 'odoroki'}})
     # 12 島本さんの番組(2026-12-24): ミニゲーム(ひな壇ガヤ)の前3本(初めて・2回目から・練習のあと)と、収録のあと3本。
     # はい・いいえは3本とも同じ。答えは flag.gayaRen(1=練習)に残し、行き先と報酬(ウケた回数しだい)は js/story.js の MINI が決める
     b = ev('12'); sec12 = lambda h: block(b, '## ▷ ' + h, ('## ',))
@@ -1200,7 +1232,8 @@ def verify(out, srcs):
     """変換後の say を元の台詞行と1行ずつ突き合わせる(順番・本文とも)"""
     bad = 0
     for sid, says in srcs.items():
-        got = [(s['say'], s['text']) for s in out[sid]['steps'] if 'say' in s and not s.get('tok')]   # 特殊能力の行は実行時に文が入る(名前と文の形は tok_steps が確かめる)
+        flat = [y for x in out[sid]['steps'] for y in [x] + [z for z in x.get('then', []) if not z.get('text', '{').startswith('{')]]   # then に移した台詞も数える(tuck)
+        got = [(s['say'], s['text']) for s in flat if 'say' in s and not s.get('tok')]   # 特殊能力の行は実行時に文が入る(名前と文の形は tok_steps が確かめる)
         exp = [(sp, tx) for _, sp, tx in says]
         if got != exp:
             bad += 1; print('NG', sid)
@@ -1227,6 +1260,7 @@ if __name__ == '__main__':
         if k not in out and isinstance(sc, dict):
             for st in sc.get('steps', []):
                 st.pop('pose', None)
+    sync_s00(data, open('SCRIPTS.md', encoding='utf-8').read())
     data.update(out)
     exit_after_last_word(out)   # 去り際の一言は、言い終えてから立ち絵を消す
     add_phone(out)   # 2026-12-19: 電話の相手を右4割に
@@ -1237,7 +1271,7 @@ if __name__ == '__main__':
     apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(ポーズは自動の付け方より優先)
     apply_face_pick(data)   # 2026-12-24: 台詞ごとに決めた表情(12「島本さんの番組」)
     for sc in data.values():   # 名前札に「(モブ)」は出さない(台本の中だけの目印)
-        for st in (sc.get('steps', []) if isinstance(sc, dict) else []):
+        for st in ([y for x in sc.get('steps', []) for y in [x] + x.get('then', [])] if isinstance(sc, dict) else []):
             if st.get('say', '').endswith('(モブ)'):
                 st['say'] = st['say'][:-len('(モブ)')]
     if '--check' not in sys.argv:
