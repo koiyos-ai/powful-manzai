@@ -599,7 +599,7 @@
     "pool": "random",
     "script": "倉-2",
     "once": true,
-    "weight": 10,
+    "weight": 50,
     "cond": {
       "seen": "倉-1"
     }
@@ -609,7 +609,7 @@
     "pool": "random",
     "script": "倉-3",
     "once": true,
-    "weight": 10,
+    "weight": 50,
     "cond": {
       "seen": "倉-2"
     }
@@ -619,7 +619,7 @@
     "pool": "random",
     "script": "倉-4",
     "once": true,
-    "weight": 10,
+    "weight": 50,
     "cond": {
       "seen": "倉-3"
     }
@@ -639,7 +639,7 @@
     "pool": "random",
     "script": "橋-2",
     "once": true,
-    "weight": 10,
+    "weight": 50,
     "cond": {
       "seen": "橋-1"
     }
@@ -649,7 +649,7 @@
     "pool": "random",
     "script": "橋-3",
     "once": true,
-    "weight": 10,
+    "weight": 50,
     "cond": {
       "seen": "橋-2"
     }
@@ -659,7 +659,7 @@
     "pool": "random",
     "script": "橋-4",
     "once": true,
-    "weight": 10,
+    "weight": 50,
     "cond": {
       "seen": "橋-3"
     }

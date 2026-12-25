@@ -3,7 +3,7 @@
 import json, sys
 N=10            # 普通の重み
 RARE=2          # 当たり・レア=普通の1/5(PARAMS §13)
-CHAIN_NEXT = 50   # 審査員に教わるチェーンの続きの話=普通の5倍(PARAMS §11・2026-12-24)
+CHAIN_NEXT = 50   # チェーンの続きの話=普通の5倍(審査員=PARAMS §11・2026-12-24 / 小倉・新橋=§12-8・2026-12-25)
 W07=6.7         # 07=他の約2/3(1周で約3回が目安・PARAMS §13)
 CH1=1           # 掘り下げチェーンの1話目=1/10(PARAMS §12-8)
 # 新橋(チ-02・第2週)・小倉(S-09・第8週の出番の後)が出るものに「登場の後だけ」の条件は付けない: ランダム・結びつくイベントは第9週から、
@@ -38,13 +38,13 @@ for i in ["日-38","日-40","日-41","日-42"]: add(i,"random")   # 2026-12-21�
 add("日-47","random")   # 小倉と大喜利(2026-12-23確定。日-43〜日-46は欠番)。台本の後にミニゲーム(js/story.js の MINI)
 # 掘り下げチェーン(各話1回・前の話を見たあとだけ)
 add("倉-1","random",w=CH1,once=True)
-add("倉-2","random",once=True,cond={"seen":"倉-1"})
-add("倉-3","random",once=True,cond={"seen":"倉-2"})
-add("倉-4","random",once=True,cond={"seen":"倉-3"})
+add("倉-2","random",w=CHAIN_NEXT,once=True,cond={"seen":"倉-1"})
+add("倉-3","random",w=CHAIN_NEXT,once=True,cond={"seen":"倉-2"})
+add("倉-4","random",w=CHAIN_NEXT,once=True,cond={"seen":"倉-3"})
 add("橋-1","random",w=CH1,once=True,cond={"noHonban":True})
-add("橋-2","random",once=True,cond={"seen":"橋-1"})
-add("橋-3","random",once=True,cond={"seen":"橋-2"})
-add("橋-4","random",once=True,cond={"seen":"橋-3"})
+add("橋-2","random",w=CHAIN_NEXT,once=True,cond={"seen":"橋-1"})
+add("橋-3","random",w=CHAIN_NEXT,once=True,cond={"seen":"橋-2"})
+add("橋-4","random",w=CHAIN_NEXT,once=True,cond={"seen":"橋-3"})
 # 審査員に教わるチェーン(各話1回・前の話を見たあとだけ・2026-12-24)。2年目の決勝の審査員に本人がいた3年目だけ候補に入る
 add("多-1","random",once=True,cond={"judged":"tamagawa","comboLeft":"奇想天外"})
 add("多-2","random",w=CHAIN_NEXT,once=True,cond={"seen":"多-1","comboLeft":"奇想天外"})
