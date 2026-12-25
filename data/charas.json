@@ -307,42 +307,10 @@
       "poses": []
     }
   },
-  "mob_08": {
-    "name": "モブ8番",
-    "sprite": {
-      "body": "images/px2/mob_08.png",
-      "faces": [],
-      "poses": []
-    }
-  },
-  "mob_09": {
-    "name": "モブ9番",
-    "sprite": {
-      "body": "images/px2/mob_09.png",
-      "faces": [],
-      "poses": []
-    }
-  },
-  "mob_12": {
-    "name": "モブ12番",
-    "sprite": {
-      "body": "images/px2/mob_12.png",
-      "faces": [],
-      "poses": []
-    }
-  },
   "mob_13": {
     "name": "モブ13番",
     "sprite": {
       "body": "images/px2/mob_13.png",
-      "faces": [],
-      "poses": []
-    }
-  },
-  "mob_14": {
-    "name": "モブ14番",
-    "sprite": {
-      "body": "images/px2/mob_14.png",
       "faces": [],
       "poses": []
     }

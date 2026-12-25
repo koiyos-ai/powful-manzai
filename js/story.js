@@ -393,10 +393,24 @@ function storyFinalResult(res, r, year, score){
 }
 
 /* ---- 演芸グランプリ(S-10)の結果: 審査員5人(新橋+審査員A〜D)の合計が優勝ライン以上で優勝(SCORING §7.6) ----
-   点は見せない(数値を開示するのはM-1決勝の審査員採点だけ=PARAMS「マスキングの例外」) */
+   発表の流れ(SCRIPTS S-10・2026-12-25ユーザー承認): 1人ずつ○△の札を上げて一言 → 司会「優勝は……」 → 優勝 / 優勝を逃す。
+   札は好みの加減点の合計が0以上なら○。点は見せない(数値を開示するのはM-1決勝の審査員採点だけ=PARAMS「マスキングの例外」) */
+const GP_ORDER = ["gpA", "gpB", "gpC", "gpD", "shinbashi"];   // 打診で矢田が言う「一人目〜五人目」の順
+function composeGp(g){
+  const tbl = SCRIPTS_DATA["S-10-J"].lines, marks = {};
+  const id = composeScript("S-10-run", "演芸グランプリ(結果発表)", ["S-10-J"]), steps = SCRIPTS_DATA[id].steps;
+  GP_ORDER.forEach((jid, i) => {
+    const j = g.judges.find(x => x.id === jid), ok = j.adj >= 0, r = tbl.find(x => x.judge === j.name);
+    marks[jid] = ok ? "○" : "△";
+    steps.push({say: j.name, text: ok ? r.plus : r.minus, panel: {row: GP_ORDER, marks: Object.assign({}, marks)}, faces: i ? undefined : {hero: "shinken", partner: "suberi"}});
+  });
+  ["S-10-J-ann"].concat(g.win ? [] : ["S-10-J-lose"]).forEach(p => SCRIPTS_DATA[p].steps.forEach(st => steps.push(Object.assign({}, st))));
+  return id;
+}
 function storyGpResult(res){
+  if(!SCRIPTS_DATA){ S.busy = true; setTimeout(() => storyGpResult(res), 120); return; }   // 舞台から戻った直後は台本の読み込みを待つ
   const g = gpJudge(honbanPerf(res), judgeFeatures(res));
-  playStory([g.win ? "S-10-win" : "S-10-lose", "S-10-end"], () => { advanceTurn(true); });
+  playStory([composeGp(g), g.win ? "S-10-win" : "S-10-lose", "S-10-end"], () => { advanceTurn(true); });
 }
 
 /* ---- M-1決勝の週の判定(js/judges.js・SCRIPTS S-23〜S-26) ---- */
