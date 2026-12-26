@@ -43,19 +43,13 @@ def fix(name, im):
         d.ellipse((494, 352, 522, 378), fill=(60, 40, 34))
         d.polygon([(508, 344), (500, 362), (516, 362)], fill=(255, 255, 255))
         d.ellipse((498, 356, 518, 374), fill=(255, 255, 255))
-    if name == 'shinbashi':
+    if name == 'shinbashi':    # ズボンのすそに残った赤(見本の塗り残し)を紺に。靴の茶色は変えない
         a = np.array(im).astype(int)
         y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]
-        # ズボンのすそに残った赤(見本の塗り残し)を紺に
-        m = (x > 560) & (x < 705) & (y > 500) & (y < 545) & (a[..., 0] > 110) & (a[..., 1] < 60) & (a[..., 2] < 60)
-        a[m] = (a[m][:, :1] / 235 * np.array([44, 60, 118])).astype(int)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        m = (x > 535) & (x < 685) & (y > 538) & (y < 574) & (r > 90) & (r > 3.2 * g) & (r > 3.2 * b)
+        a[m] = (a[m][:, :1] / 225 * np.array([50, 62, 118])).astype(int)
         im = Image.fromarray(a.clip(0, 255).astype('uint8'))
-        # めくれた紙の左に残った相方の靴を消す(すぐ下の床を写す。紙のふちは下ほど右へ寄るので、紙は写らない)
-        px = im.load()
-        for yy in range(532, 558):
-            edge = next(xx for xx in range(862, 910) if min(px[xx, yy]) > 95 and max(px[xx, yy]) - min(px[xx, yy]) < 22)   # 紙のふち
-            for xx in range(850, edge - 4):
-                px[xx, yy] = px[xx, yy + 26]
     return im
 
 
