@@ -5,14 +5,14 @@ const Sound=(function(){
   const AND=/Android/.test(navigator.userAgent);
   const mem=(k,v)=>{ try{ return v?localStorage.setItem(k,v):localStorage.getItem(k); }catch(e){ return null; } };
   // 音量。曲を今の漫才プレイ(0.9)より下げて、笑い声が聞こえるすき間を作る
-  const LV={bgm:.55, duck:.38, sfx:.8, laugh:.85};
+  const LV={bgm:.55, duck:.38, still:.16, sfx:.8, laugh:.85};
   const TAKES={room:3, hall:3, few:1};
   const buf={}, job={};
   let bus=null, bgm=null, voices=[], last={t:-9, lv:0, take:-1};
 
   /* ---- 出口 ---- */
   function shut(){ if(actx){ try{ actx.close(); }catch(e){} actx=null; } bus=null; bgm=null; voices=[]; }
-  function stop(){ if(bgm){ try{ bgm.s.stop(); }catch(e){} } bgm=null; voices.forEach(v=>{ try{ v.s.stop(); }catch(e){} }); voices=[]; last={t:-9, lv:0, take:-1}; }
+  function stop(){ chargeEnd(); if(bgm){ try{ bgm.s.stop(); }catch(e){} } bgm=null; voices.forEach(v=>{ try{ v.s.stop(); }catch(e){} }); voices=[]; last={t:-9, lv:0, take:-1}; }
   // 指で押した処理の中で呼ぶ。Androidは、動いている出口を作り直すと、音が遅れて出ることがあり、その遅れをページに教えない。動いていれば使い回す
   function open(){
     stop();
@@ -124,8 +124,18 @@ const Sound=(function(){
   function ride(v,lv,t,hold){ v.lv=lv; const p=v.g.gain; p.cancelScheduledValues(t); p.setTargetAtTime(lv*LV.laugh,t,.03); p.setTargetAtTime(.0001,t+hold,.28); }
   function fade(v,t,k){ const p=v.g.gain; p.cancelScheduledValues(t); p.setTargetAtTime(.0001,t,k); }
   function duck(t,hold){ if(!bgm) return; const p=bgm.g.gain; p.cancelScheduledValues(t); p.setTargetAtTime(LV.duck,t,.04); p.setTargetAtTime(LV.bgm,t+hold*.7,.2); }
+  // 間: 次の札まで、曲と笑い声を引っこめる
+  function still(t0,t1){ if(!actx) return; voices.forEach(v=>fade(v,t0,.06)); if(bgm){ const p=bgm.g.gain; p.cancelScheduledValues(t0); p.setTargetAtTime(LV.still,t0,.03); p.setTargetAtTime(LV.bgm,t1,.03); } }
+  // ため: 押しているあいだ、音がせり上がる。離したら止まる
+  let up=null;
+  function charge(dur){
+    if(!actx) return; chargeEnd(); const t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain(); o.type="triangle";
+    o.frequency.setValueAtTime(196,t); o.frequency.exponentialRampToValueAtTime(587,t+dur);
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.16*LV.sfx,t+dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t+dur+.6); up={o,g};
+  }
+  function chargeEnd(){ if(!up) return; try{ const t=actx.currentTime, p=up.g.gain; p.cancelScheduledValues(t); p.setTargetAtTime(.0001,t,.012); up.o.stop(t+.1); }catch(e){} up=null; }
   // シーン: 笑い声をすっと消す
   function hush(t){ if(!actx) return; t=t===undefined?actx.currentTime:t; voices.forEach(v=>fade(v,t,.05)); if(bgm){ const p=bgm.g.gain; p.cancelScheduledValues(t); p.setTargetAtTime(LV.bgm,t,.05); } }
 
-  return {open, shut, stop, wire, song, laughs, preload, play, now, guide, tap, finale, miss, laugh, hush, buf, load, LV, dur:k=>buf["song_"+k].duration};
+  return {open, shut, stop, wire, song, laughs, preload, play, now, guide, tap, finale, miss, laugh, hush, still, charge, chargeEnd, buf, load, LV, dur:k=>buf["song_"+k].duration};
 })();

@@ -1,4 +1,5 @@
 // 新しい漫才プレイ(manzai2/)と今の漫才プレイ(manzai-play.html)が、同じ打線・能力・叩き方で同じ点になるか確かめる。
+// 足した叩き方(manzai2/waza.js の WAZA)は、全部切ってから比べる。足した叩き方そのものは check_waza.js で確かめる。
 // 打線・能力・特殊能力・叩くずれを乱数で作り、両方のページに同じ時刻のタップを入れて、育成へ返す記録(pm_result)を丸ごと比べる。
 // 使い方: リポジトリの一番上で  python3 -m http.server 8090  を動かしておき、
 //   NODE_PATH=$(npm root -g) node tools/manzai2/check_same.js [乱数の種] [回数]      (Playwright が要る。14回で約20秒)
@@ -25,11 +26,11 @@ function perform({q,old}){
   const taps=[], down=t=>taps.push([t,1]), up=t=>taps.push([t,0]);
   window.requestAnimationFrame=()=>0; userOffsetMs=q.ofs; actx={currentTime:0};
   (old?["sfxMiss","sfxTap","sfxLaugh"]:[]).forEach(n=>{ window[n]=()=>{}; });
-  if(!old) ["guide","tap","finale","miss","laugh","hush"].forEach(n=>{ Sound[n]=()=>{}; });
-  const song=SONGS[q.style], spb=60/song.bpm, neta=getNeta(q.style), chart=buildChart(neta), t0=2;
+  if(!old){ Object.keys(WAZA).forEach(k=>{ WAZA[k]=false; }); ["guide","tap","finale","miss","laugh","hush"].forEach(n=>{ Sound[n]=()=>{}; }); }
+  const song=SONGS[q.style], spb=60/song.bpm, neta=getNeta(q.style), base=buildChart(neta), chart=old?base:wazaChart(neta), t0=2;
   G=Object.assign(newGState(q.style,neta,chart,stageStartTemp(),partNotesOf(chart)),{song,spb,t0,playStart:0,songDuration:30});
   if(!old) buildCards();
-  chart.forEach((c,i)=>{ const [j,a,b,d,e]=q.r[i%40], t=c.beat*spb+j; if(a<.08) return;                         // たまに叩かない
+  base.forEach((c,i)=>{ const [j,a,b,d,e]=q.r[i%40], t=c.beat*spb+j; if(a<.08) return;                         // たまに叩かない
     if(c.type==="roll"){ for(let k=0;k<1+Math.floor(b*9);k++){ down(t+k*(.07+.05*d)); up(t+k*(.07+.05*d)+.03); } }
     else if(c.type==="hold"){ down(t); up(t+(b<.3?.1+.25*d:.42+.1*d)); }
     else{ down(t); up(t+.05); if(e<.08){ down(t+.12); up(t+.15); } } });
@@ -38,8 +39,8 @@ function perform({q,old}){
   for(let f=0,k=0;f<1500;f++){
     const t=f/60;
     for(;k<taps.length&&t0+taps[k][0]<=t;k++){ const u=t0+taps[k][0];
-      if(old){ actx.currentTime=u; renderLoop(); taps[k][1]?handleTap():handleRelease(); } else{ settle(u); taps[k][1]?tapAt(u):releaseAt(u); } }
-    if(old){ actx.currentTime=t; renderLoop(); } else settle(t);
+      if(old){ actx.currentTime=u; renderLoop(); taps[k][1]?handleTap():handleRelease(); } else{ wazaSettle(u); taps[k][1]?wazaTap(u):wazaRelease(u); } }
+    if(old){ actx.currentTime=t; renderLoop(); } else wazaSettle(t);
   }
   const state={score:G.score,temp:G.temp,counts:G.counts,max:G.maxCombo,combos:G.firedCombos,left:G.notes.filter(n=>!n.judged).length};
   old?finishGame():finish();

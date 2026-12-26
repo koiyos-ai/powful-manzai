@@ -38,7 +38,7 @@
 | `credits.html` | クレジット（素材の権利の表記。タイトル画面の下から開く） |
 | `success-play.html` | **サクセス（育成）画面**。コマンド・イベント・劇場出番・賞レース・エンディング |
 | `manzai-play.html` | 漫才プレイ（リズムゲーム）。譜面＝「1パーツ=1小節」方式 |
-| `manzai2/` | 新しい漫才プレイ（試作。見た目と音を作り直したもの。`02 §4.11`）。今の漫才プレイはそのまま残してあり、育成の出番の前の画面とタイトルで選べる |
+| `manzai2/` | 新しい漫才プレイ（試作。見た目と音を作り直し、叩き方を増やしたもの。`02 §4.11`）。今の漫才プレイはそのまま残してあり、育成の出番の前の画面とタイトルで選べる |
 | `neta-builder.html` | ネタ構成（しゃべくり・コントの9枠の打線を組む）画面 |
 | `js/` | 画面で共有するコード（`scenario` 台本の再生 / `events` イベント抽選 / `story` メインシナリオ / `judges` 審査員 / `gacha` ネタ作りの画面 / `gacha-sound` その演出の音 / `combos` コンボ判定） |
 | `data/` | 台本・イベント・キャラの絵・背景の一覧（JSON。`scripts.json` と `events.json` は設計mdから `tools/scenario/` で作る） |
@@ -53,7 +53,7 @@
 | `tools/dotart/` | キャラの原画 → ドット絵の変換と検品（[README](tools/dotart/README.md)） |
 | `tools/bg/` | 背景・マイクのドット化と、Gemini用プロンプト |
 | `tools/minigame/` | ミニゲーム2つの絵の、Gemini用プロンプト |
-| `tools/manzai2/` | 新しい漫才プレイ（試作）の道具: 今の漫才プレイから採点を取り出す（`make_core.py`）・点が同じか確かめる（`check_same.js`）・客席の絵の切り抜き（`build_aud.py`） |
+| `tools/manzai2/` | 新しい漫才プレイ（試作）の道具: 今の漫才プレイから採点を取り出す（`make_core.py`）・点が同じか確かめる（`check_same.js`）・足した叩き方の判定を確かめる（`check_waza.js`）・客席の絵の切り抜き（`build_aud.py`） |
 | `tools/ending/` | エンディングの一枚絵の、Gemini用プロンプトと、セピアのドット絵への変換(`build_ending.py`) |
 | `tools/audio/` | ネタ作りの演出の音を作る道具と、ひな壇ガヤの音の切り出し、大喜利ライブの音量の測定 |
 | `tools/balance_check.html` | 満点基準・温度倍率を切り替えて舞台を見比べる確認用ページ |

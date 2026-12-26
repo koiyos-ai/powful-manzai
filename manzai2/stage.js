@@ -85,7 +85,7 @@ const Stage=(function(){
 
   /* ---- 二人 ---- */
   const D={hero:{who:"hero",dir:-1}, yada:{who:"yada",dir:1}};
-  function reset(){ ["hero","yada"].forEach(w=>Object.assign(D[w],{pose:"base",face:null,mo:"still",m:1,t:-9,till:-9,ready:0,focus:1,hide:true,run:null})); front="hero"; fx.length=0; light.x=null; energy=0; dark=0; flash=0; Object.assign(cam,{z:1,x:.5,y:.5,tz:1,tx:.5,ty:.5,sp:5,kick:0,shake:0}); }
+  function reset(){ ["hero","yada"].forEach(w=>Object.assign(D[w],{pose:"base",face:null,mo:"still",m:1,t:-9,till:-9,ready:0,focus:1,hide:true,run:null})); front="hero"; fx.length=0; light.x=null; energy=0; dark=0; flash=0; frozen=false; Object.assign(cam,{z:1,x:.5,y:.5,tz:1,tx:.5,ty:.5,sp:5,kick:0,shake:0}); }
   let front="hero", silent=false, energy=0, dark=0, tdark=0, flash=0, heat=0;
   const light={x:null,w:60,a:0,tx:0,tw:60,ta:0}, fx=[];
   // I=相方のほう / O=外がわ
@@ -238,9 +238,10 @@ const Stage=(function(){
     layout(); reset(); window.addEventListener("resize",layout);
     return loadAll();
   }
-  let lastT=0;
+  let lastT=0, frozen=false, beat0=null;
   function draw(now,beat,live){
     if(!bg) return; const dt=clamp(now-lastT,0,.1); lastT=now;
+    if(frozen){ if(beat0===null) beat0=beat; beat=beat0; } else beat0=null;   // 間: 拍に合わせて動くもの(二人の弾み・光・電球・客席)を、まとめて止める
     drawStage(now,beat,live,dt); drawFront(now,beat,live,dt); camera(dt);
   }
   // だれがしゃべっているか(光・手前に出る・相手を少し暗く)。"hero" / "yada" / "both" / null
@@ -253,5 +254,7 @@ const Stage=(function(){
     pt:who=>V.W/2+D[who].dir*CX, kick:(z,s)=>{ cam.kick=Math.max(cam.kick,z); cam.shake=Math.max(cam.shake,s||0); },
     zoom:(z,x,y,sp)=>{ cam.tz=z; cam.tx=x===undefined?.5:x; cam.ty=y===undefined?.5:y; cam.sp=sp||5; },
     set heat(v){ heat=v; }, get heat(){ return heat; }, laugh:v=>{ energy=Math.min(1,energy+v); }, calm:()=>{ energy*=.15; }, get energy(){ return energy; },
-    set silent(v){ silent=v; }, set dark(v){ tdark=v; }, flash:v=>{ if(!silent) flash=v; }};
+    set silent(v){ silent=v; }, set dark(v){ tdark=v; }, set frozen(v){ frozen=v; },
+    keep:t=>{ ["hero","yada"].forEach(w=>{ if(D[w].pose!=="base"||D[w].face) D[w].till=Math.max(D[w].till,t); }); },   // いまの姿のまま、時刻 t まで動かない
+    flash:v=>{ if(!silent) flash=v; }};
 })();

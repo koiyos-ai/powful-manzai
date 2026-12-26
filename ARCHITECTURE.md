@@ -30,7 +30,7 @@
 | `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・manzai2・success-play |
 | `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | index・success-play |
 
-- **新しい漫才プレイ(試作・`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
+- **新しい漫才プレイ(試作・`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `waza.js`(足した叩き方。1つずつ切れる表 `WAZA`)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
 
 ## 2. 画面構成と遷移
 
@@ -356,7 +356,7 @@ index.html(タイトル)
 
 > 原則: **「舞台の上」は漫才側、「舞台の外」は育成側**。同じ式を両側に書かない。育成側は出来%を受け取るだけで、計算し直さない。
 >
-> **新しい漫才プレイ(`manzai2/`)も、式は書かない**。`manzai2/core.js` は、`tools/manzai2/make_core.py` が `manzai-play.html` から譜面・判定・温度・採点・コンボの関数を文字どおり取り出したもの(手で直さない)。`manzai-play.html` のそこを直したら `make_core.py` を動かし直し、`tools/manzai2/check_same.js` で、同じ叩き方なら同じ `pm_result` になることを確かめる。
+> **新しい漫才プレイ(`manzai2/`)も、式は書かない**。`manzai2/core.js` は、`tools/manzai2/make_core.py` が `manzai-play.html` から譜面・判定・温度・採点・コンボの関数を文字どおり取り出したもの(手で直さない)。`manzai-play.html` のそこを直したら `make_core.py` を動かし直し、`tools/manzai2/check_same.js` で、同じ叩き方なら同じ `pm_result` になることを確かめる。足した叩き方(`02 §4.11`)は `manzai2/waza.js` にだけ書く: 譜面をタグごとに書きかえ、「叩かない札」と「離す札」の判定を足し、点はどの札も `core.js` の `judgeNote` に渡す。決めたとおりに判定されるかは `tools/manzai2/check_waza.js` で確かめる。
 >
 > **【デバッグ・一時的】劇場出番スキップ(2026-12-19ユーザー指示)**: 劇場出番のタップ待ちに「DEBUG 出番スキップ(90%)」ボタン(`success-play` の `#dbg-skip`)。押すと `pm_honban.debugSkip=0.9` を付けて manzai-play へ行き、`debugSkipStage()` が今の打線(しゃべくり/コントの良い方)を**ふだんと同じ `judgeNote()` で全部ピタッ!**で演じたウケ量の90%を出来として返し、すぐ育成へ戻る(採点は舞台側の1か所のまま)。出番の前後のイベントはふだんどおり。ゲームを仕上げるときに両方を消す。
 >

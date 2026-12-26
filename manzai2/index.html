@@ -44,13 +44,21 @@
   /* 札の通り道。まん中の丸は、マイクの真下 */
   #lane{left:0;right:0;top:var(--top);height:var(--lane);z-index:5;pointer-events:none}
   #lane>*{position:absolute;left:50%;top:calc(50% + 7px)}
-  #hit{width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:5px solid var(--yellow);background:radial-gradient(circle,rgba(255,206,43,.20) 40%,rgba(255,206,43,.06) 70%);box-shadow:0 0 0 3px var(--ink-deep),inset 0 0 0 3px var(--ink-deep),0 0 16px rgba(255,206,43,.4)}
+  /* --d=叩く丸の大きさ。いま叩く札に合わせて play.js が変える */
+  #lane{--d:88px}
+  #hit,#ring,.pop{width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2)}
+  #hit{transition:width .13s,height .13s,margin .13s;border-radius:50%;border:5px solid var(--yellow);background:radial-gradient(circle,rgba(255,206,43,.20) 40%,rgba(255,206,43,.06) 70%);box-shadow:0 0 0 3px var(--ink-deep),inset 0 0 0 3px var(--ink-deep),0 0 16px rgba(255,206,43,.4)}
   #hit.on{border-color:#fff;background:rgba(255,255,255,.5)}
-  #ring{width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:3px solid #fff;opacity:0;will-change:transform,opacity}
-  .pop{width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:6px solid var(--c,#fff);animation:pop .3s ease-out forwards}
+  #hit.wait{border-color:#8793c9;border-style:dashed;background:rgba(10,14,44,.75);box-shadow:0 0 0 3px var(--ink-deep)}
+  /* ためている長さの目盛り。1周したら離すとき */
+  #gauge{z-index:70;width:calc(var(--d) + 26px);height:calc(var(--d) + 26px);margin:calc(var(--d)/-2 - 13px) 0 0 calc(var(--d)/-2 - 13px);border-radius:50%;opacity:0;background:conic-gradient(#fff var(--p,0deg),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(circle,transparent calc(var(--d)/2 + 3px),#000 calc(var(--d)/2 + 4px));mask:radial-gradient(circle,transparent calc(var(--d)/2 + 3px),#000 calc(var(--d)/2 + 4px))}
+  #ring{border-radius:50%;border:3px solid #fff;opacity:0;will-change:transform,opacity}
+  .pop{border-radius:50%;border:6px solid var(--c,#fff);animation:pop .3s ease-out forwards}
   @keyframes pop{from{transform:scale(.9);opacity:.95}to{transform:scale(1.9);opacity:0}}
   .chip{width:9px;height:9px;margin:-5px 0 0 -5px;background:var(--c,#ffce2b);animation:chip .36s ease-out forwards}
   @keyframes chip{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.3);opacity:.2}}
+  .smk{z-index:80;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#e9edff;animation:smk .34s ease-out forwards}
+  @keyframes smk{from{opacity:1;transform:scale(.7)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
 
   /* 札 */
   .card{z-index:3;height:var(--h);width:var(--w);margin-top:calc(var(--h)/-2);will-change:transform;visibility:hidden}
@@ -84,6 +92,25 @@
   .card.got{transition:opacity .12s;opacity:0}
   .card.got>div{transition:transform .12s;transform:scale(1.25)}
   .card.lost{opacity:.35;filter:grayscale(1)}
+  /* 大きさの差: 大=丸くて大きい / 中 / 小=角ばって光る(強いネタ) */
+  .card.sz-L>div{border-radius:24px}
+  .card.sz-M>div{border-radius:12px}
+  .card.sz-S>div{border-radius:5px;border-color:#fff3b8;box-shadow:0 0 0 2px var(--ink-deep),0 0 13px 3px rgba(255,214,90,.85),inset 0 3px 0 rgba(255,255,255,.55)}
+  .card.sz-L small{font-size:12px}
+  .card.sz-S small{font-size:9px}
+  .card.sz-S.busy>div{box-shadow:0 0 0 2px var(--ink-deep),0 0 18px #fff,inset 0 3px 0 rgba(255,255,255,.6)}
+  /* 間(叩かない札) */
+  .card.wait>div{--c:#1a2148;border:3px dashed #aeb8e6;border-radius:10px;box-shadow:0 4px 0 var(--ink-deep)}
+  .card.wait b{color:#fff}
+  .card.wait small{display:none}
+  .card.wait.got>div{transform:translateY(-16px)}
+  /* 食い気味・言い合い・ため */
+  .card.cut i{background:#e0301c;font-size:12px;top:-14px}
+  .card.cut::before{content:"";position:absolute;right:60%;top:14%;bottom:14%;width:96px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.9) 0 3px,transparent 3px 12px);-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+  .card.rally i{background:#c03a8e;font-size:12px;top:-14px}
+  .card.charge.busy i,.card.charge.busy p{visibility:hidden}   /* 押したら「離す」の字だけが丸まで来る */
+  .card.charge em{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;line-height:1;white-space:nowrap;color:#fff;background:var(--ink-deep);padding:5px 4px;border-radius:5px}
+  .card.charge.l em{right:auto;left:3px}
 
   /* 判定・カウント・コンボのテロップ */
   #judge{z-index:8;left:0;top:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:36px;line-height:1;opacity:0;text-shadow:var(--edge3),0 6px 0 var(--ink)}
@@ -148,7 +175,7 @@
   <canvas id="cv-front"></canvas>
   <div id="heat"><span>会場温度</span><div id="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div id="waha"></div>
-  <div id="lane"><div id="hit"></div><div id="ring"></div></div>
+  <div id="lane"><div id="hit"></div><div id="ring"></div><div id="gauge"></div></div>
   <div id="telop"></div>
   <div id="count"></div>
   <div id="judge"></div>
@@ -184,6 +211,7 @@
 <script src="../js/tokusyu.js"></script>
 <script src="../js/combo-book.js"></script>
 <script src="core.js"></script>
+<script src="waza.js"></script>
 <script src="sound.js"></script>
 <script src="stage.js"></script>
 <script src="play.js"></script>
