@@ -13,7 +13,7 @@
 | 終-01 引退 | 左から 主人公・美咲・矢田 | なし | 済(`images/ending/src/intai.jpg`) |
 | 終-02 小倉 | 小倉 | 劇場の前 | 済(`ogura.jpg`。男の子の手と小倉の涙は `build_ending.py` で直す) |
 | 終-03 新橋 | 新橋(ゲームの衣装に塗り替え) | なし | 済(`shinbashi.jpg`。写真の剥がれ方をユーザーが手直しした絵。すその赤は `build_ending.py` で直す) |
-| 終-04 王道スター | 左から 主人公・美咲・矢田(終-01 と同じ) | 配置の下がき `tools/ending/shitagaki_oudou.png` | プロンプトだけ |
+| 終-04 王道スター | 左から 主人公・美咲・矢田(終-01 と同じ) | 配置の下がき `tools/ending/shitagaki_oudou.png` | 済(`oudou.jpg`。直しなし) |
 | 終-05 バラエティ | 左から 矢田・主人公 | なし | 済(`variety.jpg`。直しなし) |
 
 ## 終-01. 引退
