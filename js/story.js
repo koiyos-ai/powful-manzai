@@ -14,6 +14,7 @@ const STORY_VALUES = {
   tvGap: 4,        // TV-2 は TV-1 の4週後
   s08Margin: 12,   // S-08好敵手: 突破ライン+12以上
   roadAbil: 300,   // 3年目12/25(S-29 C): 準決勝まで進み、5能力の合計がこれを超えていれば「続ける/帰る」を選べる。300以下は引退(2026-12-26ユーザー決定・04 §2.10)
+  endWin: 85, endLose: 90, endPop: 90,   // 主人公の「その後」の分岐: 優勝=能力85以上 / 優勝できず=能力90以上 / 二刀流だけ人気90以上も(同日決定・04 §3.4)
 };
 // 敗者復活戦は視聴者投票(演出)。投票点 = 出来 + min(上積みの上限, (人気 − 基準) × 係数) が準決勝の突破ライン以上で勝ち上がり
 // (2026-12-16ユーザー決定・01 §6.5)。人気が低いと圧倒的な出来でないと通らない / 人気が高くても救済はギリギリの組まで
@@ -552,14 +553,25 @@ function lastDate(){
 }
 /* ---- セピアの一枚絵のエンディング(04 §3.1〜3.2・2026-12-26ユーザー決定) ----
    正史エンド(S-29)のあとに、条件を満たしたものを並び順に全部流す。見たものは図鑑(pm_meta.endings)に残す。
-   主人公の「その後」は1周に1本だけ当たるように条件を書き、小倉・新橋などはそこに足す。opts は openEnding と同じ */
-const ENDINGS = [
-  {id:"終-01", on: o => !!o.quit},                       // 引退
+   主人公の「その後」は1周に1本だけ(epilogueId)。小倉・新橋などはそこに足す。opts は openEnding と同じ */
+const SUB_ENDINGS = [
   {id:"終-02", on: () => !storyOnce("倉-4")},            // 小倉のチェーンを最後まで見た
   {id:"終-03", on: () => !storyOnce("橋-4")},            // 新橋のチェーンを最後まで見た
 ];
+// 主人公の「その後」(04 §3.4)。上から見て最初に当てはまった1本。台本がまだ無いもの(終-04・06〜12)は流れず、仮の結果画面だけになる
+function epilogueId(won, opts){
+  const o = opts || {}, v = STORY_VALUES, hi = k => S.abil[k] >= (won ? v.endWin : v.endLose);
+  if(o.quit) return "終-01";                                               // 引退
+  if(o.bad) return "終-12";                                                // 解散
+  if(won) return hi("ツッコミ") && hi("トーク") ? "終-06"                  // 大物MC
+    : hi("ボケ") && hi("大喜利") ? "終-07"                                 // 唯一無二
+    : hi("演技") && S.pop >= v.endPop ? "終-08" : "終-04";                 // 二刀流 / 王道スター
+  return hi("演技") ? "終-09" : hi("ツッコミ") || hi("トーク") ? "終-10"   // 名脇役 / 養成所講師
+    : hi("ボケ") || hi("大喜利") ? "終-11" : "終-05";                      // カルト人気 / バラエティ
+}
 function playEndings(score, won, opts){
-  const ids = ENDINGS.filter(e => e.on(opts || {}) && SCRIPTS_DATA && SCRIPTS_DATA[e.id]).map(e => e.id);
+  const subs = opts && opts.bad ? [] : SUB_ENDINGS;                      // 解散した人には、ほかのエンディングは流さない
+  const ids = [epilogueId(won, opts), ...subs.filter(e => e.on()).map(e => e.id)].filter(id => SCRIPTS_DATA && SCRIPTS_DATA[id]);
   ids.forEach(id => { new Image().src = SCRIPTS_DATA[id].still; });
   const list = []; ids.forEach(id => { list.push(id, () => { META.endings[id] = 1; saveMeta(); return null; }); });   // 流し終えたら図鑑に残す
   playStory(list, () => openEnding(score, won, opts));

@@ -1812,7 +1812,7 @@ function openEnding(finalScore, won, opts){   // opts.runnerUp: 最終決戦(2�
   else if(won){ title="M-1 優勝!!"; emoji="👑"; msg="芸歴10年目、ついに頂点へ。約束を果たした!"; }
   else if(opts && opts.quit){ title="引退…そして次の道へ"; emoji="🌅"; msg="約束の期限が来た。芸人としての夢は終わったが、経験は無駄じゃない。"; }
   else if(opts && opts.runnerUp){ title="準優勝・ブレイク"; emoji="🌟"; msg="優勝は逃したが知名度が爆発。テレビからオファーが殺到する。"; }
-  else if(maxA>=80 && S.pop<60){ title=`${maxName}の鬼として伝説に`; emoji="🔥"; msg=`突出した${maxName}は語り草に。一部に熱狂的なファンを残した。`; }
+  else if(epilogueId(won,opts)==="終-11"){ title=`${maxName}の鬼として伝説に`; emoji="🔥"; msg=`突出した${maxName}は語り草に。一部に熱狂的なファンを残した。`; }
   else { title="バラエティ路線で生き残り"; emoji="📺"; msg="賞レースは届かなかったが、人気者として芸能界に居場所を得た。"; }   // 芸人を続ける道(04 §3.3)
   setMsg(`<span class="lh">3年間終了 ─ ${title}</span>`);
   openModal(`<div class="m-emoji">${emoji}</div><h2>${title}</h2><p>${msg}</p>
