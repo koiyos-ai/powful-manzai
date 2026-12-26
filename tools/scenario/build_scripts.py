@@ -181,7 +181,7 @@ _OCHO = lambda *frags: [(f, {'partner': 'banzai'}) for f in frags]
 POSE_PICK = {
     # 矢田のお調子者な発言 → バンザイ(2026-12-18ユーザー指示)
     'S-00': _OCHO('や〜だ』。……矢田だけに'),
-    'S-07': _OCHO('ゲスゲス! こういうの、断ったら失礼', 'ゲスゲス! ……ほな、お先でげす'),
+    'S-07': _OCHO('ゲスゲス! こういうの、断ったら失礼', 'ゲスゲス! ……じゃ、お先でげす'),
     'S-07-3': _OCHO('お茶くみくらいしか能がない'),
     'S-14-mid': _OCHO('オイラは『や〜だ』', '十年スベってるでげす'),
     'S-16-A-mid': _OCHO('オイラは『や〜だ』'),
@@ -749,6 +749,7 @@ def build():
     s07 = sec('# S-07.')
     add('S-07', '伏線「優勝祝い」', until(s07, '## 分岐1'))
     add('S-07-2', '優勝祝い(独立発表をテレビで)', block(s07, '## 分岐2', ('## ',)))
+    tuck(out['S-07-2']['steps'], 2, 1, {0: {'hero': 'base'}})   # 最初の「（――次の日の夜）」(2026-12-26)。立ち絵の step に付ける
     add('S-07-3', '優勝祝い(祝勝会)', block(s07, '## 分岐3', ('## ',)))
     add('S-08', '【隠し】遭遇「好敵手」', sec('# S-08.'))
     add('S-09', '相棒・小倉', sec('# S-09.'), post=[{'unlock': 'neta'}])
@@ -897,9 +898,9 @@ def sync_s00(data, md):
 
 
 def tuck(steps, frag, n, faces=None):
-    """frag を含む step の後ろの n 行を、その step の then に移す(あとから足した台詞で step の番号を動かさない=ARCHITECTURE §4.1)。
+    """frag を含む step(数字なら、その番号の step)の後ろの n 行を、その step の then に移す(あとから足した台詞で step の番号を動かさない=ARCHITECTURE §4.1)。
     faces={移した行の中の番号: 表情}(表情・ポーズ決めページには出ない行なので、ここで決める)"""
-    i = next(k for k, x in enumerate(steps) if frag in x.get('text', x.get('label', '')))
+    i = frag if isinstance(frag, int) else next(k for k, x in enumerate(steps) if frag in x.get('text', x.get('label', '')))
     mv = steps[i + 1:i + 1 + n]
     assert len(mv) == n and all('say' in x and 'then' not in x for x in mv), (frag, mv)
     for k, f in (faces or {}).items():
