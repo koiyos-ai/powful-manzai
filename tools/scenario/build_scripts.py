@@ -890,19 +890,19 @@ def _between(lines, a, b=None):
     return out
 
 
-def sync_s00(data, md):
-    """S-00 は場面の step を手で組んである(この変換では作らない)。台詞の文だけ SCRIPTS.md から写す。話す人や行の数が違えば止める"""
-    i = md.index('# S-00. '); lines = []
+def sync_hand(data, md, sid):
+    """S-00・S-11 は場面の step を手で組んである(この変換では作らない)。台詞の文だけ SCRIPTS.md から写す。話す人や行の数が違えば止める"""
+    i = md.index('# %s. ' % sid); lines = []
     for l in md[i:md.index('\n---', i)].split('\n'):
         m = re.match(r'^> ([^:>▼]+?): (.*)$', l)
         if l.startswith('【間】'):
             lines.append(('', MA_TEXT))
         elif m:
-            who = '' if m.group(1).startswith('モノローグ') or m.group(1) == '演出文字' else m.group(1).replace('主人公', '{player}')
-            lines.append((who, m.group(2).replace('〇〇', '{player}')))
-    says = [x for x in data['S-00']['steps'] if 'say' in x]
+            who = '' if m.group(1).startswith('モノローグ') or m.group(1) in ('演出文字', 'システム表示') else m.group(1).replace('主人公', '{player}')
+            lines.append((who, m.group(2).strip('*').replace('〇〇', '{player}')))
+    says = [y for x in data[sid]['steps'] for y in [x] + x.get('then', []) if 'say' in y]
     if [x['say'] for x in says] != [w for w, _ in lines]:
-        raise SystemExit('S-00: 台本とゲーム側のデータで、行の並びか話す人が違う')
+        raise SystemExit(sid + ': 台本とゲーム側のデータで、行の並びか話す人が違う')
     for x, (_, t) in zip(says, lines):
         x['text'] = t
 
@@ -1275,7 +1275,8 @@ if __name__ == '__main__':
         if k not in out and isinstance(sc, dict):
             for st in sc.get('steps', []):
                 st.pop('pose', None)
-    sync_s00(data, open('SCRIPTS.md', encoding='utf-8').read())
+    for sid in ('S-00', 'S-11'):
+        sync_hand(data, open('SCRIPTS.md', encoding='utf-8').read(), sid)
     data.update(out)
     exit_after_last_word(out)   # 去り際の一言は、言い終えてから立ち絵を消す
     add_phone(out)   # 2026-12-19: 電話の相手を右4割に
