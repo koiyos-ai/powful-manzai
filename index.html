@@ -96,6 +96,12 @@
   .mb-txt small{font-size:12px;font-weight:400;opacity:.92;margin-top:3px;letter-spacing:-.02em;}
   .mb-arrow{flex:none;font-size:15px;opacity:.85;}
 
+  /* ===== エンディング図鑑の入口 ===== */
+  .book-btn{flex:none;margin-top:14px;font-family:inherit;font-size:14px;font-weight:900;color:var(--ink);background:#fff;
+    border:3px solid var(--ink);border-radius:999px;padding:6px 20px;box-shadow:0 3px 0 var(--ink);cursor:pointer;}
+  .book-btn:active{transform:translateY(3px);box-shadow:none;}
+  .book-btn b{margin-left:8px;}
+
   /* ===== フッター ===== */
   .foot{flex:none;margin-top:12px;font-size:11px;font-weight:800;color:rgba(22,35,79,.5);text-align:center;letter-spacing:.03em;}
   .foot a{color:rgba(22,35,79,.8);padding:13px 12px;margin:-13px -8px -13px 6px;}   /* 余白は、指で押しやすくするため */
@@ -132,7 +138,16 @@
     </a>
   </nav>
 
+  <button class="book-btn" id="ending-btn" type="button">エンディング図鑑<b></b></button>
+
   <div class="foot">芸歴7年目 ─ M-1優勝へ<a href="credits.html">クレジット</a></div>
 </div>
+<script src="js/ending-book.js"></script>
+<script>
+  const _bookBtn=document.getElementById("ending-btn");
+  const _bookNum=()=>{ const c=EndingBook.count(); _bookBtn.querySelector("b").textContent=c.got+" / "+c.all; };
+  _bookNum(); window.addEventListener("pageshow",_bookNum);   // ゲームから「戻る」で帰ってきたときも数え直す
+  _bookBtn.addEventListener("click",()=>EndingBook.open());
+</script>
 </body>
 </html>

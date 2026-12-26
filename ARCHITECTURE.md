@@ -28,6 +28,7 @@
 | `js/combos.js` | ネタコンボの判定(`03 §3.5`) | neta-builder・manzai-play |
 | `js/tokusyu.js` | 特殊能力の表と、どれが効いているかの判定(`03 §2.3`) | success-play・neta-builder・manzai-play |
 | `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・success-play |
+| `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | index・success-play |
 
 ## 2. 画面構成と遷移
 
@@ -61,7 +62,7 @@ index.html(タイトル)
 |------|--------|--------|------|
 | `pm_save` | success | success | 育成状態一式(§3.2) |
 | `pm_flags` | success | success | シナリオ・イベントの記録 `{seen:{"S-00":1,...}, vars:{playerName:"", ...}}`。周回で消えてよいもの。`newGame()` でクリア |
-| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`bookV` は図鑑の記録の版(`BOOK_V` を上げると図鑑が1度だけ空になる)。`combos` は `{コンボ名:1}`=名前の開いたコンボ(「最初からやり直す」では空にする。コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は `{終-01:1}`=最後まで流したエンディング(§4.5)。図鑑(PLAYBOOK P3-04)で使う |
+| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`bookV` は図鑑の記録の版(`BOOK_V` を上げると図鑑が1度だけ空になる)。`combos` は `{コンボ名:1}`=名前の開いたコンボ(「最初からやり直す」では空にする。コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は `{終-01:1}`=最後まで流したエンディング(§4.5。「最初からやり直す」でも残す)。エンディング図鑑が読む |
 | `pm_parts` | success | neta-builder | 所持パーツの配列。各パーツは `{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。`03 §3.3.1`) |
 | `pm_abil` | success | neta-builder | 能力と特殊能力 `{ボケ,ツッコミ,大喜利,トーク,演技, tok, tokEnv}`(`pm_honban` の同じ項目と同じもの)。`enterKousei()` で置く。ネタ構成画面で役満の能力条件を見るため(`03 §3.5.6`。実効能力は `js/tokusyu.js` が形式とネタから出す)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない |
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
@@ -329,11 +330,12 @@ index.html(タイトル)
 
 ### 4.5 エンディング判定(`04 §3.2`)
 
-- **いま**: 決勝の日の終わりに `toLastDate()`(`js/story.js`)が結果を `S.story.finale`(`{kind: win/final/out, score, runnerUp}`)に残して12/25へ進み、「遊ぶ」で `lastDate()` が S-29 を流す(どの部品を流すか・選べるかはここで決める。台本の選択は `S.story.road`=go/quit)。そのあと `playEndings()`。解散(最低ルート)だけは12/25を通らない。
-- **一枚絵のエンディング**(2026-12-26): `js/story.js` の `playEndings()` が、主人公の「その後」1本(`epilogueId(won, opts)`=`04 §3.4` の表を上から見て最初の1本)と、`SUB_ENDINGS`(`{id, on()}` の並び。小倉・新橋)で条件を満たしたものを、`playStory()` で並び順に**全部**流し、そのあとに `openEnding()` の仮の結果画面を出す。流し終えたら `pm_meta.endings[id]=1`。小倉・新橋の条件は `pm_flags.seen` の 倉-4・橋-4。
+- **いま**: 決勝の日の終わりに `toLastDate()`(`js/story.js`)が結果を `S.story.finale`(`{kind: win/final/out, runnerUp}`)に残して12/25へ進み、「遊ぶ」で `lastDate()` が S-29 を流す(どの部品を流すか・選べるかはここで決める。台本の選択は `S.story.road`=go/quit)。そのあと `playEndings()`。解散(最低ルート)だけは12/25を通らない。
+- **一枚絵のエンディング**(2026-12-26): `js/story.js` の `playEndings()` が、主人公の「その後」1本(`epilogueId(won, opts)`=`04 §3.4` の表を上から見て最初の1本)と、`SUB_ENDINGS`(`{id, on()}` の並び。小倉・新橋)で条件を満たしたものを、`playStory()` で並び順に**全部**流し、そのあとに `openEnding()` の結果画面(`04 §3.1`)を出す。流し終えたら `pm_meta.endings[id]=1`。小倉・新橋の条件は `pm_flags.seen` の 倉-4・橋-4。
   - 台本は `SCRIPTS` 終-xx から `build_scripts.py` が `data/scripts.json` に作る(`> 話し手: 「…」`=台詞、名前の無い `> …`=語り)。`still`=絵のパス。`still` のある台本は `makeStillView()`(success-play)が表示する。再生・スキップ・自動・途中で閉じたときの続きは、ほかの台本と同じ仕組み。
   - 絵は `tools/ending/build_ending.py`: 原画 `images/ending/src/` → 直し → 横316ドット(背景・キャラと点の大きさをそろえる)→ 共通のセピア20段 → `images/ending/`。
-- **増やすとき**: SCRIPTS に台本、`build_scripts.py` と `build_ending.py` の一覧に絵の名前を足す。主人公の「その後」(終-04〜12)の判定は入れてあり、台本ができれば流れる(`data/scripts.json` に無いIDは飛ばす)。サブエンディングは `SUB_ENDINGS` に条件を1行足す(当初の計画の `data/endings.json` は作らない。台本が2か所に分かれるため)。図鑑UI(P3-04)は `pm_meta.endings` を表示する。
+- **増やすとき**: SCRIPTS に台本、`build_scripts.py` と `build_ending.py` の一覧に絵の名前を足す。主人公の「その後」(終-04〜12)の判定は入れてあり、台本ができれば流れる(`data/scripts.json` に無いIDは飛ばす)。サブエンディングは `SUB_ENDINGS` に条件を1行足す(当初の計画の `data/endings.json` は作らない。台本が2か所に分かれるため)。図鑑の並びと名前は `js/ending-book.js` の `LIST`(12本ぶん書いてある。本数を増やすときだけ足す)。
+- **エンディング図鑑**(2026-12-26): `js/ending-book.js`。`pm_meta.endings` を読み、絵と文章は `data/scripts.json` の 終-xx(`still` と `steps`)から出す。育成の画面では読み込み済みの `SCRIPTS_DATA` を使い、タイトルでは図鑑を開いたときに読む。主人公の名前は、いまの周の名前(`pm_flags.vars.playerName`)。
 
 ## 5. 得点計算の実装配置
 

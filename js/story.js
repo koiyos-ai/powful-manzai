@@ -197,7 +197,7 @@ function storyOnTurnStart(t, next){
     const route = crisisRoute(typeof s.crisisTrust === "number" ? s.crisisTrust : S.trust);
     s.route = route;
     ids = ["S-14", {min:"S-14-min", low:"S-14-low", mid:"S-14-mid", high:"S-14-high", max:"S-14-high"}[route]];
-    if(route === "min"){ after = () => playEndings(undefined, false, {bad:true}); end = true; }
+    if(route === "min"){ after = () => playEndings(false, {bad:true}); end = true; }
     else ids.push(route === "max" ? "S-15-max" : "S-15");
   }
   else if(y === 3 && w === 26 && storyOnce("S-28")){                                   // ダイナミック関西(大喜利のミニゲーム・2026-12-23)
@@ -314,13 +314,12 @@ function storyBeforeStage(hb, go){
   if(hb.kind === "award" && ex.stage === "revival"){ playStory(["S-26-1"], () => go(ex)); return; }   // 敗者復活戦(本番前)
   if(hb.kind === "award" && ex.stage === "final2" && !lineupReady(ex.forceStyle)){                  // 最終決戦は1本目と別形式。その打線が無ければ戦えない(01 §6.1)
     s.pendingHb = null; S.honbanPending = false; saveGame();
-    const score = (s.finalRun && s.finalRun.deki);
     S.busy = true; render();
     openModal(`<div class="m-emoji">😣</div><h2>最終決戦</h2>
       <div class="m-detail">${ex.forceStyle === "konto" ? "コント" : "しゃべくり"}の打線がないため、最終決戦は戦えなかった。<br>(決勝は2本目が1本目と別の形式)</div>
       <button class="modal-btn" id="fin-ok">続ける</button>`);
     document.getElementById("fin-ok").addEventListener("click", () => {
-      closeModal(); playStory(["S-16-C-lose"], () => toLastDate("final", score)); });
+      closeModal(); playStory(["S-16-C-lose"], () => toLastDate("final")); });
     return;
   }
   if(hb.kind === "award" && ex.round && ex.round.idx === M1_ROUNDS.length - 1 && !ex.stage){
@@ -366,7 +365,7 @@ function storyFinalResult(res, r, year, score){
         playStory(year === 2 ? ["S-06B", "S-06C"] : [], () => { advanceTurn(); });
         return;
       }
-      if(!fr.top3.includes(fr.player.name)){ playStory(["S-16-B'"], () => toLastDate("final", score)); return; }
+      if(!fr.top3.includes(fr.player.name)){ playStory(["S-16-B'"], () => toLastDate("final")); return; }
       const other = (res.style === "konto") ? "shab" : "konto";
       const abilLine = abilGainLine(m1AbilGain(M1_ROUNDS.length - 1));   // 決勝ファーストラウンド突破の能力ポイント(01 §6.1・2026-12-15)
       saveGame();
@@ -391,9 +390,9 @@ function storyFinalResult(res, r, year, score){
   s.pendingHb = null;
   const fr = s.finalRun || {playerTotal: 0, retroTotal: 0};
   const vr = finalVote(year, score, judgeFeatures(res), {player: {total: fr.playerTotal}, retro: {total: fr.retroTotal}});
-  if(vr.won) m1PopLine(M1_ROUNDS.length - 1);   // 決勝の人気ボーナス+20(01 §6.1・2026-12-22ユーザー決定)。エンディングの「最終人気」に入る
+  if(vr.won) m1PopLine(M1_ROUNDS.length - 1);   // 決勝の人気ボーナス+20(01 §6.1・2026-12-22ユーザー決定)。結果画面の「人気」に入る
   saveGame();
-  showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => toLastDate(vr.won ? "win" : "final", score, !vr.won)));
+  showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => toLastDate(vr.won ? "win" : "final", !vr.won)));
 }
 
 /* ---- 演芸グランプリ(S-10)の結果: 審査員5人(新橋+審査員A〜D)の合計が優勝ライン以上で優勝(SCORING §7.6) ----
@@ -534,9 +533,9 @@ function storyDate(){
 /* ---- 3年目の12/25(S-29・04 §2.10・2026-12-26ユーザー決定) ----
    決勝の日(12/24)が終わったら結果を S.story.finale に残して12/25へ進み、「遊ぶ」のデートのあとにエンディング。
    kind: win=優勝 / final=決勝で敗れた(runnerUp=最終決戦で負けた) / out=決勝に届かず */
-function toLastDate(kind, score, runnerUp){
+function toLastDate(kind, runnerUp){
   const s = storyState();
-  s.finale = {kind, score, runnerUp: !!runnerUp}; s.pendingHb = null; delete s.road;
+  s.finale = {kind, runnerUp: !!runnerUp}; s.pendingHb = null; delete s.road;
   S.busy = false; advanceTurn();
 }
 function lastDate(){
@@ -549,7 +548,7 @@ function lastDate(){
     s.road = "quit";                                                                     // 選べない人は約束どおり引退。選べる人は台本の選択で上書きする
     ids = ["S-29-C", semi && abilTotal() > STORY_VALUES.roadAbil ? "S-29-C-call" : null, () => s.road === "quit" ? "S-29-C-end" : null];
   }
-  playStory(ids, () => playEndings(f.score, f.kind === "win", {runnerUp: f.runnerUp, quit: storyState().road === "quit"}));
+  playStory(ids, () => playEndings(f.kind === "win", {runnerUp: f.runnerUp, quit: storyState().road === "quit"}));
 }
 /* ---- セピアの一枚絵のエンディング(04 §3.1〜3.2・2026-12-26ユーザー決定) ----
    正史エンド(S-29)のあとに、条件を満たしたものを並び順に全部流す。見たものは図鑑(pm_meta.endings)に残す。
@@ -558,7 +557,7 @@ const SUB_ENDINGS = [
   {id:"終-02", on: () => !storyOnce("倉-4")},            // 小倉のチェーンを最後まで見た
   {id:"終-03", on: () => !storyOnce("橋-4")},            // 新橋のチェーンを最後まで見た
 ];
-// 主人公の「その後」(04 §3.4)。上から見て最初に当てはまった1本。台本がまだ無いもの(終-07〜12)は流れず、仮の結果画面だけになる
+// 主人公の「その後」(04 §3.4)。上から見て最初に当てはまった1本。台本がまだ無いもの(終-07〜12)は流れず、結果画面だけになる
 function epilogueId(won, opts){
   const o = opts || {}, v = STORY_VALUES, hi = k => S.abil[k] >= (won ? v.endWin : v.endLose);
   if(o.quit) return "終-01";                                               // 引退
@@ -569,12 +568,13 @@ function epilogueId(won, opts){
   return hi("演技") ? "終-09" : hi("ツッコミ") || hi("トーク") ? "終-10"   // 名脇役 / 養成所講師
     : hi("ボケ") || hi("大喜利") ? "終-11" : "終-05";                      // カルト人気 / バラエティ
 }
-function playEndings(score, won, opts){
+function playEndings(won, opts){
   const subs = opts && opts.bad ? [] : SUB_ENDINGS;                      // 解散した人には、ほかのエンディングは流さない
   const ids = [epilogueId(won, opts), ...subs.filter(e => e.on()).map(e => e.id)].filter(id => SCRIPTS_DATA && SCRIPTS_DATA[id]);
   ids.forEach(id => { new Image().src = SCRIPTS_DATA[id].still; });
+  const fresh = ids.filter(id => !META.endings[id]);                      // はじめて見るもの(結果画面で「NEW」を付ける)
   const list = []; ids.forEach(id => { list.push(id, () => { META.endings[id] = 1; saveMeta(); return null; }); });   // 流し終えたら図鑑に残す
-  playStory(list, () => openEnding(score, won, opts));
+  playStory(list, () => openEnding(won, opts, ids, fresh));
 }
 
 /* =========================================================================

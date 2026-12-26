@@ -318,7 +318,21 @@
   #st-tok .tk-gold{color:var(--ink);background:linear-gradient(180deg,#fff3b0,#ffc91f 55%,#f5a400);}
   #st-tok button.sel{outline:3px solid var(--pop-yellow);outline-offset:1px;}
   #st-tok-d{font-size:11.5px;color:#5a6aa8;min-height:17px;margin:6px 0 2px;}
-  #st-book{font-family:inherit;font-size:12px;font-weight:900;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 var(--ink);cursor:pointer;}
+  #st-book,#st-ebook{font-family:inherit;font-size:12px;font-weight:900;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 var(--ink);cursor:pointer;}
+  /* ============ 結果画面「3年間の記録」(04 §3.1・2026-12-26) ============ */
+  .rz-duo{position:relative;height:104px;margin:16px 0 2px;}
+  .rz-duo i{position:absolute;bottom:0;left:50%;width:120px;height:120px;margin-left:-104px;background-size:100% 100%;image-rendering:pixelated;}
+  .rz-duo i+i{margin-left:-16px;}
+  .rz-yr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0 2px;}
+  .rz-yr div{background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:4px 0 5px;font-size:13px;line-height:1.35;white-space:nowrap;letter-spacing:-.02em;}
+  .rz-yr small{display:block;font-size:10.5px;color:#5a6aa8;}
+  .rz-yr .win{background:linear-gradient(180deg,#fff3b0,#ffc91f);}
+  .rz-ab{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
+  .rz-ab div{font-size:10px;color:#5a6aa8;line-height:1.25;white-space:nowrap;letter-spacing:-.03em;}
+  .rz-ab b{display:block;font-size:25px;line-height:1.05;letter-spacing:0;}
+  .rz-ab .pop{color:var(--pop-red);font-size:22px;padding-top:3px;}
+  .rz-btn{display:flex;gap:8px;justify-content:center;margin-top:12px;}
+  .rz-btn .modal-btn{margin:0;padding:9px 16px;font-size:15px;white-space:nowrap;}
   #reset-link{display:block;margin:12px auto 0;font-size:11px;color:#8a93c0;font-weight:900;text-decoration:underline;cursor:pointer;}
 
   #float-layer{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;}
@@ -656,6 +670,7 @@
 <script src="js/events.js"></script>
 <script src="js/judges.js"></script>
 <script src="js/combo-book.js"></script>
+<script src="js/ending-book.js"></script>
 <script src="js/tokusyu.js"></script>
 <script src="js/story.js"></script>
 <script src="js/gacha-sound.js"></script>
@@ -850,7 +865,7 @@ const M1_ROUNDS=[
 // M-1予選突破の人気ボーナス(2026-07-11ユーザー決定・※値は仮P5-01)。1年目の人気源として機能させる。
 // 上位ラウンドほど増加。付与は自己ベスト(3年間通しの記録=S.m1Best)を更新した時のみ
 // (例: 1年目に2回戦まで到達→2・3年目は1回戦突破ではもらえず、2回戦突破から再びもらえる)
-const M1_POP_BONUS=[5,7,10,13,16,20]; // idx=0(1回戦突破)〜5(決勝突破=優勝。2026-12-22ユーザー決定・エンディングの「最終人気」に入る)
+const M1_POP_BONUS=[5,7,10,13,16,20]; // idx=0(1回戦突破)〜5(決勝突破=優勝。2026-12-22ユーザー決定・結果画面の「人気」に入る)
 // 突破した回戦の人気ボーナスを入れて、結果画面に出す一行を返す(予選・敗者復活・優勝で共通)
 function m1PopLine(idx){
   const best=(typeof S.m1Best==="number")?S.m1Best:-1;
@@ -1260,7 +1275,7 @@ function fmtLabel(p){ return p.fmt==="konto"?"コント用":p.fmt==="shab"?"し�
 
 function advanceTurn(skipWeek){ goToTurn(S.turn+1, skipWeek); }
 function goToTurn(t, skipWeek){
-  if(t>TOTAL_TURNS){ S.turn=TOTAL_TURNS; render(); playEndings(undefined, false, {quit:true}); return; }
+  if(t>TOTAL_TURNS){ S.turn=TOTAL_TURNS; render(); playEndings(false, {quit:true}); return; }
   // 家賃を払う週: コマンドやイベントの結果を読み終えてから週を進めて家賃を引く(結果が家賃の表示で上書きされないように)
   // チュートリアルの週も同じ(例外処理: 前の週の効果表示を読んでからイベント。01 §5.1.2)
   if(_msgUnread && (rentDue(t) || tutorialDue(t))){ waitTap(()=>goToTurn(t, skipWeek)); return; }
@@ -1403,6 +1418,11 @@ function newGameRun(name){
 function tokChips(){
   return ["gold","blue","red"].map(c=>S.tokusyu.filter(n=>Tokusyu.T[n] && Tokusyu.T[n].color===c).map(n=>`<button class="tk-${c}">${n}</button>`).join("")).join("");
 }
+// チップをタップすると、下の行(#st-tok-d)に効果が出る(ステータス・結果画面)
+function bindTokChips(){
+  const all=document.querySelectorAll("#st-tok button"), d=document.getElementById("st-tok-d");
+  all.forEach(b=>b.addEventListener("click",()=>{ all.forEach(x=>x.classList.toggle("sel", x===b)); d.textContent=Tokusyu.T[b.textContent].desc; d.hidden=false; }));
+}
 function openStatus(){
   const abilRows=ABILS.map(a=>{ const v=Math.round(S.abil[a]),g=gradeOf(v);
     return `<div class="abil-row"><div class="abil-name">${a}</div>
@@ -1420,14 +1440,13 @@ function openStatus(){
     ${S.slump?'<div class="st-line"><span style="color:#6b4fa8">状態</span><span>スランプ中(発想力が入りにくい・ネタ作り不可)</span></div>':''}
     <div class="st-line"><span style="color:var(--pop-purple)">所持パーツ</span><span>${S.parts.length} 個</span></div>
     <div class="st-line"><span style="color:var(--pop-green)">コンボ図鑑</span><button id="st-book">${ComboBook.count().got} / ${ComboBook.count().all}　見る</button></div>
+    <div class="st-line"><span style="color:var(--pop-red)">エンディング図鑑</span><button id="st-ebook">${EndingBook.count().got} / ${EndingBook.count().all}　見る</button></div>
     <button class="modal-btn" id="st-close" style="margin-top:14px">とじる</button>
     <span id="reset-link">▶ 最初からやり直す</span>`);
   document.getElementById("st-close").addEventListener("click",closeModal);
   document.getElementById("st-book").addEventListener("click",()=>ComboBook.open());
-  document.querySelectorAll("#st-tok button").forEach(b=>b.addEventListener("click",()=>{
-    document.querySelectorAll("#st-tok button").forEach(x=>x.classList.toggle("sel", x===b));
-    document.getElementById("st-tok-d").textContent=Tokusyu.T[b.textContent].desc;
-  }));
+  document.getElementById("st-ebook").addEventListener("click",()=>EndingBook.open());
+  bindTokChips();
   // 確認はモーダル内で行う(claude.ai等の埋め込み表示ではconfirm()が無視されるため。文言は従来どおり)
   document.getElementById("reset-link").addEventListener("click",()=>{
     openModal(`<h2 style="color:var(--ink)">最初からやり直しますか?</h2>
@@ -1804,21 +1823,28 @@ function applyAwardResult(res){
   }
 }
 
-function openEnding(finalScore, won, opts){   // opts.runnerUp: 最終決戦(2本目)で負けた=準優勝 / opts.bad: 解散 / opts.quit: 12/25で大阪に帰った=引退(S-29・2026-12-26)
-  const maxA=Math.max(...ABILS.map(a=>S.abil[a])); const maxName=ABILS.find(a=>S.abil[a]===maxA);
-  let title,emoji,msg;
-  S.busy=true; closeModal();
-  if(opts && opts.bad){ title="解散(仮のエンド)"; emoji="🌧"; msg="相方は去り、コンビは解散した。(解散危機の最低ルート。エンディングの脚本は未作成のため仮の表示)"; }
-  else if(won){ title="M-1 優勝!!"; emoji="👑"; msg="芸歴10年目、ついに頂点へ。約束を果たした!"; }
-  else if(opts && opts.quit){ title="引退…そして次の道へ"; emoji="🌅"; msg="約束の期限が来た。芸人としての夢は終わったが、経験は無駄じゃない。"; }
-  else if(opts && opts.runnerUp){ title="準優勝・ブレイク"; emoji="🌟"; msg="優勝は逃したが知名度が爆発。テレビからオファーが殺到する。"; }
-  else if(epilogueId(won,opts)==="終-11"){ title=`${maxName}の鬼として伝説に`; emoji="🔥"; msg=`突出した${maxName}は語り草に。一部に熱狂的なファンを残した。`; }
-  else { title="バラエティ路線で生き残り"; emoji="📺"; msg="賞レースは届かなかったが、人気者として芸能界に居場所を得た。"; }   // 芸人を続ける道(04 §3.3)
-  setMsg(`<span class="lh">3年間終了 ─ ${title}</span>`);
-  openModal(`<div class="m-emoji">${emoji}</div><h2>${title}</h2><p>${msg}</p>
-    <div class="m-detail">最終人気 <b>${S.pop}</b> / 最高能力 <b>${maxName} ${maxA}(${gradeOf(maxA)})</b><br>
-      入手パーツ <b>${S.parts.length}</b>${finalScore!==undefined?`<br>決勝得点 <b>${finalScore}</b>`:""}</div>
-    <button class="modal-btn" id="end-again">もう一度プレイ</button>`);
+// 結果画面「3年間の記録」(04 §3.1・2026-12-26ユーザー決定)。エンディングを全部流したあとに出す。
+// opts.runnerUp: 最終決戦(2本目)で負けた=準優勝 / opts.bad: 解散 / ids: この周で見たエンディング / fresh: そのうち、はじめて見たもの
+function m1Record(year, won, opts){   // その年のM-1の成績。優勝・準優勝があるのは3年目だけ(2年目の決勝では優勝できない・01 §6.5)
+  if(year===3){ if(opts.bad) return "解散"; if(won) return "優勝"; if(opts.runnerUp) return "準優勝"; }
+  const r=M1_ROUNDS[storyState().m1Reach[year]]; return r ? r.name+"敗退" : "―";
+}
+function openEnding(won, opts, ids, fresh){
+  opts=opts||{}; S.busy=true; closeModal();
+  const body=c=>won ? `url(images/px2/face_${c}_warai.png),url(images/px2/${c}_banzai.png)` : `url(images/px2/${c}_base.png)`;
+  const years=[1,2,3].map(y=>{ const r=m1Record(y,won,opts); return `<div${r==="優勝"?' class="win"':""}><small>${y}年目</small>${r}</div>`; }).join("");
+  const abils=ABILS.map(a=>{ const v=Math.round(S.abil[a]),g=gradeOf(v); return `<div><b class="g-${g}">${g}</b>${a}<br>${v}</div>`; }).join("");
+  const c=EndingBook.count();
+  openModal(`<h2 style="color:var(--ink)">3年間の記録</h2>
+    <div class="rz-duo"><i style="background-image:${body("hero")}"></i><i style="background-image:${body("yada")}"></i></div>
+    <div class="rz-yr">${years}</div>
+    <div class="stat-sec-title">能 力</div>
+    <div class="rz-ab">${abils}<div><b class="pop">${S.pop}</b>人気<br>${popStars(S.pop)}</div></div>
+    ${S.tokusyu.length?`<div class="stat-sec-title" style="background:var(--pop-green)">特殊能力</div><div id="st-tok">${tokChips()}</div><div id="st-tok-d" hidden></div>`:""}
+    ${ids.length?`<div class="stat-sec-title" style="background:var(--pop-blue)">見たエンディング</div>${EndingBook.pics(ids, fresh)}`:""}
+    <div class="rz-btn"><button class="modal-btn alt" id="end-book">図鑑 ${c.got} / ${c.all}</button><button class="modal-btn" id="end-again">もう一度プレイ</button></div>`);
+  bindTokChips();
+  document.getElementById("end-book").addEventListener("click",()=>EndingBook.open());
   document.getElementById("end-again").addEventListener("click",()=>{ clearSave(); startNewGameSequence(); });
 }
 
