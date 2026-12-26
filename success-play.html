@@ -193,6 +193,7 @@
   .sc-eff{display:block;margin-top:2px;}
   /* 台詞窓の文字色(2026-12-16ユーザー決定・DESIGN Typography): 演出文字=青 / 人名とコンビ名=オレンジ */
   .sc-fx{color:#2f6fd0;}
+  .sc-nb{white-space:nowrap;}   /* 「M-1」が「M-」と「1」に割れないように */
   .sc-nm{color:#e06a00;}
   .sc-eff .lg,.sc-log-text .lg{color:#1f9e54;font-weight:900;}
   .sc-eff .ll,.sc-log-text .ll{color:var(--pop-red);font-weight:900;}
@@ -2709,6 +2710,7 @@ function scDeco(raw, fx){
   const plain=cs.map(o=>o.c).join("");
   if(!fx) SC_NAMES.forEach(n=>{ let k=plain.indexOf(n); while(k>=0){ for(let j=k;j<k+n.length;j++) cs[j].nm=true; k=plain.indexOf(n,k+n.length); } });
   cs.forEach(o=>{ o.cls = fx ? "sc-fx" : (o.nm ? "sc-nm" : ""); });
+  if(!fx) for(let k=plain.lastIndexOf("M-1"); k>=0; k=k?plain.lastIndexOf("M-1",k-1):-1) cs.splice(k,3,{c:"M-1", slow:cs[k].slow, nm:false, cls:"sc-nb"});   // 「M-1」を行の途中で割らない(3文字をひとまとまりで出す)
   return {plain, cs};
 }
 function scEsc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }

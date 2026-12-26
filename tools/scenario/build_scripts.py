@@ -143,6 +143,11 @@ FACE_PICK = {
     # 2026-12-25 追加した台詞(表情は Claude の案)
     'S-04': [('直してみるわ', {'hero': 'suberi', 'partner': 'suberi', 'hirakata': 'base', 'takeda': 'base'})],   # モノローグを台詞に替えた(2026-12-26)
     'S-10-offer': [('そういう仕事だけは早いな', {'hero': 'base'}), ('誰に刺しにいくか', {'hero': 'shinken'})],
+    # 2026-12-26 演芸グランプリの本番前・優勝・締め(優勝なのに矢田がふつうの顔のままだった。表情は Claude の案)
+    'S-10': [('五人目、新橋さん', {'hero': 'odoroki', 'partner': 'odoroki'}), ('心強いな', {'hero': 'warai', 'partner': 'base'}),
+             ('甘くはつけねえぞ', {'hero': 'odoroki'}), ('見せてみろよ', {'shinbashi': 'warai'})],
+    'S-10-win': [('優勝でげす', {'hero': 'odoroki', 'partner': 'warai'}), ('仕上げてきやがったか', {'shinbashi': 'warai'})],
+    'S-10-end': [('五人のうちの一人', {'shinbashi': 'base'}), ('活きるでげすね', {'partner': 'warai'}), ('次は、M-1や', {'hero': 'shinken'})],
     '12': [('あの、島本伸一さんっすか', {'hero': 'odoroki'}), ('浮かれてんじゃねえよ', {'hero': 'base'})],
     '12-win': [('ほんまっすか', {'hero': 'warai'})],
     '12-lose': [('すんません', {'hero': 'suberi'})],
