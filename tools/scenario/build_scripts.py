@@ -218,6 +218,23 @@ POSE_PICK = {
     '18': _OCHO('あの大御所がいたらしい'),
     '劇-01': _OCHO('スーツのボタン、取れてる'),
     '日-18': [('今ですか!?', {'hero': 'banzai'})],
+    'S-29-A': [('言えや! 電話で!', {'hero': 'low'})], 'S-29-C-call': [('行ってくるわ', {'hero': 'up'})],   # 2026-12-26(Claude の案)
+}
+
+# 2026-12-26 S-29(3年目の12/25)の表情。台詞の順に「主人公/美咲」(Claude の案)。美咲の泣き顔の絵は無いので、泣く所は伏し目(relax)
+FACE_ROWS = {
+    'S-29-A': 'relax/warai warai/warai warai/warai odoroki/warai odoroki/relax tsukkomi/relax tsukkomi/warai tsukkomi/warai '
+              'shinken/base shinken/base shinken/relax suberi/relax suberi/base suberi/base suberi/shinken shinken/base '
+              'shinken/base shinken/base shinken/base odoroki/warai suberi/warai',
+    'S-29-B': 'odoroki/base odoroki/relax suberi/relax suberi/warai suberi/base shinken/base shinken/base katamayu/base katamayu/shinken suberi/shinken '
+              'suberi/relax shinken/base '
+              'shinken/base relax/relax suberi/relax relax/warai warai/relax warai/warai '
+              'shinken/base warai/relax warai/relax warai/warai relax/warai relax/warai',
+    'S-29-C': 'base/relax suberi/relax suberi/base suberi/base suberi/base kuyashii/base kuyashii/base shinken/base',
+    'S-29-C-call': 'odoroki/base base/base odoroki/base odoroki/base suberi/base suberi/warai suberi/relax shinken/shinken '
+                   'shinken/base shinken/warai relax/warai relax/warai shinken/base',
+    'S-29-C-end': 'shinken/warai suberi/warai suberi/base suberi/base suberi/relax suberi/relax odoroki/relax kuyashii/relax '
+                  'kuyashii/base kuyashii/warai relax/warai relax/warai warai/warai',
 }
 
 
@@ -309,6 +326,12 @@ def apply_face_pick(data):
             if len(hit) != 1:
                 raise SystemExit('FACE_PICK: %s「%s」に当たる台詞が %d 件' % (sid, frag, len(hit)))
             hit[0].setdefault('faces', {}).update(faces)
+    for sid, row in FACE_ROWS.items():
+        says, row = [st for st in data[sid]['steps'] if 'say' in st], [r.split('/') for r in row.split()]
+        if len(says) != len(row):
+            raise SystemExit('FACE_ROWS: %s の台詞は %d 件、表情は %d 件' % (sid, len(says), len(row)))
+        for st, (h, m) in zip(says, row):
+            st['faces'] = {'hero': h, 'misaki': m}
 
 
 def apply_face_records(data):
@@ -1167,6 +1190,18 @@ def build_events(out, srcs, S, E):
         S_(a1), R({'jump': 'END'}, {'label': 'T2'}, {'eff': {'money': -60000, 'flag.suit': 2}}), S_(a2),
         R({'jump': 'END'}, {'label': 'T3'}, {'eff': {'money': -150000, 'flag.suit': 3}}), S_(a3),
         R({'jump': 'END'}, {'label': 'T0'}), S_(a4), R({'label': 'END'})), '勝負服')
+    # S-29 12/25 美咲とのデート(3年目・2026-12-26)。A=優勝 / B=決勝で敗れた(選択) / C=決勝に届かず(共通・電話と選択・引退)。
+    # どれを流すかは js/story.js の storyDate。選んだ道は S.story.road(go=芸人を続ける / quit=大阪に帰る)
+    s29 = sec('# S-29.'); part = lambda k: block(s29, '## ' + k, ('## ',)); GO, HOME = '**芸人を続ける**', '**大阪に帰る**'
+    road = R({'choice': [{'label': '芸人を続ける', 'goto': 'GO'}, {'label': '大阪に帰る', 'goto': 'HOME'}]}, {'label': 'GO'}, {'eff': {'flag.road': 'go'}})
+    fork = lambda b: seq(S_(until(b, '【選択肢】')), road, S_(_between(b, GO, HOME)),
+                         R({'jump': 'END'}, {'label': 'HOME'}, {'eff': {'flag.road': 'quit'}}), S_(_between(b, HOME)), R({'label': 'END'}))
+    st, sa = _seg(part('A.')); put('S-29-A', st, sa, '12/25 美咲とのデート(3年目・優勝)')
+    put('S-29-B', *fork(part('B.')), '12/25 美咲とのデート(3年目・決勝で敗れた)')
+    c29 = part('C.'); cpart = lambda k: block(c29, '### ' + k, ('### ',))
+    st, sa = _seg(cpart('C-1.')); put('S-29-C', st, sa, '12/25 美咲とのデート(3年目・決勝に届かず)')
+    put('S-29-C-call', *fork(cpart('C-2.')), '12/25 美咲とのデート(3年目・電話と選択)')
+    st, sa = _seg(cpart('C-3.')); put('S-29-C-end', st, sa, '12/25 美咲とのデート(3年目・引退)')
     st, sa = _seg(sec('# S-22.'), {0: {'flag.debtOk': 1}}); put('S-22', st, sa, '新橋のツケ')   # 2026-12-15
     # ---- 2026-12-16 審査員発表・敗者復活・決勝進出者発表(S-23〜S-26)・審査員の一言(審-01) ----
     # 分岐(選ばれた審査員・年・合否)と読み上げの組み立ては実行時に js/story.js が行う。ここでは部品だけ作る

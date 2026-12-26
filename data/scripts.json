@@ -25198,5 +25198,795 @@
     "fx": 1
    }
   ]
+ },
+ "S-29-A": {
+  "title": "12/25 美咲とのデート(3年目・優勝)",
+  "steps": [
+   {
+    "bg": "theater_front"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "misaki",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "美咲",
+    "text": "「{player}くん。……優勝、おめでとう」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……おおきに。昨日の電話、歓声でなんも聞こえへんかったな」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「うち、会場におったからやで」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……は?」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「去年、ここで言うたやろ。次は客席から見るて」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「言えや! 電話で!」",
+    "pose": {
+     "hero": "low"
+    },
+    "faces": {
+     "hero": "tsukkomi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「言うたよ。『後ろにおるで』って」",
+    "faces": {
+     "hero": "tsukkomi",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……いちばん聞こえなあかんとこやないか」",
+    "faces": {
+     "hero": "tsukkomi",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "",
+    "text": "《・・・》",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……えらい、待たせたな」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「うん。……待ってた」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「てっぺん獲ったら帰るて、言うたのにな。……明日、テレビ五本やねん」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「明後日は?」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「六本」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「全然帰ってけえへんやん」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "shinken"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「せやから……お前が、来てくれへんか。東京に」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "",
+    "text": "《・・・》",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「……それ、ボケ?」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「ボケてへん」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「ほな、お父さんに電話して。『ええ報告』、ずっと待ってはるから」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……M-1より緊張するわ」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "warai"
+    }
+   }
+  ]
+ },
+ "S-29-B": {
+  "title": "12/25 美咲とのデート(3年目・決勝で敗れた)",
+  "steps": [
+   {
+    "bg": "theater_front"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "misaki",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "{player}",
+    "text": "「……来てくれたんか」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「昨日も、おったよ。客席に」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……ほんまか。一番ええとこ、見せられへんかったな」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「見たよ。会場で、うちがいちばん笑てたわ」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "",
+    "text": "《・・・》",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……決めとってん。今年あかんかったら、芸人辞めるて」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「……うん」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "warai"
+   },
+   {
+    "say": "{player}",
+    "text": "「大阪帰って、店手伝うわ。お好み焼き屋も、悪ないやろ」",
+    "faces": {
+     "hero": "katamayu",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「……{player}くん。右の眉、上がってる」",
+    "faces": {
+     "hero": "katamayu",
+     "misaki": "shinken"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「…………」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "shinken"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「帰ってきてくれたら、うちはうれしいよ。……でもな、無理して笑てる人と、おりたないねん」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「せやから、ほんまのほうで決めて」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "choice": [
+     {
+      "label": "芸人を続ける",
+      "goto": "GO"
+     },
+     {
+      "label": "大阪に帰る",
+      "goto": "HOME"
+     }
+    ]
+   },
+   {
+    "label": "GO"
+   },
+   {
+    "eff": {
+     "flag.road": "go"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……続けたい。まだ、漫才がしたい」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「うん」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……また、待たせてまうで」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「ええよ。待つんは、うちの特技やから」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「……眉、上がってへんな」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「当たり前や。ほんまに笑てんねん」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "warai"
+    }
+   },
+   {
+    "jump": "END"
+   },
+   {
+    "label": "HOME"
+   },
+   {
+    "eff": {
+     "flag.road": "quit"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……帰るわ。強がりちゃうで。全部、出し切ってん」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「……ほんまや。眉、上がってへん」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「せやろ。……ただいま」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「まだ東京やで」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……ほな、着いてから言うわ」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「うん。『おかえり』、取っとくな」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "label": "END"
+   }
+  ]
+ },
+ "S-29-C": {
+  "title": "12/25 美咲とのデート(3年目・決勝に届かず)",
+  "steps": [
+   {
+    "bg": "street_evening"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "misaki",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "美咲",
+    "text": "「おかえり」",
+    "faces": {
+     "hero": "base",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……ただいま。なんて言うか、新幹線でずっと考えとってん」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「決まった?」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「決まらんかった。ネタやったら、三本書けとるわ」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "",
+    "text": "《・・・》",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……てっぺん、獲られへんかった」",
+    "faces": {
+     "hero": "kuyashii",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「うん」",
+    "faces": {
+     "hero": "kuyashii",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「決めとってん。今年あかんかったら、芸人辞めるて」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   }
+  ]
+ },
+ "S-29-C-call": {
+  "title": "12/25 美咲とのデート(3年目・電話と選択)",
+  "steps": [
+   {
+    "say": "",
+    "text": "（ブーッ、ブーッ）",
+    "fx": 1,
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "マネージャー(電話)",
+    "text": "「お休みのところ、すみません。準決勝の漫才を見た番組から、出演のお話が来ています。……三本も」",
+    "faces": {
+     "hero": "base",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……三本」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「……お仕事?」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「辞める言うた、一分後にな」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「間ぁ悪いなあ。芸人さんやのに」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「…………」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「決めるんは、あんたや。……行くんやったら、うち、また見送るで」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "shinken"
+    }
+   },
+   {
+    "choice": [
+     {
+      "label": "芸人を続ける",
+      "goto": "GO"
+     },
+     {
+      "label": "大阪に帰る",
+      "goto": "HOME"
+     }
+    ]
+   },
+   {
+    "label": "GO"
+   },
+   {
+    "eff": {
+     "flag.road": "go"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……行ってくるわ。まだ、呼んでくれる人がおる」",
+    "pose": {
+     "hero": "up"
+    },
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「うん。……いってらっしゃい」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "warai"
+    }
+   },
+   {
+    "chara": "misaki",
+    "pos": "R",
+    "face": "warai"
+   },
+   {
+    "say": "{player}",
+    "text": "「……泣かへんのやな」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「泣いたら、あんた行かれへんやろ」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "jump": "END"
+   },
+   {
+    "label": "HOME"
+   },
+   {
+    "eff": {
+     "flag.road": "quit"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……断るわ。もう、決めたんや」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "base"
+    }
+   },
+   {
+    "label": "END"
+   }
+  ]
+ },
+ "S-29-C-end": {
+  "title": "12/25 美咲とのデート(3年目・引退)",
+  "steps": [
+   {
+    "say": "美咲",
+    "text": "「……おつかれさま」",
+    "faces": {
+     "hero": "shinken",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「…………」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「ここで見送ったとき、うち、泣かへんかったやろ」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……俺が、行かれへんようになるからやろ」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「うん。……今日は、もうええよね」",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "",
+    "text": "《・・・》",
+    "faces": {
+     "hero": "suberi",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……なんで、お前が先に泣くねん」",
+    "faces": {
+     "hero": "odoroki",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「あんたが、我慢してるからやろ」",
+    "faces": {
+     "hero": "kuyashii",
+     "misaki": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……俺の漫才、おもろかったか」",
+    "faces": {
+     "hero": "kuyashii",
+     "misaki": "base"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「世界一や。ずっと言うてるやん」",
+    "faces": {
+     "hero": "kuyashii",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……客、一人やけどな」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "美咲",
+    "text": "「おばちゃんも入れたら、二人や」",
+    "faces": {
+     "hero": "relax",
+     "misaki": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「身内ばっかりやないか」",
+    "faces": {
+     "hero": "warai",
+     "misaki": "warai"
+    }
+   }
+  ]
  }
 }

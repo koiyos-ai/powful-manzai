@@ -13,6 +13,7 @@ const STORY_VALUES = {
   tvPop: 35,       // テレビ初出演(TV-1)の発生: 人気35以上
   tvGap: 4,        // TV-2 は TV-1 の4週後
   s08Margin: 12,   // S-08好敵手: 突破ライン+12以上
+  roadAbil: 300,   // 3年目12/25(S-29 C): 準決勝まで進み、5能力の合計がこれを超えていれば「続ける/帰る」を選べる。300以下は引退(2026-12-26ユーザー決定・04 §2.10)
 };
 // 敗者復活戦は視聴者投票(演出)。投票点 = 出来 + min(上積みの上限, (人気 − 基準) × 係数) が準決勝の突破ライン以上で勝ち上がり
 // (2026-12-16ユーザー決定・01 §6.5)。人気が低いと圧倒的な出来でないと通らない / 人気が高くても救済はギリギリの組まで
@@ -41,7 +42,9 @@ function playStory(ids, done){
   const next = () => {
     if(!list.length){ S.busy = false; saveGame(); render(); if(done) done(); return; }
     if(!SCRIPTS_DATA){ setTimeout(next, 120); return; }
-    const id = list.shift();
+    let id = list.shift();
+    if(typeof id === "function") id = id();                                             // 前の台本で選んだ道で次を決めるとき(S-29)。無ければ飛ばす
+    if(!id){ next(); return; }
     if(!SCRIPTS_DATA[id]){ console.warn("[story] 台本が見つからない:", id); next(); return; }
     FLAGS.seen[id] = 1; saveFlags();
     playScenario(id, next, first ? undefined : {carry: true});   // 2本目からは前の台本の場面の続き(場所と立ち絵を引き継ぐ)
@@ -183,7 +186,7 @@ function storyOnTurnStart(t, next){
   else if(w === 52 && !m1ParticipationAt(t) && !revivalAt(t)){                         // 決勝の日に出場していない(敗者復活に出る年は敗者復活の後)
     if(y === 1 && storyOnce("S-05")) ids = ["S-05"];
     else if(y === 2 && storyOnce("S-06A")) ids = ["S-06A", "S-06C"];
-    else if(y === 3 && storyOnce("S-16-D")){ ids = ["S-16-D"]; after = () => openEnding(undefined, false); end = true; }
+    else if(y === 3 && storyOnce("S-16-D")){ ids = ["S-16-D"]; after = () => toLastDate("out"); end = true; }
   }
   else if(y === 3 && w === 13 && storyOnce("S-12")){                                   // 解散危機: 口論
     s.crisisTrust = S.trust; ids = ["S-12"]; after = () => { s.silence = true; };
@@ -316,7 +319,7 @@ function storyBeforeStage(hb, go){
       <div class="m-detail">${ex.forceStyle === "konto" ? "コント" : "しゃべくり"}の打線がないため、最終決戦は戦えなかった。<br>(決勝は2本目が1本目と別の形式)</div>
       <button class="modal-btn" id="fin-ok">続ける</button>`);
     document.getElementById("fin-ok").addEventListener("click", () => {
-      closeModal(); playStory(["S-16-C-lose"], () => openEnding(score, false)); });
+      closeModal(); playStory(["S-16-C-lose"], () => toLastDate("final", score)); });
     return;
   }
   if(hb.kind === "award" && ex.round && ex.round.idx === M1_ROUNDS.length - 1 && !ex.stage){
@@ -362,7 +365,7 @@ function storyFinalResult(res, r, year, score){
         playStory(year === 2 ? ["S-06B", "S-06C"] : [], () => { advanceTurn(); });
         return;
       }
-      if(!fr.top3.includes(fr.player.name)){ playStory(["S-16-B'"], () => openEnding(score, false)); return; }
+      if(!fr.top3.includes(fr.player.name)){ playStory(["S-16-B'"], () => toLastDate("final", score)); return; }
       const other = (res.style === "konto") ? "shab" : "konto";
       const abilLine = abilGainLine(m1AbilGain(M1_ROUNDS.length - 1));   // 決勝ファーストラウンド突破の能力ポイント(01 §6.1・2026-12-15)
       saveGame();
@@ -389,7 +392,7 @@ function storyFinalResult(res, r, year, score){
   const vr = finalVote(year, score, judgeFeatures(res), {player: {total: fr.playerTotal}, retro: {total: fr.retroTotal}});
   if(vr.won) m1PopLine(M1_ROUNDS.length - 1);   // 決勝の人気ボーナス+20(01 §6.1・2026-12-22ユーザー決定)。エンディングの「最終人気」に入る
   saveGame();
-  showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => openEnding(score, vr.won, {runnerUp: !vr.won})));
+  showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => toLastDate(vr.won ? "win" : "final", score, !vr.won)));
 }
 
 /* ---- 演芸グランプリ(S-10)の結果: 審査員5人(新橋+審査員A〜D)の合計が優勝ライン以上で優勝(SCORING §7.6) ----
@@ -516,7 +519,7 @@ function storyRevivalResult(res){
     document.getElementById("rv-ok").addEventListener("click", () => {
       closeModal();
       if(y === 2) playStory(["S-06A", "S-06C"], () => { S.busy = false; advanceTurn(); });
-      else playStory(["S-16-D"], () => openEnding(undefined, false));
+      else playStory(["S-16-D"], () => toLastDate("out"));
     });
   });
 }
@@ -524,8 +527,28 @@ function storyRevivalResult(res){
 /* ---- 12/25(第53ターン): 「遊ぶ」で美咲とのデート ---- */
 function storyDate(){
   const y = yearOf(S.turn);
-  if(y >= 3){ openEnding(undefined, false); return; }   // 3年目は決勝の後にエンディング(12/25の脚本は未作成)
+  if(y >= 3){ lastDate(); return; }
   playStory([y === 1 ? "S-17" : "S-18"], () => { advanceTurn(true); });
+}
+/* ---- 3年目の12/25(S-29・04 §2.10・2026-12-26ユーザー決定) ----
+   決勝の日(12/24)が終わったら結果を S.story.finale に残して12/25へ進み、「遊ぶ」のデートのあとにエンディング。
+   kind: win=優勝 / final=決勝で敗れた(runnerUp=最終決戦で負けた) / out=決勝に届かず */
+function toLastDate(kind, score, runnerUp){
+  const s = storyState();
+  s.finale = {kind, score, runnerUp: !!runnerUp}; s.pendingHb = null; delete s.road;
+  S.busy = false; advanceTurn();
+}
+function lastDate(){
+  const s = storyState(), f = s.finale || {kind: "out"};
+  const semi = (s.m1Reach[3] || 0) >= M1_ROUNDS.length - 2;                              // 準決勝まで進んだ(敗者復活戦で届かなかったときも)
+  let ids;
+  if(f.kind === "win"){ ids = ["S-29-A"]; s.road = "go"; }
+  else if(f.kind === "final") ids = ["S-29-B"];
+  else{
+    s.road = "quit";                                                                     // 選べない人は約束どおり引退。選べる人は台本の選択で上書きする
+    ids = ["S-29-C", semi && abilTotal() > STORY_VALUES.roadAbil ? "S-29-C-call" : null, () => s.road === "quit" ? "S-29-C-end" : null];
+  }
+  playStory(ids, () => openEnding(f.score, f.kind === "win", {runnerUp: f.runnerUp, quit: storyState().road === "quit"}));
 }
 
 /* =========================================================================
@@ -561,7 +584,10 @@ const STORY_JUMPS = [
   {label:"3年目 第51週(審査員発表 S-23)→決勝", y:3, w:51, route:true, prep:s=>{ S.m1Alive = 3; s.m1Reach[3] = 5; }},
   {label:"3年目 第52週(決勝 S-24→S-16→審査員採点)", y:3, w:52, route:true, prep:s=>{ S.m1Alive = 3; s.m1Reach[3] = 5; }},
   {label:"3年目 第52週 敗者復活戦(S-26)→決勝", y:3, w:52, route:true, prep:s=>{ S.m1Alive = 0; s.m1Reach[3] = 4; s.revival = {year:3, state:"pending"}; }},
-  {label:"3年目 第52週 決勝に届かず(S-16-D)", y:3, w:52, prep:s=>{ S.m1Alive = 0; }},
+  {label:"3年目 第52週 決勝に届かず(S-16-D)→12/25(S-29 C)", y:3, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[3] = 2; }},
+  {label:"3年目 12/25 優勝(S-29 A)", y:3, w:53, prep:s=>{ S.m1Alive = 0; s.m1Reach[3] = 5; s.finale = {kind:"win"}; }},
+  {label:"3年目 12/25 決勝で敗れた(S-29 B・選択あり)", y:3, w:53, prep:s=>{ S.m1Alive = 0; s.m1Reach[3] = 5; s.finale = {kind:"final", runnerUp:true}; }},
+  {label:"3年目 12/25 準決勝まで(S-29 C・能力の合計が300を超えていれば選択あり)", y:3, w:53, prep:s=>{ S.m1Alive = 0; s.m1Reach[3] = 4; s.finale = {kind:"out"}; }},
 ];
 const STORY_IDS_ALL = () => Object.keys(SCRIPTS_DATA || {}).filter(k => /^(S-|TV-)/.test(k) && k !== "S-00" && k !== "S-11");
 

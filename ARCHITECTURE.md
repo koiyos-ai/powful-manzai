@@ -113,6 +113,7 @@ index.html(タイトル)
     netaUnlocked,               // ネタ作りの解放(S-09)
     fixedTurn,                  // 週の始まりに固定シナリオを再生した週(その週はランダムイベントもコマンドに結びつくイベントも起こさない。§4.2)
     crisisTrust, silence, route,// 解散危機: 口論直前(第13週)の信頼度・沈黙中か・和解のルート
+    finale, road,               // 3年目の決勝の日の結果 {kind,score,runnerUp} と、12/25(S-29)で選んだ道 go/quit(§4.5)
     tvStage, tv1Turn, tv2Turn, tvChoice,  // テレビ初出演チェーン(04 §2.11)
     afterSuberi,                // 前の舞台でスベった(特殊能力◯スベリ耐性。次の舞台が終わると消える)
     lastVerdict, suberiStreak,  // その日の劇場評価("suberi"/"ok")・「スべった…」の連続回数(劇-02・劇-04の条件)
@@ -328,7 +329,7 @@ index.html(タイトル)
 
 ### 4.5 エンディング判定(`04 §3.2`)
 
-- **いま**: `openEnding()` の仮の5種(優勝・準優勝など)と、解散の仮の表示だけ。
+- **いま**: 決勝の日の終わりに `toLastDate()`(`js/story.js`)が結果を `S.story.finale`(`{kind: win/final/out, score, runnerUp}`)に残して12/25へ進み、「遊ぶ」で `lastDate()` が S-29 を流す(どの部品を流すか・選べるかはここで決める。台本の選択は `S.story.road`=go/quit)。そのあと `openEnding()` の仮の5種。解散(最低ルート)だけは12/25を通らない。
 - **計画(PLAYBOOK P3-03)**: `data/endings.json` に `[{id, cond, priority, title, script}]` を置き、**上から評価**(優先度順・最初に当たったもの)。判定結果は `pm_meta.endings[id]=1` で残し、図鑑UI(P3-04)がこれを表示する。以後はデータの追加だけで増やす。
 
 ## 5. 得点計算の実装配置
