@@ -61,7 +61,7 @@ index.html(タイトル)
 |------|--------|--------|------|
 | `pm_save` | success | success | 育成状態一式(§3.2) |
 | `pm_flags` | success | success | シナリオ・イベントの記録 `{seen:{"S-00":1,...}, vars:{playerName:"", ...}}`。周回で消えてよいもの。`newGame()` でクリア |
-| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`bookV` は図鑑の記録の版(`BOOK_V` を上げると図鑑が1度だけ空になる)。`combos` は `{コンボ名:1}`=名前の開いたコンボ(「最初からやり直す」では空にする。コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は図鑑(PLAYBOOK P3-04)で使う |
+| `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`bookV` は図鑑の記録の版(`BOOK_V` を上げると図鑑が1度だけ空になる)。`combos` は `{コンボ名:1}`=名前の開いたコンボ(「最初からやり直す」では空にする。コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は `{終-01:1}`=最後まで流したエンディング(§4.5)。図鑑(PLAYBOOK P3-04)で使う |
 | `pm_parts` | success | neta-builder | 所持パーツの配列。各パーツは `{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。`03 §3.3.1`) |
 | `pm_abil` | success | neta-builder | 能力と特殊能力 `{ボケ,ツッコミ,大喜利,トーク,演技, tok, tokEnv}`(`pm_honban` の同じ項目と同じもの)。`enterKousei()` で置く。ネタ構成画面で役満の能力条件を見るため(`03 §3.5.6`。実効能力は `js/tokusyu.js` が形式とネタから出す)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない |
 | `pm_lineup` | neta-builder(開始時の打線は success) | manzai-play・success | 2つの打線 `{v:2, shab:{slots,parts}, konto:{slots,parts}}`。**同じパーツ(ツカミ/オチを含む)を2つの打線に同時に入れない**(2026-12-14・`03 §3.3.1`。neta-builder で置けなくし、success-play は起動時に重なりをコント側から外す) |
@@ -329,8 +329,11 @@ index.html(タイトル)
 
 ### 4.5 エンディング判定(`04 §3.2`)
 
-- **いま**: 決勝の日の終わりに `toLastDate()`(`js/story.js`)が結果を `S.story.finale`(`{kind: win/final/out, score, runnerUp}`)に残して12/25へ進み、「遊ぶ」で `lastDate()` が S-29 を流す(どの部品を流すか・選べるかはここで決める。台本の選択は `S.story.road`=go/quit)。そのあと `openEnding()` の仮の5種。解散(最低ルート)だけは12/25を通らない。
-- **計画(PLAYBOOK P3-03)**: `data/endings.json` に `[{id, cond, title, image, log}]` を置き、S-29 のあとに**条件を満たしたものを並び順に全部**流す(セピアの一枚絵+ストーリーログ。`04 §3.1〜3.2`・2026-12-26)。見たものは `pm_meta.endings[id]=1` で残し、図鑑UI(P3-04)がこれを表示する。以後はデータの追加だけで増やす。
+- **いま**: 決勝の日の終わりに `toLastDate()`(`js/story.js`)が結果を `S.story.finale`(`{kind: win/final/out, score, runnerUp}`)に残して12/25へ進み、「遊ぶ」で `lastDate()` が S-29 を流す(どの部品を流すか・選べるかはここで決める。台本の選択は `S.story.road`=go/quit)。そのあと `playEndings()`。解散(最低ルート)だけは12/25を通らない。
+- **一枚絵のエンディング**(2026-12-26): `js/story.js` の `ENDINGS`(`{id, on(opts)}` の並び)で条件を満たしたものを、`playStory()` で並び順に**全部**流し、そのあとに `openEnding()` の仮の結果画面を出す。流し終えたら `pm_meta.endings[id]=1`。小倉・新橋の条件は `pm_flags.seen` の 倉-4・橋-4。
+  - 台本は `SCRIPTS` 終-xx から `build_scripts.py` が `data/scripts.json` に作る(`> 話し手: 「…」`=台詞、名前の無い `> …`=語り)。`still`=絵のパス。`still` のある台本は `makeStillView()`(success-play)が表示する。再生・スキップ・自動・途中で閉じたときの続きは、ほかの台本と同じ仕組み。
+  - 絵は `tools/ending/build_ending.py`: 原画 `images/ending/src/` → 直し → 横316ドット(背景・キャラと点の大きさをそろえる)→ 共通のセピア20段 → `images/ending/`。
+- **増やすとき**: SCRIPTS に台本、`build_scripts.py` の一覧に絵の名前、`ENDINGS` に条件を1行ずつ足す(当初の計画の `data/endings.json` は作らない。台本が2か所に分かれるため)。図鑑UI(P3-04)は `pm_meta.endings` を表示する。
 
 ## 5. 得点計算の実装配置
 

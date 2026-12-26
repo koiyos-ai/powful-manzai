@@ -1202,6 +1202,14 @@ def build_events(out, srcs, S, E):
     st, sa = _seg(cpart('C-1.')); put('S-29-C', st, sa, '12/25 美咲とのデート(3年目・決勝に届かず)')
     put('S-29-C-call', *fork(cpart('C-2.')), '12/25 美咲とのデート(3年目・電話と選択)')
     st, sa = _seg(cpart('C-3.')); put('S-29-C-end', st, sa, '12/25 美咲とのデート(3年目・引退)')
+    # 終-xx エンディング(セピアの一枚絵+ストーリーログ・2026-12-26)。名前の付いた行=台詞、付いていない「> 」の行=語り。絵は tools/ending/build_ending.py
+    for sid, title, img in (('終-01', '引退エンド', 'intai'), ('終-02', '小倉のサブエンディング', 'ogura'), ('終-03', '新橋のサブエンディング', 'shinbashi')):
+        st, sa = [], []
+        for l in sec('# %s.' % sid):
+            if l.startswith('> '):
+                sp, tx = parse_say(l) if re.match(r'^> [^「:]+: 「', l) else ('', conv_text(l[2:]))
+                st.append({'say': sp, 'text': tx}); sa.append((l, sp, tx))
+        put(sid, st, sa, title); out[sid]['still'] = 'images/ending/%s.png' % img
     st, sa = _seg(sec('# S-22.'), {0: {'flag.debtOk': 1}}); put('S-22', st, sa, '新橋のツケ')   # 2026-12-15
     # ---- 2026-12-16 審査員発表・敗者復活・決勝進出者発表(S-23〜S-26)・審査員の一言(審-01) ----
     # 分岐(選ばれた審査員・年・合否)と読み上げの組み立ては実行時に js/story.js が行う。ここでは部品だけ作る

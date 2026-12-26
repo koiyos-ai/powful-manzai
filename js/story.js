@@ -196,7 +196,7 @@ function storyOnTurnStart(t, next){
     const route = crisisRoute(typeof s.crisisTrust === "number" ? s.crisisTrust : S.trust);
     s.route = route;
     ids = ["S-14", {min:"S-14-min", low:"S-14-low", mid:"S-14-mid", high:"S-14-high", max:"S-14-high"}[route]];
-    if(route === "min"){ after = () => openEnding(undefined, false, {bad:true}); end = true; }
+    if(route === "min"){ after = () => playEndings(undefined, false, {bad:true}); end = true; }
     else ids.push(route === "max" ? "S-15-max" : "S-15");
   }
   else if(y === 3 && w === 26 && storyOnce("S-28")){                                   // ダイナミック関西(大喜利のミニゲーム・2026-12-23)
@@ -548,7 +548,21 @@ function lastDate(){
     s.road = "quit";                                                                     // 選べない人は約束どおり引退。選べる人は台本の選択で上書きする
     ids = ["S-29-C", semi && abilTotal() > STORY_VALUES.roadAbil ? "S-29-C-call" : null, () => s.road === "quit" ? "S-29-C-end" : null];
   }
-  playStory(ids, () => openEnding(f.score, f.kind === "win", {runnerUp: f.runnerUp, quit: storyState().road === "quit"}));
+  playStory(ids, () => playEndings(f.score, f.kind === "win", {runnerUp: f.runnerUp, quit: storyState().road === "quit"}));
+}
+/* ---- セピアの一枚絵のエンディング(04 §3.1〜3.2・2026-12-26ユーザー決定) ----
+   正史エンド(S-29)のあとに、条件を満たしたものを並び順に全部流す。見たものは図鑑(pm_meta.endings)に残す。
+   主人公の「その後」は1周に1本だけ当たるように条件を書き、小倉・新橋などはそこに足す。opts は openEnding と同じ */
+const ENDINGS = [
+  {id:"終-01", on: o => !!o.quit},                       // 引退
+  {id:"終-02", on: () => !storyOnce("倉-4")},            // 小倉のチェーンを最後まで見た
+  {id:"終-03", on: () => !storyOnce("橋-4")},            // 新橋のチェーンを最後まで見た
+];
+function playEndings(score, won, opts){
+  const ids = ENDINGS.filter(e => e.on(opts || {}) && SCRIPTS_DATA && SCRIPTS_DATA[e.id]).map(e => e.id);
+  ids.forEach(id => { new Image().src = SCRIPTS_DATA[id].still; });
+  const list = []; ids.forEach(id => { list.push(id, () => { META.endings[id] = 1; saveMeta(); return null; }); });   // 流し終えたら図鑑に残す
+  playStory(list, () => openEnding(score, won, opts));
 }
 
 /* =========================================================================
@@ -603,6 +617,7 @@ function storyDebugOpen(){
       解散危機の直前の信頼度 <input id="dbg-trust" type="number" value="${Math.round(S.trust)}" style="width:56px"><br>
       決勝のルート <select id="dbg-route"><option value="low">低</option><option value="mid" selected>中</option><option value="high">高</option><option value="max">最高</option></select>
       好敵手を見た <input id="dbg-s08" type="checkbox"><br>
+      小倉・新橋のチェーンを最後まで見た(サブエンディング) <input id="dbg-chain" type="checkbox"><br>
       <div style="margin:6px 0 0;padding:6px;border:1px dashed #8a93c0;border-radius:6px">能力を直接変える(0〜100)<br>
         ${ABILS.map(a => `<label style="display:inline-block;margin:2px 4px 0 0">${a}<input class="dbg-abil" data-a="${a}" type="number" min="0" max="100" value="${S.abil[a]}" style="width:46px"></label>`).join("")}<br>
         <div style="display:flex;gap:4px;margin-top:6px">
@@ -630,6 +645,7 @@ function storyDebugOpen(){
     if(j.route) s.route = document.getElementById("dbg-route").value;
     if(j.w > 13 && j.y === 3 && !s.route) s.route = "mid";
     s.s08Seen = !!document.getElementById("dbg-s08").checked;
+    if(document.getElementById("dbg-chain").checked){ FLAGS.seen["倉-4"] = FLAGS.seen["橋-4"] = 1; saveFlags(); }
     if(j.y >= 1 && (j.w > 8 || j.y > 1)) s.netaUnlocked = true;
     if(j.y >= 2) S.kontoUnlocked = true;
     s.silence = false;
@@ -668,7 +684,7 @@ function storyDebugOpen(){
 }
 // イベント再生の一覧(data/events.json の順。スランプの台本も入れる)
 function storyDebugEventOptions(){
-  const ids = Object.keys(EVENTS_DATA || {}).concat(["ス-01", "ス-02", "ス-03", "S-20", "S-21", "S-22"]);
+  const ids = Object.keys(EVENTS_DATA || {}).concat(["ス-01", "ス-02", "ス-03", "S-20", "S-21", "S-22", "終-01", "終-02", "終-03"]);
   return ids.filter(id => SCRIPTS_DATA && SCRIPTS_DATA[id]).map(id => {
     const ev = EVENTS_DATA && EVENTS_DATA[id];
     return `<option value="${id}">${id}${ev ? "(" + ev.pool + ")" : ""}</option>`;
