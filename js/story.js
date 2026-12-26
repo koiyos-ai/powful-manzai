@@ -620,6 +620,8 @@ const STORY_IDS_ALL = () => Object.keys(SCRIPTS_DATA || {}).filter(k => /^(S-|TV
 function storyDebugOpen(){
   const s = storyState();
   openModal(`<h2>🧪 テスト用ジャンプ</h2>
+    <div style="display:flex;gap:6px;margin:0 0 8px">${[["manzai-play.html","今のほう"],["manzai2/index.html","新しいほう(試作)"]].map(([u,n])=>
+      `<button class="modal-btn" style="margin:0;flex:1;font-size:12px;padding:7px 4px;line-height:1.35" data-play="${u}">漫才プレイを試す<br>${n}</button>`).join("")}</div>
     <p style="font-size:12px;color:#8a93c0;margin:0 0 6px">実機テスト版だけの機能です。選んだ週の始まりに移動します。</p>
     <div style="display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto">
       ${STORY_JUMPS.map((j,i)=>`<button class="modal-btn" style="margin:0;font-size:13px" data-j="${i}">${j.label}</button>`).join("")}
@@ -647,6 +649,7 @@ function storyDebugOpen(){
         <button class="modal-btn" style="margin:6px 0 0;font-size:12px" id="dbg-ev-go">再生する</button></div>
     </div>
     <button class="modal-btn" id="dbg-close">閉じる</button>`);
+  document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", () => { closeModal(); location.href = b.dataset.play; }));   // 育成の進み具合は変わらない(フリープレイ)
   document.querySelectorAll("[data-j]").forEach(b => b.addEventListener("click", () => {
     const j = STORY_JUMPS[+b.dataset.j];
     STORY_IDS_ALL().forEach(id => { delete FLAGS.seen[id]; }); saveFlags();

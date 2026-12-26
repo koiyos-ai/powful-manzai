@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1130">
+<link rel="manifest" href="../manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="パワフル漫才">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<title>パワフル漫才 ─ 漫才プレイ(新・試作)</title>
+<style>
+  /* 新しい漫才プレイ(試作)。今の漫才プレイは ../manzai-play.html。
+     舞台・二人・客席はキャンバス(stage.js)、札と文字はその上に重ねたHTML(play.js)。大きさは stage.js の layout() が決め、--top(舞台の高さ) --lane(札の通り道の高さ) に入れる */
+  :root{
+    --ink:#16234f; --ink-deep:#0a1130; --cream:#fff8e6; --yellow:#ffce2b; --red:#ff5252; --orange:#ff9a3c; --green:#3ccf6e; --blue:#34a6ff;
+    --perfect:#ffce2b; --good:#3ccf6e; --bad:#34a6ff; --miss:#b4bcd6;
+    --edge:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink);
+    --edge3:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{height:100%;overflow:hidden;background:#000}
+  body{font:400 15px/1.5 'DotGothic16','Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;-webkit-font-smoothing:none;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+  #view{position:relative;width:100%;max-width:520px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#05040c}
+  #view>*{position:absolute}
+  #cam{left:0;top:0;width:100%;overflow:hidden}
+  canvas{position:absolute;image-rendering:pixelated;transform-origin:0 0}
+
+  /* 会場温度 */
+  #heat{left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:7;display:flex;align-items:center;gap:8px;height:24px;pointer-events:none}
+  #heat span{flex:none;font-size:12px;letter-spacing:.06em;text-shadow:var(--edge)}
+  #meter{flex:1;display:flex;gap:3px;height:16px;padding:3px;background:var(--ink-deep);border-radius:5px;box-shadow:0 0 0 2px var(--ink),0 0 0 3px rgba(255,255,255,.35)}
+  #meter i{flex:1;border-radius:1px;background:#26315f}
+  #meter i.on{background:var(--c,#34a6ff);box-shadow:0 0 6px var(--c,#34a6ff)}
+  #heat.up #meter{animation:puff .28s ease}
+  @keyframes puff{40%{transform:scale(1.03,1.35)}}
+
+  /* 札の通り道。まん中の丸は、マイクの真下 */
+  #lane{left:0;right:0;top:var(--top);height:var(--lane);z-index:5;pointer-events:none}
+  #lane>*{position:absolute;left:50%;top:calc(50% + 7px)}
+  #hit{width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:5px solid var(--yellow);background:radial-gradient(circle,rgba(255,206,43,.20) 40%,rgba(255,206,43,.06) 70%);box-shadow:0 0 0 3px var(--ink-deep),inset 0 0 0 3px var(--ink-deep),0 0 16px rgba(255,206,43,.4)}
+  #hit.on{border-color:#fff;background:rgba(255,255,255,.5)}
+  #ring{width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:3px solid #fff;opacity:0;will-change:transform,opacity}
+  .pop{width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:6px solid var(--c,#fff);animation:pop .3s ease-out forwards}
+  @keyframes pop{from{transform:scale(.9);opacity:.95}to{transform:scale(1.9);opacity:0}}
+  .chip{width:9px;height:9px;margin:-5px 0 0 -5px;background:var(--c,#ffce2b);animation:chip .36s ease-out forwards}
+  @keyframes chip{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.3);opacity:.2}}
+
+  /* 札 */
+  .card{z-index:3;height:var(--h);width:var(--w);margin-top:calc(var(--h)/-2);will-change:transform;visibility:hidden}
+  .card>div{position:absolute;inset:0;border-radius:11px;border:3px solid var(--ink-deep);background:var(--c);box-shadow:0 4px 0 var(--ink-deep),inset 0 3px 0 rgba(255,255,255,.42),inset 0 -5px 0 rgba(0,0,0,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+  .card small{font-size:10px;line-height:1.1;color:var(--ink-deep);opacity:.82;white-space:nowrap}
+  .card b{font-weight:400;font-size:var(--f);line-height:1.15;white-space:nowrap;color:#fff;text-shadow:1.5px 0 0 var(--ink-deep),-1.5px 0 0 var(--ink-deep),0 1.5px 0 var(--ink-deep),0 -1.5px 0 var(--ink-deep),1px 1px 0 var(--ink-deep),-1px 1px 0 var(--ink-deep),1px -1px 0 var(--ink-deep),-1px -1px 0 var(--ink-deep)}
+  .t-tsukami{--c:#b06bff}.t-furi{--c:#34a6ff}.t-boke{--c:#ffce2b}.t-tsukkomi{--c:#ff7a5c}.t-ochi{--c:#3ccf6e}
+  .card.rest>div{--c:#4b558a;border-style:dotted;border-color:#aeb8e6}
+  .card.rest b,.card.rest small{color:#dfe5ff}
+  .card.back>div{outline:2px dashed #fff;outline-offset:-6px}
+  .card.gold>div{box-shadow:0 4px 0 var(--ink-deep),0 0 16px rgba(255,206,43,.95),inset 0 3px 0 rgba(255,255,255,.5)}
+  /* 叩き方のふだ(間・裏・連打・押しっぱなし) */
+  .card i{position:absolute;z-index:2;left:50%;top:-13px;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:1;padding:3px 7px;border-radius:6px;white-space:nowrap;color:#fff;background:#5a648c;box-shadow:0 0 0 2px var(--ink-deep)}
+  .card.back i{background:#9a4fd0}
+  .card.roll i{background:#e0301c;font-size:13px;top:-16px;animation:bibi .16s steps(2) infinite}
+  .card.hold i{background:#1d5fa8;font-size:12px;top:-15px}
+  @keyframes bibi{50%{transform:translateX(-50%) rotate(-4deg) scale(1.08)}}
+  /* 連打・長押し: 頭がまん中で止まり、尻尾が縮んでいく */
+  .card.long>div{flex-direction:row;justify-content:flex-start;background:repeating-linear-gradient(115deg,rgba(255,255,255,.30) 0 7px,transparent 7px 16px),var(--c)}
+  .card.long.l>div{justify-content:flex-end}
+  .card.long p{flex:none;width:var(--w);display:flex;flex-direction:column;align-items:center}
+  .card.long.l i{left:auto;right:calc(var(--w)/2);transform:translateX(50%)}
+  .card.long.r i{left:calc(var(--w)/2)}
+  .card.long.l.roll i{animation:none}
+  .card.busy>div{filter:brightness(1.25);box-shadow:0 4px 0 var(--ink-deep),0 0 18px #fff,inset 0 3px 0 rgba(255,255,255,.6)}
+  /* 左右から来て、まん中で1枚になる札(二人で言う所) */
+  .card.half{width:calc(var(--w)/2);clip-path:inset(-20px 0 -20px -20px)}
+  .card.half.r{clip-path:inset(-20px -20px -20px 0)}
+  .card.half>div{right:auto;width:var(--w)}
+  .card.half.r>div{left:calc(var(--w)/-2)}
+  .card.got{transition:opacity .12s;opacity:0}
+  .card.got>div{transition:transform .12s;transform:scale(1.25)}
+  .card.lost{opacity:.35;filter:grayscale(1)}
+
+  /* 判定・カウント・コンボのテロップ */
+  #judge{z-index:8;left:0;top:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:36px;line-height:1;opacity:0;text-shadow:var(--edge3),0 6px 0 var(--ink)}
+  #judge small{display:block;font-size:15px;margin-top:9px;color:#fff;text-shadow:var(--edge)}
+  #judge.on{animation:stamp .62s ease-out}
+  @keyframes stamp{0%{opacity:0;scale:1.9}14%{opacity:1;scale:.94}26%{scale:1.05}36%{scale:1}78%{opacity:1}100%{opacity:0}}
+  .j-perfect{color:var(--perfect)}.j-good{color:var(--good)}.j-bad{color:var(--bad)}.j-miss{color:var(--miss)}
+  #count{z-index:8;left:0;right:0;top:calc(var(--top)*.12);text-align:center;font-size:66px;line-height:1;opacity:0;pointer-events:none;text-shadow:var(--edge3),0 7px 0 var(--ink)}
+  #count.go{color:var(--yellow);font-size:58px}
+  #count.on{animation:count .4s ease-out}
+  @keyframes count{0%{opacity:0;scale:.4}28%{opacity:1;scale:1.12}80%{opacity:1;scale:1}100%{opacity:0}}
+  #telop{z-index:6;left:0;right:0;top:calc(var(--top) + var(--lane) + 12px);display:flex;justify-content:center;pointer-events:none}
+  .tl{display:flex;align-items:center;gap:9px;max-width:96%;padding:7px 16px 8px;white-space:nowrap;font-size:21px;line-height:1.2;color:var(--c);background:rgba(10,17,48,.92);border-block:3px solid var(--c);transform:skewX(-8deg);text-shadow:var(--edge);animation:tl 1.4s ease both}
+  .tl small{font-size:12px;line-height:1;color:var(--ink-deep);background:var(--c);padding:4px 7px;border-radius:4px;text-shadow:none}
+  .tl.s{--c:#ffce2b}.tl.m{--c:#ffb060}.tl.y{--c:#ff8ac2;font-size:26px}
+  @keyframes tl{0%{opacity:0;transform:translateX(70%) skewX(-8deg)}14%{opacity:1;transform:translateX(-3%) skewX(-8deg)}20%{transform:none;transform:skewX(-8deg)}84%{opacity:1;transform:skewX(-8deg)}100%{opacity:0;transform:translateX(-30%) skewX(-8deg)}}
+  #waha{z-index:4;left:0;right:0;top:calc(var(--top) + var(--lane));bottom:0;pointer-events:none}
+  #waha span{position:absolute;font-size:17px;line-height:1;text-shadow:var(--edge);animation:waha .9s ease-out forwards}
+  @keyframes waha{0%{opacity:0;transform:rotate(var(--r)) scale(.6)}20%{opacity:1;transform:translateY(-6px) rotate(var(--r)) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(var(--r))}}
+  #tap{inset:0;z-index:10}
+
+  /* 最初の画面・結果 */
+  .ov{inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden}
+  body.ready .ov{visibility:visible}
+  .ov h1,.ov h2{position:absolute;left:0;right:0;font-weight:400;text-align:center;color:var(--yellow);line-height:1.1;text-shadow:var(--edge3),0 7px 0 var(--ink)}
+  .ov h1{top:calc(58px + env(safe-area-inset-top));font-size:44px;letter-spacing:.03em}
+  .ov h2{top:calc(var(--top)*.08 + env(safe-area-inset-top)*.5);font-size:42px}
+  .box{padding:34px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(180deg,rgba(10,17,48,0),rgba(10,17,48,.93) 34px)}
+  button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
+  #back{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));min-height:40px;padding:0 14px;font-size:14px;background:var(--ink);border:2px solid #fff;border-radius:8px}
+  #info{font-size:14px;line-height:1.6;color:#ffe9a8}
+  .songs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:400px}
+  .song{min-height:76px;padding:8px 6px;border:4px solid var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--ink)}
+  .song b{display:block;font-weight:400;font-size:22px;line-height:1.3;text-shadow:0 2px 0 rgba(22,35,79,.7)}
+  .song span{display:block;font-size:clamp(9px,2.75vw,11px);line-height:1.4;white-space:nowrap}
+  .shab{background:linear-gradient(180deg,#ff7a7a,#ff5252 55%,#e03a3a)}
+  .konto{background:linear-gradient(180deg,#ffb35c,#ff9a3c 55%,#e5822a)}
+  .song:active,.main:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+  .song:disabled{opacity:.45;filter:grayscale(.6)}
+  #msg{font-size:13px;color:#ffb4ac;white-space:pre-line}#msg:empty{display:none}
+  .ofs{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#c4cdf0;margin-top:4px}
+  .ofs button{min-width:44px;min-height:40px;font-size:13px;border:2px solid #5a6aa8;border-radius:8px;background:var(--ink)}
+  .ofs output{min-width:56px;color:var(--yellow)}
+  .hint{font-size:11px;line-height:1.6;color:#aab4dc}
+  .main{min-height:54px;min-width:150px;padding:0 24px;font-size:18px;letter-spacing:.06em;border:4px solid var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--ink);background:linear-gradient(180deg,#ff7a7a,#ff5252 60%,#e03a3a)}
+  .main.sub{background:linear-gradient(180deg,#5b78c8,#3a54a4)}
+  .btns{display:flex;gap:12px;justify-content:center;padding-bottom:6px}
+  #acc{font-size:46px;line-height:1;color:var(--yellow);text-shadow:var(--edge),0 5px 0 var(--ink)}
+  #acc small{font-size:13px;color:#c4cdf0;text-shadow:none;margin-right:10px;vertical-align:middle}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .chips span{font-size:13px;line-height:1.3;padding:5px 9px;border-radius:7px;border:2px solid var(--c);color:var(--c);background:rgba(0,0,0,.35)}
+  .chips b{font-weight:400;font-size:16px}
+  #heatWord{font-size:14px;line-height:1.6;color:#ffe9a8}#heatWord small{display:block;font-size:12px;color:#c4cdf0}
+  :focus-visible{outline:3px solid #fff;outline-offset:2px}
+  @media (max-height:700px){.box{gap:8px;padding-top:26px}.song{min-height:64px}#acc{font-size:36px}.ofs{margin-top:0}}
+  @media (prefers-reduced-motion:reduce){.card.roll i,#heat.up #meter{animation:none}}
+</style>
+</head>
+<body>
+<div id="view">
+  <div id="cam"><canvas id="cv-stage"></canvas></div>
+  <canvas id="cv-front"></canvas>
+  <div id="heat"><span>会場温度</span><div id="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div id="waha"></div>
+  <div id="lane"><div id="hit"></div><div id="ring"></div></div>
+  <div id="telop"></div>
+  <div id="count"></div>
+  <div id="judge"></div>
+  <div id="tap"></div>
+
+  <section class="ov" id="title">
+    <button id="back">‹ もどる</button>
+    <h1>漫才プレイ</h1>
+    <div class="box">
+      <p id="info"></p>
+      <div class="songs">
+        <button class="song shab" data-song="shab"><b>しゃべくり</b><span>メロコアパンク / BPM150</span></button>
+        <button class="song konto" data-song="konto"><b>コント</b><span>Fマイナーメロコア / BPM150</span></button>
+      </div>
+      <p id="msg" role="status"></p>
+      <div class="ofs"><span>音ズレ調整</span><button data-ofs="-50">−50</button><button data-ofs="-10">−10</button><output id="ofs">0 ms</output><button data-ofs="10">＋10</button><button data-ofs="50">＋50</button></div>
+      <p class="hint">タップが「早い」と感じたら＋、「遅い」と感じたら−</p>
+    </div>
+  </section>
+
+  <section class="ov" id="result" hidden>
+    <h2 id="rank"></h2>
+    <div class="box">
+      <p id="acc"></p>
+      <div class="chips" id="counts"></div>
+      <div class="chips" id="combos"></div>
+      <p id="heatWord"></p>
+      <div class="btns"><button class="main sub" id="again">もう一度</button><button class="main" id="done">タイトルへ</button></div>
+    </div>
+  </section>
+</div>
+<script src="../js/combos.js"></script>
+<script src="../js/tokusyu.js"></script>
+<script src="../js/combo-book.js"></script>
+<script src="core.js"></script>
+<script src="sound.js"></script>
+<script src="stage.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

@@ -525,6 +525,9 @@
   #dbg-skip{position:fixed;right:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:61;
     font-family:inherit;font-size:11px;font-weight:900;color:#fff;background:#555b70;
     border:2px dashed #fff;border-radius:8px;padding:6px 10px;cursor:pointer;}
+  #dbg-stage{position:fixed;left:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:61;   /* 【試作】舞台を選ぶボタン(今の漫才プレイ / 新しいほう) */
+    font-family:inherit;font-size:11px;font-weight:900;color:#fff;background:#555b70;
+    border:2px dashed #fff;border-radius:8px;padding:6px 10px;cursor:pointer;}
   /* メッセージの読み待ち(2026-12-14): 数値の増減が続くとき、前の結果を読んでから次へ進む */
   #tap-shield{position:fixed;inset:0;z-index:59;background:transparent;}
   #msgbox{position:relative;}
@@ -1580,6 +1583,14 @@ function abilAvgFor(style){
 function perfectRefFor(pop){ return pop<30 ? 108 : pop<50 ? 113 : 118; }
 // スーツ(S-21)の開始温度の加算: 吊るし+1 / セミオーダー+5 / 最高級+10(PARAMS §14)
 const SUIT_TEMP={1:1, 2:5, 3:10};
+// 舞台のページ。出番の前の画面で「新しいほう」を選んでいれば、新しい漫才プレイ(manzai2/・試作。02 §4.11)。出番スキップは今の漫才プレイが受け持つ。
+// 安全装置: 向こうの画面が開くと pm_stage2_miss が消える。2回続けて開けなければ、今の漫才プレイで開く(出番待ちのまま先へ進めなくならないように)
+const stage2Miss=()=>+(localStorage.getItem("pm_stage2_miss")||0);
+function stage2(){ try{ return localStorage.getItem("pm_stage2")==="1" && stage2Miss()<2; }catch(e){ return false; } }
+function stageURL(hb){
+  if(!stage2() || typeof hb.debugSkip==="number") return "manzai-play.html";
+  localStorage.setItem("pm_stage2_miss", stage2Miss()+1); return "manzai2/index.html";
+}
 function startHonban(kind, extra){
   // 本番(劇場/M-1)を発注して漫才プレイへ。打線(pm_lineup)で勝負し、結果を持ち帰る。
   // 客入り(人気)で開始温度が変わる(02_MANZAI_PLAY §4.4・P2-01残タスク)。※値は仮、P5-01で最終調整。
@@ -1595,7 +1606,7 @@ function startHonban(kind, extra){
   if(kind==="theater" || kind==="award") ctx.perfectRef=perfectRefFor(S.pop);   // 満点基準は人気(★)で変わる(PARAMS §12-1)
   try{ localStorage.setItem("pm_honban", JSON.stringify(ctx)); }catch(e){}
   Flow.end(); saveGame(); document.body.classList.add("trip");
-  location.href="manzai-play.html";
+  location.href=stageURL(ctx);
 }
 // 出番日の行動後: 結果テキストを読ませ、プレイヤーのタップで舞台(漫才プレイ)へ切り替える。
 // 自動遷移だとコマンド結果の文字が読めないため、必ずタップ起動にする(2026-07-11ユーザー指示)。
@@ -1620,7 +1631,11 @@ function beginHonbanWait(hb){
     dbg=document.createElement("button"); dbg.id="dbg-skip"; dbg.textContent="DEBUG ⏩ 出番スキップ(90%)";
     document.body.appendChild(dbg);
   }
-  const go=(skip)=>{ ensureAudio(); if(!skip && msgMore()) return; shield.remove(); b.remove(); if(dbg) dbg.remove(); Flow.begin("stage", {skip:!!skip}); };
+  // 【試作】舞台を選ぶ(2026-12-26ユーザー承認「新旧を遊び比べられるようにする」)。選んだほうを端末が覚える。どちらかに決めたら、このボタンと stage2() を消す
+  const sw=document.createElement("button"), swName=()=>{ sw.textContent="舞台: "+(stage2()?"新しいほう(試作)":"今のほう"); };
+  sw.id="dbg-stage"; swName(); document.body.appendChild(sw);
+  sw.addEventListener("click", ()=>{ try{ localStorage.setItem("pm_stage2", stage2()?"0":"1"); localStorage.removeItem("pm_stage2_miss"); }catch(e){} swName(); });
+  const go=(skip)=>{ ensureAudio(); if(!skip && msgMore()) return; shield.remove(); b.remove(); sw.remove(); if(dbg) dbg.remove(); Flow.begin("stage", {skip:!!skip}); };
   // 直前の操作のタップを誤って拾わないよう少し待ってから受付開始
   setTimeout(()=>{
     shield.addEventListener("pointerdown", ()=>go(false));
@@ -1641,7 +1656,7 @@ function pendingHonban(){ return (S.story&&S.story.pendingHb)||honbanAt(S.turn);
 function stageBoot(){
   let h=null; try{ if(localStorage.getItem("pm_result")) return false; h=JSON.parse(localStorage.getItem("pm_honban")||"null"); }catch(e){}
   if(!h || !S.honbanPending || h.turn!==S.turn) return false;
-  document.body.classList.add("trip"); location.replace("manzai-play.html"); return true;
+  document.body.classList.add("trip"); location.replace(stageURL(h)); return true;
 }
 // 本番の出来(0〜100)。品質計算(威力×判定×能力×信頼×温度)は舞台側(manzai-play)で完結し、ここでは pm_result.deki を
 // 受け取るだけ(採点1箇所の原則=ARCHITECTURE §5・2026-07-25確定・02 §4.5)
