@@ -558,7 +558,7 @@ const SUB_ENDINGS = [
   {id:"終-02", on: () => !storyOnce("倉-4")},            // 小倉のチェーンを最後まで見た
   {id:"終-03", on: () => !storyOnce("橋-4")},            // 新橋のチェーンを最後まで見た
 ];
-// 主人公の「その後」(04 §3.4)。上から見て最初に当てはまった1本。台本がまだ無いもの(終-06〜12)は流れず、仮の結果画面だけになる
+// 主人公の「その後」(04 §3.4)。上から見て最初に当てはまった1本。台本がまだ無いもの(終-07〜12)は流れず、仮の結果画面だけになる
 function epilogueId(won, opts){
   const o = opts || {}, v = STORY_VALUES, hi = k => S.abil[k] >= (won ? v.endWin : v.endLose);
   if(o.quit) return "終-01";                                               // 引退

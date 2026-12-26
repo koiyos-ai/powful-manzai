@@ -15,7 +15,7 @@
 | 終-03 新橋 | 新橋(ゲームの衣装に塗り替え) | なし | 済(`shinbashi.jpg`。写真の剥がれ方をユーザーが手直しした絵。すその赤は `build_ending.py` で直す) |
 | 終-04 王道スター | 左から 主人公・美咲・矢田(終-01 と同じ) | 配置の下がき `tools/ending/shitagaki_oudou.png` | 済(`oudou.jpg`。直しなし) |
 | 終-05 バラエティ | 左から 矢田・主人公 | なし | 済(`variety.jpg`。直しなし) |
-| 終-06 大物MC | 左から 矢田・主人公・枚方・竹田 | 配置の下がき `tools/ending/shitagaki_oomono.png` | プロンプトだけ |
+| 終-06 大物MC | 左から 矢田・主人公・枚方・竹田 | 配置の下がき `tools/ending/shitagaki_oomono.png` | 済(`oomono.jpg`。直しなし) |
 
 ## 終-01. 引退
 ```
