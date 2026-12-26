@@ -2373,7 +2373,7 @@
    },
    {
     "say": "矢田",
-    "text": "「{player}くん、今日はすごかったでげす! 完全に、今日の一番でげしたよ! 平成レトロも同じ舞台に出てたのに……{player}くんのほうが、ウケてたでげす!」",
+    "text": "「{player}くん、今日はすごかったでげす! 完全に、今日の一番でげしたよ! 平成レトロも同じ舞台に出てたのに……オイラたちのほうが、ウケてたでげす!」",
     "faces": {
      "hero": "relax",
      "partner": "warai"
@@ -2449,7 +2449,7 @@
    },
    {
     "say": "枚方",
-    "text": "「……正直、やられたわ。今日のあの会場、完全に{player}くんが持ってった」",
+    "text": "「……やられたよ。今日の会場、完全に{player}くんたちが持ってった」",
     "faces": {
      "hero": "shinken",
      "hirakata": "shinken",
@@ -2497,7 +2497,29 @@
    },
    {
     "say": "竹田",
-    "text": "「僕らはこれまで、お二人のネタを……きちんと見たことが、ありませんでした。見なくても困らないと、どこかで思っていた。失礼な話です。でも、今日はっきり分かりました」",
+    "text": "「前に、『真似できない』と言いましたね。……あれは、嫌味でした」",
+    "then": [
+     {
+      "say": "{player}",
+      "text": "「……知っとるわ」",
+      "faces": {
+       "hero": "base",
+       "partner": "shinken",
+       "hirakata": "shinken",
+       "takeda": "shinken"
+      }
+     },
+     {
+      "say": "竹田",
+      "text": "「今日のは、本心です。……あの漫才は、僕らには、真似できません」",
+      "faces": {
+       "hero": "shinken",
+       "partner": "shinken",
+       "hirakata": "shinken",
+       "takeda": "shinken"
+      }
+     }
+    ],
     "faces": {
      "hero": "shinken",
      "hirakata": "shinken",
@@ -2507,7 +2529,7 @@
    },
    {
     "say": "竹田",
-    "text": "「あなたたちは――今、まさに、僕らの『ライバル』だ」",
+    "text": "「お二人は――僕らの、ライバルです」",
     "faces": {
      "hero": "odoroki",
      "hirakata": "shinken",
@@ -2517,7 +2539,7 @@
    },
    {
     "say": "",
-    "text": "……何年、待っただろう。この二人に、そう言ってもらえる日を。",
+    "text": "……ずっと、待っとった。この二人が、そう言う日を。",
     "faces": {
      "hero": "odoroki",
      "hirakata": "base",
@@ -2560,7 +2582,7 @@
    },
    {
     "say": "竹田",
-    "text": "「……逃げも隠れも、しませんので。お互いに」",
+    "text": "「……逃げも隠れも、しませんので」",
     "faces": {
      "hero": "tsukkomi",
      "hirakata": "shinken",
@@ -2598,6 +2620,16 @@
    {
     "say": "矢田",
     "text": "「今の……あの二人に、認めさせたんでげすよ。{player}くんが」",
+    "then": [
+     {
+      "say": "{player}",
+      "text": "「……俺らが、や」",
+      "faces": {
+       "hero": "warai",
+       "partner": "odoroki"
+      }
+     }
+    ],
     "faces": {
      "hero": "shinken",
      "partner": "tsukkomi"

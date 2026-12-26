@@ -752,6 +752,9 @@ def build():
     tuck(out['S-07-2']['steps'], 2, 1, {0: {'hero': 'base'}})   # 最初の「（――次の日の夜）」(2026-12-26)。立ち絵の step に付ける
     add('S-07-3', '優勝祝い(祝勝会)', block(s07, '## 分岐3', ('## ',)))
     add('S-08', '【隠し】遭遇「好敵手」', sec('# S-08.'))
+    tuck(out['S-08']['steps'], 'あれは、嫌味でした', 2, {0: {'hero': 'base', 'partner': 'shinken', 'hirakata': 'shinken', 'takeda': 'shinken'},
+                                                      1: {'hero': 'shinken', 'partner': 'shinken', 'hirakata': 'shinken', 'takeda': 'shinken'}})   # 2026-12-26: S-03 のいけずを本心で言い直す
+    tuck(out['S-08']['steps'], '認めさせたんでげすよ', 1, {0: {'hero': 'warai', 'partner': 'odoroki'}})   # 2026-12-26 に足した「……俺らが、や」
     add('S-09', '相棒・小倉', sec('# S-09.'), post=[{'unlock': 'neta'}])
     s10 = sec('# S-10.')
     add('S-10-offer', '演芸グランプリの打診', block(s10, '## ① 打診', ('## ',)))   # 本番の1か月前(2年目第23週)
