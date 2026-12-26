@@ -756,6 +756,8 @@ def build():
                                                       1: {'hero': 'shinken', 'partner': 'shinken', 'hirakata': 'shinken', 'takeda': 'shinken'}})   # 2026-12-26: S-03 のいけずを本心で言い直す
     tuck(out['S-08']['steps'], '認めさせたんでげすよ', 1, {0: {'hero': 'warai', 'partner': 'odoroki'}})   # 2026-12-26 に足した「……俺らが、や」
     add('S-09', '相棒・小倉', sec('# S-09.'), post=[{'unlock': 'neta'}])
+    s09 = out['S-09']['steps']   # 2026-12-26: 割引の説明の行を消した。後ろの step の番号を動かさないように、何もしない step(label)を置く
+    s09.insert(next(k for k, x in enumerate(s09) if '相棒になった' in x.get('text', '')) + 1, {'label': 'OGURA'})
     s10 = sec('# S-10.')
     add('S-10-offer', '演芸グランプリの打診', block(s10, '## ① 打診', ('## ',)))   # 本番の1か月前(2年目第23週)
     add('S-10', '演芸グランプリ(本番前)', block(s10, '## ② 本番前', ('## ',)))
