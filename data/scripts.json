@@ -1177,6 +1177,9 @@
    {
     "say": "竹田",
     "text": "「{player}さん。……ひとつの劇場に、長いこと居はるんですねえ」",
+    "scene": {
+     "hide": "hirakata"
+    },
     "faces": {
      "hero": "base",
      "hirakata": "base",
