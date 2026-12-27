@@ -63,18 +63,17 @@
   /* 札 */
   .card{z-index:3;height:var(--h);width:var(--w);margin-top:calc(var(--h)/-2);will-change:transform;visibility:hidden}
   .card>div{position:absolute;inset:0;border-radius:11px;border:3px solid var(--ink-deep);background:var(--c);box-shadow:0 4px 0 var(--ink-deep),inset 0 3px 0 rgba(255,255,255,.42),inset 0 -5px 0 rgba(0,0,0,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-  .card small{font-size:10px;line-height:1.1;color:var(--ink-deep);opacity:.82;white-space:nowrap}
+  .card small{font-size:13px;line-height:1.1;color:var(--ink-deep);opacity:.82;white-space:nowrap}
   .card b{font-weight:400;font-size:var(--f);line-height:1.15;white-space:nowrap;color:#fff;text-shadow:1.5px 0 0 var(--ink-deep),-1.5px 0 0 var(--ink-deep),0 1.5px 0 var(--ink-deep),0 -1.5px 0 var(--ink-deep),1px 1px 0 var(--ink-deep),-1px 1px 0 var(--ink-deep),1px -1px 0 var(--ink-deep),-1px -1px 0 var(--ink-deep)}
   .t-tsukami{--c:#b06bff}.t-furi{--c:#34a6ff}.t-boke{--c:#ffce2b}.t-tsukkomi{--c:#ff7a5c}.t-ochi{--c:#3ccf6e}
   .card.rest>div{--c:#4b558a;border-style:dotted;border-color:#aeb8e6}
   .card.rest b,.card.rest small{color:#dfe5ff}
   .card.back>div{outline:2px dashed #fff;outline-offset:-6px}
-  .card.gold>div{box-shadow:0 4px 0 var(--ink-deep),0 0 16px rgba(255,206,43,.95),inset 0 3px 0 rgba(255,255,255,.5)}
   /* 叩き方のふだ(間・裏・連打・押しっぱなし) */
-  .card i{position:absolute;z-index:2;left:50%;top:-13px;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:1;padding:3px 7px;border-radius:6px;white-space:nowrap;color:#fff;background:#5a648c;box-shadow:0 0 0 2px var(--ink-deep)}
+  .card i{position:absolute;z-index:2;left:50%;top:-17px;transform:translateX(-50%);font-style:normal;font-size:16px;line-height:1;padding:4px 8px;border-radius:6px;white-space:nowrap;color:#fff;background:#5a648c;box-shadow:0 0 0 2px var(--ink-deep)}
   .card.back i{background:#9a4fd0}
-  .card.roll i{background:#e0301c;font-size:13px;top:-16px;animation:bibi .16s steps(2) infinite}
-  .card.hold i{background:#1d5fa8;font-size:12px;top:-15px}
+  .card.roll i{background:#e0301c;font-size:18px;top:-19px;animation:bibi .16s steps(2) infinite}
+  .card.hold i{background:#1d5fa8}
   @keyframes bibi{50%{transform:translateX(-50%) rotate(-4deg) scale(1.08)}}
   /* 連打・長押し: 頭がまん中で止まり、尻尾が縮んでいく */
   .card.long>div{flex-direction:row;justify-content:flex-start;background:repeating-linear-gradient(115deg,rgba(255,255,255,.30) 0 7px,transparent 7px 16px),var(--c)}
@@ -85,8 +84,8 @@
   .card.long.l.roll i{animation:none}
   .card.busy>div{filter:brightness(1.25);box-shadow:0 4px 0 var(--ink-deep),0 0 18px #fff,inset 0 3px 0 rgba(255,255,255,.6)}
   /* 左右から来て、まん中で1枚になる札(二人で言う所) */
-  .card.half{width:calc(var(--w)/2);clip-path:inset(-20px 0 -20px -20px)}
-  .card.half.r{clip-path:inset(-20px -20px -20px 0)}
+  .card.half{width:calc(var(--w)/2);transform-origin:100% 50%;clip-path:inset(-20px 0 -20px -20px)}
+  .card.half.r{transform-origin:0 50%;clip-path:inset(-20px -20px -20px 0)}
   .card.half>div{right:auto;width:var(--w)}
   .card.half.r>div{left:calc(var(--w)/-2)}
   .card.got{transition:opacity .12s;opacity:0}
@@ -96,8 +95,8 @@
   .card.sz-L>div{border-radius:24px}
   .card.sz-M>div{border-radius:12px}
   .card.sz-S>div{border-radius:5px;border-color:#fff3b8;box-shadow:0 0 0 2px var(--ink-deep),0 0 13px 3px rgba(255,214,90,.85),inset 0 3px 0 rgba(255,255,255,.55)}
-  .card.sz-L small{font-size:12px}
-  .card.sz-S small{font-size:9px}
+  .card.sz-L small{font-size:16px}
+  .card.sz-S small{font-size:11px}
   .card.sz-S.busy>div{box-shadow:0 0 0 2px var(--ink-deep),0 0 18px #fff,inset 0 3px 0 rgba(255,255,255,.6)}
   /* 間(叩かない札) */
   .card.wait>div{--c:#1a2148;border:3px dashed #aeb8e6;border-radius:10px;box-shadow:0 4px 0 var(--ink-deep)}
@@ -105,11 +104,27 @@
   .card.wait small{display:none}
   .card.wait.got>div{transform:translateY(-16px)}
   /* 食い気味・言い合い・ため */
-  .card.cut i{background:#e0301c;font-size:12px;top:-14px}
-  .card.cut::before{content:"";position:absolute;right:60%;top:14%;bottom:14%;width:96px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.9) 0 3px,transparent 3px 12px);-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
-  .card.rally i{background:#c03a8e;font-size:12px;top:-14px}
+  .card.cut i{background:#e0301c}
+  .card.swap i{background:#0f8f86}
+  /* 形で見分ける: 食い気味=進む向きの五角形の矢印 / 入れかわり=両側がとがった矢印。外の形がふち、::before が色 */
+  .card.cut,.card.swap{filter:drop-shadow(0 4px 0 var(--ink-deep))}
+  .card.cut.sz-S,.card.swap.sz-S{filter:drop-shadow(0 0 7px rgba(255,214,90,.95))}
+  .card.cut>div,.card.swap>div{border:0;border-radius:0;box-shadow:none;background:var(--ink-deep);clip-path:var(--shape)}
+  .card.cut>div::before,.card.swap>div::before{content:"";position:absolute;inset:4px 6px;background:linear-gradient(180deg,rgba(255,255,255,.45) 0 8%,transparent 8% 90%,rgba(0,0,0,.16) 90%),var(--c);clip-path:var(--shape)}
+  .card.cut.sz-S>div,.card.swap.sz-S>div{background:#fff3b8}
+  .card.cut small,.card.cut b,.card.swap small,.card.swap b{position:relative}
+  .card.cut.l>div{--shape:polygon(0 0,72% 0,100% 50%,72% 100%,0 100%);padding-right:16%}
+  .card.cut.r>div{--shape:polygon(28% 0,100% 0,100% 100%,28% 100%,0 50%);padding-left:16%}
+  .card.swap>div{--shape:polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%)}
+  .card.cut::before{content:"";position:absolute;right:96%;top:14%;bottom:14%;width:56px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.8) 0 3px,transparent 3px 12px);-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+  .card.cut.r::before{right:auto;left:96%;transform:scaleX(-1)}
+  /* 言い合い=ふきだし。しっぽは、次に言う方へ向く */
+  .card.rally i{background:#c03a8e}
+  .card.rally>div{border-radius:26px}
+  .card.rally::after{content:"";position:absolute;left:12%;top:calc(100% - 5px);width:26px;height:20px;background:var(--ink-deep);clip-path:polygon(20% 0,100% 0,0 100%)}
+  .card.rally.yada::after{left:auto;right:12%;transform:scaleX(-1)}
   .card.charge.busy i,.card.charge.busy p{visibility:hidden}   /* 押したら「離す」の字だけが丸まで来る */
-  .card.charge em{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;line-height:1;white-space:nowrap;color:#fff;background:var(--ink-deep);padding:5px 4px;border-radius:5px}
+  .card.charge em{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-style:normal;font-size:17px;line-height:1;white-space:nowrap;color:#fff;background:var(--ink-deep);padding:7px 5px;border-radius:5px}
   .card.charge.l em{right:auto;left:3px}
 
   /* 判定・カウント・コンボのテロップ */

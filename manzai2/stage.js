@@ -4,7 +4,7 @@
 const Stage=(function(){
   const U=p=>"../"+p, SH=312, CX=54;             // CX=マイクから二人の体の中心まで
   const FEET={theater:45, m1:31, final:31, yose:14}[STAGE_KEY];   // 足の下端(舞台の絵の下から)
-  const FY=SH-FEET;
+  const FY=SH-FEET, SHOW=SH-Math.max(0,FEET-20);          // SHOW=見せる高さ。足より手前の床は隠して、その分を札の通り道に回す
   const WARM={theater:1, final:.6, m1:.5, yose:.35}[STAGE_KEY];   // 温まったときの明るさ。もとから明るい舞台ほど弱くする(白く飛ばさない)
   // 客席の部品(aud.png の中の x,y,幅,高さ, 置く x,y(, 手の持ち主))
   const AUD={"p":[[0,0,44,66,0,42],[45,0,63,70,40,38],[109,0,46,56,102,52],[156,0,52,63,148,45],[0,71,72,67,197,41],[73,71,50,57,266,51],[124,71,60,64,314,44]],"h":[[185,71,16,27,37,56,0],[202,71,13,26,139,69,2],[216,71,9,13,260,80,5],[226,71,9,9,317,77,6]],"s":[[0,139,28,25,0,90],[29,139,46,24,36,91],[76,139,55,25,88,90],[132,139,50,23,150,92],[183,139,54,23,208,92],[0,165,52,24,269,91],[53,165,48,23,327,92]]};
@@ -62,8 +62,8 @@ const Stage=(function(){
   /* ---- 割り付け ---- */
   function layout(){
     const app=el.view, W=app.clientWidth, H=app.clientHeight, dpr=window.devicePixelRatio||1;
-    const kMax=Math.min(W/244,(H-188)/SH), v=Math.floor(kMax*dpr)/dpr, k=v>kMax*.95?v:kMax;   // 横は244点まで入れる(外がわの手まで見える幅)。近くにあれば、1点が画面の点のちょうど何個分かになる大きさにする
-    const top=Math.round(SH*k), rest=H-top, lane=Math.max(100,Math.min(138,rest*.5));
+    const kMax=Math.min(W/244,(H-224)/SHOW), v=Math.floor(kMax*dpr)/dpr, k=v>kMax*.95?v:kMax;   // 横は244点まで入れる(外がわの手まで見える幅)。近くにあれば、1点が画面の点のちょうど何個分かになる大きさにする
+    const top=Math.round(SHOW*k), rest=H-top, lane=Math.max(150,Math.min(236,rest*.72));   // 札が読めることを優先し、客席は残りに置く
     V.k=k; V.W=Math.ceil(W/k)+1; V.FH=Math.ceil(rest/k)+1; V.LH=Math.round(lane/k); V.w=W; V.h=H; V.top=top; V.lane=lane;
     if(V.W%2) V.W++;
     cs.width=V.W; cs.height=SH; cf.width=V.W; cf.height=V.FH; S.imageSmoothingEnabled=F.imageSmoothingEnabled=false;
@@ -77,7 +77,7 @@ const Stage=(function(){
   function grads(){
     const g=(x,a,b,c,d,st)=>{ const r=x.createLinearGradient(a,b,c,d); st.forEach(([p,v])=>r.addColorStop(p,v)); return r; };
     gLane=g(F,0,4,0,V.LH+10,[[0,"#2a1c3e"],[.5,"#150f2b"],[1,"#070612"]]);
-    gRed=g(F,0,0,V.W/2,0,[[0,"rgba(255,70,60,.30)"],[1,"rgba(255,70,60,0)"]]);
+    gRed=g(F,0,0,V.W/2,0,[[0,"rgba(255,70,60,.20)"],[1,"rgba(255,70,60,0)"]]);
     gBlue=g(F,V.W/2,0,V.W,0,[[0,"rgba(60,120,255,0)"],[1,"rgba(60,120,255,.34)"]]);
     const [c,x]=mk(V.W,SH); const r=x.createRadialGradient(0,0,0,0,0,1); r.addColorStop(0,"rgba(255,240,190,.30)"); r.addColorStop(1,"rgba(255,240,190,0)");
     x.translate(V.W/2,SH*.3); x.scale(V.W*.62,SH*.55); x.fillStyle=r; x.fillRect(-1,-1,2,2); gPulse=c;
