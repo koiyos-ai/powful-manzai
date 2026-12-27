@@ -137,6 +137,12 @@
   #count.go{color:var(--yellow);font-size:58px}
   #count.on{animation:count .4s ease-out}
   @keyframes count{0%{opacity:0;scale:.4}28%{opacity:1;scale:1.12}80%{opacity:1;scale:1}100%{opacity:0}}
+  /* 締めのセリフ(もうええわ！/ どうもー！ありがとうございました！)。舞台のいちばん下 */
+  #say{z-index:8;left:0;right:0;bottom:calc(100% - var(--top) + 14px);text-align:center;white-space:pre-line;line-height:1.15;pointer-events:none;opacity:0;text-shadow:1.2px 0px 0 currentColor,0px 1.2px 0 currentColor,-1.2px 0px 0 currentColor,-0px -1.2px 0 currentColor,5px 0px 0 var(--ink-deep),4.6px 1.9px 0 var(--ink-deep),3.5px 3.5px 0 var(--ink-deep),1.9px 4.6px 0 var(--ink-deep),0px 5px 0 var(--ink-deep),-1.9px 4.6px 0 var(--ink-deep),-3.5px 3.5px 0 var(--ink-deep),-4.6px 1.9px 0 var(--ink-deep),-5px 0px 0 var(--ink-deep),-4.6px -1.9px 0 var(--ink-deep),-3.5px -3.5px 0 var(--ink-deep),-1.9px -4.6px 0 var(--ink-deep),-0px -5px 0 var(--ink-deep),1.9px -4.6px 0 var(--ink-deep),3.5px -3.5px 0 var(--ink-deep),4.6px -1.9px 0 var(--ink-deep),0 9px 0 var(--ink-deep)}
+  #say.on{opacity:1}
+  #say.now{font-size:min(15vw,66px);color:var(--yellow);rotate:-4deg;animation:say .3s ease-out}
+  #say.bow{font-size:min(7.6vw,38px);animation:say .22s ease-out}
+  @keyframes say{0%{opacity:0;scale:1.5}60%{opacity:1;scale:.94}100%{scale:1}}
   #telop{z-index:6;left:0;right:0;top:calc(var(--top) + var(--lane) + 12px);display:flex;justify-content:center;pointer-events:none}
   .tl{display:flex;align-items:center;gap:9px;max-width:96%;padding:7px 16px 8px;white-space:nowrap;font-size:21px;line-height:1.2;color:var(--c);background:rgba(10,17,48,.92);border-block:3px solid var(--c);transform:skewX(-8deg);text-shadow:var(--edge);animation:tl 1.4s ease both}
   .tl small{font-size:12px;line-height:1;color:var(--ink-deep);background:var(--c);padding:4px 7px;border-radius:4px;text-shadow:none}
@@ -192,6 +198,7 @@
   <div id="waha"></div>
   <div id="lane"><div id="hit"></div><div id="ring"></div><div id="gauge"></div></div>
   <div id="telop"></div>
+  <div id="say"></div>
   <div id="count"></div>
   <div id="judge"></div>
   <div id="tap"></div>
