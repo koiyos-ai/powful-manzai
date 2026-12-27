@@ -11,7 +11,7 @@ if(HONBAN && typeof HONBAN.debugSkip==="number") location.replace("../manzai-pla
 // ツッコミは主人公、ボケは矢田(2026-12-26ユーザー決定)。フリ=主人公 / オチ・ツカミのギャグ=矢田 / 自己紹介とフィナーレ=二人
 function ownerOf(nt){
   if(nt.partIdx<0 || (nt.kind==="ツカミ"&&nt.tag!=="ギャグ")) return "both";
-  if(nt.rally>=0) return nt.rally%2?"yada":"hero";   // 言い合い: 主人公から交互に言う
+  if(nt.rally>=0) return (nt.rally%2===1)===(nt.kind==="ボケ")?"hero":"yada";   // 言い合い: 交互に言う。フリは主人公から、ボケは矢田から
   return nt.kind==="ツッコミ"||nt.kind==="フリ" ? "hero" : "yada";
 }
 /* 札1枚ごとの [主人公, 矢田, 動きの大きさ]。1つの書き方は「ポーズ 顔 動き」(stage.js の act)。
@@ -19,29 +19,28 @@ function ownerOf(nt){
 const CHO={
   "ツカミ/自己紹介":[["upO warai hop","base relax nod"],["base relax nod","upO warai hop"],["banzai warai jump","banzai warai jump"]],
   "ツカミ/ギャグ":  [["base odoroki lean","reachI warai hop"],["base katamayu still","base relax still"],["base warai lean","banzai odoroki jump"]],
-  "フリ/日常":      [["base relax nod","base - nod"],["lowI relax talk","base - nod"],["lowO warai talk","base relax nod"]],
-  "フリ/説明":      [["sideO relax talk","base - nod"],["base relax nod","base - still"],["reachI relax talk","base relax nod"]],
+  "フリ/日常":      [["base relax nod","base - nod"],["up relax shake","base relax nod"],["lowO warai talk","base warai nod"]],
+  "フリ/説明":      [["sideO relax talk","base - nod"],["reachI shinken grow","base - nod"],["lowI relax talk","base relax nod"]],
   "フリ/持論":      [["lowI shinken talk","base - nod"],["sideI shinken talk","base odoroki lean",.8],["upI tsukkomi chop","base odoroki lean",1.2]],
-  "フリ/妄想":      [["upO relax hop","base - nod"],["base relax still","base relax nod"],["banzai warai jump","base odoroki lean"]],
-  "ボケ/あるある":  [["base - nod","lowI - talk"],["base - nod","lowO - talk"],["base katamayu lean","reachO warai hop"]],
+  "フリ/妄想":      [["upO relax hop","base - nod"],["upI relax spin","base relax nod"],["banzai warai jump","base odoroki lean"]],
+  "ボケ/あるある":  [["base - nod","lowI - talk"],["lowI relax talk","base relax nod"],["base katamayu lean","sideI shinken talk",.8],["upI warai hop","reachO warai hop",1.2]],
   "ボケ/誇張":      [["base - nod","lowI - talk"],["base katamayu still","sideI shinken talk"],["base katamayu lean","reachI shinken hop"],["base odoroki lean","banzai odoroki grow"]],
   "ボケ/裏切り":    [["base - nod","lowI - talk"],["base - nod","lowO - talk"],["base odoroki lean","upI warai spin",1.2]],
   "ボケ/動き":      [["base - nod","sideI - hop"],["base katamayu still","up warai shake"],["base odoroki lean","banzai warai jump"]],
   "ボケ/ひねり":    [["base - nod","lowI shinken talk"],["base katamayu still","base relax spin"],["base katamayu lean","upO warai hop"]],
   "ツッコミ/直球":  [["sideI tsukkomi chop","base odoroki hit",.7],["sideI tsukkomi chop","base odoroki hit",1],["sideI tsukkomi chop","base suberi hit",1.4]],
-  "ツッコミ/例え":  [["upO shinken talk","base - nod"],["reachO katamayu talk","base relax nod"],["sideI tsukkomi chop","base odoroki hit",1.3]],
+  "ツッコミ/例え":  [["upO shinken talk","base - nod"],["reachI shinken grow","base odoroki lean"],["sideI tsukkomi chop","base odoroki hit",1.4]],
   "ツッコミ/ノリ":  [["upO warai hop","upO warai hop"],["up warai shake","up warai shake"],["sideI tsukkomi chop","base odoroki hit",1.6]],
   "ツッコミ/説明":  [["sideI shinken talk","base relax nod"],["base katamayu still","base - still"],["sideI tsukkomi chop","base odoroki hit",1.3]],
   "ツッコミ/スカシ":[["base relax away","upI odoroki still"],["lowI katamayu talk","base suberi koke",1.1]],
   "オチ/裏切り":    [["base - nod","lowI - talk"],["base katamayu nod","lowO shinken talk"],["base odoroki hit","upI warai spin",1.5]],
   "オチ/回収":      [["base - nod","lowI - talk"],["base katamayu still","sideI shinken talk"],["base odoroki lean","reachI shinken hop"],["base odoroki lean","banzai odoroki grow"]],
   // 足した叩き方(waza.js)のとき
-  "言い合い":       [["sideI shinken talk","base - nod"],["base odoroki lean","reachI shinken talk"],["sideI tsukkomi chop","base odoroki lean",.8],["base odoroki lean","upI tsukkomi hop",1.2]],
-  "食い気味":       [["sideI tsukkomi chop","base odoroki hit",1.2],["reachO katamayu talk","base relax nod"],["sideI tsukkomi chop","base odoroki hit",1.4]],
+  "言い合い/フリ":  [["sideI shinken talk","base - nod"],["base odoroki lean","reachI shinken talk"],["sideI tsukkomi chop","base odoroki lean",.8],["base odoroki lean","upI tsukkomi hop",1.2]],
   "ため":           [["base - nod","lowI - talk"],["base katamayu still","sideI shinken talk"],["base odoroki lean","reachI shinken grow"]],
 };
 const FINALE=["sideI tsukkomi chop","base odoroki hit",1.9];
-const choOf=nt=>nt.partIdx<0 ? FINALE : ((CHO[nt.waza]||CHO[nt.kind+"/"+nt.tag]||CHO[nt.kind+"/"+TAG_FALLBACK[nt.kind]]||[])[nt.k]||["base - nod","base - nod"]);
+const choOf=nt=>nt.partIdx<0 ? FINALE : ((CHO[nt.waza]||CHO[nt.waza+"/"+nt.kind]||CHO[nt.kind+"/"+nt.tag]||CHO[nt.kind+"/"+TAG_FALLBACK[nt.kind]]||[])[nt.k]||["base - nod","base - nod"]);
 const swing=(spec,n)=>spec.replace(/^up /,n%2?"upI ":"upO ");   // 連打: 叩くたびに左右の手を入れかえる
 
 /* =========================================================================
@@ -80,7 +79,7 @@ function rollHitEffect(nt){
 // 長押し・ためを押し始めた: 押しているあいだ、だんだん大きくなる
 function holdStartEffect(nt,j){
   Sound.tap(nt.kind,j||nt.holdStartJudge); pair(nt,1,3); puff(nt.kind,j,nt.d); (nt.rel||nt).els.forEach(e=>{ e.classList.remove("lost"); e.classList.add("busy"); });
-  Stage.zoom(nt.kind==="オチ"?1.26:1.12,.62,.5,3); if(nt.rel) Sound.charge(Math.max(.1,G.t0+nt.rel.beat*G.spb-Sound.now()));
+  Stage.zoom(nt.kind==="オチ"?1.26:1.12,ownerOf(nt)==="hero"?.38:.62,.5,3); if(nt.rel) Sound.charge(Math.max(.1,G.t0+nt.rel.beat*G.spb-Sound.now()));
 }
 
 /* =========================================================================
@@ -115,8 +114,9 @@ function react(nt,j){
   }
   const good=j==="good";
   if(nt.type==="hold"||rel){   // 押しきった・離した: 大きくなった体を、ドンと決める
-    Stage.act("yada","banzai warai jump",good?.7:1.25,now,.8); Stage.act("hero","base odoroki hit",good?.5:1,now,.8);
-    if(!good){ const x=Stage.pt("yada"); lines(now,x,Stage.FY-110,96,.3); Stage.bits(now,x,Stage.FY-150,18,["#ffce2b","#ff7a5c","#fff"]); }
+    if(who==="yada"){ Stage.act("yada","banzai warai jump",good?.7:1.25,now,.8); Stage.act("hero","base odoroki hit",good?.5:1,now,.8); }
+    else{ Stage.act("hero",nt.kind==="ツッコミ"?"upI tsukkomi hop":"upI warai hop",good?.6:1.1,now,.5); Stage.act("yada",nt.kind==="ツッコミ"?"base odoroki hit":"base warai nod",good?.5:.9,now,.5); }
+    if(!good&&nt.kind!=="フリ"){ const x=Stage.pt(who); lines(now,x,Stage.FY-110,96,.3); Stage.bits(now,x,Stage.FY-150,18,["#ffce2b","#ff7a5c","#fff"]); }
     Sound.tap(nt.kind,j); kick(good?.02:.05,good?1:3.5);
   }
   else if(nt.type!=="roll") pair(nt,good?.6:1,last?.75:.62);
@@ -212,7 +212,7 @@ function buildCards(){
     if(nt.charge) return;                                        // 押す札は「離す札」と1枚の長い札にする
     if(nt.rally>0){ rallies[rallies.length-1].P.push(nt); return; }   // 言い合いの2回目からは、1回目と同じ札
     const cls="card sz-"+nt.size+" "+KIND_CLASS[nt.kind]+(wait||nt.type==="rest"?" rest":"")+(wait?" wait":"")+(back?" back":"")+(nt.cut?" cut":"")+(nt.swap?" swap":"")+(rel?" charge":"")+(nt.rally===0?" rally":"");
-    const mark=wait?"待つ":nt.type==="rest"?"間":back?"裏":nt.type==="roll"?"連打!!":nt.type==="hold"?"押しっぱなし":rel?"ためる":nt.cut?"食い気味":nt.swap?"入れかわり":nt.rally===0?"言い合い":"";
+    const mark=wait?"待つ":nt.type==="rest"?"間":back?"裏":nt.type==="roll"?"連打!!":nt.type==="hold"?"長押し":rel?"ためる":nt.cut?"食い気味":nt.swap?"入れかわり":nt.rally===0?"言い合い":"";
     const tag=wait?"間":nt.tag, two=nt.size==="S"&&!fin&&tag.length===4;   // 小さい札の4文字は2行にする
     const f=wait?30*fz:two?15*fz:Math.min((fin?21:nt.size==="L"?22:nt.size==="M"?19:18)*fz,Math.floor((w-(nt.cut?26:nt.swap?34:10)*(nt.cut||nt.swap?fz:1))/tag.length)), face=`<small>${fin||wait?"":nt.kind}</small><b>${two?tag.slice(0,2)+"<br>"+tag.slice(2):tag}</b>`;
     const mk=(c,html)=>{ const e=document.createElement("div"); e.className=c; e.innerHTML=html; e.style.setProperty("--w",w+"px"); e.style.setProperty("--h",h+"px"); e.style.setProperty("--f",Math.max(9,f)+"px"); e.style.zIndex=60-i; $("lane").append(e); return e; };
@@ -253,13 +253,13 @@ function drawCards(beat,now){
   rallies.forEach(r=>{ const z=r.P[r.P.length-1], hit=z.judged&&z.j!=="miss", on=beat>r.P[0].beat-LANE_TRAVEL_BEATS-.05&&(!z.judged||now-z.t<(hit?.15:.3));
     if(on!==r.on){ r.on=on; r.el.style.visibility=on?"visible":"hidden"; }
     if(z.judged&&!r.end){ r.end=true; r.el.classList.add(hit?"got":"lost"); }
-    if(on&&!hit){ const n=r.P.findIndex(q=>beat<q.beat), d=r.P[0].beat-beat; r.el.classList.toggle("yada",(n<0?r.P.length-1:n)%2===1);   // しっぽは、次に言う方へ向ける
+    if(on&&!hit){ const n=r.P.findIndex(q=>beat<q.beat), d=r.P[0].beat-beat; r.el.classList.toggle("yada",ownerOf(r.P[n<0?r.P.length-1:n])==="yada");   // しっぽは、次に言う方へ向ける
       r.el.style.transform=`translate(${rallyX(r.P,beat)-r.w/2}px,0) rotate(${d<0?Math.sin(beat*9)*5:0}deg) scale(${SC(d)})`; } });
   // 叩く丸は、いま叩く札の大きさに合わせる。間のときは、叩かない印(点線)にする
   if(cur&&cur.d!==hitD){ hitD=cur.d; $("lane").style.setProperty("--d",hitD+"px"); }
   const wt=!!cur&&cur.type==="wait"&&cur.beat-beat<.75; if(wt!==hitWait){ hitWait=wt; $("hit").classList.toggle("wait",wt); }
-  // 次の札までの合図: 輪が1拍かけて縮み、丸とぴったり重なったときが叩くとき。ためているあいだは、丸のまわりの目盛りが1周したときが離すとき
-  const c=G.rel.find(n=>n.held&&!n.judged), g=$("gauge"), r=$("ring"), d=next&&!c&&next.type!=="wait"?next.beat-beat:9;
+  // 次の札までの合図: 輪が1拍かけて縮み、丸とぴったり重なったときが叩くとき。押しているあいだ(長押し・ため)は、丸のまわりの目盛りが1周したときが離すとき
+  const c=G.rel.find(n=>n.held&&!n.judged)||G.notes.find(n=>n.holding&&!n.judged), g=$("gauge"), r=$("ring"), d=next&&!c&&next.type!=="wait"?next.beat-beat:9;
   if(d<1){ r.style.opacity=.15+.75*(1-d); r.style.transform=`scale(${(next.d+(RING*fz-next.d)*d)/hitD})`; } else r.style.opacity=0;
   g.style.opacity=c?1:0; if(c) g.style.setProperty("--p",Math.max(0,Math.min(1,(beat-c.head)/c.len))*360+"deg");
 }

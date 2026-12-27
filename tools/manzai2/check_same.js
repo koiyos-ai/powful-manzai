@@ -1,5 +1,5 @@
 // 新しい漫才プレイ(manzai2/)と今の漫才プレイ(manzai-play.html)が、同じ打線・能力・叩き方で同じ点になるか確かめる。
-// 足した叩き方(manzai2/waza.js の WAZA)は、全部切ってから比べる。足した叩き方そのものは check_waza.js で確かめる。
+// 足した叩き方(manzai2/waza.js)は、切ってから比べる。足した叩き方そのものは check_waza.js で確かめる。
 // 打線・能力・特殊能力・叩くずれを乱数で作り、両方のページに同じ時刻のタップを入れて、育成へ返す記録(pm_result)を丸ごと比べる。
 // 使い方: リポジトリの一番上で  python3 -m http.server 8090  を動かしておき、
 //   NODE_PATH=$(npm root -g) node tools/manzai2/check_same.js [乱数の種] [回数]      (Playwright が要る。14回で約20秒)
@@ -26,7 +26,7 @@ function perform({q,old}){
   const taps=[], down=t=>taps.push([t,1]), up=t=>taps.push([t,0]);
   window.requestAnimationFrame=()=>0; userOffsetMs=q.ofs; actx={currentTime:0};
   (old?["sfxMiss","sfxTap","sfxLaugh"]:[]).forEach(n=>{ window[n]=()=>{}; });
-  if(!old){ Object.keys(WAZA).forEach(k=>{ WAZA[k]=false; }); ["guide","tap","finale","miss","laugh","hush"].forEach(n=>{ Sound[n]=()=>{}; }); }
+  if(!old){ WAZA.on=false; ["guide","tap","finale","miss","laugh","hush"].forEach(n=>{ Sound[n]=()=>{}; }); }
   const song=SONGS[q.style], spb=60/song.bpm, neta=getNeta(q.style), base=buildChart(neta), chart=old?base:wazaChart(neta), t0=2;
   G=Object.assign(newGState(q.style,neta,chart,stageStartTemp(),partNotesOf(chart)),{song,spb,t0,playStart:0,songDuration:30});
   if(!old) buildCards();

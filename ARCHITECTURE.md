@@ -30,7 +30,7 @@
 | `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・manzai2・success-play |
 | `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | index・success-play |
 
-- **新しい漫才プレイ(試作・`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `waza.js`(足した叩き方。1つずつ切れる表 `WAZA`)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
+- **新しい漫才プレイ(試作・`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `waza.js`(叩き方。どのパーツに何を付けるかの表 `TATAKI`)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
 
 ## 2. 画面構成と遷移
 

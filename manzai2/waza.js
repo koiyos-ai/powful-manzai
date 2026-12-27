@@ -1,30 +1,38 @@
-/* 新しい漫才プレイ: 叩き方を増やす(02_MANZAI_PLAY §4.11「叩き方」)。
-   2026-12-26 ユーザー「いったん作ってみて。よくなければ戻します」。
-   戻すときは、下の表のその行を false にする。全部 false なら、第1段と同じ譜面・同じ札になる。
-   譜面と判定の土台は core.js(今の漫才プレイと同じ文)。ここは、その譜面をタグごとに書きかえ、
-   「叩かない札(間)」と「離す札(ため)」の判定だけを足す。点の式は書かない(どの札も core.js の judgeNote に渡す) */
-const WAZA={
-  ma:true,      // 間: 叩かずに待つ
-  iiai:true,    // 言い合い(持論フリ): 1枚の札が二人の間を行き来する
-  kuike:true,   // 食い気味(例えツッコミ): 1枚目が半拍早く割り込む
-  swap:true,    // 入れかわり(裏切りのボケ・オチ): 最後の札が、直前で消えて反対側から来る
-  tame:true,    // ため(誇張ボケ・回収オチ): 押してためて、離すタイミングで決める
+/* 新しい漫才プレイ: パーツごとの叩き方(02_MANZAI_PLAY §4.11「叩き方」)。
+   どのパーツに何を付けるかは、下の表 TATAKI だけで決まる(2026-12-27 ユーザー決定)。変えるときは、この表を直す。
+   判定の土台は core.js(今の漫才プレイと同じ文)。ここは、譜面を作りかえ、「叩かない札(間)」と「離す札(ため)」の判定だけを足す。
+   点の式は書かない(どの札も core.js の judgeNote に渡す) */
+const TATAKI={
+  "ツカミ/自己紹介":"タップ",   "ツカミ/ギャグ":"間",
+  "フリ/日常":"連打",           "フリ/説明":"長押し",       "フリ/持論":"言い合い",   "フリ/妄想":"裏拍",
+  "ボケ/あるある":"言い合い",   "ボケ/誇張":"ため",         "ボケ/裏切り":"入れかわり", "ボケ/動き":"連打",     "ボケ/ひねり":"裏拍",
+  "ツッコミ/直球":"食い気味",   "ツッコミ/例え":"長押し",   "ツッコミ/ノリ":"連打",   "ツッコミ/説明":"間",   "ツッコミ/スカシ":"間と裏拍",
+  "オチ/回収":"ため",           "オチ/裏切り":"入れかわり",
 };
-
-/* ---- 譜面 ----
-   足した印: waza=叩き方の名前(振り付けの表の名前) / rally=言い合いの何回目か / cut=食い気味 / swap=入れかわり / charge=ためるために押す札
-   足した種類: type "wait"=叩かない札 / "release"=離す札 */
+/* 叩き方ごとの1小節。[拍, 印]。
+   印: rally=言い合いの何回目か / cut=食い気味 / swap=入れかわり / charge=ためるために押す札 / isBack=裏拍
+   種類: type "tap" "roll"=連打 "hold"=長押し "wait"=叩かない札 / "release"=離す札 */
+const PATTERN={
+  "タップ":     [[0],[1],[2]],
+  "間":         [[0],[1,{type:"wait"}],[2]],
+  "間と裏拍":   [[0,{type:"wait"}],[1.5,{isBack:true}]],
+  "裏拍":       [[0],[1.5,{isBack:true}],[2]],
+  "連打":       [[0],[1,{type:"roll",rollBeats:2,rollNeed:6,rollCount:0}],[3]],
+  "長押し":     [[0],[1,{type:"hold",holdBeats:1}],[3]],
+  "言い合い":   [0,1,1.5,2].map((t,i)=>[t,{rally:i}]),
+  "食い気味":   [[-.5,{cut:true}],[1],[2]],
+  "入れかわり": [[0],[1],[2.5,{isBack:true,swap:true}]],
+  "ため":       [[0],[1],[2,{charge:true}],[3,{type:"release"}]],
+};
+const WAZA={on:true};   // false にすると、今の漫才プレイと同じ譜面(tools/manzai2/check_same.js が、点が同じか比べるのに使う)
 function wazaChart(neta){
-  const base=buildChart(neta), out=[];
+  const base=buildChart(neta); if(!WAZA.on) return base;
+  const out=base.filter(n=>n.partIdx<0);   // フィナーレ
   neta.forEach((part,pi)=>{
-    const m=base.filter(n=>n.partIdx===pi), b=(INTRO_MEASURES+pi)*MEASURE_BEATS, put=(beat,o)=>out.push(Object.assign({},m[0],{beat:b+beat,type:"tap",isBack:false},o));
-    const busy=!WAZA.tame&&base.some(n=>n.partIdx===pi-1&&n.type==="hold");   // 前の小節の終わりまで長押しがあるときは、割り込めない(「ため」は3拍目で離すので割り込める)
-    if(WAZA.iiai&&part.tag==="持論") [0,1,1.5,2].forEach((t,i)=>put(t,{waza:"言い合い",rally:i}));
-    else if(WAZA.kuike&&part.tag==="例え"&&!busy) [-.5,1,2].forEach((t,i)=>put(t,{waza:"食い気味",cut:i===0}));
-    else if(WAZA.tame&&m.some(n=>n.type==="hold")){ put(0,{waza:"ため"}); put(1,{waza:"ため"}); put(2,{waza:"ため",charge:true}); put(3,{waza:"ため",type:"release"}); }
-    else m.forEach(n=>{ if(WAZA.ma&&n.type==="rest") n.type="wait"; if(WAZA.swap&&n.isBack&&part.tag==="裏切り") n.swap=true; out.push(n); });
+    const m=base.find(n=>n.partIdx===pi), way=TATAKI[part.kind+"/"+part.tag]||"タップ";
+    PATTERN[way].forEach(([t,o])=>out.push({beat:(INTRO_MEASURES+pi)*MEASURE_BEATS+t,type:"tap",isBack:false,kind:m.kind,size:m.size,tag:m.tag,pow:m.pow,partIdx:pi,accent:m.accent,waza:way,...o}));
   });
-  return out.concat(base.filter(n=>n.partIdx<0)).sort((x,y)=>x.beat-y.beat);
+  return out.sort((x,y)=>x.beat-y.beat);
 }
 
 /* ---- 札を分ける ----

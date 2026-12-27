@@ -69,7 +69,7 @@
   .card.rest>div{--c:#4b558a;border-style:dotted;border-color:#aeb8e6}
   .card.rest b,.card.rest small{color:#dfe5ff}
   .card.back>div{outline:2px dashed #fff;outline-offset:-6px}
-  /* 叩き方のふだ(間・裏・連打・押しっぱなし) */
+  /* 叩き方のふだ(間・裏・連打・長押し) */
   .card i{position:absolute;z-index:2;left:50%;top:-17px;transform:translateX(-50%);font-style:normal;font-size:16px;line-height:1;padding:4px 8px;border-radius:6px;white-space:nowrap;color:#fff;background:#5a648c;box-shadow:0 0 0 2px var(--ink-deep)}
   .card.back i{background:#9a4fd0}
   .card.roll i{background:#e0301c;font-size:18px;top:-19px;animation:bibi .16s steps(2) infinite}
@@ -123,7 +123,7 @@
   .card.rally>div{border-radius:26px}
   .card.rally::after{content:"";position:absolute;left:12%;top:calc(100% - 5px);width:26px;height:20px;background:var(--ink-deep);clip-path:polygon(20% 0,100% 0,0 100%)}
   .card.rally.yada::after{left:auto;right:12%;transform:scaleX(-1)}
-  .card.charge.busy i,.card.charge.busy p{visibility:hidden}   /* 押したら「離す」の字だけが丸まで来る */
+  .card.hold.busy i,.card.charge.busy p{visibility:hidden}   /* 押したら「離す」の字だけが丸まで来る */
   .card.charge em{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-style:normal;font-size:17px;line-height:1;white-space:nowrap;color:#fff;background:var(--ink-deep);padding:7px 5px;border-radius:5px}
   .card.charge.l em{right:auto;left:3px}
 
