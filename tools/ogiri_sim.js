@@ -2,15 +2,15 @@
 // 使い方: node tools/ogiri_sim.js [回数=400] [秒=60] [難しさ]
 // ルールと値は ogiri-play.html の RULES の範囲をそのまま読む(ここには書かない)。人の速さは仮の値なので、出てくる数は目安【試算】。
 const fs=require('fs'),path=require('path'),h=fs.readFileSync(path.join(__dirname,'../ogiri-play.html'),'utf8');
-const M={};new Function('M',h.slice(h.indexOf('/*RULES'),h.indexOf('/*RULES ここまで'))+';Object.assign(M,{LV,CAP,FIRST,WHITE,GRACE,TOPIC,mix,pts,hit,solvable,topic,draw,LOW,wait,next})')(M);
+const M={};new Function('M',h.slice(h.indexOf('/*RULES'),h.indexOf('/*RULES ここまで'))+';Object.assign(M,{LV,CAP,FIRST,WHITE,GRACE,TOPIC,mix,pts,hit,solvable,topic,draw,filling,wait,deal})')(M);
 const vary=(m,s=.3)=>m*Math.exp(s*Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random())-s*s/2);
 // goal=何個までつなぐか aim=お題の色をねらうか toss=何個たまったら捨てるか(99=捨てない・5=早めに捨てる) hand=手の遅さ(1.7=遅い 1.2=ふつう .8=速い) wait=この点に届かない答えは、余裕があるうちは完成させない(0=すぐ答える)
 // 手を選ぶときの点は、得点を9で割った大きさで比べる(ほかの加点とつり合う大きさ)
 function play(lv,T,goal,aim,toss,hand,wait=0){
-  let B=[],t=0,next=0,score=0,over=0,hits=0,tossed=0,full=0,log=[],first=true,la=0,ts=0,ln=0,rep=0,od=M.topic(null,lv),ot=0;const cnt=()=>B.reduce((a,b)=>a+b.n,0),has=b=>B.includes(b);
+  let B=[],fill=false,t=0,next=0,score=0,over=0,hits=0,tossed=0,full=0,log=[],first=true,la=0,ts=0,ln=0,rep=0,od=M.topic(null,lv),ot=0;const cnt=()=>B.reduce((a,b)=>a+b.n,0),has=b=>B.includes(b);
   const refill=()=>{B=[];for(let i=first?0:1;i<M.FIRST;i++)B.push(M.draw(B,t/T,lv,od));first=false;next=t+M.mix(lv.iv,t/T);};refill();
   const newOd=()=>{od=M.topic(od,lv);ot=t;};
-  const pass=d=>{const e=t+d;if(cnt()<=M.LOW)next=Math.min(next,t+M.wait(0,t/T,lv));while(next<=e&&next<T){t=next;if(cnt()>=M.CAP&&M.solvable(B)){over++;newOd();ot+=M.WHITE;t+=M.WHITE;la=t;ts=0;refill();return true;}B.push(M.next(B,t/T,lv,od));next=t+Math.max(M.wait(cnt(),t/T,lv),cnt()>=M.CAP?M.GRACE:0);}
+  const pass=d=>{const e=t+d;fill=M.filling(cnt(),fill);if(fill)next=Math.min(next,t+M.wait(1,t/T,lv));while(next<=e&&next<T){t=next;if(cnt()>=M.CAP&&M.solvable(B)){over++;newOd();ot+=M.WHITE;t+=M.WHITE;fill=false;la=t;ts=0;refill();return true;}B.push(...M.deal(B,t/T,lv,od,fill));fill=M.filling(cnt(),fill);next=t+Math.max(M.wait(fill,t/T,lv),cnt()>=M.CAP?M.GRACE:0);}
     t=e;if(t-ot>=M.TOPIC)newOd();return false;};
   while(t<T){
     const done=B.find(b=>!b.l&&!b.r);if(done){B.splice(B.indexOf(done),1);const on=M.hit(done,od),p=M.pts({n:done.n,on,dt:t-la,toss:ts,rep:rep=done.n===ln?rep+1:0});la=t;ts=0;ln=done.n;log.push(p);score+=p;if(on)hits++;if(p===81)full++;pass(vary(.35*hand));continue;}

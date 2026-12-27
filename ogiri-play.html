@@ -210,13 +210,19 @@ function draw(B,p,lv,od,rnd=Math.random,free=false){
   if(!free&&!solvable([...B,q])&&(st.length||en.length))q=st.length?{l:any(st).r,r:null}:{l:null,r:any(en).l};
   q.n=1;q.a=q.l?null:h&&na?od.a:c();q.z=q.r?null:h&&nz?od.z:c();return q;
 }
-// 頭の中が LOW 個以下のあいだは、次のパーツが来る間隔を FASTIV 倍に縮める(2026-12-27ユーザー決定。倍率は仮)
-// そのあいだは、2個だけで完成する組を作らない(「すぐに揃えれる札ばかり」になるため)。LOW+1 個になったときには、3個以上つなげば必ず完成できる
-const LOW=3,FASTIV=.5,wait=(n,p,lv)=>mix(lv.iv,p)*(n<=LOW?FASTIV:1),pair=B=>B.some(a=>!a.l&&a.r&&B.some(b=>!b.r&&b.l===a.r));
+// 頭の中が LOW 個以下になったら、FULL 個たまるまで「補充」。2個ずつ、FASTIV 倍に縮めた間隔で出す(2026-12-27ユーザー決定。倍率は仮)
+// 補充のあいだは、2個だけで完成する組を新しく作らない(空にするとすぐ揃う札ばかり、を防ぐ)。FULL 個になったときには、必ず何か完成できる
+const LOW=3,FULL=6,FASTIV=.5,filling=(n,was)=>n<=LOW||!!was&&n<FULL,wait=(fill,p,lv)=>mix(lv.iv,p)*(fill?FASTIV:1);
+const pairs=B=>B.reduce((s,a)=>s+(!a.l&&a.r?B.filter(b=>!b.r&&b.l===a.r).length:0),0);
 function next(B,p,lv,od,rnd=Math.random){
-  const n=B.reduce((a,b)=>a+(b.n||1),0);if(n>LOW||pair(B))return draw(B,p,lv,od,rnd);
-  for(let t=0;t<120;t++){const q=draw(B,p,lv,od,rnd,true);if(!pair([...B,q])&&(n<LOW||solvable([...B,q])))return q;}
-  const s=B.find(b=>!b.l&&b.r),e=B.find(b=>!b.r&&b.l);return n>=LOW&&s&&e?{l:s.r,r:e.l,n:1,a:null,z:null}:draw(B,p,lv,od,rnd); // 左と右を橋渡しする中パーツ
+  const n=B.reduce((a,b)=>a+(b.n||1),0)+1,was=pairs(B);
+  for(let t=0;t<120;t++){const q=draw(B,p,lv,od,rnd,true),C=[...B,q];if(pairs(C)<=was&&(n<FULL||solvable(C)))return q;}
+  const s=B.find(b=>!b.l&&b.r),e=B.find(b=>!b.r&&b.l);return n>=FULL&&s&&e?{l:s.r,r:e.l,n:1,a:null,z:null}:draw(B,p,lv,od,rnd,n<FULL); // 左と右を橋渡しする中パーツ
+}
+// 1回に出すパーツ(補充なら2個。FULL 個をこえない)
+function deal(B,p,lv,od,fill,rnd=Math.random){
+  if(!fill)return [draw(B,p,lv,od,rnd)];
+  const o=[];do o.push(next([...B,...o],p,lv,od,rnd));while(o.length<2&&B.reduce((a,b)=>a+(b.n||1),0)+o.length<FULL);return o;
 }
 /*RULES ここまで*/
 
@@ -297,9 +303,12 @@ function lim(y){const f=v=>{v=Math.max(0,Math.min(IN.length-1.001,(v-ct)/4));con
 function fit(c){const m=(ct+cb)/2,ok=y=>390-2*lim(y)>=c.w;c.y0=ct+36;c.y1=cb-36;while(c.y0<m&&!ok(c.y0))c.y0+=4;while(c.y1>m&&!ok(c.y1))c.y1-=4;}
 function keep(c,m=1){const y=Math.min(c.y1,Math.max(c.y0,c.y)),i=lim(y)+c.w/2,x=i>195?195:Math.min(390-i,Math.max(i,c.x));c.x+=(x-c.x)*m;c.y+=(y-c.y)*m;}
 function spot(w){let b=null,s=-1e9;for(let i=0;i<40;i++){const c={x:30+w/2+Math.random()*(330-w),y:ct+38+Math.random()*(cb-ct-76),w};fit(c);keep(c);let d=1e9;for(const o of G.ch){const q=o.fly||o;d=Math.min(d,Math.max(Math.abs(c.x-q.x)-(w+o.w)/2,(Math.abs(c.y-q.y)-PH)*1.3));}if(d>s){s=d;b=c;}}return b;}
-function spawn(){
-  const all=G.st==='intro'||G.q>0,q=(all?draw:next)(G.ch,Math.min(1,G.t/G.T),G.lv,G.od),c=chunk([part(!q.l?'L':!q.r?'R':'M',q.l,q.r,'',q.a??q.z??0)]),p=spot(c.w);
-  c.x=196;c.y=cb+12;c.s=.3;c.fly={x:p.x,y:p.y,t:0};G.ch.push(c);SE.pop();
+function spawn(fill){
+  deal(G.ch,Math.min(1,G.t/G.T),G.lv,G.od,fill).forEach(put);SE.pop();
+}
+function put(q){
+  const c=chunk([part(!q.l?'L':!q.r?'R':'M',q.l,q.r,'',q.a??q.z??0)]),p=spot(c.w);
+  c.x=196;c.y=cb+12;c.s=.3;c.fly={x:p.x,y:p.y,t:0};G.ch.push(c);
 }
 
 // ---- つなぐ ----
@@ -338,7 +347,7 @@ function judge(m,p){ // 審査員4人の札を順に出して、掛けた点を�
   const b=document.createElement('b');b.textContent=p+'点';b.className='p'+p;e.append(b);
 }
 function blank(){ // 頭が真っ白
-  G.over++;G.white=WHITE;for(const g of [...hold.values()])hold.delete(g.id);
+  G.over++;G.fill=false;G.white=WHITE;for(const g of [...hold.values()])hold.delete(g.id);
   for(const c of G.ch){c.el.classList.add('bye');setTimeout(()=>c.el.remove(),400);}
   G.ch=[];level();$('#cf').setAttribute('fill','#f3f3f7');G.msg=text('頭が真っ白…',195,(ct+cb)/2,38,'hold');G.msg.style.color='#8a8fa5';look('odoroki',WHITE);SE.white();newOdai();
 }
@@ -420,8 +429,8 @@ function step(d,now){
     else if(G.q>0){if((G.qt-=d)<=0){spawn();G.q--;G.qt=.08;level();}}
     else{
       if((G.ot+=d)>=TOPIC&&G.T-G.t>3)newOdai();
-      if(count()<=LOW)G.nxt=Math.min(G.nxt,G.t+wait(0,p,G.lv)); // 少なくなったら、待っていた分も縮める
-      if(G.t>=G.nxt&&G.t<G.T){if(count()>=CAP&&solvable(G.ch))blank();else{spawn();level();const full=count()>=CAP;G.nxt=G.t+Math.max(wait(count(),p,G.lv),full?GRACE:0);G.al=0;}}
+      G.fill=filling(count(),G.fill);if(G.fill)G.nxt=Math.min(G.nxt,G.t+wait(1,p,G.lv)); // 少なくなったら、待っていた分も縮める
+      if(G.t>=G.nxt&&G.t<G.T){if(count()>=CAP&&solvable(G.ch))blank();else{spawn(G.fill);G.fill=filling(count(),G.fill);level();const full=count()>=CAP;G.nxt=G.t+Math.max(wait(G.fill,p,G.lv),full?GRACE:0);G.al=0;}}
       if(G.white<=0&&count()>=CAP&&(G.al-=d)<=0){SE.warn();G.al=.4;}
     }
     const s=Math.max(0,Math.ceil(G.T-G.t));if(s!==G.sec){G.sec=s;$('#tm').textContent=s;$('#tmP').classList.toggle('hurry',s<=10);if(s<=10&&s>0)SE.tick();}
@@ -524,7 +533,7 @@ $('#go').addEventListener('click',start);$('#again').addEventListener('click',()
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume();});
 const ro=new ResizeObserver(layout);ro.observe($('#app'));
 mates();sync();layout();
-window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TIME,TOPIC,FAST,mix,marks,pts,hit,topic,solvable,draw,LOW,FASTIV,wait,pair,next},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgmStage,bgm:()=>bg};
+window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TIME,TOPIC,FAST,mix,marks,pts,hit,topic,solvable,draw,LOW,FULL,FASTIV,filling,wait,pairs,next,deal},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgmStage,bgm:()=>bg};
 }
 </script>
 </body>
