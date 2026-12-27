@@ -200,7 +200,7 @@ const SWAP=2.2;                                // 入れかわりの札が、反
 let bl=60, fz=1, rallies=[], hitD=0, hitWait=false;  // bl=1拍で進む距離(px)
 function buildCards(){
   document.querySelectorAll(".card").forEach(e=>e.remove()); if(!G.all) wazaSplit();
-  const W=Stage.V.w, SZ=SIZES, N=G.all; fz=Math.min(1.42,(Stage.V.lane-38)/94); bl=(W/2+34)/LANE_TRAVEL_BEATS; rallies=[]; hitD=0;
+  const W=Stage.V.w, SZ=SIZES, N=G.all; fz=Math.min(1.2,(Stage.V.lane-38)/112); bl=(W/2+34)/LANE_TRAVEL_BEATS; rallies=[]; hitD=0;
   N.forEach((nt,i)=>{
     const prev=N[i-1], next=N[i+1], same=N.filter(n=>n.partIdx===nt.partIdx), fin=nt.partIdx<0, who=ownerOf(nt), wait=nt.type==="wait", rel=nt.type==="release";
     nt.k=same.indexOf(nt); nt.n=same.length; nt.side=who==="hero"?-1:1; nt.els=[];
