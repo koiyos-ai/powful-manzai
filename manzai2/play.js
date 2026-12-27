@@ -140,7 +140,7 @@ function finale(nt,j,now){
   if(!RM) Stage.flash(ok?.75:.35);
   kick(.06*k,5*k); lines(now,Stage.V.W/2,Stage.FY-100,100,.4);
   G.fin=true;
-  at(48.5,()=>{ const t=sec(); if(quiet()||j==="bad") return;   // 口もきかない舞台と、ズレたときは、紙吹雪なし
+  at(FIN+.5,()=>{ const t=sec(); if(quiet()||j==="bad") return;   // 口もきかない舞台と、ズレたときは、紙吹雪なし
     for(let i=0;i<4;i++) Stage.bits(t,Stage.V.W*(.14+.24*i),Stage.FY-170,12,["#ffce2b","#ff5252","#34a6ff","#fff","#3ccf6e"]);
   });
   laughFor(nt,ok?1:j==="good"?.75:.35,true);
@@ -217,7 +217,8 @@ function buildCards(){
     const tag=wait?"間":fin?"もうええわ！":nt.tag, two=nt.size==="S"&&!fin&&tag.length===4;   // 小さい札の4文字は2行にする
     const f=wait?30*fz:two?15*fz:Math.min((fin?21:nt.size==="L"?22:nt.size==="M"?19:18)*fz,Math.floor((w-(nt.cut?26:nt.swap?34:10)*(nt.cut||nt.swap?fz:1))/tag.length)), face=`<small>${fin||wait?"":nt.kind}</small><b>${two?tag.slice(0,2)+"<br>"+tag.slice(2):tag}</b>`;
     const mk=(c,html)=>{ const e=document.createElement("div"); e.className=c; e.innerHTML=html; e.style.setProperty("--w",w+"px"); e.style.setProperty("--h",h+"px"); e.style.setProperty("--f",Math.max(9,f)+"px"); e.style.zIndex=60-i; $("lane").append(e); return e; };
-    if(who==="both"&&!long) nt.els=["l","r"].map(s=>mk(cls+" half "+s,`<div>${face}</div>`));
+    if(fin) nt.els=[0,1].map(()=>mk(cls,`<div>${face}</div>`));   // 締め: 同じ札が左右から来て、1枚に重なる(割ると字が読めないため)
+    else if(who==="both"&&!long) nt.els=["l","r"].map(s=>mk(cls+" half "+s,`<div>${face}</div>`));
     else{
       nt.els=[mk(cls+(long?" long "+(rel?"hold":nt.type):"")+(nt.side<0?" l":" r"),(mark?`<i>${mark}</i>`:"")+`<div>${long?`<p>${face}</p>`:face}${rel?"<em>離す</em>":""}</div>`)];
       if(long){ nt.head=rel?nt.press.beat:nt.beat; nt.len=nt.type==="roll"?nt.rollBeats:rel?nt.beat-nt.head:nt.holdBeats; nt.pad=!rel&&next&&next.beat-nt.beat<=nt.len?SZ[next.size][0]*fz*.43+5:0; }
@@ -246,7 +247,7 @@ function drawCards(beat,now){
       e.style.transform=`translate(${(d>1?nt.side*X(d-.5):-nt.side*(1-Math.pow(1-Math.max(0,d),1.4))*SWAP*bl)-nt.w/2}px,0) scale(${SC(d>1?d-.5:d*.7)})`; return;
     }
     const q=hd*(nt.cut?2:1), x=X(Math.max(long||nt.type==="wait"||nt.els.length===2?0:-1,q)), sc=SC(q);   // 長い札の頭・間・左右から来る札は、まん中で止まる
-    if(nt.els.length===2){ nt.els[0].style.transform=`translate(${-x-nt.w/2}px,0) scale(${sc})`; nt.els[1].style.transform=`translate(${x}px,0) scale(${sc})`; return; }
+    if(nt.els.length===2){ nt.els[0].style.transform=`translate(${-x-nt.w/2}px,0) scale(${sc})`; nt.els[1].style.transform=`translate(${nt.partIdx<0?x-nt.w/2:x}px,0) scale(${sc})`; return; }
     if(long){ const w=nt.w/2+Math.max(nt.type==="release"?0:nt.w/2,X(hd+nt.len)-x-nt.pad)+(nt.type==="release"?22*fz:0); e.style.width=w+"px"; e.style.transform=`translate(${nt.side>0?x-nt.w/2:-x+nt.w/2-w}px,0)`; if(nt.type==="roll"&&hd<.1) e.classList.add("busy"); }
     else e.style.transform=`translate(${nt.side*x-nt.w/2}px,${nt.y}px) scale(${sc})`;
     if(nt.type==="rest") e.style.opacity=d<1&&d>0?.55+.45*Math.abs(Math.cos(d*Math.PI*2)):1;
@@ -273,9 +274,9 @@ const OCHI=11*4-4, TAME=11*4;      // オチの小節の頭(拍40)・そのあ�
 function direct(beat,now){
   const Z=Stage.zoom, cut=G.notes.find(n=>n.cut&&beat>n.beat-.3&&beat<n.beat+.5), part=cut?cut.partIdx:Math.floor(beat/4)-INTRO_MEASURES;   // 食い気味は、前の小節の終わりから次の話
   const wait=G.wait.find(n=>beat>n.beat-.12&&beat<n.until&&n.j!=="bad"); Stage.frozen=!!wait&&!G.finished;
-  Stage.dark=now<hushTill?.34:wait?.42:beat>=TAME&&beat<48?.10+.11*(beat-TAME):0;
+  Stage.dark=now<hushTill?.34:wait?.42:beat>=TAME&&beat<FIN?.10+.11*(beat-TAME):0;
   if(beat<8||G.finished){ Stage.talk(null); Z(1); return; }
-  if(beat>=48){ if(G.fin){ Stage.talk("both"); Z(1,.5,.5,14); } else { Stage.talk(null); Z(1,.5,.5,3); } return; }
+  if(beat>=FIN){ if(G.fin){ Stage.talk("both"); Z(1,.5,.5,14); } else { Stage.talk(null); Z(1,.5,.5,3); } return; }
   if(beat>=TAME){ Stage.talk("both"); Z(1.16+.05*(beat-TAME),.5,.56,4); return; }
   const nt=G.all.find(n=>n.partIdx===part); if(!nt) return;
   const who=nt.rally>=0?"both":ownerOf(nt), x=who==="hero"?.34:who==="yada"?.66:.5; Stage.talk(who);
@@ -306,7 +307,7 @@ async function start(songKey){
   G=newGState(songKey,neta,chart,stageStartTemp(),partNotesOf(chart)); wazaSplit();
   const playStart=actx.currentTime+.3;
   Object.assign(G,{song,spb:60/song.bpm,playStart,t0:Sound.play(songKey,playStart),songDuration:Sound.dur(songKey)});
-  G.end=Math.max(G.playStart+G.songDuration+.2,G.t0+52.4*G.spb);   // 曲が終わったあと、笑いとおじぎの分だけ待って結果へ
+  G.end=Math.max(G.playStart+G.songDuration+.2,G.t0+(FIN+4.4)*G.spb);   // 曲が終わったあと、笑いとおじぎの分だけ待って結果へ
   $("title").hidden=$("result").hidden=true; $("heat").hidden=$("lane").hidden=false; $("telop").replaceChildren(); tq.length=0; say("");
   Stage.reset(); Stage.silent=quiet(); renderHeat(); buildCards(); evs.length=0; hushTill=0; holdPtr=null; clockAt=0;
   // 出てくる: 矢田が先、主人公が後。袖から走ってマイクの前へ
@@ -317,7 +318,7 @@ async function start(songKey){
   G.wait.forEach(n=>at(n.beat-.12,()=>{ Sound.still(actx.currentTime,G.t0+(n.until+.2)*G.spb); Stage.calm(); Stage.keep(sec()+(n.until-n.beat+.12)*G.spb); }));
   // 入れかわり: 丸の手前でドロン
   G.notes.filter(n=>n.swap).forEach(n=>at(n.beat-1,()=>{ smoke(n.side*X(.5)); smoke(-n.side*SWAP*bl); const t=sec(); if(t<hushTill) return; Stage.act("hero","base odoroki lean",1,t,.5); Stage.act("yada","upI warai spin",1,t,.7); }));
-  at(50,()=>{ const t=sec(); say("どうもー！\nありがとうございました！","bow"); ["hero","yada"].forEach(w=>Stage.act(w,"base "+(G.fin?"relax":"suberi")+" bow",1,t,2.2)); });
+  at(FIN+2,()=>{ const t=sec(); say("どうもー！\nありがとうございました！","bow"); ["hero","yada"].forEach(w=>Stage.act(w,"base "+(G.fin?"relax":"suberi")+" bow",1,t,2.2)); });
 }
 function count(s,go){ const e=$("count"); e.textContent=s; e.className=go?"go":""; void e.offsetWidth; e.classList.add("on"); }
 function step(){

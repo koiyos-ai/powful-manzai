@@ -24,10 +24,11 @@ const PATTERN={
   "入れかわり": [[0],[1],[2.5,{isBack:true,swap:true}]],
   "ため":       [[0],[1],[2,{charge:true}],[3,{type:"release"}]],
 };
+const FIN=46;           // 締めの札の拍。今の漫才プレイ(48)より2拍早い。次の48は曲の最後の一打で、おじぎが重なる
 const WAZA={on:true};   // false にすると、今の漫才プレイと同じ譜面(tools/manzai2/check_same.js が、点が同じか比べるのに使う)
 function wazaChart(neta){
   const base=buildChart(neta); if(!WAZA.on) return base;
-  const out=base.filter(n=>n.partIdx<0);   // フィナーレ
+  const out=base.filter(n=>n.partIdx<0).map(n=>({...n,beat:FIN}));   // 締め(もうええわ！)
   neta.forEach((part,pi)=>{
     const m=base.find(n=>n.partIdx===pi), way=TATAKI[part.kind+"/"+part.tag]||"タップ";
     PATTERN[way].forEach(([t,o])=>out.push({beat:(INTRO_MEASURES+pi)*MEASURE_BEATS+t,type:"tap",isBack:false,kind:m.kind,size:m.size,tag:m.tag,pow:m.pow,partIdx:pi,accent:m.accent,waza:way,...o}));
