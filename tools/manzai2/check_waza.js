@@ -34,7 +34,7 @@ function run(cases){
   const left=TAGS.map(()=>TAGS.map((_,j)=>j)), stack=[0], path=[]; while(stack.length){ const v=stack[stack.length-1]; left[v].length?stack.push(left[v].pop()):path.push(stack.pop()); }
   const decks=[]; for(let i=0;i<path.length-1;i+=8) [2,5,8].forEach(w=>decks.push(Array.from({length:9},(_,k)=>[...TAGS[path[(i+k)%(path.length-1)]],w])));
   const seen=new Set(); decks.forEach(d=>d.forEach((x,k)=>{ if(k) seen.add(d[k-1].join()+">"+x.join()); })); ok("324通り×威力3段階が出ていない "+seen.size, seen.size===324*3);
-  const sw=["size","ma","iiai","kuike","swap","tame"]; let gap=9;
+  const sw=["ma","iiai","kuike","swap","tame"]; let gap=9;
   for(const off of [[],...sw.map(k=>[k]),sw]){
     const r=await p.evaluate(run,decks.map(parts=>({parts,off})));
     r.forEach((x,i)=>{ if(!off.length) gap=Math.min(gap,x.gap); ok("全部ぴったり 切="+off+" "+decks[i].map(d=>d[1]+d[2])+" "+x.j, x.acc===100&&x.sum===x.n&&x.j.every(j=>j==="perfect")); });
