@@ -90,6 +90,8 @@
   .card.half.r>div{left:calc(var(--w)/-2)}
   .card.got{transition:opacity .12s;opacity:0}
   .card.got>div{transition:transform .12s;transform:scale(1.25)}
+  .card.stay{animation:stay .3s ease-out}
+  @keyframes stay{0%{filter:brightness(2.2)}100%{filter:none}}
   .card.lost{opacity:.35;filter:grayscale(1)}
   /* 大きさの差: 大=丸くて大きい / 中 / 小=角ばって光る(強いネタ) */
   .card.sz-L>div{border-radius:24px}

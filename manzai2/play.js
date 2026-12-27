@@ -96,7 +96,7 @@ function laughFor(nt,k,big){
 function react(nt,j){
   const now=sec(), who=ownerOf(nt), fin=nt.partIdx<0, last=nt.k===nt.n-1, rel=nt.type==="release", held=nt.type==="hold"||nt.type==="roll"||rel;
   nt.t=now; nt.j=j;
-  (nt.charge?j==="miss"?nt.rel.els:[]:nt.els).forEach(e=>e.classList.add(j==="miss"?"lost":"got"));   // 押す札は「離す札」と1枚の長い札なので、離すまで残す
+  (nt.charge?j==="miss"?nt.rel.els:[]:nt.els).forEach(e=>e.classList.add(j==="miss"?"lost":fin?"stay":"got"));   // 押す札は「離す札」と1枚の長い札なので、離すまで残す
   if(rel) Sound.chargeEnd();
   showStamp(nt.type==="wait"&&j==="perfect"?"both":who);
   if(j==="miss"){ sceen(nt,who,now); return; }
@@ -136,6 +136,7 @@ let hushTill=0;
 // 締め: 「もうええわ！」で主人公が矢田にツッコむ → おじぎで「どうもー！ありがとうございました！」(2026-12-27ユーザー決定)
 function finale(nt,j,now){
   const ok=j==="perfect", k=ok?1:j==="good"?.75:.4;
+  nt.els.forEach((e,i)=>{ e.style.transform=`translate(${i?0:-nt.w/2}px,0)`; });   // 札は1枚にくっついて、最後まで残る(2026-12-27ユーザー決定)
   Sound.finale(); pair(nt,k>.7?1:.6,.85); say("もうええわ！","now"); puff("オチ",j,nt.d);
   if(!RM) Stage.flash(ok?.75:.35);
   kick(.06*k,5*k); lines(now,Stage.V.W/2,Stage.FY-100,100,.4);
@@ -217,8 +218,7 @@ function buildCards(){
     const tag=wait?"間":fin?"もうええわ！":nt.tag, two=nt.size==="S"&&!fin&&tag.length===4;   // 小さい札の4文字は2行にする
     const f=wait?30*fz:two?15*fz:Math.min((fin?21:nt.size==="L"?22:nt.size==="M"?19:18)*fz,Math.floor((w-(nt.cut?26:nt.swap?34:10)*(nt.cut||nt.swap?fz:1))/tag.length)), face=`<small>${fin||wait?"":nt.kind}</small><b>${two?tag.slice(0,2)+"<br>"+tag.slice(2):tag}</b>`;
     const mk=(c,html)=>{ const e=document.createElement("div"); e.className=c; e.innerHTML=html; e.style.setProperty("--w",w+"px"); e.style.setProperty("--h",h+"px"); e.style.setProperty("--f",Math.max(9,f)+"px"); e.style.zIndex=60-i; $("lane").append(e); return e; };
-    if(fin) nt.els=[0,1].map(()=>mk(cls,`<div>${face}</div>`));   // 締め: 同じ札が左右から来て、1枚に重なる(割ると字が読めないため)
-    else if(who==="both"&&!long) nt.els=["l","r"].map(s=>mk(cls+" half "+s,`<div>${face}</div>`));
+    if((fin||who==="both")&&!long) nt.els=["l","r"].map(s=>mk(cls+" half "+s,`<div>${face}</div>`));
     else{
       nt.els=[mk(cls+(long?" long "+(rel?"hold":nt.type):"")+(nt.side<0?" l":" r"),(mark?`<i>${mark}</i>`:"")+`<div>${long?`<p>${face}</p>`:face}${rel?"<em>離す</em>":""}</div>`)];
       if(long){ nt.head=rel?nt.press.beat:nt.beat; nt.len=nt.type==="roll"?nt.rollBeats:rel?nt.beat-nt.head:nt.holdBeats; nt.pad=!rel&&next&&next.beat-nt.beat<=nt.len?SZ[next.size][0]*fz*.43+5:0; }
@@ -239,7 +239,7 @@ function drawCards(beat,now){
     const d=nt.beat-beat, long=nt.len>0, hd=long?nt.head-beat:d;   // hd=札の頭がまん中に着くまでの拍(長い札だけ d とちがう)
     if(!nt.judged){ cur=cur||nt; if(d>0&&!next&&nt.type!=="release") next=nt; }
     if(!nt.els.length) return;
-    const show=nt.judged?now-nt.t<.15&&!(nt.type==="release"&&!nt.held):hd<=LANE_TRAVEL_BEATS/(nt.cut?2:1)+.05&&!(nt.type==="release"&&!nt.held&&d<0);   // 押さなかった「ため」は、離す時刻を過ぎたら消す
+    const show=nt.judged?(now-nt.t<.15||nt.partIdx<0&&nt.j!=="miss")&&!(nt.type==="release"&&!nt.held):hd<=LANE_TRAVEL_BEATS/(nt.cut?2:1)+.05&&!(nt.type==="release"&&!nt.held&&d<0);   // 押さなかった「ため」は、離す時刻を過ぎたら消す
     if(show!==nt.on){ nt.on=show; nt.els.forEach(e=>{ e.style.visibility=show?"visible":"hidden"; }); }
     if(!show||nt.judged&&!long) return;                          // 当たった札は、その場で消える
     const e=nt.els[0];
@@ -247,7 +247,7 @@ function drawCards(beat,now){
       e.style.transform=`translate(${(d>1?nt.side*X(d-.5):-nt.side*(1-Math.pow(1-Math.max(0,d),1.4))*SWAP*bl)-nt.w/2}px,0) scale(${SC(d>1?d-.5:d*.7)})`; return;
     }
     const q=hd*(nt.cut?2:1), x=X(Math.max(long||nt.type==="wait"||nt.els.length===2?0:-1,q)), sc=SC(q);   // 長い札の頭・間・左右から来る札は、まん中で止まる
-    if(nt.els.length===2){ nt.els[0].style.transform=`translate(${-x-nt.w/2}px,0) scale(${sc})`; nt.els[1].style.transform=`translate(${nt.partIdx<0?x-nt.w/2:x}px,0) scale(${sc})`; return; }
+    if(nt.els.length===2){ nt.els[0].style.transform=`translate(${-x-nt.w/2}px,0) scale(${sc})`; nt.els[1].style.transform=`translate(${x}px,0) scale(${sc})`; return; }
     if(long){ const w=nt.w/2+Math.max(nt.type==="release"?0:nt.w/2,X(hd+nt.len)-x-nt.pad)+(nt.type==="release"?22*fz:0); e.style.width=w+"px"; e.style.transform=`translate(${nt.side>0?x-nt.w/2:-x+nt.w/2-w}px,0)`; if(nt.type==="roll"&&hd<.1) e.classList.add("busy"); }
     else e.style.transform=`translate(${nt.side*x-nt.w/2}px,${nt.y}px) scale(${sc})`;
     if(nt.type==="rest") e.style.opacity=d<1&&d>0?.55+.45*Math.abs(Math.cos(d*Math.PI*2)):1;

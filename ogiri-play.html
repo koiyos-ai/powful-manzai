@@ -200,15 +200,31 @@ function solvable(B){
 }
 function topic(old,lv,rnd=Math.random){let o;do o={a:rnd()*lv.col|0,z:rnd()*lv.col|0};while(old&&(old.a===o.a||old.z===o.z));return o;} // 次のお題は、両方の色が変わる
 // 次に浮かぶパーツ。足りない形を優先し、ときどき要らない形も混ぜる。何も完成できないときは、必ず完成できる1つを出す
-function draw(B,p,lv,od,rnd=Math.random){
+function draw(B,p,lv,od,rnd=Math.random,free=false){
   const S=ORDER.slice(0,lv.k[Math.min(2,p*3|0)]),any=a=>a[rnd()*a.length|0],mess=mix(lv.mess,p),c=()=>rnd()*lv.col|0;
   const R={},L={};for(const b of B){if(b.r)R[b.r]=(R[b.r]||0)+1;if(b.l)L[b.l]=(L[b.l]||0)+1;}
   const need=(H,G)=>{if(rnd()<mess)return any(S);const d=[...new Set([...S,...Object.keys(H)])].map(s=>[s,(H[s]||0)-(G[s]||0)]),m=Math.max(...d.map(v=>v[1]));return any(m>0?d.filter(v=>v[1]===m).map(v=>v[0]):S);};
   const st=B.filter(b=>!b.l&&b.r),en=B.filter(b=>!b.r&&b.l),na=!st.some(b=>b.a===od.a),nz=!en.some(b=>b.z===od.z),h=(na||nz)&&rnd()<HELP; // お題の色が足りない
   const k=!st.length?'L':!en.length?'R':h?(na&&(!nz||rnd()<.5)?'L':'R'):rnd()<mix(lv.mid,p)?'M':rnd()<en.length/(st.length+en.length)?'L':'R';
   let q=k==='L'?{l:null,r:need(L,R)}:k==='R'?{l:need(R,L),r:null}:{l:need(R,L),r:need(L,R)};
-  if(!solvable([...B,q])&&(st.length||en.length))q=st.length?{l:any(st).r,r:null}:{l:null,r:any(en).l};
+  if(!free&&!solvable([...B,q])&&(st.length||en.length))q=st.length?{l:any(st).r,r:null}:{l:null,r:any(en).l};
   q.n=1;q.a=q.l?null:h&&na?od.a:c();q.z=q.r?null:h&&nz?od.z:c();return q;
+}
+// 頭の中が空っぽになったら、LOW個たまるまで2個ずつ出す(2026-12-27ユーザー決定)。
+// そのあいだは、2個だけで完成する組を作らない(「すぐに揃えれる札ばかり」になるため)。たまったときには、3個以上つなげば必ず完成できる
+const LOW=4,filling=(n,was)=>!n||(!!was&&n<LOW),pair=B=>B.some(a=>!a.l&&a.r&&B.some(b=>!b.r&&b.l===a.r));
+function deal(B,p,lv,od,fill,rnd=Math.random){
+  const out=[];let n=B.reduce((a,b)=>a+(b.n||1),0);
+  for(let i=0;i<(fill?2:1);i++,n++){
+    const A=[...B,...out];let q=null;
+    if(fill&&n<LOW&&!pair(A)){
+      const ok=v=>!pair([...A,v])&&(n<LOW-1||solvable([...A,v]));
+      for(let t=0;t<120&&!q;t++){const v=draw(A,p,lv,od,rnd,true);if(ok(v))q=v;}
+      if(!q&&n>=LOW-1){const s=A.find(b=>!b.l&&b.r),e=A.find(b=>!b.r&&b.l);if(s&&e)q={l:s.r,r:e.l,n:1,a:null,z:null};} // 左と右を橋渡しする中パーツ
+    }
+    out.push(q||draw(A,p,lv,od,rnd));
+  }
+  return out;
 }
 /*RULES ここまで*/
 
@@ -289,9 +305,12 @@ function lim(y){const f=v=>{v=Math.max(0,Math.min(IN.length-1.001,(v-ct)/4));con
 function fit(c){const m=(ct+cb)/2,ok=y=>390-2*lim(y)>=c.w;c.y0=ct+36;c.y1=cb-36;while(c.y0<m&&!ok(c.y0))c.y0+=4;while(c.y1>m&&!ok(c.y1))c.y1-=4;}
 function keep(c,m=1){const y=Math.min(c.y1,Math.max(c.y0,c.y)),i=lim(y)+c.w/2,x=i>195?195:Math.min(390-i,Math.max(i,c.x));c.x+=(x-c.x)*m;c.y+=(y-c.y)*m;}
 function spot(w){let b=null,s=-1e9;for(let i=0;i<40;i++){const c={x:30+w/2+Math.random()*(330-w),y:ct+38+Math.random()*(cb-ct-76),w};fit(c);keep(c);let d=1e9;for(const o of G.ch){const q=o.fly||o;d=Math.min(d,Math.max(Math.abs(c.x-q.x)-(w+o.w)/2,(Math.abs(c.y-q.y)-PH)*1.3));}if(d>s){s=d;b=c;}}return b;}
-function spawn(){
-  const q=draw(G.ch,Math.min(1,G.t/G.T),G.lv,G.od),c=chunk([part(!q.l?'L':!q.r?'R':'M',q.l,q.r,'',q.a??q.z??0)]),p=spot(c.w);
-  c.x=196;c.y=cb+12;c.s=.3;c.fly={x:p.x,y:p.y,t:0};G.ch.push(c);SE.pop();
+function spawn(fill){
+  deal(G.ch,Math.min(1,G.t/G.T),G.lv,G.od,fill).forEach(put);SE.pop();
+}
+function put(q){
+  const c=chunk([part(!q.l?'L':!q.r?'R':'M',q.l,q.r,'',q.a??q.z??0)]),p=spot(c.w);
+  c.x=196;c.y=cb+12;c.s=.3;c.fly={x:p.x,y:p.y,t:0};G.ch.push(c);
 }
 
 // ---- つなぐ ----
@@ -330,7 +349,7 @@ function judge(m,p){ // 審査員4人の札を順に出して、掛けた点を�
   const b=document.createElement('b');b.textContent=p+'点';b.className='p'+p;e.append(b);
 }
 function blank(){ // 頭が真っ白
-  G.over++;G.white=WHITE;for(const g of [...hold.values()])hold.delete(g.id);
+  G.over++;G.fill=false;G.white=WHITE;for(const g of [...hold.values()])hold.delete(g.id);
   for(const c of G.ch){c.el.classList.add('bye');setTimeout(()=>c.el.remove(),400);}
   G.ch=[];level();$('#cf').setAttribute('fill','#f3f3f7');G.msg=text('頭が真っ白…',195,(ct+cb)/2,38,'hold');G.msg.style.color='#8a8fa5';look('odoroki',WHITE);SE.white();newOdai();
 }
@@ -412,7 +431,7 @@ function step(d,now){
     else if(G.q>0){if((G.qt-=d)<=0){spawn();G.q--;G.qt=.08;level();}}
     else{
       if((G.ot+=d)>=TOPIC&&G.T-G.t>3)newOdai();
-      if(G.t>=G.nxt&&G.t<G.T){if(count()>=CAP&&solvable(G.ch))blank();else{spawn();level();const full=count()>=CAP;G.nxt=G.t+Math.max(mix(G.lv.iv,p),full?GRACE:0);G.al=0;}}
+      if(G.t>=G.nxt&&G.t<G.T){if(count()>=CAP&&solvable(G.ch))blank();else{spawn(G.fill=filling(count(),G.fill));level();const full=count()>=CAP;G.nxt=G.t+Math.max(mix(G.lv.iv,p),full?GRACE:0);G.al=0;}}
       if(G.white<=0&&count()>=CAP&&(G.al-=d)<=0){SE.warn();G.al=.4;}
     }
     const s=Math.max(0,Math.ceil(G.T-G.t));if(s!==G.sec){G.sec=s;$('#tm').textContent=s;$('#tmP').classList.toggle('hurry',s<=10);if(s<=10&&s>0)SE.tick();}
@@ -515,7 +534,7 @@ $('#go').addEventListener('click',start);$('#again').addEventListener('click',()
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume();});
 const ro=new ResizeObserver(layout);ro.observe($('#app'));
 mates();sync();layout();
-window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TIME,TOPIC,FAST,mix,marks,pts,hit,topic,solvable,draw},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgmStage,bgm:()=>bg};
+window.__ogiri={get:()=>G,geo:()=>({u,H,k,ct,cb}),step,odai,newOdai,rules:{LV,ORDER,CAP,FIRST,WHITE,GRACE,TIME,TOPIC,FAST,mix,marks,pts,hit,topic,solvable,draw,LOW,filling,pair,deal},art,part,chunk,buf,load,SET,layout,spawn,level,SE,laugh,audio,bgmStage,bgm:()=>bg};
 }
 </script>
 </body>
