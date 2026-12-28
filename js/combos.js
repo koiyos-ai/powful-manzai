@@ -8,10 +8,11 @@
      const combos = NetaCombos.detect(neta, {form:"shab"|"konto", abil:{トーク:..,演技:..,大喜利:..}|null});
        neta = 演じる順のパーツ配列(空き枠は詰める)。各要素 {kind, tag, pow}
        abil = 役満の能力条件に使う能力(舞台で採点に使うのと同じ実効値)。null は「分からない」= 条件を問わない(デモ用)
-     戻り値: [{name, tier:"小"|"中"|"役満", mult, inst:[[i,...],...], all}]
+     戻り値: [{name, tier:"小"|"中"|"役満", mult, inst:[[i,...],...], all, once}]
        inst = そのコンボの成り立たせ方(関与パーツの組)。完成が早い順。
               舞台では組ごとに判定し、Bad/シーンの出ていない組を演じ切るたびにその組のパーツへ倍率を掛ける
               (SCORING §6 Bad消滅は組ごと。各パーツは最上位の倍率だけなので、重なる組で二重には掛からない。2026-12-14ユーザー決定)。
+       once = 中コンボ。同じコンボは、組がいくつあっても1回だけ成立する(最初に決まった組だけ。2026-12-28ユーザー決定)
        all  = 役満(倍率はネタ全体の全パーツに掛かる。小・中とは掛け算で両立)
    ========================================================================= */
 (function(root){
@@ -75,7 +76,7 @@
     const abilOk = name => !opt.abil || (+opt.abil[name] || 0) >= YAKUMAN_ABIL_MIN;
     const out = [];
     const add = (name, tier, inst, all) => {
-      if(inst.length) out.push({name, tier, mult: MULT[tier], inst: sortInst(inst), all: !!all});
+      if(inst.length) out.push({name, tier, mult: MULT[tier], inst: sortInst(inst), all: !!all, once: tier === "中"});
     };
 
     /* ---- 小コンボ(14) 03 §3.5.3 ---- */
@@ -161,7 +162,7 @@
   }
 
   // 手応え(ネタ構成画面の表示用。03 §3.3「威力の合計+コンボボーナス」・SCORING §6)
-  // 各パーツの 威力 × 小中の最上位倍率(すべての組に掛ける=組ごとに加点。2026-12-14ユーザー決定) × 役満倍率(全パーツ・掛け算)。
+  // 各パーツの 威力 × 小中の最上位倍率(小はすべての組・中は最初の1組だけ。2026-12-14・12-28ユーザー決定) × 役満倍率(全パーツ・掛け算)。
   // リズム・能力は平均1.0とみなす
   function tegotae(neta, combos){
     const list = (neta || []).filter(Boolean);
@@ -169,7 +170,7 @@
     let yaku = 1;
     (combos || []).forEach(c => {
       if(c.all){ yaku *= c.mult; return; }
-      c.inst.forEach(ps => ps.forEach(i => { if(c.mult > local[i]) local[i] = c.mult; }));
+      (c.once ? c.inst.slice(0, 1) : c.inst).forEach(ps => ps.forEach(i => { if(c.mult > local[i]) local[i] = c.mult; }));
     });
     let t = 0;
     list.forEach((p, i) => { t += (+p.pow || 0) * local[i] * yaku; });

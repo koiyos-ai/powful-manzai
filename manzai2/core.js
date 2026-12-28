@@ -375,10 +375,12 @@ function checkCombos(){
   G.comboCands.forEach(c=>{
     if(c.dead) return;
     // 同じコンボを作れる組(関与パーツの組)は、組ごとに判定して加点する(2026-12-14ユーザー決定・03 §3.5.6)。
+    // 中コンボ(c.once)だけは、最初に決まった1組で終わり。同じ中コンボは重ならない(2026-12-28ユーザー決定)。
     // Bad/シーンの出た組は消滅(SCORING §6)。残る組がすべて済めばこのコンボの判定は終わり
     c.instState=c.instState||c.inst.map(()=>null);   // null=未完 / "dead" / "done"
     c.inst.forEach((ps,k)=>{
       if(c.instState[k]) return;
+      if(c.once&&c.fired){ c.instState[k]="done"; return; }
       if(ps.some(p=>G.partAlive[p]===false)){ c.instState[k]="dead"; return; }
       if(!ps.every(done)) return;
       if(c.all && !G.partAll.every(done)) return;     // 役満はネタ全体に掛かるので、全パーツを演じ終えてから
@@ -438,7 +440,7 @@ function pmResult(){
   const deki=Math.max(0, Math.min(100, Math.round(G.score/(G.totalNotes*PERFECT_REF)*100)));
   const _neta=getNeta(G.songKey); const _np=_neta.length? _neta.reduce((s,p)=>s+(p.pow||0),0)/_neta.length : 0;
   return HONBAN ? {kind:HONBAN.kind, turn:HONBAN.turn, round:HONBAN.round, stage:HONBAN.stage||null, forceSuberi:!!HONBAN.forceSuberi, style:G.songKey, deki, acc, netaPow:_np, score:G.score, finalTemp:Math.round(G.temp), counts:c, combos:firedComboGroups().map(x=>x.name),
-      // detail=審査員の加減点の材料(ARCHITECTURE §4.3: 採点計算は育成側)。parts=使った9枚 / comboN=成立したコンボの数(同じコンボが複数の組なら組ごと)
+      // detail=審査員の加減点の材料(ARCHITECTURE §4.3: 採点計算は育成側)。parts=使った9枚 / comboN=成立したコンボの数(同じ小コンボが複数の組なら組ごと。中は1回だけ)
       // abil=この舞台の実効能力(特殊能力こみ。審査員の能力の好みに使う)
       detail:{parts:_neta.map(p=>({kind:p.kind, tag:p.tag, pow:p.pow||0})), comboN:G.firedCombos.length, abil:stageAbils(_neta, G.songKey)}} : {deki, acc, counts:c};
 }
