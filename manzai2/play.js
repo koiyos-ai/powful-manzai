@@ -410,7 +410,7 @@ function finish(){
   const chips=(id,list)=>$(id).replaceChildren(...list.map(([s,n,col])=>{ const e=document.createElement("span"); e.style.setProperty("--c",col); e.append(s); if(n!==""){ const b=document.createElement("b"); b.textContent=" "+n; e.append(b); } return e; }));
   const s=document.createElement("small"); s.textContent="えんぎの できばえ"; $("acc").replaceChildren(s,acc+"%");
   chips("counts",[["ピタッ!",c.perfect,"#ffce2b"],["まずまず",c.good,"#3ccf6e"],["ズレた",c.bad,"#34a6ff"],["シーン",c.miss,"#b4bcd6"],["最大",G.maxCombo+" れんぞく","#fff"]]);
-  const cb=firedComboGroups(); chips("combos",cb.length?cb.map(x=>[(x.tier==="役満"?"役満 ":"")+ComboBook.label(x.name)+" ×"+x.mult+(x.n>1?"("+x.n+"組)":""),"",x.tier==="役満"?"#ff8ac2":"#ffb060"]):[["コンボ成立なし","","#8d98c4"]]);
+  const cb=firedComboGroups(); chips("combos",cb.length?cb.map(x=>[(x.tier==="役満"?"役満 ":"")+ComboBook.label(x.name),"",x.tier==="役満"?"#ff8ac2":"#ffb060"]):[["コンボ成立なし","","#8d98c4"]]);
   $("heatWord").textContent=(t>=75?"めっちゃ沸いてた……と思う! 手応えバッチリや!":t>=55?"ええ空気やった……はずや!":t>=30?"まずまず……いや、どうやったんやろな。":"……あかん、空気重かった気ぃする……。");
   if(HONBAN){ const e=document.createElement("small"); e.textContent="※結果発表は戻ってから!"; $("heatWord").append(e); }
   if(HONBAN){

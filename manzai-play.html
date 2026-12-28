@@ -1516,7 +1516,7 @@ function finishGame(){
     `<span class="rc-chip miss">シーン <b>${c.miss}</b></span>`;
   document.getElementById("resultCombos").innerHTML =
     G.firedCombos.length
-      ? firedComboGroups().map(c=>`<span class="rc-chip cmb">${c.tier==="役満"?"👑":"💥"}${ComboBook.label(c.name)} ×${c.mult}${c.n>1?`(${c.n}組)`:""}</span>`).join("")
+      ? firedComboGroups().map(c=>`<span class="rc-chip cmb">${c.tier==="役満"?"👑":"💥"}${ComboBook.label(c.name)}</span>`).join("")
       : `<span class="rc-chip cmb-none">コンボ成立なし</span>`;
   document.getElementById("resultCombo").textContent=`最大 ${G.maxCombo} れんぞく ・ 達成度 ${acc}%`;
   const t=G.temp;
