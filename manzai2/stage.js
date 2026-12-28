@@ -250,7 +250,9 @@ const Stage=(function(){
     if(!who){ light.ta=0; return; }
     light.ta=1; if(who==="both"){ light.tx=W/2; light.tw=98; } else { light.tx=W/2+D[who].dir*CX; light.tw=52; D[who==="hero"?"yada":"hero"].tf=0; front=who; }
   }
-  return {init, draw, act, talk, reset, layout, D, V, cam, impact, lines, sweat, bits, FY, CX,
+  // カットイン用に、顔のまわりだけを切り出す(絵は舞台の二人と同じ)
+  function face(who,f,x,y,w,h){ const [c,g]=mk(w,h); g.drawImage(sprite(who,"base",mild(f)).c,-x,-y); return c; }
+  return {init, draw, act, face, talk, reset, layout, D, V, cam, impact, lines, sweat, bits, FY, CX,
     pt:who=>V.W/2+D[who].dir*CX, kick:(z,s)=>{ cam.kick=Math.max(cam.kick,z); cam.shake=Math.max(cam.shake,s||0); },
     zoom:(z,x,y,sp)=>{ cam.tz=z; cam.tx=x===undefined?.5:x; cam.ty=y===undefined?.5:y; cam.sp=sp||5; },
     set heat(v){ heat=v; }, get heat(){ return heat; }, laugh:v=>{ energy=Math.min(1,energy+v); }, calm:()=>{ energy*=.15; }, get energy(){ return energy; },

@@ -8,7 +8,7 @@ const TAGS=[["ツカミ","自己紹介"],["ツカミ","ギャグ"],["フリ","�
 // ページの中で動く。cases=[{parts, off:切るスイッチ, act:{札の番号:動き}}]。動き: 数=そのずれ(秒)で叩く・離す / null=叩かない / 間の札は数があるときだけ叩く
 function run(cases){
   window.requestAnimationFrame=()=>0; userOffsetMs=0; actx={currentTime:0}; const none=()=>{};
-  ["showStamp","puff","waha","renderHeat","telop"].forEach(k=>{ window[k]=none; }); [Sound,Stage].forEach(o=>Object.keys(o).forEach(k=>{ if(typeof o[k]==="function"&&k!=="now"&&k!=="pt") o[k]=none; }));   // 音と飾りと舞台の絵は出さない(遅くなるため)
+  ["showStamp","puff","waha","renderHeat","cutIn","showComboBanner","cueAbil"].forEach(k=>{ window[k]=none; }); [Sound,Stage].forEach(o=>Object.keys(o).forEach(k=>{ if(typeof o[k]==="function"&&k!=="now"&&k!=="pt") o[k]=none; }));   // 音と飾りと舞台の絵は出さない(遅くなるため)
   return cases.map(q=>{
     WAZA.on=!q.off;
     const neta=q.parts.map(([kind,tag,pow])=>({kind,tag,pow})), chart=wazaChart(neta), spb=.4, t0=2, ev=[];

@@ -123,5 +123,20 @@
   // 札の威力の増減(採点だけ。画面の威力・コンボの判定・手応えには入れない)
   const pow = (have, card, env) => sum(have, env, null, fx => fx.pow && fx.pow[1] === card.kind && (!fx.pow[2] || fx.pow[2] === card.tag) ? fx.pow[0] : 0);
 
-  root.Tokusyu = {LIST, T, BASE, OPP, POOL, AUN, can, gain, pick, abil, abils, pop, pow};
+  // 舞台で名前を出す所(カットイン・02 §4.11)。have のうち、この舞台で効くものを [{name, from, hits(何番目の札か), live}] で返す。
+  // from=名前を出す札(0から。-1=出てきたとき)。いちばん強く効く札の1枚目。w(札, 能力名)=その能力がその札の点に効く重み
+  function cues(have, env, w){
+    const neta = env.neta || [];
+    return (have || []).map(n => T[n]).filter(t => t && on(t, env, {temp: t.on.hot || 0, n: 99})).map(t => {
+      const {fx, on: c} = t;
+      if(fx.pop) return {name: t.name, from: -1, hits: () => false};
+      const v = neta.map((p, i) => c.from && i + 1 < c.from ? 0 : fx.pow ? +(fx.pow[1] === p.kind && (!fx.pow[2] || fx.pow[2] === p.tag)) : fx.all ? 1 : Math.max(...Object.keys(fx.abil).map(k => w(p, k)), 0));
+      const main = neta.map((p, i) => v[i] && (c.boke2 ? p.kind === "ボケ" && neta.slice(0, i).some(q => q.kind === "ボケ" && q.tag === p.tag)   // 天丼は、同じ性質の2つ目
+        : c.tsu ? p.kind === "ツッコミ" : c.card ? c.card.some(([k, g]) => p.kind === k && p.tag === g) : c.hot || c.cold || v[i] === Math.max(...v)));
+      const from = main.findIndex(x => x);
+      return {name: t.name, from, hits: i => v[i] > 0, live: l => on(t, env, l)};
+    }).filter(x => x.from >= 0 || !!T[x.name].fx.pop);
+  }
+
+  root.Tokusyu = {LIST, T, BASE, OPP, POOL, AUN, can, gain, pick, abil, abils, pop, pow, cues};
 })(typeof window !== "undefined" ? window : globalThis);

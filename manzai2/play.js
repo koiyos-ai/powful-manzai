@@ -100,6 +100,7 @@ function react(nt,j){
   if(rel) Sound.chargeEnd();
   showStamp(nt.type==="wait"&&j==="perfect"?"both":who);
   if(j==="miss"){ sceen(nt,who,now); return; }
+  if(!fin&&nt.type!=="wait") cueAbil(nt.partIdx);
   if(nt.type==="wait"){ if(j==="perfect"){ G.waited=true; return; } Sound.hush(); }   // 間: 待てた。静けさはそのままで、次の札でドッと来る
   const boom=G.waited&&j==="perfect"&&!quiet(); G.waited=false;
   if(fin){ finale(nt,j,now); return; }
@@ -173,16 +174,40 @@ function waha(n,all){
   const now=sec(), W=["ワハハ","アハハ","ハハッ","ドッ"], h=$("waha").clientHeight; if(!all&&now<wahaT) return; wahaT=now+.38;
   for(let i=0;i<n;i++){ const k=(wahaI+=2)%5, e=add("waha","span","",900); e.textContent=W[Math.random()*W.length|0]; e.style.left=(2+k*19.5+Math.random()*3)+"%"; e.style.top=(.10+(k%2)*.22+Math.random()*.08)*h+"px"; e.style.setProperty("--r",(Math.random()*20-10)+"deg"); }
 }
-// コンボのテロップ。同時に成立したら1枚ずつ(1枚1.45秒。今の漫才プレイと同じ)
-const tq=[]; let tbusy=false;
-function showComboBanner(c){ tq.push(c); telop(); }
-function telop(){
-  if(tbusy||!tq.length) return; tbusy=true; const c=tq.shift(), e=document.createElement("div"), s=document.createElement("small");
-  e.className="tl "+(c.tier==="役満"?"y":c.tier==="中"?"m":"s"); s.textContent=c.tier==="役満"?"役満":c.tier+"コンボ"; e.append(s,"「"+ComboBook.label(c.name)+"」");
-  $("telop").replaceChildren(e);
-  if(!quiet()&&G&&!G.finished){ Stage.laugh(c.tier==="役満"?.6:.25); if(c.tier==="役満") kick(.03,2.5); }
-  setTimeout(()=>{ e.remove(); tbusy=false; telop(); },1450);
+/* カットイン。左=特殊能力 / 右=コンボ / 役満だけは横いっぱい(02 §4.11「文字と演出の置き場所」)。
+   舞台の下の角に出し、顔と、まん中のマイクの前は空けておく。同じ側に続けて出たら、前のものを上へ押し上げる(順番待ちはしない。3枚まで) */
+const CUT={gap:130, stay:1400, gold:1900, yaku:1250, rows:3};   // ミリ秒。gap=同時に出たときの間
+const cutAt={L:0,R:0}; let cutRun=0;
+function cutIn(side,cls,parts,stay){
+  const run=cutRun, now=performance.now(), t=cutAt[side]=Math.max(now,cutAt[side]+CUT.gap);
+  setTimeout(()=>{ if(run!==cutRun||!G||G.finished) return;
+    const box=$("cut"+side), e=document.createElement("div"); e.className="ct "+cls; e.append(...parts); box.append(e);
+    const live=[...box.children].filter(x=>!x.classList.contains("out")); if(live.length>CUT.rows) cutOut(live[0]);
+    setTimeout(()=>cutOut(e),stay);
+  },t-now);
 }
+function cutOut(e){ if(e.classList.contains("out")) return; e.classList.add("out"); setTimeout(()=>e.remove(),170); }
+function cutClear(now){ cutRun++; cutAt.L=cutAt.R=0; document.querySelectorAll("#cutL .ct,#cutR .ct,#yaku .yk").forEach(e=>now?e.remove():cutOut(e)); }
+const word=(s,max,room)=>{ const b=document.createElement("b"); b.textContent=s; b.style.fontSize=Math.min(max,Math.floor(room/s.length*2)/2)+"px"; return b; };
+const cutK=()=>Math.max(.74,Math.min(1.1,Stage.V.top/455));     // 舞台の大きさに合わせる
+function showComboBanner(c){
+  if(!quiet()&&G&&!G.finished){ Stage.laugh(c.tier==="役満"?.6:.25); if(c.tier==="役満") kick(.03,2.5); }
+  if(!G||G.finished) return;
+  const name=ComboBook.label(c.name), s=document.createElement("small"), W=Stage.V.w, k=cutK();
+  if(c.tier!=="役満"){ s.textContent=c.tier+"コンボ"; cutIn("R",c.tier==="中"?"m":"s",[s,word(name,(c.tier==="中"?24:21)*k,W*.4-34)],CUT.stay); return; }
+  // 役満: 全部のパーツを終えたあとにだけ成立する=叩く札のない所なので、二人の顔ごと大きく出す
+  const e=document.createElement("div"), p=document.createElement("p"); e.className="yk"; s.textContent="役満";
+  p.append(s,word(name,46*k,W*.86)); e.append(Stage.face("hero","tsukkomi",57,50,76,62),Stage.face("yada","warai",60,50,76,62),p); $("yaku").replaceChildren(e); setTimeout(()=>cutOut(e),CUT.yaku);
+}
+// 特殊能力: 1つの出番で、1つの能力につき1回だけ。その能力がいちばん効く札を叩けたときに出す(人気に効くものは、二人が出てくるとき)
+function cueAbil(p){
+  if(!G.cues) return; const n=G.cues.length;
+  G.cues=G.cues.filter(c=>{ if(p<0?c.from>=0:c.from>p||!c.hits(p)||!c.live({temp:G.temp,n:p+1})) return true;
+    const t=Tokusyu.T[c.name], gold=t.color==="gold", k=cutK(), W=Stage.V.w;
+    cutIn("L",t.color,[...(gold?[Stage.face("hero","tsukkomi",50,30,88,66)]:[]),word(c.name,(gold?23:19)*k,gold?W*.6-44-66*k:W*.48-36)],gold?CUT.gold:CUT.stay); return false; });
+  if(p<0&&n>G.cues.length) renderHeat(true);   // 会場温度のことだと分かるように、バーも弾ませる
+}
+const cueWeight=(card,name)=>{ const d=(TAG_ABIL[card.kind]||{})[card.tag]||{}, f=G.songKey==="konto"?"演技":"トーク"; return (d[name]||0)+(name===f?d.f||0:0)+(name==="トーク"||name==="演技"?(d.ta||0)/2:0); };
 function heatColor(t){ return t<30?"#34a6ff":t<55?"#ffce2b":t<75?"#ff9a3c":"#ff5252"; }
 function renderHeat(up){
   const t=G?G.temp:0, on=Math.round(t/10), m=$("meter"); m.style.setProperty("--c",heatColor(t));
@@ -308,11 +333,14 @@ async function start(songKey){
   const playStart=actx.currentTime+.3;
   Object.assign(G,{song,spb:60/song.bpm,playStart,t0:Sound.play(songKey,playStart),songDuration:Sound.dur(songKey)});
   G.end=Math.max(G.playStart+G.songDuration+.2,G.t0+(FIN+4.4)*G.spb);   // 曲が終わったあと、笑いとおじぎの分だけ待って結果へ
-  $("title").hidden=$("result").hidden=true; $("heat").hidden=$("lane").hidden=false; $("telop").replaceChildren(); tq.length=0; say("");
+  $("title").hidden=$("result").hidden=true; $("heat").hidden=$("lane").hidden=false; cutClear(true); say("");
+  G.cues=quiet()?null:Tokusyu.cues(TOK,G.tokEnv,cueWeight);
   Stage.reset(); Stage.silent=quiet(); renderHeat(); buildCards(); evs.length=0; hushTill=0; holdPtr=null; clockAt=0;
   // 出てくる: 矢田が先、主人公が後。袖から走ってマイクの前へ
   Stage.D.yada.run={b0:-1,b1:2.6,from:Stage.V.W+70}; Stage.D.hero.run={b0:0,b1:3.4,from:-70}; Stage.D.yada.hide=Stage.D.hero.hide=false;
   if(!quiet()) at(3.5,()=>["hero","yada"].forEach(w=>Stage.act(w,"upO warai hop",1,sec(),.7)));
+  at(1.2,()=>cueAbil(-1));                                    // 開始温度に効くもの
+  at(FIN-.3,()=>cutClear());                                  // 締めの「もうええわ！」に重ねない
   [["3",4],["2",5],["1",6],["いくで!",7]].forEach(([s,b])=>at(b,()=>count(s,b===7)));
   // 間: 札が着く直前に、曲・客席・二人を止める
   G.wait.forEach(n=>at(n.beat-.12,()=>{ Sound.still(actx.currentTime,G.t0+(n.until+.2)*G.spb); Stage.calm(); Stage.keep(sec()+(n.until-n.beat+.12)*G.spb); }));
@@ -353,7 +381,7 @@ addEventListener("keyup",e=>{ if(e.key===" ") release(e); });
 
 /* ---- 最初の画面 ---- */
 function showTitle(msg){
-  $("title").hidden=false; $("result").hidden=$("heat").hidden=$("lane").hidden=true; $("msg").textContent=msg||""; say("");
+  $("title").hidden=false; $("result").hidden=$("heat").hidden=$("lane").hidden=true; $("msg").textContent=msg||""; say(""); cutClear(true);
   Stage.reset(); Stage.silent=quiet(); Stage.heat=stageStartTemp(); Stage.D.hero.hide=Stage.D.yada.hide=false; Stage.talk(null); Stage.dark=0; Stage.zoom(1);
 }
 (function(){

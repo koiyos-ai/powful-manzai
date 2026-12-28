@@ -143,13 +143,45 @@
   #say{z-index:8;left:0;right:0;bottom:calc(100% - var(--top) + 14px);text-align:center;white-space:pre-line;line-height:1.15;pointer-events:none;opacity:0;text-shadow:1.2px 0px 0 currentColor,0px 1.2px 0 currentColor,-1.2px 0px 0 currentColor,-0px -1.2px 0 currentColor,5px 0px 0 var(--ink-deep),4.6px 1.9px 0 var(--ink-deep),3.5px 3.5px 0 var(--ink-deep),1.9px 4.6px 0 var(--ink-deep),0px 5px 0 var(--ink-deep),-1.9px 4.6px 0 var(--ink-deep),-3.5px 3.5px 0 var(--ink-deep),-4.6px 1.9px 0 var(--ink-deep),-5px 0px 0 var(--ink-deep),-4.6px -1.9px 0 var(--ink-deep),-3.5px -3.5px 0 var(--ink-deep),-1.9px -4.6px 0 var(--ink-deep),-0px -5px 0 var(--ink-deep),1.9px -4.6px 0 var(--ink-deep),3.5px -3.5px 0 var(--ink-deep),4.6px -1.9px 0 var(--ink-deep),0 9px 0 var(--ink-deep)}
   #say.on{opacity:1}
   #say.now{font-size:min(15vw,66px);color:var(--yellow);rotate:-4deg;animation:say .3s ease-out}
-  #say.bow{font-size:min(7.6vw,38px);animation:say .22s ease-out}
+  #say.bow{font-size:min(7.6vw,38px);bottom:calc(100% - var(--top));padding:34px 0 14px;background:linear-gradient(transparent,rgba(8,10,34,.78) 42%);animation:say .22s ease-out}
   @keyframes say{0%{opacity:0;scale:1.5}60%{opacity:1;scale:.94}100%{scale:1}}
-  #telop{z-index:6;left:0;right:0;top:calc(var(--top) + var(--lane) + 12px);display:flex;justify-content:center;pointer-events:none}
-  .tl{display:flex;align-items:center;gap:9px;max-width:96%;padding:7px 16px 8px;white-space:nowrap;font-size:21px;line-height:1.2;color:var(--c);background:rgba(10,17,48,.92);border-block:3px solid var(--c);transform:skewX(-8deg);text-shadow:var(--edge);animation:tl 1.4s ease both}
-  .tl small{font-size:12px;line-height:1;color:var(--ink-deep);background:var(--c);padding:4px 7px;border-radius:4px;text-shadow:none}
-  .tl.s{--c:#ffce2b}.tl.m{--c:#ffb060}.tl.y{--c:#ff8ac2;font-size:26px}
-  @keyframes tl{0%{opacity:0;transform:translateX(70%) skewX(-8deg)}14%{opacity:1;transform:translateX(-3%) skewX(-8deg)}20%{transform:none;transform:skewX(-8deg)}84%{opacity:1;transform:skewX(-8deg)}100%{opacity:0;transform:translateX(-30%) skewX(-8deg)}}
+  /* カットイン。左=特殊能力(色で塗る。色はステータス画面と同じ) / 右=コンボ(黒地に色のふち) / 役満=横いっぱい。舞台の下の角から積み上げる */
+  #cutL,#cutR{z-index:6;bottom:calc(100% - var(--top) + 7px);display:flex;flex-direction:column;gap:5px;pointer-events:none}
+  #cutL{left:0;align-items:flex-start}#cutR{right:0;align-items:flex-end}
+  .ct{position:relative;display:flex;align-items:center;white-space:nowrap;filter:drop-shadow(0 3px 0 var(--ink-deep));animation:cutL .16s ease-out}
+  #cutR .ct{animation-name:cutR}
+  .ct::before{content:"";position:absolute;inset:0;background:var(--e);clip-path:var(--sh)}
+  .ct::after{content:"";position:absolute;inset:3px 4px 3px 0;background:var(--g);clip-path:var(--sh)}
+  #cutR .ct::after{inset:3px 0 3px 4px}
+  .ct>*{position:relative;z-index:1}
+  .ct b{font-weight:400;line-height:1.2}
+  #cutL .ct{--sh:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%);padding:5px 24px 6px 12px;color:#fff;text-shadow:var(--edge)}
+  #cutR .ct{--sh:polygon(13px 0,100% 0,100% 100%,0 100%);--g:rgba(10,17,48,.95);flex-direction:column;align-items:flex-end;padding:5px 12px 6px 24px;color:var(--e);text-shadow:var(--edge)}
+  .ct small{font-size:12px;line-height:1.1;color:#fff}
+  .ct.blue{--e:#fff;--g:linear-gradient(180deg,#5cbcff,#2290ea)}
+  .ct.red{--e:#fff;--g:linear-gradient(180deg,#ff7a7a,#e23a3a)}
+  .ct.gold{--e:#fff;--g:linear-gradient(180deg,#ffe98a,#ffbe14 45%,#e88a00)}
+  #cutL .ct.gold{padding:0 28px 0 4px;gap:7px}
+  .ct.gold canvas,.yk canvas{position:static;image-rendering:pixelated}
+  .ct.gold canvas{height:calc(min(var(--top),500px)*.115);margin:3px 0}
+  .ct.s{--e:#ffce2b}.ct.m{--e:#ffa04a}
+  .ct.out,.yk.out{transition:opacity .15s,transform .15s;opacity:0}
+  .ct.out{transform:translateX(-30px)}
+  #cutR .ct.out{transform:translateX(30px)}
+  @keyframes cutL{0%{transform:translateX(-100%);margin-top:-34px}75%{transform:translateX(8px);margin-top:0}}
+  @keyframes cutR{0%{transform:translateX(100%);margin-top:-34px}75%{transform:translateX(-8px);margin-top:0}}
+  /* 役満: 舞台を暗くして、二人の顔を左右に大きく。名前はその下に重ねる */
+  #yaku{z-index:7;left:0;right:0;top:0;height:var(--top);pointer-events:none}
+  .yk{position:absolute;inset:0;display:flex;align-items:center;background:rgba(5,4,20,.6);animation:fade .12s ease-out}
+  .yk canvas{flex:none;max-width:none;width:calc(50% + 8px);height:calc(var(--top)*.36);object-fit:cover;border-block:4px solid #ff8ac2;box-shadow:0 3px 0 var(--ink-deep),0 -3px 0 var(--ink-deep);background:linear-gradient(180deg,#ff6a5a,#8f1530);clip-path:polygon(0 -4px,100% -4px,calc(100% - 16px) calc(100% + 4px),0 calc(100% + 4px));margin-right:-8px;animation:ykL .18s ease-out}
+  .yk canvas+canvas{background:linear-gradient(180deg,#5aa8ff,#1c2f8f);clip-path:polygon(16px -4px,100% -4px,100% calc(100% + 4px),0 calc(100% + 4px));margin:0 0 0 -8px;animation-name:ykR}
+  .yk p{position:absolute;left:0;right:0;top:calc(50% + var(--top)*.065);display:flex;flex-direction:column;align-items:center;gap:5px;white-space:nowrap;color:#ffd1e6;animation:stamp0 .3s ease-out}
+  .yk small{font-size:16px;line-height:1;padding:4px 11px 5px;border-radius:4px;color:var(--ink-deep);background:#ff8ac2;box-shadow:0 0 0 2px var(--ink-deep)}
+  .yk b{font-weight:400;line-height:1.1;text-shadow:1px 0 0 currentColor,var(--edge3),4px 0 0 var(--ink),0 6px 0 var(--ink)}
+  @keyframes fade{0%{opacity:0}}
+  @keyframes ykL{0%{transform:translateX(-100%)}}
+  @keyframes ykR{0%{transform:translateX(100%)}}
+  @keyframes stamp0{0%{scale:1.8;opacity:0}60%{scale:.95;opacity:1}100%{scale:1}}
   #waha{z-index:4;left:0;right:0;top:calc(var(--top) + var(--lane));bottom:0;pointer-events:none}
   #waha span{position:absolute;font-size:17px;line-height:1;text-shadow:var(--edge);animation:waha .9s ease-out forwards}
   @keyframes waha{0%{opacity:0;transform:rotate(var(--r)) scale(.6)}20%{opacity:1;transform:translateY(-6px) rotate(var(--r)) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(var(--r))}}
@@ -189,7 +221,7 @@
   #heatWord{font-size:14px;line-height:1.6;color:#ffe9a8}#heatWord small{display:block;font-size:12px;color:#c4cdf0}
   :focus-visible{outline:3px solid #fff;outline-offset:2px}
   @media (max-height:700px){.box{gap:8px;padding-top:26px}.song{min-height:64px}#acc{font-size:36px}.ofs{margin-top:0}}
-  @media (prefers-reduced-motion:reduce){.card.roll i,#heat.up #meter{animation:none}}
+  @media (prefers-reduced-motion:reduce){.ct,.yk canvas,.yk p{animation:fade .12s}.card.roll i,#heat.up #meter{animation:none}}
 </style>
 </head>
 <body>
@@ -199,7 +231,7 @@
   <div id="heat"><span>会場温度</span><div id="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div id="waha"></div>
   <div id="lane"><div id="hit"></div><div id="ring"></div><div id="gauge"></div></div>
-  <div id="telop"></div>
+  <div id="cutL"></div><div id="cutR"></div><div id="yaku"></div>
   <div id="say"></div>
   <div id="count"></div>
   <div id="judge"></div>
