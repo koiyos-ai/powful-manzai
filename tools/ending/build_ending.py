@@ -43,6 +43,15 @@ def fix(name, im):
         d.ellipse((494, 352, 522, 378), fill=(60, 40, 34))
         d.polygon([(508, 344), (500, 362), (516, 362)], fill=(255, 255, 255))
         d.ellipse((498, 356, 518, 374), fill=(255, 255, 255))
+    if name == 'yuiitsu':      # 川西の涙(原画の涙は肌の色に近く、縮めると消える)。原画と同じ所に、はっきり描く
+        d = ImageDraw.Draw(im)
+        for x, y, r, tx, ty in ((1002, 436, 9, 1016, 424), (974, 472, 8, 982, 456), (1168, 408, 9, 1152, 404), (1190, 430, 7, 1180, 420)):
+            for g, c in ((4, (60, 40, 34)), (0, (255, 255, 255))):    # ふち → 中。(tx, ty) がしずくの先
+                q, n = r + g, ((x - tx) ** 2 + (y - ty) ** 2) ** .5
+                nx, ny = (y - ty) / n * q, -(x - tx) / n * q
+                ex, ey = (tx - x) / n * g, (ty - y) / n * g
+                d.polygon([(tx + ex, ty + ey), (x + nx, y + ny), (x - nx, y - ny)], fill=c)
+                d.ellipse((x - q, y - q, x + q, y + q), fill=c)
     if name == 'shinbashi':    # ズボンのすそに残った赤(見本の塗り残し)を紺に。靴の茶色は変えない
         a = np.array(im).astype(int)
         y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]
@@ -69,7 +78,7 @@ def build(name, w=W):
 
 
 if __name__ == '__main__':
-    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono'):
+    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu'):
         _, o = build(n)
         o.quantize(colors=TONES, dither=Image.Dither.NONE).save(os.path.join(OUT, n + '.png'), optimize=True)
         print(n, o.size, os.path.getsize(os.path.join(OUT, n + '.png')))

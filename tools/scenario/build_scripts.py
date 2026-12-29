@@ -1205,7 +1205,7 @@ def build_events(out, srcs, S, E):
     # 終-xx エンディング(セピアの一枚絵+ストーリーログ・2026-12-26)。名前の付いた行=台詞、付いていない「> 」の行=語り。絵は tools/ending/build_ending.py
     for sid, title, img in (('終-01', '引退エンド', 'intai'), ('終-02', '小倉のサブエンディング', 'ogura'), ('終-03', '新橋のサブエンディング', 'shinbashi'),
                             ('終-04', '優勝エンド「王道スター」', 'oudou'), ('終-05', '優勝できず続けたエンド「バラエティ」', 'variety'),
-                            ('終-06', '優勝エンド「大物MC」', 'oomono')):
+                            ('終-06', '優勝エンド「大物MC」', 'oomono'), ('終-07', '優勝エンド「唯一無二」', 'yuiitsu')):
         st, sa = [], []
         for l in sec('# %s.' % sid):
             if l.startswith('> '):
