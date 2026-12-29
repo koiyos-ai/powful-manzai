@@ -36,8 +36,8 @@
 ## 2. 画面構成と遷移
 
 ```
-title.html(タイトル画面・確認待ちの試作) ─→ index.html
-index.html(タイトル)
+title.html(タイトル画面。ゲームを開くと最初に出る) ─→ index.html#menu
+index.html(メニュー。#menu を付けずに開くと title.html へ移る。メニューへ戻るリンクは必ず index.html#menu にする)
  ├─→ success-play.html(育成・ハブ画面)
  │     ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()
  │     ├─→ manzai-play.html(本番モード)    … pm_honban を積んで遷移
@@ -342,7 +342,7 @@ index.html(タイトル)
   - 台本は `SCRIPTS` 終-xx から `build_scripts.py` が `data/scripts.json` に作る(`> 話し手: 「…」`=台詞、名前の無い `> …`=語り)。`still`=絵のパス。`still` のある台本は `makeStillView()`(success-play)が表示する。再生・スキップ・自動・途中で閉じたときの続きは、ほかの台本と同じ仕組み。
   - 絵は `tools/ending/build_ending.py`: 原画 `images/ending/src/` → 直し → 横316ドット(背景・キャラと点の大きさをそろえる)→ 共通のセピア20段 → `images/ending/`。
 - **増やすとき**: SCRIPTS に台本、`build_scripts.py` と `build_ending.py` の一覧に絵の名前を足す。主人公の「その後」(終-04〜12)の判定は入れてあり、台本ができれば流れる(`data/scripts.json` に無いIDは飛ばす)。サブエンディングは `SUB_ENDINGS` に条件を1行足す(当初の計画の `data/endings.json` は作らない。台本が2か所に分かれるため)。図鑑の並びと名前は `js/ending-book.js` の `LIST`(12本ぶん書いてある。本数を増やすときだけ足す)。
-- **エンディング図鑑**(2026-12-26): `js/ending-book.js`。`pm_meta.endings` を読み、絵と文章は `data/scripts.json` の 終-xx(`still` と `steps`)から出す。育成の画面では読み込み済みの `SCRIPTS_DATA` を使い、タイトルでは図鑑を開いたときに読む。主人公の名前は、いまの周の名前(`pm_flags.vars.playerName`)。
+- **エンディング図鑑**(2026-12-26): `js/ending-book.js`。`pm_meta.endings` を読み、絵と文章は `data/scripts.json` の 終-xx(`still` と `steps`)から出す。育成の画面では読み込み済みの `SCRIPTS_DATA` を使い、メニューでは図鑑を開いたときに読む。主人公の名前は、いまの周の名前(`pm_flags.vars.playerName`)。
 
 ## 5. 得点計算の実装配置
 

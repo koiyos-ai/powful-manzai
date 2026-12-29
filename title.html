@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="漫才の頂き">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>漫才の頂き</title>
-<!-- タイトル画面(せり上がり)。決定と【提案】は DESIGN.md「Layout」、絵の作り方は tools/title/。
+<!-- タイトル画面(せり上がり)。決定は DESIGN.md「Layout」、絵の作り方は tools/title/。
      絵と飾りは横216ドットのキャンバスに描き、画面の幅に拡大する(1ドット=画面の幅÷216)。題字・リボン・札だけは、ドットではない高い解像度の絵。
      重なり(奥から): #cv = 夜空・星・光の筋・平成レトロ・雲海・飾り枠 → #logo = 題字 → #fv = 二人と舞台・紙吹雪 → #tap = 開始の札 -->
 <style>
@@ -59,7 +64,7 @@ const SMALL=.36, T0=250, CUT=T0+FR*MS;               // せり上がりの始ま
 const HIRA=CUT+600, TAKE=CUT+1000, FADE=900;         // 枚方・竹田が浮かび始める時刻と、かかる時間
 const LOGO=CUT+1900, DON=LOGO+400, DONE=LOGO+1100;   // 題字が落ちてくる時刻(「漫才の」→「頂き」) / 「頂き」がぶつかって光る時刻 / 開始の札が出る時刻
 const MARK=[["s1",LOGO],["s2",DON-200],["s3",DON+260],["end",DONE]];
-const NEXT=location.hash==="#play" ? "success-play.html" : "index.html";   // 実機テスト版は育成画面へ、ふだんはメニューへ
+const NEXT=location.hash==="#play" ? "success-play.html" : "index.html#menu";   // 実機テスト版は育成画面へ、ふだんはメニューへ
 const LW=214, LR=840/1240;                           // 題字の幅(ドット)と、縦÷横
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $=id=>document.getElementById(id), app=$("app"), cv=$("cv"), fv=$("fv"), g=cv.getContext("2d"), f=fv.getContext("2d");
