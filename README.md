@@ -34,7 +34,8 @@
 ### ゲーム画面（HTML）
 | ファイル | 内容 |
 |----------|------|
-| `index.html` | タイトル画面（3画面への入口） |
+| `title.html` | タイトル画面（せり上がりの動く絵。確認待ちの試作。タップで `index.html` へ進む） |
+| `index.html` | メニュー（3画面への入口） |
 | `credits.html` | クレジット（素材の権利の表記。タイトル画面の下から開く） |
 | `success-play.html` | **育成画面**。コマンド・イベント・劇場出番・賞レース・エンディング |
 | `manzai-play.html` | 漫才プレイ（リズムゲーム）。譜面＝「1パーツ=1小節」方式 |
@@ -55,7 +56,7 @@
 | `tools/minigame/` | ミニゲーム2つの絵の、Gemini用プロンプト |
 | `tools/manzai2/` | 新しい漫才プレイ（試作）の道具: 今の漫才プレイから採点を取り出す（`make_core.py`）・点が同じか確かめる（`check_same.js`）・足した叩き方の判定を確かめる（`check_waza.js`）・客席の絵の切り抜き（`build_aud.py`） |
 | `tools/ending/` | エンディングの一枚絵の、Gemini用プロンプトと、セピアのドット絵への変換(`build_ending.py`) |
-| `tools/title/` | タイトル画面の動く絵の、Gemini用プロンプト |
+| `tools/title/` | タイトル画面の動く絵の、Gemini用プロンプトと、ドット絵への変換（`build_title.py`） |
 | `tools/audio/` | ネタ作りの演出の音を作る道具と、ひな壇ガヤの音の切り出し、大喜利ライブの音量の測定 |
 | `tools/balance_check.html` | 満点基準・温度倍率を切り替えて舞台を見比べる確認用ページ |
 | `tools/check_params.ps1` | PARAMS.md の出典・状態の書き方を機械で点検（PowerShell） |

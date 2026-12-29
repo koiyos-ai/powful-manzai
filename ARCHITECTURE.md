@@ -36,6 +36,7 @@
 ## 2. 画面構成と遷移
 
 ```
+title.html(タイトル画面・確認待ちの試作) ─→ index.html
 index.html(タイトル)
  ├─→ success-play.html(育成・ハブ画面)
  │     ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()

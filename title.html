@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<title>漫才の頂き</title>
+<!-- タイトル画面(せり上がり)。決定と【提案】は DESIGN.md「Layout」、絵の作り方は tools/title/。
+     絵はすべて横216ドットの1枚のキャンバスに描き、画面の幅に拡大する。1ドット=画面の幅÷216 -->
+<style>
+  :root{--fw:min(100vw,max(430px,54dvh));--d:calc(var(--fw)/216);--ink:#16234f;--yellow:#ffce2b;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;background:#000;}
+  body{font-family:'DotGothic16','Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;-webkit-font-smoothing:none;
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior:none;}
+  #app{position:fixed;top:0;left:50%;width:var(--fw);margin-left:calc(var(--fw)/-2);height:100vh;height:100dvh;overflow:hidden;cursor:pointer;
+    border:0;background:#000;font:inherit;display:block;}
+  #app:focus{outline:none;}
+  #cv{position:absolute;left:0;bottom:0;width:100%;image-rendering:pixelated;}
+  #logo{position:absolute;left:0;right:0;top:0;text-align:center;white-space:nowrap;line-height:1;font-size:calc(var(--d)*33);font-weight:900;
+    color:var(--yellow);-webkit-text-stroke:calc(var(--d)*4) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--d)*2.5) 0 #7a3d08;}
+  #tap{position:absolute;left:0;right:0;bottom:calc(max(env(safe-area-inset-bottom),var(--d)*4) + var(--d)*10);text-align:center;
+    font-size:calc(var(--d)*11);color:#fff;-webkit-text-stroke:calc(var(--d)*2.4) var(--ink);paint-order:stroke fill;}
+  #logo,#tap{visibility:hidden;}
+  .end #logo,.end #tap{visibility:visible;}
+  .end #logo{animation:don .28s steps(5) both;}
+  .end #tap{animation:blink 1.6s steps(1) .7s infinite both;}
+  .skip #logo{animation:none;}
+  @keyframes don{0%{transform:scale(1.9);opacity:0;}60%{transform:scale(.96);opacity:1;}100%{transform:none;opacity:1;}}
+  @keyframes blink{0%,60%{opacity:1;}61%,100%{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){.end #logo,.end #tap{animation:none;}}
+</style>
+</head>
+<body>
+<button id="app" type="button" aria-label="漫才の頂き。タップではじめる">
+  <canvas id="cv" width="216" height="467"></canvas>
+  <span id="logo" aria-hidden="true">漫才の頂き</span>
+  <span id="tap" aria-hidden="true">タップではじめる</span>
+</button>
+<script>
+{
+const W=216, PH=384, FR=28, MS=100;                 // 絵の大きさ(ドット)と、せり上がりのコマ数・1コマの長さ(元のGIFと同じ0.1秒)
+const T0=250, CUT=T0+FR*MS;                          // 暗い所から始まる時間 / 見上げの絵に替わる時刻
+const HIRA=CUT+500, TAKE=CUT+1000, FADE=450, LOGO=CUT+1700;   // 枚方・竹田が現れる時刻と、かかる時間 / 題名が出る時刻
+const NEXT=new URLSearchParams(location.search).get("to")==="play" ? "success-play.html" : "index.html";   // 実機テスト版は育成画面へ、ふだんはメニューへ
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const app=document.getElementById("app"), cv=document.getElementById("cv"), logo=document.getElementById("logo"), g=cv.getContext("2d");
+const load=n=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src="images/title/"+n; });
+let art=null, start=0, skip=0, done=false, gone=false, H=467, top0=83, logoY=0, bustY=0;
+
+// 画面の高さに合わせた置き場所。縦に長いスマホでは上の黒い空が伸び、短い画面では下の光を少し切る
+function place(){
+  const d=app.clientWidth/W; H=Math.max(300,Math.ceil(app.clientHeight/d)); cv.height=H; g.imageSmoothingEnabled=false;
+  top0=H-PH+Math.min(Math.max(PH-H,0),36);           // 絵の上端
+  const head=top0+149, spare=Math.max(0,head-149);   // 主人公の髪の先 / 9:16より縦に余った分
+  logoY=Math.round(head-38-spare*.16); bustY=logoY-109-Math.round(Math.min(18,spare*.25));   // 題名の上端 / バストアップの上端(縦に長いほど胸まで見える)
+  logo.style.top=logoY*d+"px";
+}
+const pic=(i,sx,sy,w,h,x,y)=>i&&g.drawImage(i,sx,sy,w,h,Math.round(x),Math.round(y),w,h);
+const step=(v,n)=>Math.round(Math.min(1,Math.max(0,v))*n)/n;                 // 明るさは段を付けて変える
+const rnd=i=>{ const s=Math.sin(i*127.1+11.7)*43758.5453; return s-Math.floor(s); };
+function sparks(t){                                                          // 舞台のまわりを昇る金色の粒
+  for(let i=0;i<26;i++){
+    const life=2600+rnd(i)*2600, p=((t+rnd(i+50)*life)%life)/life, x=8+rnd(i+90)*200+Math.sin(p*6+i)*3, y=top0+378-p*150, a=step(Math.sin(p*Math.PI),4);
+    if(!a) continue; const s=rnd(i+7)>.72?2:1; g.globalAlpha=a; g.fillStyle=rnd(i+3)>.4?"#ffd86a":"#fff3bf"; g.fillRect(Math.round(x),Math.round(y),s,s);
+  }
+  g.globalAlpha=1;
+}
+function stars(t,a0){                                                        // 平成レトロのうしろで光る小さな粒
+  for(let i=0;i<30;i++){
+    const a=step((Math.sin(t/620+i*1.9)+1)/2,3)*a0*.8; if(!a) continue;
+    g.globalAlpha=a; g.fillStyle=i%3?"#8d7a52":"#fff0c0"; g.fillRect(Math.round(rnd(i+200)*214),Math.round(bustY-3+rnd(i+300)*128),1,1);
+  }
+  g.globalAlpha=1;
+}
+const shut=(t,o)=>{ const p=(t+o)%5200; return p<170?1:0; };                 // まばたき
+function draw(t){
+  g.fillStyle="#000"; g.fillRect(0,0,W,H);
+  if(t<CUT){
+    const f=Math.min(FR-1,Math.max(0,Math.floor((t-T0)/MS)));
+    pic(art.a,f%6*W,(f/6|0)*PH,W,PH,0,top0);
+    const dark=1-step(t/T0,5); if(dark){ g.globalAlpha=dark; g.fillRect(0,0,W,H); }
+    const lit=step((t-(CUT-350))/350,5); if(lit){ g.globalAlpha=lit; g.fillStyle="#fff2c4"; g.fillRect(0,0,W,H); }
+    g.globalAlpha=1; return;
+  }
+  const u=t-CUT, e=1-Math.min(1,u/1100), dy=calm?0:Math.round(26*e*e*e);     // 見上げに替わったあと、少し昇って止まる
+  const h=step((t-HIRA)/FADE,6), k=step((t-TAKE)/FADE,6), fl=o=>calm?0:Math.round(Math.sin(t/900+o)*1.6);
+  if(h) stars(t,h);
+  if(k){ g.globalAlpha=k; pic(art.r,(2+shut(t,0))*116,0,116,140,99,bustY+3+fl(1.7)); }
+  if(h){ g.globalAlpha=h; pic(art.r,shut(t,2300)*116,0,116,140,3,bustY+fl(0)); }
+  g.globalAlpha=1;
+  if(art.m){ g.globalCompositeOperation="lighten"; pic(art.m,0,0,W,PH,0,top0+dy);        // 空の黒で平成レトロを消さない
+    if(!calm){ g.globalCompositeOperation="lighter"; g.globalAlpha=.10+.10*step((Math.sin(t/190)+Math.sin(t/83))/4+.5,4); g.drawImage(art.m,40,326,136,58,40,top0+dy+326,136,58); }
+    g.globalCompositeOperation="source-over"; g.globalAlpha=1; }
+  if(!calm) sparks(u);
+  const lit=1-step(u/420,6); if(lit>0){ g.globalAlpha=lit; g.fillStyle="#fff2c4"; g.fillRect(0,0,W,H); g.globalAlpha=1; }
+}
+function tick(now){
+  if(gone) return;
+  if(!start) start=now;
+  const t=now-start+skip; draw(t);
+  if(!done&&t>=LOGO){ done=true; app.classList.add("end"); }
+  if(!(calm&&done)) requestAnimationFrame(tick);
+}
+// 1回目のタップ=最後の絵まで飛ばす / 最後の絵でタップ=次の画面へ
+app.addEventListener("click",()=>{
+  if(done||!art){ gone=true; location.href=NEXT; return; }
+  skip+=LOGO+600; app.classList.add("skip");
+});
+addEventListener("resize",()=>{ place(); if(calm&&art) draw(LOGO+600); });
+addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
+place();
+Promise.all([load("seriagari.webp"),load("miage.png"),load("retro.png"),Promise.race([document.fonts.load("16px DotGothic16","漫才の頂き"),new Promise(r=>setTimeout(r,1500))]).catch(()=>{})])
+  .then(([a,m,r])=>{ art={a,m,r}; if(calm||!a) skip=LOGO+600; requestAnimationFrame(tick); });
+}
+</script>
+</body>
+</html>
