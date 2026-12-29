@@ -34,6 +34,16 @@ def mitten(im, cx, cy, rx, ry):
     im.paste(c.resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS), box[:2])
 
 
+def poly(im, pts, fill, k=4):
+    """ふちのなめらかな多角形(4倍で描いて縮める)"""
+    x0, y0 = min(p[0] for p in pts) - 4, min(p[1] for p in pts) - 4
+    x1, y1 = max(p[0] for p in pts) + 5, max(p[1] for p in pts) + 5
+    m = Image.new('L', ((x1 - x0) * k, (y1 - y0) * k), 0)
+    ImageDraw.Draw(m).polygon([((x - x0) * k, (y - y0) * k) for x, y in pts], fill=255)
+    m = m.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+    im.paste(Image.new('RGB', m.size, fill), (x0, y0), m)
+
+
 def fix(name, im):
     if name == 'ogura':        # 男の子の手の指を消す
         mitten(im, 813, 502, 20, 18)
@@ -52,6 +62,20 @@ def fix(name, im):
                 ex, ey = (tx - x) / n * g, (ty - y) / n * g
                 d.polygon([(tx + ex, ty + ey), (x + nx, y + ny), (x - nx, y - ny)], fill=c)
                 d.ellipse((x - q, y - q, x + q, y + q), fill=c)
+    if name == 'nitoryu':      # 2026-12-29 ユーザー「あなたの修正版で採用」
+        a = np.array(im)           # 右の審査員2人の体が机の上にのって見える → 机の奥のふちで切る(天板とふちを描き足す)
+        for (xa, ya), (xb, yb) in (((903, 487), (1010, 495)), ((1138, 500), (1268, 509))):
+            for x in range(xa, xb + 1):
+                y = round(ya + (yb - ya) * (x - xa) / (xb - xa))
+                n = np.nonzero(a[y:y + 26, x].max(1) < 70)[0]              # 黒い体の所だけ
+                for j in range(n[-1] + 3 if len(n) else 0):
+                    a[y + j, x] = (226, 176, 108) if j < 3 else (70, 30, 22) if j == 3 else (168, 42, 38)
+        im = Image.fromarray(a)
+        poly(im, [(484, 500), (490, 503), (496, 521), (488, 535), (474, 541), (477, 526)], (222, 148, 112))    # 泥棒の頬の白い布 → 肌
+        ImageDraw.Draw(im).line([(488, 486), (485, 502), (476, 540)], fill=(24, 20, 14), width=3)
+        # 主人公が怒って見える → 片方の眉を上げて余裕のある顔に
+        poly(im, [(700, 326), (716, 326), (742, 309), (764, 318), (764, 327), (742, 328), (722, 334), (722, 337), (714, 343), (702, 340)], (249, 204, 163))
+        poly(im, [(711, 322), (728, 312), (742, 303), (752, 307), (763, 317), (752, 311), (742, 311), (730, 319), (717, 328), (712, 327)], (26, 24, 22))
     if name == 'shinbashi':    # ズボンのすそに残った赤(見本の塗り残し)を紺に。靴の茶色は変えない
         a = np.array(im).astype(int)
         y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]
@@ -78,7 +102,7 @@ def build(name, w=W):
 
 
 if __name__ == '__main__':
-    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu'):
+    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu', 'nitoryu'):
         _, o = build(n)
         o.quantize(colors=TONES, dither=Image.Dither.NONE).save(os.path.join(OUT, n + '.png'), optimize=True)
         print(n, o.size, os.path.getsize(os.path.join(OUT, n + '.png')))
