@@ -46,7 +46,7 @@
 const W=216, PH=384, FR=28, MS=100;                 // 絵の大きさ(ドット)と、せり上がりのコマ数・1コマの長さ(元のGIFと同じ0.1秒)
 const T0=250, CUT=T0+FR*MS;                          // 暗い所から始まる時間 / 見上げの絵に替わる時刻
 const HIRA=CUT+500, TAKE=CUT+1000, FADE=450, LOGO=CUT+1700;   // 枚方・竹田が現れる時刻と、かかる時間 / 題名が出る時刻
-const NEXT=new URLSearchParams(location.search).get("to")==="play" ? "success-play.html" : "index.html";   // 実機テスト版は育成画面へ、ふだんはメニューへ
+const NEXT=location.hash==="#play" ? "success-play.html" : "index.html";   // 実機テスト版は育成画面へ、ふだんはメニューへ
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const app=document.getElementById("app"), cv=document.getElementById("cv"), logo=document.getElementById("logo"), g=cv.getContext("2d");
 const load=n=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src="images/title/"+n; });
