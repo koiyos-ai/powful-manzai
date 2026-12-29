@@ -35,6 +35,7 @@
     --spare:calc(100vh - var(--sat) - var(--sab) - 693 * var(--u));
     --spare:calc(100dvh - var(--sat) - var(--sab) - 693 * var(--u));
     --msg:calc(14 * var(--u));   /* メッセージ窓と台詞窓の文字 */
+    --k:max(1px, var(--u));      /* イベント画面のボタンなど。小さいスマホでは縮めず、広い画面では一緒に大きくする */
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;overflow:hidden;}
@@ -156,8 +157,8 @@
   }
   #msgbox .mb-name{
     display:inline-block;font-size:calc(12 * var(--u));font-weight:900;color:#fff;
-    background:var(--pop-red);border:2px solid var(--ink);border-radius:7px;
-    padding:0 8px;margin-bottom:3px;box-shadow:0 1.5px 0 var(--ink);
+    background:var(--pop-red);border:calc(2 * var(--k)) solid var(--ink);border-radius:calc(7 * var(--k));
+    padding:0 calc(8 * var(--k));margin-bottom:calc(3 * var(--k));box-shadow:0 calc(1.5 * var(--k)) 0 var(--ink);
   }
   #msgbox .mb-txt{
     font-size:var(--msg);line-height:1.45;color:var(--ink);font-weight:800;
@@ -168,7 +169,7 @@
   #msgbox .mb-txt .ll{color:var(--pop-red);font-weight:900;}
   #msgbox .mb-txt .lh{color:#8e4fd0;font-weight:900;}
   /* イベント中の効果の行(2026-12-14): 基本画面のメッセージと同じ色(増=緑・減=赤) */
-  .sc-eff{display:block;margin-top:2px;}
+  .sc-eff{display:block;margin-top:calc(2 * var(--k));}
   /* 台詞窓の文字色(2026-12-16ユーザー決定・DESIGN Typography): 演出文字=青 / 人名とコンビ名=オレンジ */
   .sc-fx{color:#2f6fd0;}
   .sc-nb{white-space:nowrap;}   /* 「M-1」が「M-」と「1」に割れないように */
@@ -221,7 +222,8 @@
   #overlay{position:fixed;inset:0;z-index:40;background:rgba(8,12,34,.74);
     display:none;align-items:center;justify-content:center;padding:20px;}
   #overlay.show{display:flex;}
-  .modal{width:100%;max-width:360px;max-height:88dvh;overflow-y:auto;
+  /* --z=広い画面でポップアップを拡大する倍率(スマホでは1。uiScale が入れる)。拡大の中では dvh も拡大されるので割っておく */
+  .modal{zoom:var(--z,1);width:100%;max-width:360px;max-height:calc(88dvh / var(--z,1));overflow-y:auto;
     background:var(--panel);border:5px solid var(--ink);border-radius:22px;
     box-shadow:0 8px 0 var(--ink),0 12px 22px rgba(0,0,0,.45);padding:18px 16px 16px;text-align:center;
     animation:modalPop .3s ease;}
@@ -318,8 +320,8 @@
   #reset-link{display:block;margin:12px auto 0;font-size:11px;color:#8a93c0;font-weight:900;text-decoration:underline;cursor:pointer;}
 
   #float-layer{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;}
-  .float-pop{position:absolute;font-weight:900;font-size:21px;
-    -webkit-text-stroke:3px var(--ink);paint-order:stroke fill;color:#fff;
+  .float-pop{position:absolute;font-weight:900;font-size:calc(21 * var(--k));
+    -webkit-text-stroke:calc(3 * var(--k)) var(--ink);paint-order:stroke fill;color:#fff;
     animation:floatUp 1s ease forwards;white-space:nowrap;}
   @keyframes floatUp{0%{transform:translateY(8px) scale(.6);opacity:0;}25%{transform:translateY(0) scale(1.1);opacity:1;}100%{transform:translateY(-46px) scale(1);opacity:0;}}
 
@@ -347,8 +349,11 @@
   /* 立ち絵レイヤーの下端=台詞帯の上端(--sc-msg-topはplayScenarioが本編#msgboxの実座標から設定) */
   #sc-chara-layer{position:absolute;left:0;right:0;top:0;bottom:calc(100dvh - var(--sc-msg-top,58dvh));
     display:flex;align-items:flex-end;pointer-events:none;}
-  /* 立ち絵(バストアップの窓)の高さは本編の.char(当時は clamp(150px,25dvh,224px))の0.8倍(2026-12-18ユーザー指示「0.8倍くらいにズームアウト」) */
-  .sc-chara{position:absolute;bottom:0;height:clamp(120px,20dvh,179px);width:auto;left:50%;
+  /* 立ち絵(バストアップの窓)の高さ --ch = 場所の絵の枠(--sc-h・scPlace が入れる)の62%。ホーム画面の全身の約0.8倍(2026-12-18ユーザー指示「0.8倍くらいにズームアウト」)。
+     px や画面の高さだけで決めると、広い画面(タブレット・ブラウザのPC版表示)で人だけ小さくなる(2026-12-29) */
+  #sc-chara-layer{--h:var(--sc-h, calc(270 * var(--u)));
+    --ch:min(calc(180 * var(--u)), max(calc(var(--h) * .62), min(calc(118 * var(--u)), calc(var(--h) * .8))));}
+  .sc-chara{position:absolute;bottom:0;height:var(--ch);width:auto;left:50%;
     filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transition:opacity .15s;}
   /* ドット絵(px2)はバストアップで見せる(2026-12-18ユーザー指示「イベント中はフルサイズではなくバストアップでいい」)。
      体の画像(192x192)のうち 横42〜150・上から136行(頭〜胸)だけを窓で切り出す。窓の高さは全身のときの0.8倍(顔は全身のときの約1.1倍)。
@@ -369,19 +374,19 @@
   /* 2人で左と中央(主人公+小倉・新橋など)のときは、中央の人を右(3/4)へ。バストアップは幅が広く、中央だと左の人と重なる */
   #sc-chara-layer.duo .sc-chara.pos-C,#sc-chara-layer.duo .sc-sil-shape.pos-C{left:75%;}
   /* 3人並ぶ場面(左・中央・右がそろったとき)は、少し小さくして画面を3等分した位置に並べる(重なり防止・2026-12-14) */
-  #sc-chara-layer.trio .sc-chara{height:clamp(88px,14.4dvh,128px);}
+  #sc-chara-layer.trio .sc-chara{height:calc(var(--ch) * .72);}
   #sc-chara-layer.trio .sc-chara.pos-L,#sc-chara-layer.trio .sc-sil-shape.pos-L{left:16.7%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.trio .sc-chara.pos-C,#sc-chara-layer.trio .sc-sil-shape.pos-C{left:50%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.trio .sc-chara.pos-R,#sc-chara-layer.trio .sc-sil-shape.pos-R{left:83.3%!important;right:auto!important;transform:translateX(-50%);}
-  #sc-chara-layer.trio .sc-sil-shape{height:clamp(88px,14.4dvh,128px);}
+  #sc-chara-layer.trio .sc-sil-shape{height:calc(var(--ch) * .72);}
   /* 4人並ぶ場面(主人公・矢田・枚方・竹田。最終決戦の袖など)は、さらに小さくして画面を4等分した位置に並べる(2026-12-18)。
      位置は L / LC(左寄りの中央)/ RC(右寄りの中央)/ R。data/scripts.json の pos は build_scripts.py が決める */
-  #sc-chara-layer.quad .sc-chara{height:clamp(77px,12dvh,98px);}   /* バストアップの幅が画面の1/4に収まる高さ */
+  #sc-chara-layer.quad .sc-chara{height:min(calc(var(--ch) * .6), calc(98 * var(--u)));}   /* バストアップの幅が画面の1/4に収まる高さ */
   #sc-chara-layer.quad .sc-chara.pos-L,#sc-chara-layer.quad .sc-sil-shape.pos-L{left:12.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-chara.pos-LC,#sc-chara-layer.quad .sc-sil-shape.pos-LC{left:37.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-chara.pos-RC,#sc-chara-layer.quad .sc-sil-shape.pos-RC{left:62.5%!important;right:auto!important;transform:translateX(-50%);}
   #sc-chara-layer.quad .sc-chara.pos-R,#sc-chara-layer.quad .sc-sil-shape.pos-R{left:87.5%!important;right:auto!important;transform:translateX(-50%);}
-  #sc-chara-layer.quad .sc-sil-shape{height:clamp(77px,12dvh,98px);}
+  #sc-chara-layer.quad .sc-sil-shape{height:min(calc(var(--ch) * .6), calc(98 * var(--u)));}
   /* 手前と奥(2026-12-20ユーザー指示 S-06B「決勝舞台背景で中央に平成レトロ、奥に主人公ら」)。位置 CL/CR=中央の2人(コンビの重ねと同じ ±10%)、
      BL/BR=奥の2人。奥の人は全身を小さく出し、足を少し上げて舞台の奥に立たせる。【提案・未承認】全身の高さ=バストアップの窓×0.85・足の高さ=窓×0.18・横位置20%/80% */
   #sc-chara-layer.depth .sc-chara,#sc-chara-layer.depth .sc-sil-shape{transform:translateX(-50%);}
@@ -391,134 +396,134 @@
   #sc-chara-layer.depth .pos-BL{left:20%!important;z-index:0;}
   #sc-chara-layer.depth .pos-BR{left:80%!important;z-index:0;}
   #sc-chara-layer.depth .sc-chara.spr.pos-BL,#sc-chara-layer.depth .sc-chara.spr.pos-BR{aspect-ratio:108/192;
-    height:calc(clamp(120px,20dvh,179px) * .85);bottom:calc(clamp(120px,20dvh,179px) * .18);}
+    height:calc(var(--ch) * .85);bottom:calc(var(--ch) * .18);}
   #sc-chara-layer.depth .sc-chara.spr.pos-BL img,#sc-chara-layer.depth .sc-chara.spr.pos-BR img{clip-path:none;}
   /* シルエットキャラ(立ち絵未作成)は単色の簡易シルエットで表現する。ドット絵のバストアップと同じ大きさの窓に、頭と肩(2026-12-18) */
-  .sc-sil-shape{position:absolute;bottom:0;left:50%;height:clamp(120px,20dvh,179px);aspect-ratio:108/136;display:flex;flex-direction:column;align-items:center;}
-  .sc-sil-shape .sil-head{width:72%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:3px solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
-  .sc-sil-shape .sil-body{width:100%;flex:1;border-radius:26px 26px 0 0;background:#0d1533;border:3px solid var(--ink);border-bottom:none;box-sizing:border-box;}
+  .sc-sil-shape{position:absolute;bottom:0;left:50%;height:var(--ch);aspect-ratio:108/136;display:flex;flex-direction:column;align-items:center;}
+  .sc-sil-shape .sil-head{width:72%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:calc(3 * var(--k)) solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
+  .sc-sil-shape .sil-body{width:100%;flex:1;border-radius:calc(26 * var(--k)) calc(26 * var(--k)) 0 0;background:#0d1533;border:calc(3 * var(--k)) solid var(--ink);border-bottom:none;box-sizing:border-box;}
   /* 画面上部のパネル(SCRIPTS S-23 審査員発表・2026-12-19ユーザー決定): 【演出:今年の審査員5人のドット絵が並ぶ】=小さく横一列、
      【演出:〇〇のドット絵(アップ)】=中央の写真パネル。下に名前。絵の無い審査員は影(頭と肩)。立ち絵の上の空いた所に出す。
      絵は審査員のバストアップ(192x192)の 横30〜162・上から142行 を窓で切り出す */
-  #sc-panel{position:absolute;left:8px;right:8px;top:calc(var(--sc-bg-top,0px) + 8px);display:none;justify-content:center;align-items:flex-start;
-    gap:5px;pointer-events:none;z-index:1;}
+  #sc-panel{position:absolute;left:calc(8 * var(--k));right:calc(8 * var(--k));top:calc(var(--sc-bg-top,0px) + 8 * var(--k));display:none;justify-content:center;align-items:flex-start;
+    gap:calc(5 * var(--k));pointer-events:none;z-index:1;}
   #sc-panel.on{display:flex;}
-  #sc-panel.up{top:max(8px, env(safe-area-inset-top));}   /* アップは場所の絵の上の空き帯から。高さは立ち絵の頭の上まで(onPanelで計る) */
+  #sc-panel.up{top:max(8 * var(--k), env(safe-area-inset-top));}   /* アップは場所の絵の上の空き帯から。高さは立ち絵の頭の上まで(onPanelで計る) */
   .scp-card{flex:none;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#fffdf4,#fff1cf);
-    border:3px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink);padding:4px 4px 3px;box-sizing:border-box;
+    border:calc(3 * var(--k)) solid var(--ink);border-radius:calc(8 * var(--k));box-shadow:0 calc(3 * var(--k)) 0 var(--ink);padding:calc(4 * var(--k)) calc(4 * var(--k)) calc(3 * var(--k));box-sizing:border-box;
     animation:scpIn .25s ease-out;}
   @keyframes scpIn{0%{transform:scale(.85);opacity:0;}100%{transform:scale(1);opacity:1;}}
   .scp-pic{position:relative;overflow:hidden;aspect-ratio:132/142;background:linear-gradient(180deg,#3a4a7a,#1c2442);
-    border:2px solid var(--ink);border-radius:4px;box-sizing:border-box;}
+    border:calc(2 * var(--k)) solid var(--ink);border-radius:calc(4 * var(--k));box-sizing:border-box;}
   .scp-pic img{position:absolute;top:0;left:-22.727%;width:145.455%;height:auto;image-rendering:pixelated;}
   .scp-sil{position:absolute;left:12%;right:12%;bottom:0;top:12%;display:flex;flex-direction:column;align-items:center;}
-  .scp-sil .sil-head{width:66%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:2px solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
-  .scp-sil .sil-body{width:100%;flex:1;border-radius:18px 18px 0 0;background:#0d1533;border:2px solid var(--ink);border-bottom:none;box-sizing:border-box;}
-  .scp-name{margin-top:3px;font-size:10px;font-weight:900;color:#fff;background:var(--pop-red);border:2px solid var(--ink);border-radius:6px;
-    padding:0 5px;line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;}
-  .scp-card.up .scp-pic{height:150px;}
-  .scp-card.up .scp-name{font-size:12px;padding:0 8px;}
-  .scp-card.row{width:calc((100% - 20px) / 5);max-width:96px;padding:3px 3px 2px;border-width:2px;border-radius:6px;box-shadow:0 2px 0 var(--ink);}
+  .scp-sil .sil-head{width:66%;aspect-ratio:1/1;flex:none;border-radius:50%;background:#0d1533;border:calc(2 * var(--k)) solid var(--ink);margin-bottom:-8%;box-sizing:border-box;}
+  .scp-sil .sil-body{width:100%;flex:1;border-radius:calc(18 * var(--k)) calc(18 * var(--k)) 0 0;background:#0d1533;border:calc(2 * var(--k)) solid var(--ink);border-bottom:none;box-sizing:border-box;}
+  .scp-name{margin-top:calc(3 * var(--k));font-size:calc(10 * var(--k));font-weight:900;color:#fff;background:var(--pop-red);border:calc(2 * var(--k)) solid var(--ink);border-radius:calc(6 * var(--k));
+    padding:0 calc(5 * var(--k));line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;}
+  .scp-card.up .scp-pic{height:calc(150 * var(--k));}
+  .scp-card.up .scp-name{font-size:calc(12 * var(--k));padding:0 calc(8 * var(--k));}
+  .scp-card.row{width:calc((100% - calc(20 * var(--k))) / 5);max-width:calc(96 * var(--k));padding:calc(3 * var(--k)) calc(3 * var(--k)) calc(2 * var(--k));border-width:calc(2 * var(--k));border-radius:calc(6 * var(--k));box-shadow:0 calc(2 * var(--k)) 0 var(--ink);}
   .scp-card.row .scp-pic{width:100%;}
   /* 立ち姿の人(新橋)は胸から上(横42〜150)を切り出す */
   .scp-pic.std img{left:-38.889%;width:177.778%;}
   /* 演芸グランプリの札(SCRIPTS S-10・2026-12-25): ○=赤 △=青。顔を隠さないように、パネルの上端へ掲げる */
   .scp-card{position:relative;}
-  .scp-mark{position:absolute;left:50%;top:-19px;width:30px;height:30px;margin-left:-15px;background:#fff;border:2px solid var(--ink);border-radius:4px;box-shadow:0 2px 0 var(--ink);
-    display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;font-weight:900;color:var(--pop-red);animation:scpMark .25s ease-out;}
+  .scp-mark{position:absolute;left:50%;top:calc(-19 * var(--k));width:calc(30 * var(--k));height:calc(30 * var(--k));margin-left:calc(-15 * var(--k));background:#fff;border:calc(2 * var(--k)) solid var(--ink);border-radius:calc(4 * var(--k));box-shadow:0 calc(2 * var(--k)) 0 var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:calc(20 * var(--k));line-height:1;font-weight:900;color:var(--pop-red);animation:scpMark .25s ease-out;}
   .scp-mark.tri{color:#2f6fd0;}
-  @keyframes scpMark{0%{transform:translateY(14px) scale(.6);opacity:0;}100%{transform:none;opacity:1;}}
+  @keyframes scpMark{0%{transform:translateY(calc(14 * var(--k))) scale(.6);opacity:0;}100%{transform:none;opacity:1;}}
   /* エンディングの一枚絵(台本の still・SCRIPTS 終-xx・04 §3.1): 上にセピアの絵、下に文章が1行ずつ足されていく。
      操作は「自動」と「スキップ」だけ(文章がそのまま残るので「ログ」は要らない) */
   #sc-still{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;background:#0b0705;
-    padding:max(4dvh,env(safe-area-inset-top)) 0 calc(66px + env(safe-area-inset-bottom));box-sizing:border-box;}
+    padding:max(4dvh,env(safe-area-inset-top)) 0 calc(66 * var(--k) + env(safe-area-inset-bottom));box-sizing:border-box;}
   #scenario-overlay.still #sc-still{display:flex;}
   #sc-still-img{flex:none;width:min(100%,82dvh);aspect-ratio:316/178;background:center/100% 100% no-repeat;image-rendering:pixelated;animation:stillIn .8s ease-out;}
   @keyframes stillIn{0%{opacity:0;}100%{opacity:1;}}
-  #sc-still-log{flex:1;min-height:0;width:min(100%,82dvh);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px 10px;
-    -webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px);   /* 上へ流れた行は、絵の下でぼかす */
-    font-weight:800;font-size:13px;line-height:1.6;color:#f3e2c4;}
-  #sc-still-log p{margin:0 0 7px;}
+  #sc-still-log{flex:1;min-height:0;width:min(100%,82dvh);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(16 * var(--k)) calc(18 * var(--k)) calc(10 * var(--k));
+    -webkit-mask-image:linear-gradient(transparent,#000 calc(16 * var(--k)));mask-image:linear-gradient(transparent,#000 calc(16 * var(--k)));   /* 上へ流れた行は、絵の下でぼかす */
+    font-weight:800;font-size:calc(13 * var(--k));line-height:1.6;color:#f3e2c4;}
+  #sc-still-log p{margin:0 0 calc(7 * var(--k));}
   #sc-still-log .sc-nm,#sc-still-log .who{color:#e9a95c;}
-  #sc-still-log .cue{color:#a98a63;font-size:11px;margin-left:4px;display:inline-block;animation:scTapCue 1.1s ease infinite;}
-  #scenario-overlay.still #sc-msgbox{top:auto;bottom:calc(56px + env(safe-area-inset-bottom));height:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;z-index:4;}
+  #sc-still-log .cue{color:#a98a63;font-size:calc(11 * var(--k));margin-left:calc(4 * var(--k));display:inline-block;animation:scTapCue 1.1s ease infinite;}
+  #scenario-overlay.still #sc-msgbox{top:auto;bottom:calc(56 * var(--k) + env(safe-area-inset-bottom));height:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;z-index:4;}
   #scenario-overlay.still #sc-msgbox>:not(#sc-ctrl),#scenario-overlay.still #sc-btn-log{display:none !important;}
-  #scenario-overlay.still #sc-ctrl{top:0;flex-direction:row;justify-content:center;gap:10px;}
+  #scenario-overlay.still #sc-ctrl{top:0;flex-direction:row;justify-content:center;gap:calc(10 * var(--k));}
   /* 台詞帯: 本編のメッセージ窓(#msgbox)と同じ位置・同じ見た目に固定する(テキスト位置が変わると目が滑るため) */
   #sc-msgbox{position:absolute;left:0;right:0;top:var(--sc-msg-top,58dvh);margin:0;
     background:linear-gradient(180deg,#fffdf4,#fff1cf);
     border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);border-radius:0;
-    box-shadow:0 2px 6px rgba(0,0,0,.3);
-    padding:calc(7 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));min-height:54px;z-index:2;
+    box-shadow:0 calc(2 * var(--k)) calc(6 * var(--k)) rgba(0,0,0,.3);
+    padding:calc(7 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));min-height:calc(54 * var(--k));z-index:2;
     box-sizing:border-box;height:var(--sc-msg-h,auto);}   /* 基本画面のメッセージ窓と同じ高さで固定 */
   #sc-name-tab{display:inline-block;font-size:calc(12 * var(--u));font-weight:900;color:#fff;
-    background:var(--pop-red);border:2px solid var(--ink);border-radius:7px;
-    padding:0 8px;margin:0 0 3px;box-shadow:0 1.5px 0 var(--ink);}
+    background:var(--pop-red);border:calc(2 * var(--k)) solid var(--ink);border-radius:calc(7 * var(--k));
+    padding:0 calc(8 * var(--k));margin:0 0 calc(3 * var(--k));box-shadow:0 calc(1.5 * var(--k)) 0 var(--ink);}
   #sc-text{font-family:inherit;   /* サクセス画面と同じドット文字(2026-12-14ユーザー指示) */
     font-weight:800;font-size:var(--msg);line-height:1.45;color:var(--ink);height:4.35em;height:3lh;overflow:hidden;}   /* 3行で固定。入りきらない台詞はページ送り(2026-12-14)。lh=実際の行の高さ(スマホの文字サイズの設定で文字だけ大きさが変わるため。em だと行の高さとずれる) */
-  #sc-tapcue{position:absolute;right:12px;bottom:6px;font-size:11px;color:#8a93c0;
+  #sc-tapcue{position:absolute;right:calc(12 * var(--k));bottom:calc(6 * var(--k));font-size:calc(11 * var(--k));color:#8a93c0;
     animation:scTapCue 1.1s ease infinite;}
-  @keyframes scTapCue{0%,100%{opacity:.3;transform:translateY(0);}50%{opacity:1;transform:translateY(-3px);}}
+  @keyframes scTapCue{0%,100%{opacity:.3;transform:translateY(0);}50%{opacity:1;transform:translateY(calc(-3 * var(--k)));}}
 
   /* ============ シナリオ操作ボタン(ログ/自動/スキップ) 2026-07-26 ============ */
   /* 台詞窓の下のデッドスペースに配置。意匠は本編コマンドボタン(.ico-c)と同じドット絵風
      (3px枠+下方向の押し出し影+DotGothic16)。押すと沈む。 */
   /* #sc-msgbox の子。top:100% で窓の下端に吸着するため、窓が伸縮してもズレない(JS計測不要)
      配置は2段組み: 上段[ログ][自動] / 下段[  スキップ  ](2026-07-26ユーザー指示) */
-  #sc-ctrl{position:absolute;left:0;right:0;top:calc(100% + 10px);
-    display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3;}
-  .sc-ctrl-row{display:flex;justify-content:center;gap:10px;}
-  #sc-btn-skip{min-width:150px;}   /* 下段は横に長く(押しやすさ+視覚的な区切り) */
-  .sc-ctrl-btn{font-family:inherit;font-weight:800;font-size:13px;letter-spacing:.06em;
+  #sc-ctrl{position:absolute;left:0;right:0;top:calc(100% + 10 * var(--k));
+    display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--k));z-index:3;}
+  .sc-ctrl-row{display:flex;justify-content:center;gap:calc(10 * var(--k));}
+  #sc-btn-skip{min-width:calc(150 * var(--k));}   /* 下段は横に長く(押しやすさ+視覚的な区切り) */
+  .sc-ctrl-btn{font-family:inherit;font-weight:800;font-size:calc(13 * var(--k));letter-spacing:.06em;
     color:var(--ink);background:linear-gradient(180deg,#fffdf4,#ffe9a8);
-    border:3px solid var(--ink);border-radius:10px;padding:7px 16px;cursor:pointer;
-    box-shadow:0 4px 0 var(--ink),0 5px 5px rgba(0,0,0,.3);
+    border:calc(3 * var(--k)) solid var(--ink);border-radius:calc(10 * var(--k));padding:calc(7 * var(--k)) calc(16 * var(--k));cursor:pointer;
+    box-shadow:0 calc(4 * var(--k)) 0 var(--ink),0 calc(5 * var(--k)) calc(5 * var(--k)) rgba(0,0,0,.3);
     transition:transform .07s,box-shadow .07s;}
-  .sc-ctrl-btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink),0 1px 3px rgba(0,0,0,.3);}
+  .sc-ctrl-btn:active{transform:translateY(calc(4 * var(--k)));box-shadow:0 0 0 var(--ink),0 calc(1 * var(--k)) calc(3 * var(--k)) rgba(0,0,0,.3);}
   /* 自動ON中は色を反転させて状態が一目で分かるようにする */
   .sc-ctrl-btn.on{color:#fff;background:linear-gradient(180deg,#ff8a8a,var(--pop-red));}
 
   /* ログ窓: 流れた台詞を遡って読む。台詞窓の上に重ねる全画面パネル */
   #sc-log{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;
-    background:rgba(10,17,48,.94);padding:14px 12px 12px;}
+    background:rgba(10,17,48,.94);padding:calc(14 * var(--k)) calc(12 * var(--k)) calc(12 * var(--k));}
   #sc-log.show{display:flex;}
-  #sc-log h3{margin:0 0 8px;font-size:14px;color:var(--pop-yellow);letter-spacing:.1em;text-align:center;}
+  #sc-log h3{margin:0 0 calc(8 * var(--k));font-size:calc(14 * var(--k));color:var(--pop-yellow);letter-spacing:.1em;text-align:center;}
   #sc-log-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    background:linear-gradient(180deg,#fffdf4,#fff1cf);border:3px solid var(--ink);border-radius:10px;
-    padding:10px;display:flex;flex-direction:column;gap:9px;}
-  .sc-log-row{display:flex;flex-direction:column;gap:2px;}
-  .sc-log-name{align-self:flex-start;font-size:10px;color:#fff;background:var(--pop-red);
-    border:2px solid var(--ink);border-radius:6px;padding:0 7px;box-shadow:0 1.5px 0 var(--ink);}
+    background:linear-gradient(180deg,#fffdf4,#fff1cf);border:calc(3 * var(--k)) solid var(--ink);border-radius:calc(10 * var(--k));
+    padding:calc(10 * var(--k));display:flex;flex-direction:column;gap:calc(9 * var(--k));}
+  .sc-log-row{display:flex;flex-direction:column;gap:calc(2 * var(--k));}
+  .sc-log-name{align-self:flex-start;font-size:calc(10 * var(--k));color:#fff;background:var(--pop-red);
+    border:calc(2 * var(--k)) solid var(--ink);border-radius:calc(6 * var(--k));padding:0 calc(7 * var(--k));box-shadow:0 calc(1.5 * var(--k)) 0 var(--ink);}
   .sc-log-text{font-family:inherit;
-    font-weight:800;font-size:12.5px;line-height:1.5;color:var(--ink);}
-  .sc-log-empty{font-size:12px;color:#8a93c0;text-align:center;padding:20px 0;}
-  #sc-log-close{margin-top:10px;align-self:center;}
+    font-weight:800;font-size:calc(12.5 * var(--k));line-height:1.5;color:var(--ink);}
+  .sc-log-empty{font-size:calc(12 * var(--k));color:#8a93c0;text-align:center;padding:calc(20 * var(--k)) 0;}
+  #sc-log-close{margin-top:calc(10 * var(--k));align-self:center;}
   /* 出番日の「タップで舞台へ」バナー(2026-07-11: 出番への自動遷移をやめタップ起動に) */
   #honban-tap{position:fixed;left:50%;transform:translateX(-50%);
-    bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;
-    font-family:inherit;font-weight:900;font-size:15px;color:#fff;
-    background:var(--pop-red);border:3px solid var(--ink);border-radius:999px;
-    padding:10px 22px;box-shadow:0 4px 0 var(--ink);cursor:pointer;
+    bottom:calc(150 * var(--k) + env(safe-area-inset-bottom));z-index:60;
+    font-family:inherit;font-weight:900;font-size:calc(15 * var(--k));color:#fff;
+    background:var(--pop-red);border:calc(3 * var(--k)) solid var(--ink);border-radius:calc(999 * var(--k));
+    padding:calc(10 * var(--k)) calc(22 * var(--k));box-shadow:0 calc(4 * var(--k)) 0 var(--ink);cursor:pointer;
     animation:honbanTapCue 1.1s ease infinite;white-space:nowrap;}
-  @keyframes honbanTapCue{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
+  @keyframes honbanTapCue{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(calc(-6 * var(--k)));}}
   /* タップ受け用の全画面シールド(disabledボタン上でもタップを拾う) */
   #honban-shield{position:fixed;inset:0;z-index:59;background:transparent;}
   /* 【デバッグ・一時的】劇場出番スキップのボタン(2026-12-19ユーザー指示) */
-  #dbg-skip{position:fixed;right:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:61;
-    font-family:inherit;font-size:11px;font-weight:900;color:#fff;background:#555b70;
-    border:2px dashed #fff;border-radius:8px;padding:6px 10px;cursor:pointer;}
-  #dbg-stage{position:fixed;left:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:61;   /* 【試作】舞台を選ぶボタン(今の漫才プレイ / 新しいほう) */
-    font-family:inherit;font-size:11px;font-weight:900;color:#fff;background:#555b70;
-    border:2px dashed #fff;border-radius:8px;padding:6px 10px;cursor:pointer;}
+  #dbg-skip{position:fixed;right:calc(8 * var(--k));bottom:calc(96 * var(--k) + env(safe-area-inset-bottom));z-index:61;
+    font-family:inherit;font-size:calc(11 * var(--k));font-weight:900;color:#fff;background:#555b70;
+    border:calc(2 * var(--k)) dashed #fff;border-radius:calc(8 * var(--k));padding:calc(6 * var(--k)) calc(10 * var(--k));cursor:pointer;}
+  #dbg-stage{position:fixed;left:calc(8 * var(--k));bottom:calc(96 * var(--k) + env(safe-area-inset-bottom));z-index:61;   /* 【試作】舞台を選ぶボタン(今の漫才プレイ / 新しいほう) */
+    font-family:inherit;font-size:calc(11 * var(--k));font-weight:900;color:#fff;background:#555b70;
+    border:calc(2 * var(--k)) dashed #fff;border-radius:calc(8 * var(--k));padding:calc(6 * var(--k)) calc(10 * var(--k));cursor:pointer;}
   /* メッセージの読み待ち(2026-12-14): 数値の増減が続くとき、前の結果を読んでから次へ進む */
   #tap-shield{position:fixed;inset:0;z-index:59;background:transparent;}
   #msgbox{position:relative;}
-  #msgbox .mb-next{position:absolute;right:10px;bottom:3px;font-size:12px;font-weight:900;color:var(--pop-red);
+  #msgbox .mb-next{position:absolute;right:calc(10 * var(--k));bottom:calc(3 * var(--k));font-size:calc(12 * var(--k));font-weight:900;color:var(--pop-red);
     display:none;animation:mbNext .8s ease infinite;}
   #msgbox.wait .mb-next,#msgbox.more .mb-next{display:block;}   /* more=続きのページがある */
   @keyframes mbNext{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
   /* ミキサー: 消費パーツの手動選択UI(2026-07-11) */
-  .mix-pool{display:flex;flex-wrap:wrap;gap:6px;max-height:36vh;overflow-y:auto;
+  .mix-pool{display:flex;flex-wrap:wrap;gap:6px;max-height:calc(36vh / var(--z,1));overflow-y:auto;
     margin:8px 0;padding:8px;background:#eef0fa;border-radius:10px;}
   .mix-chip{font-family:inherit;font-weight:800;font-size:12px;color:var(--ink);
     background:#fff;border:2px solid var(--ink);border-radius:8px;padding:5px 8px;
@@ -528,15 +533,15 @@
   .train-opt{user-select:none;touch-action:manipulation;}
   /* 選択肢は台詞帯の下(本編ではコマンドドックの領域)に出す */
   /* 台詞窓の下の「ログ・自動」と画面の下端のあいだに収める(低い画面では、ボタンの高さとすき間を詰める)。選ぶあいだは「スキップ」を出さない(選択肢は飛ばせないため) */
-  #sc-choices{position:absolute;left:0;right:0;top:calc(var(--sc-msg-top,58dvh) + var(--sc-msg-h,110px) + 54px);bottom:0;
+  #sc-choices{position:absolute;left:0;right:0;top:calc(var(--sc-msg-top,58dvh) + var(--sc-msg-h,110px) + 54 * var(--k));bottom:0;
     display:flex;flex-direction:column;justify-content:flex-end;
-    padding:0 14px calc(10px + var(--sab));z-index:2;}
+    padding:0 calc(14 * var(--k)) calc(10 * var(--k) + var(--sab));z-index:2;}
   #scenario-overlay.choosing #sc-btn-skip{display:none;}
-  .sc-choice-btn{font-family:inherit;font-weight:900;font-size:14.5px;color:var(--ink);
-    background:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 18px;
-    flex:0 1 56px;min-height:32px;margin:3px 0 6px;max-height:48px;
-    box-shadow:0 4px 0 var(--ink);cursor:pointer;text-align:center;}
-  .sc-choice-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .sc-choice-btn{font-family:inherit;font-weight:900;font-size:calc(14.5 * var(--k));color:var(--ink);
+    background:#fff;border:calc(3 * var(--k)) solid var(--ink);border-radius:calc(999 * var(--k));padding:0 calc(18 * var(--k));
+    flex:0 1 calc(56 * var(--k));min-height:calc(32 * var(--k));margin:calc(3 * var(--k)) 0 calc(6 * var(--k));max-height:calc(48 * var(--k));
+    box-shadow:0 calc(4 * var(--k)) 0 var(--ink);cursor:pointer;text-align:center;}
+  .sc-choice-btn:active{transform:translateY(calc(3 * var(--k)));box-shadow:0 calc(1 * var(--k)) 0 var(--ink);}
 </style>
 </head>
 <body>
@@ -2195,11 +2200,16 @@ function global_EventEngine(){ return (typeof EventEngine!=="undefined") ? Event
 
 // イベント画面の台詞窓と場所の絵を、ホーム画面のメッセージ窓・部屋の絵と同じ位置に置く(視線移動を無くす・上のシステム欄の分をカット)。
 // 画面の大きさが変わったとき(折りたたみスマホを開く・ブラウザの帯が出入りする)も計り直す
+// 広い画面での拡大率: ポップアップは --z(px のまま作って丸ごと拡大。スマホの幅では1)、立ち絵や写真の計算は scK()(CSS の --k と同じ値)
+function uiW(){ return Math.min(innerWidth, Math.max(430, innerHeight*.54)); }   // CSS の --fw と同じ
+function scK(){ return Math.max(1, uiW()/390); }
+function uiScale(){ const w=uiW(); document.documentElement.style.setProperty("--z", w<460 ? 1 : (w/390).toFixed(3)); }
+uiScale(); addEventListener("resize", uiScale);
 function scPlace(){
   const st=document.getElementById("scenario-overlay").style;
   const mb=document.getElementById("msgbox").getBoundingClientRect(), sg=document.getElementById("stage").getBoundingClientRect();
   if(mb.top>0){ st.setProperty("--sc-msg-top", Math.round(mb.top)+"px"); st.setProperty("--sc-msg-h", Math.round(mb.height)+"px"); }
-  if(sg.height>0) st.setProperty("--sc-bg-top", Math.max(0,Math.round(sg.top))+"px");
+  if(sg.height>0){ st.setProperty("--sc-bg-top", Math.max(0,Math.round(sg.top))+"px"); st.setProperty("--sc-h", Math.round(mb.top-sg.top)+"px"); }
 }
 addEventListener("resize", scPlace);
 // opt.noGate: 読み待ちをしない / opt.effLog: 始める前に効果の控えへ入れておく行(台本の外で変えた数値) / opt.carry: 前の台本の場面の続き(playStory の2本目から)
@@ -2615,11 +2625,12 @@ function makeScenarioView(carry){
     onChoice(options, choose){
       // msgbox(台詞窓)はそのまま残し、選択肢ボタンを下に縦積み表示する
       choicesEl.style.display="flex"; choosing(true);
+      _scSkipped=false; scCalm();   // スキップは選択肢まで(2026-12-29ユーザー指示)。選んだ後はふつうの再生に戻り、結果の札も出さない
       choicesEl.innerHTML="";
       options.forEach(opt=>{
         const b=document.createElement("button");
         b.className="sc-choice-btn"; b.textContent=opt.label;
-        b.addEventListener("click",(e)=>{ e.stopPropagation(); ensureAudio(); choicesEl.style.display="none"; choicesEl.innerHTML=""; choosing(false); choose(opt.goto); });
+        b.addEventListener("click",(e)=>{ e.stopPropagation(); ensureAudio(); choicesEl.style.display="none"; choicesEl.innerHTML=""; choosing(false); scCalm(); choose(opt.goto); });
         choicesEl.appendChild(b);
       });
     },
@@ -2647,12 +2658,12 @@ function makeScenarioView(carry){
       else el.appendChild(card(p.up, "up"));
       el.classList.add("on");
       if(!p.row){
-        // 写真の高さ = 立ち絵の頭の上で止まる分(顔を隠さない)。90〜210px
+        // 写真の高さ = 立ち絵の頭の上で止まる分(顔を隠さない)。幅390のスマホで90〜210px
         const c=el.firstChild, pic=c.querySelector(".scp-pic");
         const heads=[...charaLayer.children].map(e=>e.getBoundingClientRect().top).filter(t=>t>0);
         const limit=(heads.length?Math.min(...heads):charaLayer.getBoundingClientRect().bottom)-6;
         const chrome=c.offsetHeight-pic.offsetHeight, top=el.getBoundingClientRect().top;   // カードは出だしに拡大の動きがあるので、枠(#sc-panel)の上端で計る
-        pic.style.height=Math.max(90, Math.min(210, Math.floor(limit-top-chrome)))+"px";
+        pic.style.height=Math.max(90*scK(), Math.min(210*scK(), Math.floor(limit-top-chrome)))+"px";
       }
     },
     // 電話の場面: {chara, bg, face?}=相手を右4割に、その場所の絵(左と同じ時間帯。無ければ昼)で出す / null=戻す
@@ -2813,6 +2824,18 @@ function scSkipTyping(){
   if(_scTyper){ clearTimeout(_scTyper); _scTyper=null; el.textContent=""; (el._scDeco||[]).forEach(o=>scPutChar(el,o)); if(el._scDone) el._scDone(); }
 }
 
+// 連打よけ(2026-12-29): 選択肢は「スキップ」のあった場所にも出るので、スキップを続けて押すと、選択肢を選んでしまい、
+// 戻ってきたスキップまで押して最後まで飛んでいた。選択肢が出た直後と選んだ直後は、押すのが止まる(0.4秒空く)まで、選択肢とスキップを受け付けない。
+// 押し続けていても、1.5秒たてば受け付ける(いつまでも選べないのを防ぐ)
+const SC_CALM_MS=400, SC_CALM_MAX=1500;
+let _scCalmTo=0, _scCalmEnd=0;
+function scCalm(){ const t=performance.now(); _scCalmTo=t+SC_CALM_MS; _scCalmEnd=t+SC_CALM_MAX; }
+document.getElementById("scenario-overlay").addEventListener("click",(e)=>{
+  const t=performance.now();
+  if(t>=_scCalmTo || !(e.target.closest && e.target.closest(".sc-choice-btn,#sc-btn-skip"))) return;
+  e.stopPropagation(); e.preventDefault(); _scCalmTo=Math.min(t+SC_CALM_MS, _scCalmEnd);
+}, true);
+
 // オーバーレイ全体タップ = 進行トリガー(選択肢表示中はボタンのみ反応=ここではonTapを呼ばない)
 document.getElementById("scenario-overlay").addEventListener("click",(e)=>{
   if(!_scHandle) return;
@@ -2827,7 +2850,7 @@ document.getElementById("scenario-overlay").addEventListener("click",(e)=>{
 /* シナリオ操作ボタンの配線(2026-07-26)
    ログ  = 流れた台詞を遡って読む窓
    自動  = タップ不要で会話が最後まで進む(トグル)
-   スキップ = 台詞を飛ばして効果だけ適用し、結果をまとめて表示。選択肢では必ず止まる */
+   スキップ = 台詞を飛ばして効果だけ適用し、結果をまとめて表示。選択肢があれば、そこまで(選んだ後はもう一度押せば飛ばせる) */
 document.getElementById("sc-btn-log").addEventListener("click",(e)=>{
   e.stopPropagation(); ensureAudio();
   const l=document.getElementById("sc-log");

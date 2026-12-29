@@ -623,7 +623,7 @@ function storyDebugOpen(){
     <div style="display:flex;gap:6px;margin:0 0 8px">${[["manzai-play.html","今のほう"],["manzai2/index.html","新しいほう(試作)"]].map(([u,n])=>
       `<button class="modal-btn" style="margin:0;flex:1;font-size:12px;padding:7px 4px;line-height:1.35" data-play="${u}">漫才プレイを試す<br>${n}</button>`).join("")}</div>
     <p style="font-size:12px;color:#8a93c0;margin:0 0 6px">実機テスト版だけの機能です。選んだ週の始まりに移動します。</p>
-    <div style="display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto">
+    <div style="display:flex;flex-direction:column;gap:6px;max-height:calc(46vh / var(--z,1));overflow:auto">
       ${STORY_JUMPS.map((j,i)=>`<button class="modal-btn" style="margin:0;font-size:13px" data-j="${i}">${j.label}</button>`).join("")}
     </div>
     <div class="m-detail" style="text-align:left;font-size:12px;margin-top:8px">
@@ -723,7 +723,7 @@ function storyDebugKonto(){
 (function(){
   const b = document.createElement("button");
   b.id = "dbg-fab"; b.textContent = "🧪"; b.title = "テスト用ジャンプ";
-  b.style.cssText = "position:absolute;right:8px;bottom:8px;z-index:7;width:40px;height:40px;border-radius:50%;border:2px solid #16234f;background:#fff;font-size:20px;box-shadow:0 3px 0 #16234f;opacity:.85";
+  b.style.cssText = "position:absolute;right:8px;bottom:8px;z-index:7;width:calc(40 * var(--k));height:calc(40 * var(--k));border-radius:50%;border:2px solid #16234f;background:#fff;font-size:calc(20 * var(--k));box-shadow:0 3px 0 #16234f;opacity:.85";
   b.addEventListener("click", () => { if(typeof S === "undefined" || !S || S.busy || (typeof _scHandle !== "undefined" && _scHandle)) return; storyDebugOpen(); });
   const add = () => document.getElementById("stage").appendChild(b);   // コマンドのボタンに重ならないよう、部屋の絵の右下に置く
   if(document.body) add(); else document.addEventListener("DOMContentLoaded", add);

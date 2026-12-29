@@ -28,7 +28,7 @@
   const CSS = `
   #ending-book,#ending-view{font-family:'DotGothic16',"Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;font-weight:400;}
   #ending-book{position:fixed;inset:0;z-index:60;background:rgba(8,12,34,.74);display:flex;align-items:center;justify-content:center;padding:20px;color:#16234f;}
-  #ending-book .eb-box{width:100%;max-width:360px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:#fff8e6;border:5px solid #16234f;border-radius:22px;
+  #ending-book .eb-box{zoom:var(--z,1);width:100%;max-width:360px;max-height:calc(88vh / var(--z,1));max-height:calc(88dvh / var(--z,1));display:flex;flex-direction:column;background:#fff8e6;border:5px solid #16234f;border-radius:22px;
     box-shadow:0 8px 0 #16234f,0 12px 22px rgba(0,0,0,.45);padding:16px 14px 18px;text-align:center;}
   #ending-book h2{font-size:21px;margin:0 0 2px;color:#16234f;}
   #ending-book .eb-num{font-size:13px;margin:0 0 8px;}
@@ -50,9 +50,9 @@
   #ending-view{position:fixed;inset:0;z-index:61;background:#0b0705;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;
     padding:max(4dvh,env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));}
   #ending-view .ev-img{flex:none;width:min(100%,82dvh);aspect-ratio:316/178;background:center/100% 100% no-repeat;image-rendering:pixelated;}
-  #ending-view .ev-log{flex:1;min-height:0;width:min(100%,82dvh);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px 10px;
-    font-weight:800;font-size:13px;line-height:1.6;color:#f3e2c4;text-align:left;}
-  #ending-view .ev-log p{margin:0 0 7px;}
+  #ending-view .ev-log{flex:1;min-height:0;width:min(100%,82dvh);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(16*var(--k,1px)) calc(18*var(--k,1px)) calc(10*var(--k,1px));
+    font-weight:800;font-size:calc(13*var(--k,1px));line-height:1.6;color:#f3e2c4;text-align:left;}
+  #ending-view .ev-log p{margin:0 0 calc(7*var(--k,1px));}
   #ending-view .ev-log b{color:#e9a95c;font-weight:inherit;}
   #ending-view .ev-log i{font-style:normal;white-space:nowrap;}`;
   function addCss(){ if(document.getElementById("ending-book-css")) return; const st = document.createElement("style"); st.id = "ending-book-css"; st.textContent = CSS; document.head.appendChild(st); }

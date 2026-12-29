@@ -58,7 +58,7 @@
   const CSS = `
   #combo-book{position:fixed;inset:0;z-index:60;background:rgba(8,12,34,.74);display:flex;align-items:center;justify-content:center;padding:20px;
     font-family:'DotGothic16',"Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;color:#16234f;}
-  #combo-book .cb-box{width:100%;max-width:360px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:#fff8e6;border:5px solid #16234f;border-radius:22px;
+  #combo-book .cb-box{zoom:var(--z,1);width:100%;max-width:360px;max-height:calc(88vh / var(--z,1));max-height:calc(88dvh / var(--z,1));display:flex;flex-direction:column;background:#fff8e6;border:5px solid #16234f;border-radius:22px;
     box-shadow:0 8px 0 #16234f,0 12px 22px rgba(0,0,0,.45);padding:16px 14px 18px;text-align:center;}
   #combo-book h2{font-size:21px;margin:0 0 2px;color:#16234f;}
   #combo-book .cb-num{font-size:13px;margin:0;}

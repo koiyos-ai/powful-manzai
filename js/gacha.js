@@ -58,14 +58,14 @@ const CSS=`
 .gx-card.r3 .p{border-color:#fff;background:linear-gradient(180deg,#fffbe0,#ffe680 55%,#ffc93a)}
 .gx-card.r3 .n{color:#ff3d3d;-webkit-text-stroke-color:#fff}
 .gx-card.r3 .s{background:#ff3d3d;color:#fff;left:calc(-.95*var(--u))}.gx-card.r3 .v{inset:calc(-.9*var(--u)) calc(-.9*var(--u)) calc(-1.2*var(--u));border-radius:calc(1.5*var(--u));box-shadow:0 0 0 calc(.3*var(--u)) #ffefb0,0 0 calc(2.4*var(--u)) calc(.8*var(--u)) #ffdc80}
-.gx-ttl{position:absolute;left:0;right:0;text-align:center;font-size:30px;line-height:1.1;color:var(--pop-red);-webkit-text-stroke:7px #fff;paint-order:stroke fill;opacity:0}
-.gx-hint{position:absolute;right:0;left:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;color:#fff;-webkit-text-stroke:4px #16234fc0;paint-order:stroke fill;pointer-events:none}
-.gx-dock{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#22326f,#16234f);border-top:4px solid #0a1130;color:#fff;text-align:center;visibility:hidden}
-.gx-dock p{font-size:14px;margin:0 0 2px}.gx-dock p b{color:var(--pop-yellow);font-size:18px;font-variant-numeric:tabular-nums}
-.gx-dock div{display:flex;justify-content:center;gap:12px}
-.gx-dock .modal-btn{padding:10px 26px;border-color:#0a1130;box-shadow:0 5px 0 #0a1130}.gx-dock .modal-btn:active{box-shadow:0 1px 0 #0a1130}
-.gx-dock .modal-btn.ghost{font-size:16px}
-@media(max-height:699px){.gx-dock{padding:6px 12px calc(11px + env(safe-area-inset-bottom,0px))}.gx-dock p{margin:0}.gx-dock .modal-btn{padding:7px 24px;margin-top:4px}.gx-ttl{font-size:26px}}
+.gx-ttl{position:absolute;left:0;right:0;text-align:center;font-size:calc(30*var(--k,1px));line-height:1.1;color:var(--pop-red);-webkit-text-stroke:calc(7*var(--k,1px)) #fff;paint-order:stroke fill;opacity:0}
+.gx-hint{position:absolute;right:0;left:0;bottom:calc(14*var(--k,1px) + env(safe-area-inset-bottom,0px));text-align:center;font-size:calc(14*var(--k,1px));color:#fff;-webkit-text-stroke:calc(4*var(--k,1px)) #16234fc0;paint-order:stroke fill;pointer-events:none}
+.gx-dock{position:absolute;left:0;right:0;bottom:0;padding:calc(10*var(--k,1px)) calc(12*var(--k,1px)) calc(14*var(--k,1px) + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#22326f,#16234f);border-top:4px solid #0a1130;color:#fff;text-align:center;visibility:hidden}
+.gx-dock p{font-size:calc(14*var(--k,1px));margin:0 0 calc(2*var(--k,1px))}.gx-dock p b{color:var(--pop-yellow);font-size:calc(18*var(--k,1px));font-variant-numeric:tabular-nums}
+.gx-dock div{display:flex;justify-content:center;gap:calc(12*var(--k,1px))}
+.gx-dock .modal-btn{font-size:calc(17*var(--k,1px));padding:calc(10*var(--k,1px)) calc(26*var(--k,1px));border-color:#0a1130;box-shadow:0 calc(5*var(--k,1px)) 0 #0a1130}.gx-dock .modal-btn:active{box-shadow:0 calc(1*var(--k,1px)) 0 #0a1130}
+.gx-dock .modal-btn.ghost{font-size:calc(16*var(--k,1px))}
+@media(max-height:699px){.gx-dock{padding:calc(6*var(--k,1px)) calc(12*var(--k,1px)) calc(11*var(--k,1px) + env(safe-area-inset-bottom,0px))}.gx-dock p{margin:0}.gx-dock .modal-btn{padding:calc(7*var(--k,1px)) calc(24*var(--k,1px));margin-top:calc(4*var(--k,1px))}.gx-ttl{font-size:calc(26*var(--k,1px))}}
 .gx-dock .modal-btn:focus{outline:none}.gx-dock .modal-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .gx-dock .modal-btn:disabled{background:#8d97bb;opacity:.75;transform:none}`;
 
@@ -244,15 +244,15 @@ const hide=e=>{ e.style.visibility="hidden"; };
 const put=(e,x,y,s=1,rot=0,v=0,sx=1)=>{ e.style.visibility=s>0?"visible":"hidden"; e.style.setProperty("--v",v); e.style.setProperty("--sc",clamp((.4-v)*2.5)); e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${rot}deg) scale(${s*sx},${s})`; };
 let slots=[], bigU=20, mid=[0,0], dockH=96;
 function seat(){                               // 置き場所を決める。10枚は 2-3-3-2 / 3-4-3 / 5-5 のうち、画面に大きく出せる並び
-  const low=vh<700, top=low?46:58, a=Math.min(vw,900)-28, b=vh-dockH-top-14, g=10, hu=13.7;   // hu=1枚の高さ(影と間を含む)
-  bigU=Math.min(26,(vh-dockH-150)/14.9,vw*.66/10); mid=[vw/2,(vh-dockH+top)/2-2];
+  const k=typeof scK==="function"?scK():1, low=vh<700, top=(low?46:58)*k, a=Math.min(vw,900*k)-28*k, b=vh-dockH-top-14*k, g=10*k, hu=13.7;   // hu=1枚の高さ(影と間を含む)
+  bigU=Math.min(26*k,(vh-dockH-150*k)/14.9,vw*.66/10); mid=[vw/2,(vh-dockH+top)/2-2];
   if(ten){
     const fits=r=>{ const m=Math.max(...r); return Math.min((a-(m-1)*g)/(m*10.6),(b-(r.length-1)*g)/(r.length*hu)); };
-    const rows=[[2,3,3,2],[3,4,3],[5,5]].sort((x,y)=>fits(y)-fits(x))[0], u=smallU=Math.min(fits(rows),15);
+    const rows=[[2,3,3,2],[3,4,3],[5,5]].sort((x,y)=>fits(y)-fits(x))[0], u=smallU=Math.min(fits(rows),15*k);
     slots=rows.flatMap((n,r)=>Array.from({length:n},(_,i)=>[vw/2+(i-(n-1)/2)*(u*10.6+g), top+b/2+(r-(rows.length-1)/2)*(u*hu+g)]));
   } else { smallU=bigU; slots=[mid]; }
   cards.forEach(e=>e.style.setProperty("--u",smallU+"px")); if(big) big.style.setProperty("--u",bigU+"px");
-  ui.ttl.style.top=Math.max(6,ten?slots[0][1]-smallU*6.9-(low?38:48):mid[1]-bigU*7.5-(best>=9?66:54))+"px";
+  ui.ttl.style.top=Math.max(6,ten?slots[0][1]-smallU*6.9-(low?38:48)*k:mid[1]-bigU*7.5-(best>=9?66:54)*k)+"px";
 }
 
 /* ---------- 流れ ---------- */
