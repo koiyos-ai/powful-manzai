@@ -12,7 +12,8 @@
 GIF の直し方:
 1) ざらつき(色数を減らしたときの点々)を、輪郭を残すぼかしで消す
 2) 216 幅に縮める。細い輪郭線が消えないよう、暗い線のある所は暗い色を優先する
-3) 決まった色数だけで塗る。前のコマと近い色なら前の色のままにして、ちらつきを抑える"""
+3) 決まった色数だけで塗る。前のコマと近い色なら前の色のままにして、ちらつきを抑える
+4) 光がともり始める5コマは、舞台の下の光の芯が灰色なので、同じ明るさの金色に替える"""
 import os, sys
 from multiprocessing import Pool
 import numpy as np
@@ -152,6 +153,9 @@ def gif(out):
     a=frames('title_seriagari_source.gif')[:USE]; b=frames('title_miage_source.gif')[:1]
     with Pool(4) as p: S=p.map(small,a+b)
     ia,Pa=paint(S[:USE],56); ib,Pb=paint(S[USE:],64)
+    C=Pa.astype(float); L=C@np.array([.3,.59,.11]); sa=1-C.min(-1)/np.maximum(C.max(-1),1); kin=np.where((sa>.42)&(C[:,0]>C[:,1])&(C[:,1]-C[:,2]>(C[:,0]-C[:,2])*.42))[0]
+    to=np.array([kin[np.abs(L[kin]-v).argmin()] if q<=.42 and 24<v<215 else i for i,(v,q) in enumerate(zip(L,sa))])
+    for i in range(1,6): b=ia[i][330:,60:166]; b[:]=to[b]                                    # 光がともり始めるコマは、舞台の下の光の芯が灰色なので、同じ明るさの金色にする
     rows=-(-USE//COLS); sh=np.zeros((rows*H,COLS*W,3),np.uint8)
     for i in range(USE): y,x=i//COLS*H,i%COLS*W; sh[y:y+H,x:x+W]=Pa[ia[i]]
     Image.fromarray(sh).save(os.path.join(out,'seriagari.webp'),lossless=True,quality=100,method=6)
