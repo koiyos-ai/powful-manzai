@@ -60,7 +60,7 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 .liq{transition:transform .35s ease-out,fill .35s}
 .cf{transition:fill .3s}
 .shake{animation:shake .16s linear infinite}
-@keyframes shake{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+@keyframes shake{25%{transform:translate(calc(-2px*var(--z,1)),calc(1px*var(--z,1)))}75%{transform:translate(calc(2px*var(--z,1)),calc(-1px*var(--z,1)))}}
 .pc{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .pc>div{position:absolute;left:0;top:0;width:0;height:0}
 .pc svg{position:absolute;overflow:visible}
@@ -105,7 +105,7 @@ img{image-rendering:pixelated;pointer-events:none;display:block;max-width:none}
 @keyframes burst{0%{transform:scale(.5)}100%{transform:scale(1.5);opacity:0}}
 /* はじめと終わりの画面 */
 .ov{position:absolute;inset:0;background:rgba(22,35,79,.72);display:flex;flex-direction:column;align-items:center;padding:14px 14px 0;overflow:auto;z-index:5}
-.card{margin:auto 0;width:100%;max-width:372px;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:16px 14px 14px;text-align:center}
+.card{zoom:var(--z,1);margin:auto 0;width:100%;max-width:372px;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:16px 14px 14px;text-align:center}
 .ov::after{content:'';flex:none;height:14px}
 h1,h2{font-weight:400;margin:0;line-height:1.15}
 h1{font-size:30px}h2{font-size:24px}
@@ -239,13 +239,13 @@ function widths(ps){const n=ps.length;if(n===1)return [ps[0].k==='M'?72:70];cons
 function art(ps){const w=widths(ps);let x=0,a='',b='';ps.forEach((p,i)=>{a+=`<path d="${shape(x,w[i],p.l,p.r)}" fill="${p.k==='M'?'#fff':COL[p.c]}"/>`;const s=x+(p.l?13:7),e=x+w[i]-(p.r?13:7),o=(e-s)/p.t.length<7,t=o?p.t[0]:p.t,f=Math.min(o?12:15,(e-s)/t.length*.96);b+=`<text x="${((s+e)/2).toFixed(1)}" y="${(22+f*.36).toFixed(1)}" font-size="${f.toFixed(1)}">${t}</text>`;x+=w[i];});return {w:x,svg:a+b};}
 const part=(k,l,r,t,c=0)=>({k,l,r,c,t:t||TXT[k][Math.random()*TXT[k].length|0]});
 
-// ---- 画面の大きさ(幅390の図面を拡大縮小する) ----
+// ---- 画面の大きさ(幅390の図面を拡大縮小する。広い画面での枠の幅は、育成画面と同じ「430px と、高さの54%の大きいほう」。DESIGN.md「Layout」) ----
 const st=$('#st'),pcs=$('#pcs'),fxL=$('#fx');
 let u=1,H=700,k=1,ct=0,cb=0,liq0=0,IN=[];
 function layout(){
   const w=$('#app').clientWidth,h=$('#app').clientHeight;if(!w||!h)return;
-  u=Math.min(w,520,h*390/660)/390;H=h/u;k=Math.min(1,Math.max(.8,H/760));
-  $('#app').style.setProperty('--u',u+'px');$('#app').style.setProperty('--k',k);
+  const f=Math.min(w,Math.max(430,innerHeight*.54));u=Math.min(f,h*390/660)/390;H=h/u;k=Math.min(1,Math.max(.8,H/760));
+  $('#app').style.setProperty('--u',u+'px');$('#app').style.setProperty('--k',k);$('#app').style.setProperty('--z',Math.max(1,f/430));   // --z=始めと終わりの画面(px で作ってある)の倍率。スマホでは1
   ct=188*k+8;cb=H-158*k-46;cloud();if(G)G.ch.forEach(size);level();
 }
 function cloud(){

@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <title>パワフル漫才 ─ 漫才プレイ</title>
+<script src="js/fit.js"></script>
 <style>
   /* =====================================================================
      漫才プレイ ─ リズム天国リスペクトの一枚絵ステージ
@@ -32,8 +33,9 @@
     font-family:'DotGothic16',sans-serif;font-weight:400;
     -webkit-font-smoothing:none;
     background:var(--ink-deep);
-    color:#fff;height:100vh;height:100dvh;
-    max-width:520px;margin:0 auto;position:relative;
+    color:#fff;height:calc(100vh / var(--fit,1));height:calc(100dvh / var(--fit,1));
+    width:calc(min(100%, max(430px, 54vh)) / var(--fit,1));width:calc(min(100%, max(430px, 54dvh)) / var(--fit,1));margin:0 auto;position:relative;
+    transform:var(--fit-t,none);transform-origin:50% 0;   /* 広い画面では画面ごと拡大(js/fit.js)。スマホでは何もしない */
     display:flex;flex-direction:column;
     -webkit-user-select:none;user-select:none;touch-action:manipulation;
   }
@@ -64,7 +66,7 @@
     font-size:13px;background:var(--ink);color:var(--yellow);
     border:2px solid var(--yellow);border-radius:6px;padding:7px 16px;letter-spacing:.05em;
   }
-  #mzBack{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:60;
+  #mzBack{position:absolute;top:calc(12px + env(safe-area-inset-top) / var(--fit,1));left:12px;z-index:60;
     font-family:inherit;font-size:13px;color:#fff;background:var(--ink);
     border:2px solid #fff;border-radius:6px;padding:8px 14px;cursor:pointer;letter-spacing:.05em;}
   #mzBack:active{transform:translateY(2px);}
@@ -88,6 +90,9 @@
   .offset-row button:active{background:#233469;}
   .offset-row .val{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;color:var(--yellow);}
   .offset-hint{font-size:10px;color:#7a84ac;text-align:center;line-height:1.6;margin-top:6px;}
+
+  /* とても低い画面(小さいスマホのブラウザ)でも、下の音ズレ調整まで入れる */
+  @media (max-height:600px){#title{gap:12px;padding:10px 20px;}#title .logo-mic{font-size:32px;}.song-btn{padding:10px 18px 9px;}}
 
   /* ===== プレイ画面 ===== */
   #game{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;position:relative;background:var(--ink-deep);}
@@ -310,7 +315,7 @@
   .audience{
     flex:0 0 auto;height:132px;position:relative;overflow:hidden;
     border-top:5px solid var(--ink);
-    padding-bottom:env(safe-area-inset-bottom);
+    padding-bottom:calc(env(safe-area-inset-bottom) / var(--fit,1));
     background:#0a0d24;
   }
   .audience img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;

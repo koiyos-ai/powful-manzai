@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <title>パワフル漫才 ─ 漫才プレイ(新・試作)</title>
+<script src="../js/fit.js"></script>
 <style>
   /* 新しい漫才プレイ(試作)。今の漫才プレイは ../manzai-play.html。
      舞台・二人・客席はキャンバス(stage.js)、札と文字はその上に重ねたHTML(play.js)。大きさは stage.js の layout() が決め、--top(舞台の高さ) --lane(札の通り道の高さ) に入れる */
@@ -27,13 +28,14 @@
   [hidden]{display:none!important}
   html,body{height:100%;overflow:hidden;background:#000}
   body{font:400 15px/1.5 'DotGothic16','Hiragino Maru Gothic ProN','BIZ UDGothic','Yu Gothic',sans-serif;-webkit-font-smoothing:none;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-  #view{position:relative;width:100%;max-width:520px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#05040c}
+  /* 広い画面では画面ごと拡大する(js/fit.js)。スマホでは何もしない。--sat/--sab=切り欠きと下のバーをよける分 */
+  #view{--sat:calc(env(safe-area-inset-top,0px) / var(--fit,1));--sab:calc(env(safe-area-inset-bottom,0px) / var(--fit,1));position:relative;width:calc(min(100%, max(430px, 54vh)) / var(--fit,1));width:calc(min(100%, max(430px, 54dvh)) / var(--fit,1));height:calc(100vh / var(--fit,1));height:calc(100dvh / var(--fit,1));margin:0 auto;transform:var(--fit-t,none);transform-origin:50% 0;overflow:hidden;background:#05040c}
   #view>*{position:absolute}
   #cam{left:0;top:0;width:100%;overflow:hidden}
   canvas{position:absolute;image-rendering:pixelated;transform-origin:0 0}
 
   /* 会場温度 */
-  #heat{left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:7;display:flex;align-items:center;gap:8px;height:24px;pointer-events:none}
+  #heat{left:12px;right:12px;top:calc(8px + var(--sat));z-index:7;display:flex;align-items:center;gap:8px;height:24px;pointer-events:none}
   #heat span{flex:none;font-size:12px;letter-spacing:.06em;text-shadow:var(--edge)}
   #meter{flex:1;display:flex;gap:3px;height:16px;padding:3px;background:var(--ink-deep);border-radius:5px;box-shadow:0 0 0 2px var(--ink),0 0 0 3px rgba(255,255,255,.35)}
   #meter i{flex:1;border-radius:1px;background:#26315f}
@@ -135,7 +137,7 @@
   #judge.on{animation:stamp .62s ease-out}
   @keyframes stamp{0%{opacity:0;scale:1.9}14%{opacity:1;scale:.94}26%{scale:1.05}36%{scale:1}78%{opacity:1}100%{opacity:0}}
   .j-perfect{color:var(--perfect)}.j-good{color:var(--good)}.j-bad{color:var(--bad)}.j-miss{color:var(--miss)}
-  #count{z-index:8;left:0;right:0;top:calc(var(--top)*.12);text-align:center;font-size:66px;line-height:1;opacity:0;pointer-events:none;text-shadow:var(--edge3),0 7px 0 var(--ink)}
+  #count{z-index:8;left:0;right:0;top:max(var(--top)*.12, 32px + var(--sat));text-align:center;font-size:66px;line-height:1;opacity:0;pointer-events:none;text-shadow:var(--edge3),0 7px 0 var(--ink)}
   #count.go{color:var(--yellow);font-size:58px}
   #count.on{animation:count .4s ease-out}
   @keyframes count{0%{opacity:0;scale:.4}28%{opacity:1;scale:1.12}80%{opacity:1;scale:1}100%{opacity:0}}
@@ -191,11 +193,11 @@
   .ov{inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden}
   body.ready .ov{visibility:visible}
   .ov h1,.ov h2{position:absolute;left:0;right:0;font-weight:400;text-align:center;color:var(--yellow);line-height:1.1;text-shadow:var(--edge3),0 7px 0 var(--ink)}
-  .ov h1{top:calc(58px + env(safe-area-inset-top));font-size:44px;letter-spacing:.03em}
-  .ov h2{top:calc(var(--top)*.08 + env(safe-area-inset-top)*.5);font-size:42px}
-  .box{padding:34px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(180deg,rgba(10,17,48,0),rgba(10,17,48,.93) 34px)}
+  .ov h1{top:calc(58px + var(--sat));font-size:44px;letter-spacing:.03em}
+  .ov h2{top:calc(var(--top)*.08 + var(--sat)*.5);font-size:42px}
+  .box{padding:34px 16px calc(16px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(180deg,rgba(10,17,48,0),rgba(10,17,48,.93) 34px)}
   button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
-  #back{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));min-height:40px;padding:0 14px;font-size:14px;background:var(--ink);border:2px solid #fff;border-radius:8px}
+  #back{position:absolute;left:12px;top:calc(12px + var(--sat));min-height:40px;padding:0 14px;font-size:14px;background:var(--ink);border:2px solid #fff;border-radius:8px}
   #info{font-size:14px;line-height:1.6;color:#ffe9a8}
   .songs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:400px}
   .song{min-height:76px;padding:8px 6px;border:4px solid var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--ink)}

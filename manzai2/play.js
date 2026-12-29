@@ -157,9 +157,9 @@ const at=(beat,f)=>evs.push({beat,f});   // その拍になったら1回だけ�
    ========================================================================= */
 // 判定の文字は、しゃべっている方の頭の上に出す
 function showStamp(who){
-  const e=$("judge"), v=Stage.V, dx=who==="both"?0:(who==="hero"?-1:1)*Stage.CX*v.k*.82;
+  const e=$("judge"), h=$("heat"), v=Stage.V, dx=who==="both"?0:(who==="hero"?-1:1)*Stage.CX*v.k*.82;
   e.className=stamp.cls; e.textContent=stamp.txt; if(stamp.n>1){ const s=document.createElement("small"); s.textContent=stamp.n+" れんぞく!"; e.append(s); }
-  const w=e.offsetWidth, x=Math.max(6,Math.min(v.w-w-6,v.w/2+dx-w/2)), y=Math.max(40,(Stage.FY-196)*v.k-e.offsetHeight);
+  const w=e.offsetWidth, x=Math.max(6,Math.min(v.w-w-6,v.w/2+dx-w/2)), y=Math.max(h.offsetTop+h.offsetHeight+8,(Stage.FY-196)*v.k-e.offsetHeight);   // 会場温度のバーには重ねない(切り欠きのあるスマホでは、バーごと下がっている)
   e.style.left=x+"px"; e.style.top=y+"px"; e.classList.add("on");
 }
 const KC={"ツカミ":"#b06bff","フリ":"#34a6ff","ボケ":"#ffce2b","ツッコミ":"#ff7a5c","オチ":"#3ccf6e"};

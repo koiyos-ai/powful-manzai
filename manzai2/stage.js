@@ -61,7 +61,7 @@ const Stage=(function(){
 
   /* ---- 割り付け ---- */
   function layout(){
-    const app=el.view, W=app.clientWidth, H=app.clientHeight, dpr=window.devicePixelRatio||1;
+    const app=el.view, W=app.clientWidth, H=app.clientHeight, dpr=(window.devicePixelRatio||1)*Fit.z;
     const kMax=Math.min(W/244,(H-224)/SHOW), v=Math.floor(kMax*dpr)/dpr, k=v>kMax*.95?v:kMax;   // 横は244点まで入れる(外がわの手まで見える幅)。近くにあれば、1点が画面の点のちょうど何個分かになる大きさにする
     const top=Math.round(SHOW*k), rest=H-top, lane=Math.max(150,Math.min(236,rest*.72));   // 札が読めることを優先し、客席は残りに置く
     V.k=k; V.W=Math.ceil(W/k)+1; V.FH=Math.ceil(rest/k)+1; V.LH=Math.round(lane/k); V.w=W; V.h=H; V.top=top; V.lane=lane;
