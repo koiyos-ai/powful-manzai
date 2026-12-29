@@ -1,4 +1,4 @@
-# パワフル漫才（仮）
+# 漫才の頂き【芸人育成ゲーム】
 
 > パワプロ「サクセス」をお笑い芸人に置き換えた **育成シミュレーション × リズムゲーム × ハクスラ的ネタ収集** のハイブリッド。
 > スマホ（iPhone/Safari優先）のブラウザで動く HTML / CSS / Vanilla JS（ビルド不要）。最終目標は、漫才の賞レース「MIグランプリ」での優勝。
@@ -55,6 +55,7 @@
 | `tools/minigame/` | ミニゲーム2つの絵の、Gemini用プロンプト |
 | `tools/manzai2/` | 新しい漫才プレイ（試作）の道具: 今の漫才プレイから採点を取り出す（`make_core.py`）・点が同じか確かめる（`check_same.js`）・足した叩き方の判定を確かめる（`check_waza.js`）・客席の絵の切り抜き（`build_aud.py`） |
 | `tools/ending/` | エンディングの一枚絵の、Gemini用プロンプトと、セピアのドット絵への変換(`build_ending.py`) |
+| `tools/title/` | タイトル画面の動く絵の、Gemini用プロンプト |
 | `tools/audio/` | ネタ作りの演出の音を作る道具と、ひな壇ガヤの音の切り出し、大喜利ライブの音量の測定 |
 | `tools/balance_check.html` | 満点基準・温度倍率を切り替えて舞台を見比べる確認用ページ |
 | `tools/check_params.ps1` | PARAMS.md の出典・状態の書き方を機械で点検（PowerShell） |

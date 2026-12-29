@@ -236,7 +236,7 @@ let SET={...DEF};
 let REQ=null;try{REQ=JSON.parse(localStorage.getItem('pm_mini')||'null');}catch(e){}
 if(!(REQ&&REQ.id&&MC[REQ.ba]))REQ=null;
 const back=()=>location.replace('success-play.html');
-if(REQ){SET.ba=REQ.ba;document.documentElement.classList.add('game');document.title='ひな壇ガヤ - パワフル漫才';$('#again').textContent='つづける';if(localStorage.getItem('pm_mini_result'))back();}
+if(REQ){SET.ba=REQ.ba;document.documentElement.classList.add('game');document.title='ひな壇ガヤ - 漫才の頂き';$('#again').textContent='つづける';if(localStorage.getItem('pm_mini_result'))back();}
 else try{Object.assign(SET,JSON.parse(localStorage.getItem('gayaProto3')||'{}'));}catch(e){}
 for(const k of IDS)if(!OPT[k].includes(SET[k]))SET[k]=DEF[k];
 delete SET.cal; // 前の版の「音合わせ」で測った値。判定をずらしてしまうので使わない

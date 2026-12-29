@@ -494,7 +494,7 @@ function bgmStage(i){ // 序盤100→中盤120→終盤140。小節の頭で切�
 let SET={ba:'kansai',lv:'normal',bgm:'on'};
 let REQ=null;try{REQ=JSON.parse(localStorage.getItem('pm_mini')||'null');}catch(e){}
 const back=()=>location.replace('success-play.html');
-if(REQ&&REQ.id){Object.assign(SET,{ba:REQ.ba,lv:REQ.lv});document.documentElement.classList.add('game');document.title=(REQ.ba==='kissa'?'小倉と大喜利':'ダイナミック関西')+' - パワフル漫才';$('#again').textContent='つづける';if(localStorage.getItem('pm_mini_result'))back();}
+if(REQ&&REQ.id){Object.assign(SET,{ba:REQ.ba,lv:REQ.lv});document.documentElement.classList.add('game');document.title=(REQ.ba==='kissa'?'小倉と大喜利':'ダイナミック関西')+' - 漫才の頂き';$('#again').textContent='つづける';if(localStorage.getItem('pm_mini_result'))back();}
 else try{const o=JSON.parse(localStorage.getItem('ogiriProto1')||'{}');for(const n in SET)if([...$('#'+n).options].some(v=>v.value===o[n]))SET[n]=o[n];}catch(e){}
 const goal=()=>LV[SET.lv].goal;
 // 結果の言葉: 成功ラインから50点刻みの6段

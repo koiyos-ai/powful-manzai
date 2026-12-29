@@ -1,4 +1,4 @@
-# ARCHITECTURE ─ パワフル漫才 技術設計図
+# ARCHITECTURE ─ 漫才の頂き 技術設計図
 
 > **実装の技術的な正本**。画面構成・保存データ・エンジンの仕様を定義する。
 > 工程は [`ROADMAP.md`](ROADMAP.md)、ゲーム仕様は `00〜04_*.md` / `SCORING.md`、数値は `PARAMS.md`、UIは `DESIGN.md` を参照。
