@@ -58,12 +58,12 @@
   function addCss(){ if(document.getElementById("ending-book-css")) return; const st = document.createElement("style"); st.id = "ending-book-css"; st.textContent = CSS; document.head.appendChild(st); }
 
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  // 台本の文章。主人公の名前と、その台本で話す人の名前に色を付け、「M-1」は途中で折り返さない(流れたときと同じ)
+  // 台本の文章。主人公の名前と、その台本で話す人の名前に色を付け、「MIグランプリ」の「MI」は途中で折り返さない(流れたときと同じ)
   function lines(steps){
     const me = esc((read("pm_flags").vars || {}).playerName || "主人公");
     const say = steps.filter(x => typeof x.text === "string"), who = [...new Set(["{player}", ...say.map(x => x.say).filter(Boolean)])];
-    const re = new RegExp(who.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + "|M-1", "g");
-    const deco = t => esc(t.replace(/[《》]/g, "")).replace(re, m => m === "M-1" ? "<i>M-1</i>" : `<b>${m === "{player}" ? me : m}</b>`);
+    const re = new RegExp(who.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + "|MI(?=グランプリ)", "g");
+    const deco = t => esc(t.replace(/[《》]/g, "")).replace(re, m => m === "MI" ? "<i>MI</i>" : `<b>${m === "{player}" ? me : m}</b>`);
     return say.map(x => `<p>${x.say ? deco(x.say) : ""}${deco(x.text)}</p>`).join("");
   }
   const cell = (id, tag, isNew) => `<${tag} class="eb-c" data-id="${id}">${isNew ? '<span class="eb-new">NEW</span>' : ""}<span class="eb-p"></span>${nameOf(id)}</${tag}>`;

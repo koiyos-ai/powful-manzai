@@ -1,5 +1,5 @@
 /* =========================================================================
-   パワフル漫才 ─ 審査員システム(M-1決勝・演芸GP)
+   パワフル漫才 ─ 審査員システム(MIグランプリ決勝・演芸GP)
    正本: SCORING §7.1〜§7.4(式・軸・審査員プール)/ §7.6(決勝の流れ・値・モブの組)/
          SCRIPTS 審-01(審査員の一言・data/scripts.json の "審-01")/
          ARCHITECTURE §4.3(採点計算は育成側=success-play。舞台は pm_result.detail で材料を返すだけ)
@@ -46,7 +46,7 @@ const FINAL_VALUES = {
   jitter: 3,            // 審査員ごとの点 = 強さ + (−3〜+3)
   cap: 99,              // 発表得点の天井(SCORING §7.1)
 };
-// M-1決勝のモブの組(SCORING §7.6・2026-12-16ユーザー決定)。revival=敗者復活で上がる組
+// MIグランプリ決勝のモブの組(SCORING §7.6・2026-12-16ユーザー決定)。revival=敗者復活で上がる組
 const M1_FINAL_MOBS = {
   2: {list:["国産牛","スーパークリローナ","おまえたち","ジョリジョリ","まさ香","ぎゃらくしー","みどり藻","ハム・グラタン"],
       revival:"キサイチ", dropPass:["まさ香"], dropFail:[]},
@@ -234,7 +234,7 @@ function showFirstRound(fr, done){
     }).join("");
     const js = P.judges.map((j, i) => `<div class="fb-j${i < jOpen ? " open" : ""}">${fbEsc(j.short)}<b>${i < jOpen ? j.pts : "?"}</b></div>`).join("");
     const last = k >= steps.length;
-    openModal(`<h2>M-1決勝 ファーストラウンド</h2>
+    openModal(`<h2>MIグランプリ決勝 ファーストラウンド</h2>
       <div class="fb-me">${fbEsc(P.name)}${shown.has(P.name) ? ` <b>${P.total}</b>点` : ""}</div>
       <div class="fb-judges">${js}</div>
       <div class="fb-line">${line}</div>
@@ -254,7 +254,7 @@ function showFinalVote(vr, done){
     const cards = vr.votes.map((v, i) => `<div class="fb-card${i < open ? " flip " + v.to : ""}"><span>${fbEsc(v.short)}</span><b>${i < open ? (v.to === "player" ? fbEsc(pname) : "平成レトロ") : "?"}</b></div>`).join("");
     const p = vr.votes.slice(0, open).filter(v => v.to === "player").length, r = open - p;
     const fin = open >= vr.votes.length;
-    openModal(`<h2>M-1決勝 最終決戦</h2>
+    openModal(`<h2>MIグランプリ決勝 最終決戦</h2>
       <div class="fb-cards">${cards}</div>
       <div class="fb-tally"><span>${fbEsc(pname)} <b>${p}</b>票</span><span>平成レトロ <b>${r}</b>票</span></div>
       ${fin ? '<button class="modal-btn" id="fb-next">続ける</button>' : ""}`);

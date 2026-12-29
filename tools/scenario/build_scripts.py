@@ -55,7 +55,7 @@ BG_KEYS = [  # 場所のト書き → 背景ID(上から順に見て最初に当
     ('office', ['事務所', '打ち合わせ', '会議室']),                           # 平成レトロの事務所も
     ('studio', ['テレビ局', 'スタジオ', 'テレビ収録', '深夜番組', '収録']),     # 局の廊下も(固有・絵は未作成)
     ('ogiri', ['大喜利ライブの会場']),   # 2026-12-23 S-28。ミニゲームの会場の原画(ユーザー)の舞台のところ
-    ('announce', ['準決勝の会場']),   # 2026-12-20 ユーザーの原画「決勝進出者発表のイラスト」(S-25 の「M-1準決勝の会場。…大部屋」)
+    ('announce', ['準決勝の会場']),   # 2026-12-20 ユーザーの原画「決勝進出者発表のイラスト」(S-25 の「MIグランプリ準決勝の会場。…大部屋」)
     ('backstage', ['楽屋', '大部屋', '予選会場', 'オーディション会場', '劇場の廊下']),   # 固有
     ('sento', ['銭湯']),                                                     # 2026-12-19 商店街から分けた(ユーザー指摘「銭湯が商店街になってる」)。絵は未作成
     ('osaka', ['大阪', '地元の']),   # 2026-12-19 ユーザーの原画「美咲との大阪のシーン用」。S-17 の「大阪、地元の駅前」「地元の商店街」
@@ -147,7 +147,7 @@ FACE_PICK = {
     'S-10': [('五人目、新橋さん', {'hero': 'odoroki', 'partner': 'odoroki'}), ('心強いな', {'hero': 'warai', 'partner': 'base'}),
              ('甘くはつけねえぞ', {'hero': 'odoroki'}), ('見せてみろよ', {'shinbashi': 'warai'})],
     'S-10-win': [('優勝でげす', {'hero': 'odoroki', 'partner': 'warai'}), ('仕上げてきやがったか', {'shinbashi': 'warai'})],
-    'S-10-end': [('五人のうちの一人', {'shinbashi': 'base'}), ('活きるでげすね', {'partner': 'warai'}), ('次は、M-1や', {'hero': 'shinken'})],
+    'S-10-end': [('五人のうちの一人', {'shinbashi': 'base'}), ('活きるでげすね', {'partner': 'warai'}), ('次は、MIグランプリや', {'hero': 'shinken'})],
     '12': [('あの、島本伸一さんっすか', {'hero': 'odoroki'}), ('浮かれてんじゃねえよ', {'hero': 'base'})],
     '12-win': [('ほんまっすか', {'hero': 'warai'})],
     '12-lose': [('すんません', {'hero': 'suberi'})],
@@ -769,7 +769,7 @@ def build():
     add('S-03', '遭遇「余裕」', sec('# S-03.'))
     add('S-04', '遭遇「善意」', sec('# S-04.'))
     tuck(out['S-04']['steps'], '頼まれてもいないのに', 1, {0: {'hero': 'suberi', 'partner': 'suberi', 'hirakata': 'warai', 'takeda': 'base'}})   # 2026-12-26 に足した枚方の返し
-    add('S-05', '1年目 M-1決勝観戦', sec('# S-05.'))
+    add('S-05', '1年目 MIグランプリ決勝観戦', sec('# S-05.'))
     s06 = sec('# S-06.')
     add('S-06A', '2年目 連覇宣言(A)', block(s06, '## ◆パターンA', ('## ',)))
     add('S-06B', '2年目 連覇宣言(B)', block(s06, '## ◆パターンB', ('## ',)))
@@ -914,9 +914,12 @@ def _between(lines, a, b=None):
 
 
 def sync_hand(data, md, sid):
-    """S-00・S-11 は場面の step を手で組んである(この変換では作らない)。台詞の文だけ SCRIPTS.md から写す。話す人や行の数が違えば止める"""
-    i = md.index('# %s. ' % sid); lines = []
+    """S-00・S-11 は場面の step を手で組んである(この変換では作らない)。台詞の文と選択肢の文だけ SCRIPTS.md から写す。話す人や行の数が違えば止める"""
+    i = md.index('# %s. ' % sid); lines, labels = [], []
     for l in md[i:md.index('\n---', i)].split('\n'):
+        c = re.match(r'^>[ 　]*\d\.(「.*」)\s*$', l)   # 選択肢「> 　1.「…」」
+        if c:
+            labels.append(c.group(1))
         m = re.match(r'^> ([^:>▼]+?): (.*)$', l)
         if l.startswith('【間】'):
             lines.append(('', MA_TEXT))
@@ -928,6 +931,11 @@ def sync_hand(data, md, sid):
         raise SystemExit(sid + ': 台本とゲーム側のデータで、行の並びか話す人が違う')
     for x, (_, t) in zip(says, lines):
         x['text'] = t
+    opts = [o for x in data[sid]['steps'] for o in x.get('choice', [])]
+    if len(opts) != len(labels):
+        raise SystemExit(sid + ': 台本とゲーム側のデータで、選択肢の数が違う')
+    for o, t in zip(opts, labels):
+        o['label'] = t
 
 
 def tuck(steps, frag, n, faces=None):
@@ -1222,7 +1230,7 @@ def build_events(out, srcs, S, E):
     # パネルは step を増やさず、その場面の最初の台詞に付ける(表情・ポーズ決めページの記録は台詞の step の位置で引くため。位置をずらさない)
     first_say = lambda st: next(x for x in st if 'say' in x)
     st, sa = _seg(block(b, '## ① 共通', ('## ',)))
-    next(x for x in st if x.get('text', '').startswith('今年のM-1決勝の審査員が発表された'))['panel'] = {'row': []}
+    next(x for x in st if x.get('text', '').startswith('今年のMIグランプリ決勝の審査員が発表された'))['panel'] = {'row': []}
     put('S-23-1', st, sa, '審査員発表(共通)')
     jb = block(b, '## ②', ('## ',))
     JID = {'梅田一志': 'umeda', 'オールド阪急・朝日': 'asahi', '島本伸一': 'shimamoto', '多摩川気らく': 'tamagawa',
@@ -1262,7 +1270,7 @@ def build_events(out, srcs, S, E):
     # S-24 敗者復活の一行
     b = sec('# S-24.')
     st, sa = _seg(_between(b, '**2年目(短い場面)**', '**3年目')); put('S-24-y2', st, sa, '敗者復活の一行(2年目)')
-    y3 = ['【M-1決勝会場の楽屋。12月24日。立ち絵:主人公、矢田】'] + _between(b, '**3年目')   # S-16 A の最初のト書きの直後に入る一行
+    y3 = ['【MIグランプリ決勝会場の楽屋。12月24日。立ち絵:主人公、矢田】'] + _between(b, '**3年目')   # S-16 A の最初のト書きの直後に入る一行
     st, sa = _seg(y3); put('S-24-y3', st, sa, '敗者復活の一行(3年目)')
     # S-25 決勝進出者発表
     b = sec('# S-25.')

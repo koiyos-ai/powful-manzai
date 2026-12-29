@@ -43,7 +43,7 @@ const Sound=(function(){
     })().catch(e=>{ delete job[name]; throw e; }));
   }
   const song=k=>load("song_"+k, "../"+SONGS[k].file);
-  // 笑い声は、ガヤと同じ録音(audio/gaya)。劇場=客席 / M-1=大ホール
+  // 笑い声は、ガヤと同じ録音(audio/gaya)。劇場=客席 / MIグランプリ=大ホール
   const HALL = STAGE_KEY==="m1"||STAGE_KEY==="final" ? "hall" : "room";
   const laughs=()=>Promise.all([HALL,"few"].flatMap(k=>Array.from({length:TAKES[k]},(_,i)=>load(`laugh_${k}_${i+1}`,`../audio/gaya/laugh_${k}_${i+1}.mp3`).catch(()=>{}))));   // 読めなくても、笑い声なしで続ける
   function preload(){ Object.keys(SONGS).forEach(k=>song(k).catch(()=>{})); laughs(); }

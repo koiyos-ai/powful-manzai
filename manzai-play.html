@@ -118,10 +118,10 @@
   .p-hero{left:31%;transform-origin:bottom center;}
   .p-partner{left:69%;transform-origin:bottom center;}
   /* ---- 舞台ごとの見た目(body の st-* は出番の種類。絵の指定はページの頭の STAGES) ----
-     足の下端(--feet)は絵の床に合わせる: 劇場出番=絵のマイクの足元の高さ(下から17%)/ M-1予選・敗者復活=白い床の手前寄り(10%)/ M-1決勝=絵のマイクの足の付け根(10%) */
+     足の下端(--feet)は絵の床に合わせる: 劇場出番=絵のマイクの足元の高さ(下から17%)/ MIグランプリ予選・敗者復活=白い床の手前寄り(10%)/ MIグランプリ決勝=絵のマイクの足の付け根(10%) */
   body.st-theater .stage{--feet:17%;}
   body.st-m1 .stage,body.st-final .stage{--feet:10%;}
-  /* 舞台の絵に描いてあるマイクだけを切り抜いた絵(劇場出番・M-1決勝)。舞台の絵と同じ置き方(cover・center 62%)で二人より手前に重ねる。
+  /* 舞台の絵に描いてあるマイクだけを切り抜いた絵(劇場出番・MIグランプリ決勝)。舞台の絵と同じ置き方(cover・center 62%)で二人より手前に重ねる。
      絵とぴったり重なるので二重にはならない(2026-12-20ユーザー指示「手が動く時にマイクより手が前になる」「キャラの腕に被らないように」) */
   .stage .bgmic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;z-index:4;pointer-events:none;}
   /* 拍パルスの光はマイクにも同じだけ当てる(マイクの形に切り抜いた光。無いとマイクだけ暗く残って見える) */
@@ -136,14 +136,14 @@
   body.st-theater .foot-shadow{display:block;
     background:radial-gradient(ellipse closest-side,rgba(18,9,3,.78) 0%,rgba(18,9,3,.6) 60%,rgba(18,9,3,0) 100%);}
   body.st-theater .performer{filter:brightness(.9) sepia(.18) saturate(.92);}
-  /* M-1(予選・敗者復活・決勝): 白い床に合わせた灰色の影。キャラの色はそのまま(明るい照明の舞台なので暗くしない・2026-12-20ユーザー確定) */
+  /* MIグランプリ(予選・敗者復活・決勝): 白い床に合わせた灰色の影。キャラの色はそのまま(明るい照明の舞台なので暗くしない・2026-12-20ユーザー確定) */
   body.st-m1 .foot-shadow,body.st-final .foot-shadow{display:block;
     background:radial-gradient(ellipse closest-side,rgba(20,24,34,.5) 0%,rgba(20,24,34,.36) 60%,rgba(20,24,34,0) 100%);}
   body.st-m1 .performer,body.st-final .performer{filter:none;}
-  /* センターマイク(二人の前に置く絵。寄席の舞台と M-1予選・敗者復活) */
+  /* センターマイク(二人の前に置く絵。寄席の舞台と MIグランプリ予選・敗者復活) */
   .center-mic{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:52%;width:auto;z-index:4;
     filter:drop-shadow(0 4px 4px rgba(40,10,10,.45));pointer-events:none;}
-  /* M-1予選のマイクは決勝の絵から切り出したもの(2026-12-20ユーザー指示)。大きさと置き方は決勝の舞台と同じ */
+  /* MIグランプリ予選のマイクは決勝の絵から切り出したもの(2026-12-20ユーザー指示)。大きさと置き方は決勝の舞台と同じ */
   body.st-m1 .center-mic{bottom:7.1%;height:36.5%;filter:none;image-rendering:pixelated;}
   /* リアクション中も中央揃え(-50%)を維持する(transformは上書きされるため毎キーに含める) */
   @keyframes perfJump{
@@ -377,15 +377,15 @@
 </head>
 <body>
 <script>
-// 本番(劇場/M-1/演芸グランプリ)から呼ばれた場合は pm_honban が入っている。結果を育成へ返す。無ければフリープレイ
+// 本番(劇場/MIグランプリ/演芸グランプリ)から呼ばれた場合は pm_honban が入っている。結果を育成へ返す。無ければフリープレイ
 let HONBAN=null;
 try{ HONBAN=JSON.parse(localStorage.getItem("pm_honban")||"null"); }catch(e){}
 /* 舞台の絵(正本: 02_MANZAI_PLAY §4.8)。画面を描き始める前に決める(後から差し替えると、別の舞台の絵が一瞬出る)。
    bg=舞台 / mic=二人の前に置くマイクの絵 / front=舞台の絵に描いてあるマイクだけを切り抜いた絵(二人より手前に重ねる) */
 const STAGES={
   theater:{bg:"images/bg/own/stage_day.png",    front:"images/bg/own/stage_day_mic.png"},     // 劇場出番
-  m1:     {bg:"images/bg/own/m1_yosen_day.png", mic:"images/bg/own/m1_mic.png"},              // M-1予選(1回戦〜準決勝)・敗者復活戦
-  final:  {bg:"images/bg/own/m1_final_day.png", front:"images/bg/own/m1_final_day_mic.png"},  // M-1決勝(ファーストラウンド・最終決戦)
+  m1:     {bg:"images/bg/own/m1_yosen_day.png", mic:"images/bg/own/m1_mic.png"},              // MIグランプリ予選(1回戦〜準決勝)・敗者復活戦
+  final:  {bg:"images/bg/own/m1_final_day.png", front:"images/bg/own/m1_final_day_mic.png"},  // MIグランプリ決勝(ファーストラウンド・最終決戦)
   yose:   {bg:"images/bg/stage_yose.png",       mic:"images/bg/mic_center.png"},              // 演芸グランプリ(舞台の絵は未定。決まるまでの仮)
 };
 const STAGE_KEY = (!HONBAN || HONBAN.kind==="theater") ? "theater"   // フリープレイは劇場出番と同じ舞台(2026-12-22ユーザー決定)
@@ -572,7 +572,7 @@ function hasLineup(style){ return getNeta(style)!==SAMPLE_NETA; }
      フリープレイ(pm_honban無し)では中庸値(能力50・信頼度等倍)を仮定する。
    ========================================================================= */
 // 満点基準(1札あたり)。大きいほど出来が下がる=難しくなる。既定は118(2026-12-08ユーザー決定・02 §4.5・PARAMS §3)。
-// 劇場出番・M-1は人気(★の数)で変わる(2026-12-09ユーザー決定): 育成側が pm_honban.perfectRef に入れて渡す
+// 劇場出番・MIグランプリは人気(★の数)で変わる(2026-12-09ユーザー決定): 育成側が pm_honban.perfectRef に入れて渡す
 // デバッグ: _bal_ref があればそれを使う(tools/balance_check.htmlのスライダー)
 const PERFECT_REF = (function(){
   try{ const v=parseFloat(localStorage.getItem("_bal_ref")); if(v>0) return v; }catch(e){}
@@ -661,7 +661,7 @@ function trustMult(){
   const info=document.getElementById("netaInfo");
   if(info){
     if(HONBAN){
-      if(HONBAN.kind==="award"){ info.innerHTML="🏆 M-1「"+((HONBAN.round&&HONBAN.round.name)||"本選")+(HONBAN.stage==="final2"?" 最終決戦":HONBAN.stage==="final1"?" ファーストラウンド":"")+"」─ "+(HONBAN.forceStyle?"1本目と別の形式で勝負!":"形式を選んで全力でいけ!"); }
+      if(HONBAN.kind==="award"){ info.innerHTML="🏆 MIグランプリ「"+((HONBAN.round&&HONBAN.round.name)||"本選")+(HONBAN.stage==="final2"?" 最終決戦":HONBAN.stage==="final1"?" ファーストラウンド":"")+"」─ "+(HONBAN.forceStyle?"1本目と別の形式で勝負!":"形式を選んで全力でいけ!"); }
       else if(HONBAN.kind==="gp"){ info.innerHTML="🏆 演芸グランプリ ─ 審査員の前で勝負!"; }
       else { info.innerHTML="🎭 本番: 劇場出番 ─ 形式は自由。打線で勝負!"+(HONBAN.freezeTemp?"<br><span style='color:#8a93c0'>(相方と口もきかないまま、舞台に立つ……)</span>":""); }
     }
@@ -1535,7 +1535,7 @@ function finishGame(){
   // 本番なら結果を育成へ返す
   if(HONBAN){
     const _neta=getNeta(G.songKey); const _np=_neta.length? _neta.reduce((s,p)=>s+(p.pow||0),0)/_neta.length : 0;
-    // style=使った形式(M-1のネタバレ減点の判定にも使う。01_SUCCESS §6.1)
+    // style=使った形式(MIグランプリのネタバレ減点の判定にも使う。01_SUCCESS §6.1)
     // combos=このプレイで成立披露したコンボ名。育成側の発見イベントで名前を開く入力になる(03 §3.6)
     // deki=出来%。育成側はこれを人気ゲートに掛けるだけで再計算しない。
     // acc/netaPow は診断ヒント用、counts は審査員の加減点用、score/finalTemp はバランス確認機(tools/balance_check.html)用

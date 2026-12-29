@@ -113,12 +113,12 @@
   #home-bg{position:absolute;inset:0;background:url("images/bg/own/room_day.png") center/cover no-repeat;image-rendering:pixelated;}
   /* 主人公の部屋では主人公を左手前に(2026-12-19ユーザー指示「ホーム画面で主人公の家では左側手前に主人公を置いて」) */
   #stage.at-room #duo{justify-content:flex-start;padding-left:calc(14 * var(--u));}
-  /* 次の出番・M-1まで(左の端から出る札) */
+  /* 次の出番・MIグランプリまで(左の端から出る札) */
   #event-hint{position:absolute;top:calc(8 * var(--u));left:0;z-index:6;
     font-size:calc(13 * var(--u));font-weight:900;color:#fff;line-height:1.2;white-space:nowrap;
     background:var(--ink);border:2px solid #fff;border-left:0;border-radius:0 999px 999px 0;
     padding:calc(4 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)) calc(10 * var(--u));box-shadow:0 calc(3 * var(--u)) 0 rgba(10,17,48,.45);}
-  #event-hint b{color:var(--pop-yellow);font-size:calc(17 * var(--u));}
+  #event-hint b{color:var(--pop-yellow);font-size:1.308em;}   /* 17/13。札の文字を縮めるとき、一緒に縮む */
   #event-hint.today{background:var(--pop-red);}
   /* 状態の札(スランプ・金欠)。2026-12-13 実機テスト版 */
   #cond-chips{position:absolute;top:calc(44 * var(--u));right:calc(8 * var(--u));z-index:6;display:flex;gap:calc(5 * var(--u));pointer-events:none;}
@@ -172,7 +172,12 @@
   .sc-eff{display:block;margin-top:calc(2 * var(--k));}
   /* 台詞窓の文字色(2026-12-16ユーザー決定・DESIGN Typography): 演出文字=青 / 人名とコンビ名=オレンジ */
   .sc-fx{color:#2f6fd0;}
-  .sc-nb{white-space:nowrap;}   /* 「M-1」が「M-」と「1」に割れないように */
+  .sc-nb{white-space:nowrap;}   /* 「MIグランプリ」の「MI」が、行の終わりで「M」と「I」に割れないように */
+  /* オープニングの「MI（ManzaI）」(2026-12-29ユーザー指示): M と I を赤字にして、ManzaI のほうは上に点を付ける */
+  .sc-mi{white-space:nowrap;}
+  .sc-mi b{color:#e0262b;font-weight:inherit;}
+  .sc-mi b.dot{position:relative;}
+  .sc-mi b.dot::before{content:"";position:absolute;left:50%;top:-.12em;width:.22em;height:.22em;margin-left:-.11em;background:currentColor;}
   .sc-nm{color:#e06a00;}
   .sc-eff .lg,.sc-log-text .lg{color:#1f9e54;font-weight:900;}
   .sc-eff .ll,.sc-log-text .ll{color:var(--pop-red);font-weight:900;}
@@ -228,7 +233,7 @@
     box-shadow:0 8px 0 var(--ink),0 12px 22px rgba(0,0,0,.45);padding:18px 16px 16px;text-align:center;
     animation:modalPop .3s ease;}
   @keyframes modalPop{0%{transform:scale(.7);opacity:0;}100%{transform:scale(1);opacity:1;}}
-  .modal h2{font-size:21px;color:var(--pop-red);margin-bottom:5px;}
+  .modal h2{font-size:21px;color:var(--pop-red);margin-bottom:5px;word-break:keep-all;overflow-wrap:anywhere;}   /* 2行になるときは「準々決勝」などの途中で割らない */
   .modal .m-emoji{font-size:44px;line-height:1;margin-bottom:5px;}
   .modal p{font-size:13.5px;line-height:1.65;color:var(--ink);margin-bottom:5px;}
   .modal .m-big{font-size:29px;font-weight:900;color:var(--pop-red);margin:4px 0;}
@@ -241,7 +246,7 @@
   .modal-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
   .modal-btn.alt{background:linear-gradient(180deg,#6fc6ff,var(--pop-blue));font-size:15px;padding:9px 22px;}
   .modal-btn.ghost{background:#fff;color:var(--ink);font-size:14px;padding:8px 20px;box-shadow:0 3px 0 var(--ink);}
-  /* ============ M-1決勝の結果発表(SCORING §7.6・2026-12-16) ============ */
+  /* ============ MIグランプリ決勝の結果発表(SCORING §7.6・2026-12-16) ============ */
   .fb-me{font-size:15px;font-weight:900;color:var(--ink);margin:2px 0;}
   .fb-me b{font-size:22px;color:var(--pop-red);}
   .fb-judges{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0;}
@@ -461,6 +466,7 @@
     padding:0 calc(8 * var(--k));margin:0 0 calc(3 * var(--k));box-shadow:0 calc(1.5 * var(--k)) 0 var(--ink);}
   #sc-text{font-family:inherit;   /* サクセス画面と同じドット文字(2026-12-14ユーザー指示) */
     font-weight:800;font-size:var(--msg);line-height:1.45;color:var(--ink);height:4.35em;height:3lh;overflow:hidden;}   /* 3行で固定。入りきらない台詞はページ送り(2026-12-14)。lh=実際の行の高さ(スマホの文字サイズの設定で文字だけ大きさが変わるため。em だと行の高さとずれる) */
+  #sc-text{box-sizing:content-box;padding-top:.3em;margin-top:-.3em;}   /* 1行目の文字の上に付ける点(.sc-mi)が切れないように、見える範囲だけ上に少し広げる(文字の位置は変わらない) */
   #sc-tapcue{position:absolute;right:calc(12 * var(--k));bottom:calc(6 * var(--k));font-size:calc(11 * var(--k));color:#8a93c0;
     animation:scTapCue 1.1s ease infinite;}
   @keyframes scTapCue{0%,100%{opacity:.3;transform:translateY(0);}50%{opacity:1;transform:translateY(calc(-3 * var(--k)));}}
@@ -540,7 +546,9 @@
   .sc-choice-btn{font-family:inherit;font-weight:900;font-size:calc(14.5 * var(--k));color:var(--ink);
     background:#fff;border:calc(3 * var(--k)) solid var(--ink);border-radius:calc(999 * var(--k));padding:0 calc(18 * var(--k));
     flex:0 1 calc(56 * var(--k));min-height:calc(32 * var(--k));margin:calc(3 * var(--k)) 0 calc(6 * var(--k));max-height:calc(48 * var(--k));
-    box-shadow:0 calc(4 * var(--k)) 0 var(--ink);cursor:pointer;text-align:center;}
+    box-shadow:0 calc(4 * var(--k)) 0 var(--ink);cursor:pointer;text-align:center;
+    line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;}   /* 2行になるときは「、」の後ろなど、切れのよい所で折り返す */
+  .sc-choice-btn.long{font-size:min(calc(13.4 * var(--k)), calc((var(--fw) - 46px) / 24.2));padding:0 calc(6 * var(--k));}   /* 20字を超える選択肢(オープニングの「MI（ManzaI）グランプリ」)。1行に収める */
   .sc-choice-btn:active{transform:translateY(calc(3 * var(--k)));box-shadow:0 calc(1 * var(--k)) 0 var(--ink);}
 </style>
 </head>
@@ -712,11 +720,11 @@ function newGame(){
   // 開始資金40,000円(2026-12-12ユーザー決定・PARAMS §14)。payMult=劇場出番の出演料の倍率(EVENTS 07で×1.3を重ねる)
   // slump=状態異常スランプ(01 §5.7)。null=なし / {start,end,rollTurn,rolled}
   S={ v:SAVE_V, turn:1, hp:100, hpMax:HP_MAX, idea:20, money:40000, pop:10, trust:0, m1Alive:0, m1Best:-1, payMult:1, slump:null,
-    kontoUnlocked:false, m1Fps:{year:0,fps:{}}, // コント形式解禁フラグ / M-1で使ったネタの指紋(ネタバレ減点用)
+    kontoUnlocked:false, m1Fps:{year:0,fps:{}}, // コント形式解禁フラグ / MIグランプリで使ったネタの指紋(ネタバレ減点用)
     abil:rollInitAbil(),
     parts:STARTER_NETA.map(partCopy), combos:[], tokusyu:[],
     story:{ m1Reach:{}, netaUnlocked:false },   // メインシナリオの進行(js/story.js・ARCHITECTURE §3 v3)
-    lastMsg:"芸歴7年目、1月開幕。年末のM-1決勝へ ─ 今週どうする?", speaker:"主人公", busy:false, partnerVisible:false };
+    lastMsg:"芸歴7年目、1月開幕。年末のMIグランプリ決勝へ ─ 今週どうする?", speaker:"主人公", busy:false, partnerVisible:false };
   saveStarterLineup();
   FLAGS={ seen:{}, vars:{} }; saveFlags();
   META.runs=(META.runs||0)+1; saveMeta();
@@ -826,7 +834,7 @@ function isXmasTurn(t){ return weekInYear(t)===53; }
 const MONTH_CUM=[31,59,90,120,151,181,212,243,273,304,334,365]; // 各月末までの通算日(非閏)
 function dayOfYear(t){ const w=weekInYear(t); return w===53 ? 359 : (w-1)*7+1; } // その週の初日(1〜358)/第53ターン=12/25(359日目)
 function monthOf(t){ const d=dayOfYear(t); for(let m=0;m<12;m++){ if(d<=MONTH_CUM[m]) return m+1; } return 12; }
-// 芸歴(カレンダーの表示): 開始=7年目 → 3年目のM-1=10年目(00 §1.2)。毎年4月に1つ上がる(01 §5.1)
+// 芸歴(カレンダーの表示): 開始=7年目 → 3年目のMIグランプリ=10年目(00 §1.2)。毎年4月に1つ上がる(01 §5.1)
 function careerYearOf(t){ return 6+yearOf(t)+(monthOf(t)>=4?1:0); }
 function weekOfMonth(t){ const d=dayOfYear(t); const m=monthOf(t); const prev=m>1?MONTH_CUM[m-2]:0; return Math.floor((d-prev-1)/7)+1; }
 function seasonOf(t){ const m=monthOf(t);
@@ -834,8 +842,8 @@ function seasonOf(t){ const m=monthOf(t);
   if(m>=6&&m<=8)return{name:"夏",cls:"se-summer"};
   if(m>=9&&m<=11)return{name:"秋",cls:"se-autumn"};
   return{name:"冬",cls:"se-winter"}; }
-// 賞レース決勝は各年の12月最終週(週52 = ターン52/104/156)。M-1各ラウンドは本番ループ実装時に配置。
-// M-1グランプリ: 各年の秋〜冬に6ラウンド(週39=1回戦…週52=決勝)。前ラウンド突破者のみ次へ。
+// 賞レース決勝は各年の12月最終週(週52 = ターン52/104/156)。MIグランプリ各ラウンドは本番ループ実装時に配置。
+// MIグランプリ: 各年の秋〜冬に6ラウンド(週39=1回戦…週52=決勝)。前ラウンド突破者のみ次へ。
 const M1_ROUNDS=[
   {name:"1回戦",   week:39, thr:35, lose:"1回戦敗退…まだまだこれから。"},
   {name:"2回戦",   week:42, thr:45, lose:"2回戦で力尽きた。来年こそ。"},
@@ -844,7 +852,7 @@ const M1_ROUNDS=[
   {name:"準決勝",   week:49, thr:72, lose:"準決勝、惜しくも届かず。"},
   {name:"決勝",     week:52},   // 突破ラインは無い(審査員5人の採点で決まる。js/judges.js・SCORING §7)
 ];
-// M-1予選突破の人気ボーナス(2026-07-11ユーザー決定・※値は仮P5-01)。1年目の人気源として機能させる。
+// MIグランプリ予選突破の人気ボーナス(2026-07-11ユーザー決定・※値は仮P5-01)。1年目の人気源として機能させる。
 // 上位ラウンドほど増加。付与は自己ベスト(3年間通しの記録=S.m1Best)を更新した時のみ
 // (例: 1年目に2回戦まで到達→2・3年目は1回戦突破ではもらえず、2回戦突破から再びもらえる)
 const M1_POP_BONUS=[5,7,10,13,16,20]; // idx=0(1回戦突破)〜5(決勝突破=優勝。2026-12-22ユーザー決定・結果画面の「人気」に入る)
@@ -858,7 +866,7 @@ function m1PopLine(idx){
   }
   return `<span style="color:#8a93c0">人気ボーナスなし(${M1_ROUNDS[best].name}突破まで到達済み)</span>`;
 }
-// M-1予選突破の能力ポイント(2026-12-15ユーザー決定・01 §6.1)。毎年・突破のたびに配る(自己ベストに関係なし)。
+// MIグランプリ予選突破の能力ポイント(2026-12-15ユーザー決定・01 §6.1)。毎年・突破のたびに配る(自己ベストに関係なし)。
 // 1ポイントずつ完全ランダムにいずれかの能力へ自動で振り分ける(1つに全部つくことも、ばらけることもある)。
 // idx=0 1回戦 / 1 2回戦 / 2 3回戦 / 3 準々決勝 / 4 準決勝 / 5 決勝ファーストラウンド(3年目の最終決戦進出)
 const M1_ABIL_PTS=[1,2,3,3,4,4];
@@ -877,13 +885,13 @@ function abilGainLine(got){
 function m1RoundAt(t){ const w=weekInYear(t);
   for(let i=0;i<M1_ROUNDS.length;i++){ if(M1_ROUNDS[i].week===w){ const r=M1_ROUNDS[i]; return {year:yearOf(t), idx:i, name:r.name, thr:r.thr, lose:r.lose}; } }
   return null; }
-// M-1に出場するラウンドか(1回戦=無条件、以降はその年の勝ち残りのみ)。敗退済み・非ラウンド週はnull
+// MIグランプリに出場するラウンドか(1回戦=無条件、以降はその年の勝ち残りのみ)。敗退済み・非ラウンド週はnull
 function m1ParticipationAt(t){ const r=m1RoundAt(t); if(!r) return null; return (r.idx===0 || S.m1Alive===r.year) ? r : null; }
-// その年のM-1を敗退で終えたか(1回戦週より後で勝ち残っていない)
+// その年のMIグランプリを敗退で終えたか(1回戦週より後で勝ち残っていない)
 function m1OutThisYear(t){ return weekInYear(t)>M1_ROUNDS[0].week && S.m1Alive!==yearOf(t); }
-// 劇場出番: 通しターンが8の倍数の週(12/25のターンも数える。01 §5.1.1・2026-12-06確定)。M-1勝ち残り中は休止、敗退した年は通常出番が復活する(2026-07-11ユーザー決定)
+// 劇場出番: 通しターンが8の倍数の週(12/25のターンも数える。01 §5.1.1・2026-12-06確定)。MIグランプリ勝ち残り中は休止、敗退した年は通常出番が復活する(2026-07-11ユーザー決定)
 function isTheaterTurn(t){ return t%8===0 && !isXmasTurn(t) && !m1ParticipationAt(t) && (weekInYear(t)<M1_ROUNDS[0].week || m1OutThisYear(t)); }
-// このターンの本番。出番/M-1はターンを消費しない=当該週の行動後にタップで開始(2026-07-11ユーザー決定)
+// このターンの本番。出番/MIグランプリはターンを消費しない=当該週の行動後にタップで開始(2026-07-11ユーザー決定)
 function honbanAt(t){ const r=m1ParticipationAt(t); if(r) return {kind:"award", extra:{round:r}};
   const rv=revivalAt(t); if(rv) return {kind:"award", extra:{round:rv, stage:"revival"}};   // 敗者復活戦(js/story.js・01 §6.5)
   if(isTheaterTurn(t)) return (yearOf(t)===2 && weekInYear(t)===27) ? {kind:"gp", extra:null} : {kind:"theater", extra:null}; // 2年目第27週=演芸GP(S-10)に置換
@@ -918,8 +926,10 @@ function render(){
   const hbToday=honbanAt(t); // 出番日はターン非消費: 行動後に舞台へ(2026-07-11)
   eh.classList.toggle("today", isXmasTurn(t) || !!hbToday);
   eh.innerHTML = isXmasTurn(t) ? '<b>12月25日</b> 今日は「遊ぶ」だけ'
-    : hbToday ? ('<b>今日は'+(hbToday.kind==="award"?("M-1「"+hbToday.extra.round.name+"」"):hbToday.kind==="gp"?"演芸グランプリ":"劇場出番")+'!</b> 行動後に舞台へ')
-    : (nx ? ((nx.kind==="賞"?("M-1「"+(nx.name||"")+"」まで "):"次の出番まで ")+'<b>'+nx.in+'</b> 週') : '<b>千秋楽</b>');
+    : hbToday ? ('<b>今日は'+(hbToday.kind==="award"?("MIグランプリ「"+hbToday.extra.round.name+"」"):hbToday.kind==="gp"?"演芸グランプリ":"劇場出番")+'!</b> 行動後に舞台へ')
+    : (nx ? ((nx.kind==="賞"?("MIグランプリ「"+(nx.name||"")+"」まで "):"次の出番まで ")+'<b>'+nx.in+'</b> 週') : '<b>千秋楽</b>');
+  eh.style.fontSize=""; const ehOver=eh.offsetWidth/(eh.parentElement.clientWidth||1);   // スマホの文字を大きくしていても、右にはみ出さないように縮める
+  if(ehOver>1) eh.style.fontSize=(13*uiW()/390/ehOver*.985)+"px";
 
   document.getElementById("msg-name").textContent=S.speaker;
   msgShow(S.lastMsg);
@@ -1127,7 +1137,7 @@ const CMD_HP_NEED={neta:0,awase:15,input:10,train:0,baito:25,asobi:0,rest:0};
 // 資金がマイナスの間は、週を使うコマンドのうち「バイト」「休む」だけ(01 §5.3.1・PARAMS §14)。
 // 週を使わない操作(腕を磨く・ネタ構成・ミキサー・ネタ作り)は止めない。12/25の「遊ぶ」は例外で使える
 const BROKE_LOCK={awase:1,input:1,asobi:1};
-// 資金マイナスでコマンドが止まるか。3年目のM-1期間に新橋のツケ(S-22)を見た後は止めない(01 §5.3.1・2026-12-15ユーザー決定)
+// 資金マイナスでコマンドが止まるか。3年目のMIグランプリ期間に新橋のツケ(S-22)を見た後は止めない(01 §5.3.1・2026-12-15ユーザー決定)
 function brokeLocked(){ return S.money<0 && !(S.story && S.story.debtOk); }
 // 発想力を得る。スランプ中は獲得量が1/2(全入手。01 §5.7)。実際に増えた量を返す
 function gainIdea(g){
@@ -1310,7 +1320,7 @@ function rentCheck(t){
   return true;
 }
 // コント形式の解禁(03_NETA §3.3.1・2026-07-12ユーザー決定):
-// 1年目のM-1敗退時に固定イベントS-11「二の矢」(小倉のアドバイス)が発生して解禁する。
+// 1年目のMIグランプリ敗退時に固定イベントS-11「二の矢」(小倉のアドバイス)が発生して解禁する。
 // トリガーは applyAwardResult の敗退分岐。1年目に一度も敗退しなかった稀ケース(決勝まで全勝)の
 // 保険として、2年目以降の週送り(maybeUnlockKonto)でも未解禁なら同イベントを発火する。
 const STARTER_KONTO_PARTS=[ // 解禁時に小倉から貰うコント用の弱パーツ(威力1〜2)。ツカミ/オチは手持ちを使う(同じパーツは両方の打線に入れられない・2026-12-14)
@@ -1329,7 +1339,7 @@ function playKontoUnlockEvent(onDone){
   if(!SCRIPTS_DATA){ grantKontoUnlock(); render(); if(onDone)onDone(); return; } // 台本未読込時の保険(解禁だけは保証)
   playScenario("S-11", ()=>{ grantKontoUnlock(); render(); if(onDone)onDone(); });
 }
-function maybeUnlockKonto(){ // 保険発火(通常経路は1年目M-1敗退→S-11)
+function maybeUnlockKonto(){ // 保険発火(通常経路は1年目MIグランプリ敗退→S-11)
   if(S.kontoUnlocked || S.busy || _scHandle) return;
   if(yearOf(S.turn)>=2){ S.busy=true; Flow.begin("konto"); }
 }
@@ -1418,7 +1428,7 @@ function openStatus(){
     <div id="st-tok">${tokChips()}</div><div id="st-tok-d">${S.tokusyu.length?"名前をタップすると、効果が見られます":"まだ何も身についていない"}</div>
     <div class="stat-sec-title" style="background:var(--pop-blue)">関係・収集</div>
     <div class="st-line"><span style="color:var(--pop-orange)">相方信頼度</span><span>${Math.round(S.trust)} / 100</span></div>
-    <div style="font-size:10px;color:#8a93c0;text-align:right;margin:-4px 0 2px">本番の出来に影響(劇場・M-1とも)</div>
+    <div style="font-size:10px;color:#8a93c0;text-align:right;margin:-4px 0 2px">本番の出来に影響(劇場・MIグランプリとも)</div>
     ${S.slump?'<div class="st-line"><span style="color:#6b4fa8">状態</span><span>スランプ中(発想力が入りにくい・ネタ作り不可)</span></div>':''}
     <div class="st-line"><span style="color:var(--pop-purple)">所持パーツ</span><span>${S.parts.length} 個</span></div>
     <div class="st-line"><span style="color:var(--pop-green)">コンボ図鑑</span><button id="st-book">${ComboBook.count().got} / ${ComboBook.count().all}　見る</button></div>
@@ -1557,7 +1567,7 @@ function abilAvgFor(style){
   let s=0,tw=0; ABILS.forEach(a=>{ s+=S.abil[a]*(w[a]||1); tw+=(w[a]||1); });
   return s/tw;
 }
-// 満点基準(1札あたり)を人気(★の数)で変える(2026-12-09ユーザー決定・PARAMS §12-1・02 §4.5)。劇場出番とM-1に使う。
+// 満点基準(1札あたり)を人気(★の数)で変える(2026-12-09ユーザー決定・PARAMS §12-1・02 §4.5)。劇場出番とMIグランプリに使う。
 // ★0〜1(人気0〜29)=108 / ★2(30〜49)=113 / ★3以上(50〜)=118。演芸GP(S-10)は118のまま
 function perfectRefFor(pop){ return pop<30 ? 108 : pop<50 ? 113 : 118; }
 // スーツ(S-21)の開始温度の加算: 吊るし+1 / セミオーダー+5 / 最高級+10(PARAMS §14)
@@ -1571,13 +1581,13 @@ function stageURL(hb){
   localStorage.setItem("pm_stage2_miss", stage2Miss()+1); return "manzai2/index.html";
 }
 function startHonban(kind, extra){
-  // 本番(劇場/M-1)を発注して漫才プレイへ。打線(pm_lineup)で勝負し、結果を持ち帰る。
+  // 本番(劇場/MIグランプリ)を発注して漫才プレイへ。打線(pm_lineup)で勝負し、結果を持ち帰る。
   // 客入り(人気)で開始温度が変わる(02_MANZAI_PLAY §4.4・P2-01残タスク)。※値は仮、P5-01で最終調整。
   const st=storyState(), place = kind==="award" ? (/^final/.test((extra&&extra.stage)||"") ? "final" : "m1") : kind;
   const env=tokEnv(place);
   let startTemp=Math.round(Math.max(0, S.pop+Tokusyu.pop(S.tokusyu, env))*0.25);   // 特殊能力の人気±は開始温度にだけ効く(03 §2.3)
   if(kind==="theater" && st.stageTemp && st.stageTemp.turn===S.turn) startTemp=st.stageTemp.v;   // EVENTS 28 劇場大入り=25で固定
-  if(kind==="award" && yearOf(S.turn)===3 && st.suit) startTemp+=(SUIT_TEMP[st.suit]||0);       // S-21 スーツ(3年目のM-1の本番すべて)
+  if(kind==="award" && yearOf(S.turn)===3 && st.suit) startTemp+=(SUIT_TEMP[st.suit]||0);       // S-21 スーツ(3年目のMIグランプリの本番すべて)
   if(kind==="award" && extra && extra.stage==="final1" && st.revived && st.revived[yearOf(S.turn)]) startTemp+=REVIVAL_TEMP;   // 敗者復活から上がった決勝の1Rだけ+ゲージ1つ分(01 §6.5)
   // 2026-07-25方式変更: 品質計算は舞台側で完結するため、能力・信頼度・特殊能力(tok=持っている名前 / tokEnv=効く条件)を同梱して渡す。
   // 特殊能力を足した実効能力は舞台側で出す(形式・ネタ・温度で変わるため。判定は js/tokusyu.js・03_NETA §2.3)。
@@ -1595,7 +1605,7 @@ function beginHonbanWait(hb){
   _msgUnread="";   // 出番のタップ待ち自体が読み待ちを兼ねる
   S.busy=true; render();   // コマンドを封鎖(結果テキストはゆっくり読める)
   if(document.getElementById("honban-tap")) return;
-  const label = hb.kind==="award" ? `M-1「${hb.extra.round.name}${hb.extra.stage==="final2"?" 最終決戦":""}」` : hb.kind==="gp" ? "演芸グランプリ" : "劇場出番";
+  const label = hb.kind==="award" ? `MIグランプリ「${hb.extra.round.name}${hb.extra.stage==="final2"?" 最終決戦":""}」` : hb.kind==="gp" ? "演芸グランプリ" : "劇場出番";
   // 全画面の透明シールドでタップを受ける(2026-07-11): disabledボタンの上はポインタイベントが
   // 発生せずdocumentリスナーでは拾えないため、最前面の要素で「画面のどこでも」を保証する
   const shield=document.createElement("div"); shield.id="honban-shield";
@@ -1743,12 +1753,12 @@ function maybeApplyHonbanResult(){
   else if(res.kind==="gp") storyGpResult(res);   // 演芸グランプリ(S-10)
 }
 
-// 漫才プレイから返ってきたM-1ラウンドの結果を反映(実得点で勝敗判定・勝ち上がり)
+// 漫才プレイから返ってきたMIグランプリラウンドの結果を反映(実得点で勝敗判定・勝ち上がり)
 function applyAwardResult(res){
   if(res && res.stage==="revival"){ storyRevivalResult(res); return; }   // 敗者復活戦(js/story.js・2026-12-16)
   const r=res.round||m1RoundAt(S.turn); if(!r){ Flow.end(); return; }
   const year=r.year;
-  let score=honbanPerf(res);   // M-1は客入り上限なし(満員の本選・01 §5.5)
+  let score=honbanPerf(res);   // MIグランプリは客入り上限なし(満員の本選・01 §5.5)
   // ネタバレ減点(2026-07-12ユーザー決定): 「同じネタ」=**同じ形式**(しゃべくり/コント)。
   // パーツを組み替えただけでは別ネタ扱いにならない。1回戦〜準々決勝を全て同じ形式で
   // 勝ち上がり、準決勝も同じ形式だと隠し減点(得点×0.5 ※値は仮P5-01・プレイヤーに数値は見せない)。
@@ -1791,9 +1801,9 @@ function applyAwardResult(res){
     S.m1Alive=year;                              // 勝ち上がり(この年はまだ生存)
     const popLine=m1PopLine(r.idx);              // 自己ベスト更新時のみ(01 §6.1)
     const abilLine=abilGainLine(m1AbilGain(r.idx));   // 突破の能力ポイント(毎年・自己ベストに関係なし)
-    setMsg(`<span class="lg">M-1「${r.name}」突破!</span>`);
+    setMsg(`<span class="lg">MIグランプリ「${r.name}」突破!</span>`);
     reactHero("both","warai","banzai"); render();
-    openModal(`<div class="m-emoji">🎉</div><h2>${year}年目 M-1「${r.name}」</h2>
+    openModal(`<div class="m-emoji">🎉</div><h2>${year}年目 MIグランプリ「${r.name}」</h2>
       <div class="m-big" style="color:#1f9e54">突破!</div>
       <div class="m-detail">${verdictLine}${baretaLine}<br>${popLine}${abilLine?"<br>"+abilLine:""}<br>次のラウンドへ駒を進めた!</div>
       <button class="modal-btn" id="aw-ok">続ける</button>`);
@@ -1801,17 +1811,17 @@ function applyAwardResult(res){
       if(storyAfterAward(r, year, pass, gap, ()=>advanceTurn())) return;   // 好敵手S-08(js/story.js)
       advanceTurn(); });
   }else{
-    S.m1Alive=0;                                 // 敗退=この年のM-1は終戦
+    S.m1Alive=0;                                 // 敗退=この年のMIグランプリは終戦
     if(year===1) _st.s20Pending=true;            // 新橋「落ちたやつにしか」=敗退後の最初の劇場出番の後(SCRIPTS S-20)
-    setMsg(`<span class="ll">M-1「${r.name}」敗退…</span>`);
+    setMsg(`<span class="ll">MIグランプリ「${r.name}」敗退…</span>`);
     reactHero("both","suberi"); render();
-    openModal(`<div class="m-emoji">😢</div><h2>${year}年目 M-1「${r.name}」</h2>
+    openModal(`<div class="m-emoji">😢</div><h2>${year}年目 MIグランプリ「${r.name}」</h2>
       <div class="m-big" style="color:#ff5252">敗退</div>
       <div class="m-detail">${verdictLine}${baretaLine}<br>${r.lose}</div>
-      <p style="font-size:12px;color:#5a6aa8">今年のM-1は終戦。来年に向けて育てよう。</p>
+      <p style="font-size:12px;color:#5a6aa8">今年のMIグランプリは終戦。来年に向けて育てよう。</p>
       <button class="modal-btn" id="aw-ok">続ける</button>`);
     document.getElementById("aw-ok").addEventListener("click",()=>{ closeModal();
-      // 1年目のM-1敗退=コント解禁の固定イベントS-11「二の矢」を再生してから次の週へ(2026-07-12ユーザー決定)
+      // 1年目のMIグランプリ敗退=コント解禁の固定イベントS-11「二の矢」を再生してから次の週へ(2026-07-12ユーザー決定)
       if(year===1 && !S.kontoUnlocked){ playKontoUnlockEvent(()=>{ S.busy=false; advanceTurn(); }); return; }
       S.busy=false; advanceTurn(); });
   }
@@ -1819,7 +1829,7 @@ function applyAwardResult(res){
 
 // 結果画面「3年間の記録」(04 §3.1・2026-12-26ユーザー決定)。エンディングを全部流したあとに出す。
 // opts.runnerUp: 最終決戦(2本目)で負けた=準優勝 / opts.bad: 解散 / ids: この周で見たエンディング / fresh: そのうち、はじめて見たもの
-function m1Record(year, won, opts){   // その年のM-1の成績。優勝・準優勝があるのは3年目だけ(2年目の決勝では優勝できない・01 §6.5)
+function m1Record(year, won, opts){   // その年のMIグランプリの成績。優勝・準優勝があるのは3年目だけ(2年目の決勝では優勝できない・01 §6.5)
   if(year===3){ if(opts.bad) return "解散"; if(won) return "優勝"; if(opts.runnerUp) return "準優勝"; }
   const r=M1_ROUNDS[storyState().m1Reach[year]]; return r ? r.name+"敗退" : "―";
 }
@@ -2629,7 +2639,7 @@ function makeScenarioView(carry){
       choicesEl.innerHTML="";
       options.forEach(opt=>{
         const b=document.createElement("button");
-        b.className="sc-choice-btn"; b.textContent=opt.label;
+        b.className="sc-choice-btn"+(opt.label.length>20?" long":""); b.innerHTML=scEsc(opt.label).replace(SC_MI, SC_MI_HTML);
         b.addEventListener("click",(e)=>{ e.stopPropagation(); ensureAudio(); choicesEl.style.display="none"; choicesEl.innerHTML=""; choosing(false); scCalm(); choose(opt.goto); });
         choicesEl.appendChild(b);
       });
@@ -2764,7 +2774,7 @@ const SC_FAST_MS=6;     // 早口の台詞(step.fast=ト書き「早口に」の
 const SC_NAMES=["矢田","美咲","枚方ばいく","枚方","竹田スモーク","竹田","平成レトロ","小倉","新橋",
   "梅田一志","梅田","ポートタウン","中津連二","中津家","中津","朝日","オールド阪急","島本伸一","島本","北村清彦","北村",
   "アッチャンキタチャン","多摩川気らく","鵠沼美代子","鵠沼","綿貫正義","綿貫","景品","萬田ジュリア","萬田",
-  // M-1決勝のモブ(SCORING §7.6・2026-12-16ユーザー決定)
+  // MIグランプリ決勝のモブ(SCORING §7.6・2026-12-16ユーザー決定)
   "国産牛","スーパークリローナ","おまえたち","ジョリジョリ","まさ香","キサイチ","ぎゃらくしー","みどり藻","ハム・グラタン",
   "ドンキホーテ","ソーランズ","バッレリィナ","マルマルト","真剣ですか","川西重人","川西","クガ","ヌードルズ","コメダ8000","エバンス","サナギカ","要石"]
   .sort((a,b)=>b.length-a.length);
@@ -2787,17 +2797,22 @@ function scDeco(raw, fx){
   const plain=cs.map(o=>o.c).join("");
   if(!fx) SC_NAMES.forEach(n=>{ let k=plain.indexOf(n); while(k>=0){ for(let j=k;j<k+n.length;j++) cs[j].nm=true; k=plain.indexOf(n,k+n.length); } });
   cs.forEach(o=>{ o.cls = fx ? "sc-fx" : (o.nm ? "sc-nm" : ""); });
-  if(!fx) for(let k=plain.lastIndexOf("M-1"); k>=0; k=k?plain.lastIndexOf("M-1",k-1):-1) cs.splice(k,3,{c:"M-1", slow:cs[k].slow, nm:false, cls:"sc-nb"});   // 「M-1」を行の途中で割らない(3文字をひとまとまりで出す)
+  if(!fx) [...plain.matchAll(SC_MI_RE)].reverse().forEach(m=>cs.splice(m.index, m[0].length, {c:m[0], slow:cs[m.index].slow, nm:false, cls:m[0]===SC_MI?"sc-mi":"sc-nb"}));
   return {plain, cs};
 }
+// 大会の名前「MIグランプリ」(2026-12-29ユーザー決定)。「MI」はひとまとまりで出して、行の途中で割らない。
+// オープニングだけは「MI（ManzaI）グランプリ」と書き、M と I を目立たせる(見た目は .sc-mi)
+const SC_MI="MI（ManzaI）", SC_MI_RE=/MI（ManzaI）|MI(?=グランプリ)/g,
+  SC_MI_HTML='<span class="sc-mi" data-cls="sc-mi"><b>MI</b>（<b class="dot">M</b>anza<b class="dot">I</b>）</span>';
 function scEsc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function scDecoHtml(cs){   // ログ用(同じ色で残す)
   let h="", run="", cur="";
   const flush=()=>{ if(run) h+= cur ? `<span class="${cur}">${scEsc(run)}</span>` : scEsc(run); run=""; };
-  cs.forEach(o=>{ if(o.cls!==cur){ flush(); cur=o.cls; } run+=o.c; }); flush();
+  cs.forEach(o=>{ if(o.cls!==cur){ flush(); cur=o.cls; } if(o.c===SC_MI) h+=SC_MI_HTML; else run+=o.c; }); flush();
   return h;
 }
 function scPutChar(el, o){
+  if(o.c===SC_MI){ el.insertAdjacentHTML("beforeend", SC_MI_HTML); return; }
   const last=el.lastChild;
   if(last && last.nodeType===1 && last.dataset && last.dataset.cls===o.cls && !last.classList.contains("sc-eff")){ last.textContent+=o.c; return; }
   const sp=document.createElement("span"); sp.dataset.cls=o.cls; if(o.cls) sp.className=o.cls; sp.textContent=o.c; el.appendChild(sp);

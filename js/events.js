@@ -27,7 +27,7 @@
 
   // cond評価。env = { flags:{seen,vars}, honbanToday:bool } (呼び出し側が渡す)
   //   minPop/maxPop, minTrust/maxTrust, minMoney/maxMoney, minTurn/maxTurn, kontoUnlocked(bool),
-  //   seen(このイベントIDを見たあと), noHonban(劇場出番・M-1のない週),
+  //   seen(このイベントIDを見たあと), noHonban(劇場出番・MIグランプリのない週),
   //   verdict(その日の劇場評価。"suberi"), minSuberiStreak(「スべった…」の連続回数),
   //   comboLeft(まだ名前の開いていないコンボがある。"中" などの段か、コンボの名前),
   //   judged(2年目の決勝に進出し、その審査員にこの人がいた3年目。審査員のID),

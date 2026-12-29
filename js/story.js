@@ -28,7 +28,7 @@ function storyState(){
 }
 function storyOnce(id){ return !(FLAGS.seen && FLAGS.seen[id]); }
 
-// 審査員に教わるチェーンの発生条件(03 §3.6・2026-12-24ユーザー決定): 2年目のM-1で決勝に進み、その審査員5人の中に本人がいた3年目。
+// 審査員に教わるチェーンの発生条件(03 §3.6・2026-12-24ユーザー決定): 2年目のMIグランプリで決勝に進み、その審査員5人の中に本人がいた3年目。
 // 起こすのはランダムイベントの抽選(events.json の cond "judged")。記録は S.story にあるので周回では持ち越さない
 function judgedBy(id){
   const s = storyState();
@@ -224,8 +224,8 @@ function storyTheaterPlan(t){
   else if(y === 1 && w === 32 && storyOnce("S-02")) ids = ["S-02"];
   else if(y === 2 && w === 11 && storyOnce("S-03")) ids = ["S-03"];
   else if(y === 2 && w === 19 && storyOnce("S-04")) ids = ["S-04"];
-  else if(y === 2 && w === 35 && storyOnce("S-27")) ids = ["S-27"];                  // 小倉「二本目の形」(M-1 1回戦の前の最後の劇場出番・2026-12-17)
-  else if(y === 3 && w === 6 && storyOnce("S-07")){                                   // 優勝祝い: 2年目のM-1結果で分岐
+  else if(y === 2 && w === 35 && storyOnce("S-27")) ids = ["S-27"];                  // 小倉「二本目の形」(MIグランプリ 1回戦の前の最後の劇場出番・2026-12-17)
+  else if(y === 3 && w === 6 && storyOnce("S-07")){                                   // 優勝祝い: 2年目のMIグランプリ結果で分岐
     const r = s.m1Reach[2] || 0;
     ids = ["S-07"]; if(r >= 5) ids.push("S-07-3"); else if(r >= 3) ids.push("S-07-2");
   }
@@ -241,7 +241,7 @@ function storyTheaterPlan(t){
     ids = (ids || []).concat([s.tvChoice === "A" ? "TV-3A" : "TV-3B"]);
     after = () => { if(a0) a0(); s.tvStage = 3; };
   }
-  // 新橋「落ちたやつにしか」(S-20): 1年目のM-1で敗退した後の、最初の劇場出番の後(どのラウンドで負けても・1周1回)
+  // 新橋「落ちたやつにしか」(S-20): 1年目のMIグランプリで敗退した後の、最初の劇場出番の後(どのラウンドで負けても・1周1回)
   if(s.s20Pending && storyOnce("S-20")){
     const a1 = after;
     ids = ["S-20"].concat(ids || []);
@@ -279,7 +279,7 @@ function storyAfterTheater(done){
 
 /* ---- コンボ発見イベント(03 §3.6・2026-12-24ユーザー決定) ----
    劇場出番のあとに強制で起きる。固定シナリオ・劇場イベントとは別枠で、その後ろに重ねて起きる。
-   本番で成立したのに名前が開いていないコンボ(M-1・演芸グランプリのぶんも含む)を、1回でまとめて開く。無ければ起きない */
+   本番で成立したのに名前が開いていないコンボ(MIグランプリ・演芸グランプリのぶんも含む)を、1回でまとめて開く。無ければ起きない */
 function comboFind(done){
   const names = ComboBook.sort(S.combos.filter(n => !META.combos[n]));
   if(!names.length){ done(); return; }
@@ -333,7 +333,7 @@ function storyBeforeStage(hb, go){
   go(ex);
 }
 
-/* ---- M-1の予選突破の後(モーダルを閉じた後)。好敵手S-08 ---- */
+/* ---- MIグランプリの予選突破の後(モーダルを閉じた後)。好敵手S-08 ---- */
 function storyAfterAward(r, year, pass, gap, done){
   const s = storyState();
   if(year === 3 && pass && (r.idx === 2 || r.idx === 3) && s.route === "max" && !s.s08Seen && gap >= STORY_VALUES.s08Margin){
@@ -397,7 +397,7 @@ function storyFinalResult(res, r, year, score){
 
 /* ---- 演芸グランプリ(S-10)の結果: 審査員5人(新橋+審査員A〜D)の合計が優勝ライン以上で優勝(SCORING §7.6) ----
    発表の流れ(SCRIPTS S-10・2026-12-25ユーザー承認): 1人ずつ○△の札を上げて一言 → 司会「優勝は……」 → 優勝 / 優勝を逃す。
-   札は好みの加減点の合計が0以上なら○。点は見せない(数値を開示するのはM-1決勝の審査員採点だけ=PARAMS「マスキングの例外」) */
+   札は好みの加減点の合計が0以上なら○。点は見せない(数値を開示するのはMIグランプリ決勝の審査員採点だけ=PARAMS「マスキングの例外」) */
 const GP_ORDER = ["gpA", "gpB", "gpC", "gpD", "shinbashi"];   // 打診で矢田が言う「一人目〜五人目」の順
 function composeGp(g){
   const tbl = SCRIPTS_DATA["S-10-J"].lines, marks = {};
@@ -416,7 +416,7 @@ function storyGpResult(res){
   playStory([composeGp(g), g.win ? "S-10-win" : "S-10-lose", "S-10-end"], () => { advanceTurn(true); });
 }
 
-/* ---- M-1決勝の週の判定(js/judges.js・SCRIPTS S-23〜S-26) ---- */
+/* ---- MIグランプリ決勝の週の判定(js/judges.js・SCRIPTS S-23〜S-26) ---- */
 function finalistAt(y){ const s = storyState(); return S.m1Alive === y && (s.m1Reach[y] || 0) >= M1_ROUNDS.length - 1; }
 function revivalPending(y){ const s = storyState(); return !!(s.revival && s.revival.year === y && s.revival.state === "pending"); }
 // 敗者復活戦の本番(2・3年目の第52週・準決勝で落ちた年)。無ければ null
@@ -470,7 +470,7 @@ function storySemiAnnounce(y, pass, rewardHtml, done){
   playStory([composeS25(y, pass)], () => {
     if(!pass || !rewardHtml){ if(done) done(); return; }
     S.busy = true; render();
-    openModal(`<div class="m-emoji">🎉</div><h2>${y}年目 M-1「準決勝」</h2>
+    openModal(`<div class="m-emoji">🎉</div><h2>${y}年目 MIグランプリ「準決勝」</h2>
       <div class="m-detail">${rewardHtml}</div>
       <button class="modal-btn" id="sa-ok">続ける</button>`);
     document.getElementById("sa-ok").addEventListener("click", () => { closeModal(); S.busy = false; if(done) done(); });
@@ -507,13 +507,13 @@ function storyRevivalResult(res){
       const hb = {kind: "award", extra: {round: {year: y, idx: M1_ROUNDS.length - 1, name: fin.name}}};
       const go = () => { s.pendingHb = hb; S.honbanPending = true; saveGame(); beginHonbanWait(hb); };
       render();
-      openModal(`<div class="m-emoji">🎉</div><h2>${y}年目 M-1「敗者復活戦」</h2>
+      openModal(`<div class="m-emoji">🎉</div><h2>${y}年目 MIグランプリ「敗者復活戦」</h2>
         <div class="m-detail">${[pop, ab].filter(Boolean).join("<br>") || "—"}</div>
         <button class="modal-btn" id="rv-ok">決勝へ</button>`);
       document.getElementById("rv-ok").addEventListener("click", () => { closeModal(); S.busy = false; go(); });
       return;
     }
-    openModal(`<div class="m-emoji">😢</div><h2>${y}年目 M-1「敗者復活戦」</h2>
+    openModal(`<div class="m-emoji">😢</div><h2>${y}年目 MIグランプリ「敗者復活戦」</h2>
       <div class="m-detail">${verdict}${popShort ? '<br><span style="color:#8a93c0">人気が足りず、票が集まらなかった…</span>' : ""}</div>
       <button class="modal-btn" id="rv-ok">続ける</button>`);
     document.getElementById("rv-ok").addEventListener("click", () => {
@@ -588,7 +588,7 @@ const STORY_JUMPS = [
   {label:"1年目 第8週(初出番→小倉 S-09)", y:1, w:8},
   {label:"1年目 第24週(旧友 S-01)", y:1, w:24},
   {label:"1年目 第38週(美咲の電話 S-19)", y:1, w:38},
-  {label:"1年目 第40週(M-1 1回戦敗退後の出番→新橋 S-20)", y:1, w:40, prep:s=>{ S.m1Alive = 0; s.s20Pending = true; }},
+  {label:"1年目 第40週(MIグランプリ 1回戦敗退後の出番→新橋 S-20)", y:1, w:40, prep:s=>{ S.m1Alive = 0; s.s20Pending = true; }},
   {label:"1年目 第49週(準決勝=負けイベント)", y:1, w:49, prep:s=>{ S.m1Alive = 1; s.m1Reach[1] = 4; }},
   {label:"1年目 第52週(決勝観戦 S-05)→12/25(S-17)", y:1, w:52},
   {label:"2年目 第23週(演芸GPの打診 S-10①)", y:2, w:23},
@@ -627,7 +627,7 @@ function storyDebugOpen(){
       ${STORY_JUMPS.map((j,i)=>`<button class="modal-btn" style="margin:0;font-size:13px" data-j="${i}">${j.label}</button>`).join("")}
     </div>
     <div class="m-detail" style="text-align:left;font-size:12px;margin-top:8px">
-      2年目のM-1結果(優勝祝いの分岐) <select id="dbg-reach"><option value="2">3回戦以下で敗退</option><option value="4">準々・準決で敗退</option><option value="5">決勝進出</option></select><br>
+      2年目のMIグランプリ結果(優勝祝いの分岐) <select id="dbg-reach"><option value="2">3回戦以下で敗退</option><option value="4">準々・準決で敗退</option><option value="5">決勝進出</option></select><br>
       解散危機の直前の信頼度 <input id="dbg-trust" type="number" value="${Math.round(S.trust)}" style="width:56px"><br>
       決勝のルート <select id="dbg-route"><option value="low">低</option><option value="mid" selected>中</option><option value="high">高</option><option value="max">最高</option></select>
       好敵手を見た <input id="dbg-s08" type="checkbox"><br>
@@ -654,7 +654,7 @@ function storyDebugOpen(){
     const j = STORY_JUMPS[+b.dataset.j];
     STORY_IDS_ALL().forEach(id => { delete FLAGS.seen[id]; }); saveFlags();
     s.pendingHb = null; S.honbanPending = false;
-    s.revival = null; s.revived = {}; s.finalRun = null; if(s.judges) delete s.judges[j.y];   // M-1決勝まわり(2026-12-16)
+    s.revival = null; s.revived = {}; s.finalRun = null; if(s.judges) delete s.judges[j.y];   // MIグランプリ決勝まわり(2026-12-16)
     if(j.reach) s.m1Reach[2] = +document.getElementById("dbg-reach").value;
     if(j.trust){ S.trust = Math.max(0, Math.min(100, +document.getElementById("dbg-trust").value || 0)); tokTrust(); }
     if(j.route) s.route = document.getElementById("dbg-route").value;

@@ -389,7 +389,7 @@ function showTitle(msg){
   else $("back").addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="../index.html"; });
   const info=$("info"), off=(k,t)=>{ const b=document.querySelector(".song."+k); b.disabled=true; b.querySelector("span").textContent=t; };
   if(HONBAN){
-    if(HONBAN.kind==="award") info.textContent="M-1「"+((HONBAN.round&&HONBAN.round.name)||"本選")+(HONBAN.stage==="final2"?" 最終決戦":HONBAN.stage==="final1"?" ファーストラウンド":"")+"」─ "+(HONBAN.forceStyle?"1本目と別の形式で勝負!":"形式を選んで全力でいけ!");
+    if(HONBAN.kind==="award") info.textContent="MIグランプリ「"+((HONBAN.round&&HONBAN.round.name)||"本選")+(HONBAN.stage==="final2"?" 最終決戦":HONBAN.stage==="final1"?" ファーストラウンド":"")+"」─ "+(HONBAN.forceStyle?"1本目と別の形式で勝負!":"形式を選んで全力でいけ!");
     else if(HONBAN.kind==="gp") info.textContent="演芸グランプリ ─ 審査員の前で勝負!";
     else{ info.textContent="本番: 劇場出番 ─ 形式は自由。打線で勝負!"; if(HONBAN.freezeTemp){ const s=document.createElement("div"); s.style.color="#9aa6d8"; s.textContent="(相方と口もきかないまま、舞台に立つ……)"; info.append(s); } }
     if(HONBAN.forceStyle) off(HONBAN.forceStyle==="konto"?"shab":"konto","1本目で使用済み");   // 最終決戦の2本目は、1本目と別の形式(01 §6.1)
