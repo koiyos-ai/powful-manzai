@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
-"""タイトル画面の動く絵(images/title/)を、ユーザーが Gemini で作った GIF 2本からドット絵にする。生成AIは使わない。
+"""タイトル画面の動く絵(images/title/)を、ユーザーが Gemini で作った GIF 2本とゲームの立ち絵からドット絵にする。生成AIは使わない。
   原画: images/parts/title_seriagari_source.gif(せり上がり・360×640・30コマ) / title_miage_source.gif(見上げ・同)
-  python3 tools/title/build_title.py [出力先]     … 出力先を省くと images/title/
-できあがり(どれも 216 ドット幅。画面の幅に合わせて拡大する):
-  seriagari.webp … せり上がり。216×384 のコマを6列に並べたもの(29・30コマ目は矢田が白く透けているので使わない)
-  miage.png      … 見上げの1枚(平成レトロが出る前の1コマ目)
-  retro.png      … 平成レトロのバストアップ(2026-12-29ユーザー決定)。ゲームの立ち絵 images/px2 をそのまま使い、上のふちに金色の光を足し、下の端だけ暗さの段で黒に沈める。
-                   左から 枚方(目を開く)・枚方(閉じる)・竹田(開く)・竹田(閉じる)。立ち絵を直したら、これを作り直す
-1) GIF のざらつき(色数を減らしたときの点々)を、輪郭を残すぼかしで消す
+  python3 tools/title/build_title.py [出力先] [部品…]     … 出力先を省くと images/title/。部品を書くと、それだけ作る(gif / retro / kiri / kumo)
+できあがり(どれも 216 ドット幅の画面に置く大きさ。画面の幅に合わせて拡大する。題字は build_logo.py):
+  gif … seriagari.webp = せり上がり。216×384 のコマを6列に並べたもの(29・30コマ目は矢田が白く透けているので使わない)
+        miage.png      = 見上げの1枚(平成レトロが出る前の1コマ目)
+  kiri … miage_fg.png  = miage.png から、二人・マイク・舞台を切り抜いたもの。夜空と題字の手前に重ねる
+  retro … retro.png    = 空に浮かぶ平成レトロ(左が枚方・右が竹田)。ゲームの立ち絵 images/px2 と真剣な顔のプレートをそのまま使い、1.2倍にして、
+                         青白く・うっすらと透かし、胸から下は点を間引いて消す(2026-12-29ユーザー決定「もっと薄く、概念上の大いなる敵とみえるように」)。立ち絵を直したら、これを作り直す
+  kumo … kumo.png      = 舞台の後ろの雲海。上半分が遠い雲、下半分が近い雲。横につながるので、少しずつ流せる
+GIF の直し方:
+1) ざらつき(色数を減らしたときの点々)を、輪郭を残すぼかしで消す
 2) 216 幅に縮める。細い輪郭線が消えないよう、暗い線のある所は暗い色を優先する
 3) 決まった色数だけで塗る。前のコマと近い色なら前の色のままにして、ちらつきを抑える"""
 import os, sys
@@ -78,22 +81,74 @@ def paint(S,k,hold=.0004):
         out.append(i.reshape(H,W)); prev=i
     P=okrgb(C/SC)
     return np.stack(out),P
-RX,RY,RW,RH=40,4,116,140                                         # 立ち絵(192×192)から切り出す所
-def retro(out):
-    sh=Image.new('RGBA',(RW*4,RH)); px=lambda n: Image.open(os.path.join(ROOT,'images/px2',n+'.png')).convert('RGBA')
-    y=np.arange(RH)[:,None]; by=np.tile(BAYER[:4,:4]*.16,(RH//4+1,RW//4+1))[:RH,:RW]
-    v=np.clip((RH-3-y)/34,0,1)*np.ones((1,RW)); dim=np.where((v>=1)|(v<=.1),np.floor(v),np.clip(np.round((v+by)*7)/7,0,1))[...,None]                  # 胸から下は、段を付けて黒に沈める
-    rim=np.clip(np.round((1-(y-8)/86)*5)/5,0,1)[...,None]*np.ones((1,RW,1))                 # 上から当たる光のふち。下へ行くほど弱い
-    for k,(n,f) in enumerate([('hirakata',''),('hirakata','relax'),('takeda',''),('takeda','relax')]):
-        b=px(n+'_base')
-        if f: b.alpha_composite(px(f'face_{n}_{f}'))
-        a=np.array(b.crop((RX,RY,RX+RW,RY+RH))).astype(float); m=a[...,3]>127; g=np.zeros_like(m)
-        for d,x in((1,0),(1,1),(1,-1),(0,1),(0,-1)): g|=np.roll(np.roll(m,-d,0),x,1)         # 絵の外側に1ドット(上と左右)
-        g&=~m; g[-1]=False; a[...,:3]*=dim; a[...,3]=np.where(m,255,0); a[g]=np.concatenate([np.array([214,160,84])*rim[g],np.full((g.sum(),1),255.)],1)
-        sh.paste(Image.fromarray(np.uint8(np.clip(a,0,255))),(k*RW,0))
-    sh.save(os.path.join(out,'retro.png'),optimize=True)
-def main(out):
-    os.makedirs(out,exist_ok=True); retro(out)
+DOT=(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],np.float32)+.5)/16
+tile=lambda h,w: np.tile(DOT,(h//4+1,w//4+1))[:h,:w]
+def twice(p):
+    """ドット絵のななめの線をなめらかにしながら2倍にする"""
+    q=np.pad(p,((1,1),(1,1),(0,0)),'edge'); E,U,D,L,R=q[1:-1,1:-1],q[:-2,1:-1],q[2:,1:-1],q[1:-1,:-2],q[1:-1,2:]; eq=lambda a,b:(a==b).all(-1)
+    c=~eq(U,D)&~eq(L,R); w=lambda k,v: np.where((c&k)[...,None],v,E); o=np.zeros((p.shape[0]*2,p.shape[1]*2,4),p.dtype)
+    o[::2,::2],o[::2,1::2],o[1::2,::2],o[1::2,1::2]=w(eq(L,U),L),w(eq(U,R),R),w(eq(L,D),L),w(eq(D,R),R); return o
+def fit(p,h,w):
+    """縮める。1ドットに重なる3×3点のうち、いちばん多い色を選ぶ"""
+    k=(p.astype(np.int64)*np.array([1<<24,1<<16,1<<8,1])).sum(-1); at=lambda n,m: ((np.arange(n)[:,None]+(np.arange(3)+.5)/3)*m/n).astype(int)
+    s=k[at(h,p.shape[0])[:,None,:,None],at(w,p.shape[1])[None,:,None,:]].reshape(h,w,9); n=(s[...,None]==s[...,None,:]).sum(-1); n[...,4]+=1
+    b=np.take_along_axis(s,n.argmax(-1)[...,None],-1)[...,0]; return np.stack([(b>>q)&255 for q in(24,16,8,0)],-1).astype(np.uint8)
+RX,RY=102,4                                                       # 枚方から見た竹田の位置(右へ・上へ)。title.html の置き方と同じにする
+def retro(out,scale=1.2,usu=.34):
+    cells=[]; front=None; px=lambda n: Image.open(os.path.join(ROOT,'images/px2',n+'.png')).convert('RGBA')
+    for n in('hirakata','takeda'):
+        b=px(n+'_base'); b.alpha_composite(px(f'face_{n}_shinken')); p=np.array(b.crop((36,4,160,164))); on=p[...,3:]>127; p=np.where(on,p,0); p[...,3:]=on*255
+        q=fit(twice(twice(p)),round(160*scale),round(124*scale)); c=q[...,:3].astype(float); m=q[...,3]>0; L=c@np.array([.3,.59,.11])/255; h,w=m.shape
+        c=np.stack([np.interp(L,[0,.10,.2,.45,.78,1],k) for k in([10,30,54,92,164,228],[18,48,84,142,206,244],[52,104,156,214,255,255])],-1)*.9+c*.1        # 明るさだけを残して青白く
+        v=np.clip((h-6-np.arange(h)[:,None])/96,0,1)*np.ones((1,w)); v=np.clip(np.floor(v*7+tile(h,w))/7,0,1)                                          # 下へ行くほど点を間引く
+        e=np.zeros_like(m)
+        for d,x in((1,0),(-1,0),(0,1),(0,-1)): e|=np.roll(np.roll(m,d,0),x,1)
+        e&=~m; e[[0,-1]]=False; e[:,[0,-1]]=False; c[e]=(150,205,255); al=np.where(m,usu,e*.5)*v      # 外側に1ドットの淡い光
+        if front is None: front=m|e
+        else: al[RY:,:w-RX][front[:h-RY,RX:]]=0               # 竹田は、手前の枚方と重なる所を抜く(透けて二重に見えないように)
+        cells.append(np.dstack([np.clip(c,0,255),al*255]).astype(np.uint8))
+    Image.fromarray(np.concatenate(cells,1),'RGBA').save(os.path.join(out,'retro.png'),optimize=True)
+def parts(m):
+    """つながった点のかたまりに分ける"""
+    seen=np.zeros_like(m); o=[]
+    for y,x in zip(*np.where(m)):
+        if seen[y,x]: continue
+        seen[y,x]=True; st=[(y,x)]; c=[]
+        while st:
+            v,u=st.pop(); c.append((v,u))
+            for q,w in((v+1,u),(v-1,u),(v,u+1),(v,u-1)):
+                if 0<=q<H and 0<=w<W and m[q,w] and not seen[q,w]: seen[q,w]=True; st.append((q,w))
+        o.append(tuple(np.array(c).T))
+    return o
+def kiri(out):
+    a=np.asarray(Image.open(os.path.join(out,'miage.png')).convert('RGB')).astype(int); R,G,B=a[...,0],a[...,1],a[...,2]; mx=a.max(-1); Y,X=np.mgrid[0:H,0:W]
+    box=lambda *q: np.any([(X>=x0)&(X<x1)&(Y>=y0)&(Y<y1) for x0,y0,x1,y1 in q],0); near8=lambda m: sum(np.roll(np.roll(m,y,0),x,1).astype(int) for y in(-1,0,1) for x in(-1,0,1))
+    head=box((22,176,80,227),(22,227,65,231),(138,146,206,213))                                                 # 矢田と主人公の頭
+    m=(mx>=24)&(R-B<=12)&(head|box((96,200,121,232),(105,232,112,288),(96,286,121,294),(30,286,80,302),(138,284,192,304)))     # 灰色っぽい暗い色: 髪・マイク・靴だけ
+    m|=head&(Y<206)&(mx>=24)|(B>R+8)&(B>=24)|(R-G>=24)&(R>=44)|((R*3+G*6+B)>=620); m[:146]=False; m&=near8(m)>=4                          # 青・赤・明るい所
+    for c in parts(m):
+        if len(c[0])<200: m[c]=False
+    for c in parts(~m):
+        if len(c[0])<45: m[c]=True
+    m|=Y>=294+.00178*(X-108.)**2; m&=near8(m)>3                                                  # 舞台のふちから下は全部
+    Image.fromarray(np.dstack([a,m*255]).astype(np.uint8),'RGBA').save(os.path.join(out,'miage_fg.png'),optimize=True)
+def kumo(out,w=432,h=64,seed=14):
+    """大きなかたまりを並べ、その両肩に小さな丸を足す。上のふちだけを明るくし、下は1つの色にとかす"""
+    rng=np.random.default_rng(seed); Y,X=np.mgrid[0:h,0:w].astype(np.float32); o=np.zeros((h*2,w,4),np.uint8)
+    for L,(base,cols) in enumerate([(38,'ffe6ac f9bd72 e08d68 b46c78 82587f 5a4880 413d78'),(42,'c2bdf0 8a8ed6 5f6cba 43539c 2e3f80 213065 172150')]):
+        P=[]
+        for k in range(5):
+            c=(k+.5)*w/5+rng.uniform(-16,16); r=rng.uniform(17,26); wide=rng.uniform(.9,1.4); P.append((c,base,r,1.25))
+            for sg in(-1,1):
+                x,q=c,r
+                for _ in range(3): x+=sg*q*rng.uniform(.8,1.1)*wide; q=max(q*rng.uniform(.62,.82),8); P.append((x,base+rng.uniform(-1,4),q,1.25))
+        S=np.full((h,w),-1.,np.float32)
+        for x,y,r,e in sorted(P,key=lambda p:p[1]-p[2]):
+            dx=np.abs(X-x%w); dx=np.minimum(dx,w-dx)/e; t=np.round(y-np.sqrt(np.maximum(0,r*r-dx*dx))); z=(Y-t)/(r*.62)+(dx/r)**2*.28; S=np.where((dx<r)&(Y>=t)&((S<0)|(z<S)|(z<.42)),np.clip(z,0,1),S)
+        S=np.where((Y>=base+4)&(S<0),1,S); C=np.array([[int(c[i:i+2],16) for i in(0,2,4)] for c in cols.split()]); lv=np.clip(np.clip(S,0,1)**.62*6+(tile(h,w)-.5)*.95,0,6).round().astype(int)
+        o[L*h:(L+1)*h]=np.dstack([C[lv],(S>=0)*255])
+    Image.fromarray(o,'RGBA').save(os.path.join(out,'kumo.png'),optimize=True)
+def gif(out):
     a=frames('title_seriagari_source.gif')[:USE]; b=frames('title_miage_source.gif')[:1]
     with Pool(4) as p: S=p.map(small,a+b)
     ia,Pa=paint(S[:USE],56); ib,Pb=paint(S[USE:],64)
@@ -101,5 +156,10 @@ def main(out):
     for i in range(USE): y,x=i//COLS*H,i%COLS*W; sh[y:y+H,x:x+W]=Pa[ia[i]]
     Image.fromarray(sh).save(os.path.join(out,'seriagari.webp'),lossless=True,quality=100,method=6)
     Image.fromarray(Pb[ib[0]]).save(os.path.join(out,'miage.png'),optimize=True)
-    for f in ('seriagari.webp','miage.png','retro.png'): print(f,os.path.getsize(os.path.join(out,f))//1024,'KB')
-if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'images/title'))
+def main(out,*only):
+    os.makedirs(out,exist_ok=True)
+    for n,f in (('gif',gif),('kiri',kiri),('retro',retro),('kumo',kumo)):                         # kiri は miage.png から作るので gif の後
+        if not only or n in only: f(out)
+    for f in ('seriagari.webp','miage.png','miage_fg.png','retro.png','kumo.png'):
+        if os.path.exists(os.path.join(out,f)): print(f,os.path.getsize(os.path.join(out,f))//1024,'KB')
+if __name__=='__main__': main(*(sys.argv[1:] or [os.path.join(ROOT,'images/title')]))
