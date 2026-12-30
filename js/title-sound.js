@@ -1,8 +1,8 @@
 /* =========================================================================
    タイトル画面の音(2026-12-30 ユーザー決定「Bで確定」= 決勝の生中継)
-   ・title.html が呼ぶ: load(読みこむ) at(動きが始まった時刻を知らせる) tap(指が触れた) jump(最後の絵へ飛んだ) go(札をタップした)。鳴らすだけで、動きの流れには触れない
+   ・title.html が呼ぶ: load(読みこむ) open(音の出口を開く) at(動きが始まった時刻を知らせる) tap(指が触れた) jump(最後の絵へ飛んだ) go(札をタップした)。鳴らすだけで、動きの流れには触れない
    ・song.mp3 = はじまり(せり上がり〜題字)+くり返す曲。0秒=動きの始まりなので、動きの時刻と同じ所を鳴らす。作り方は tools/audio/build_title.py
-   ・タップを待たずに自動で始まり、音を出せる環境(アプリ版など)では最初から鳴る(2026-12-30 ユーザー決定)。スマホのブラウザは、画面に一度触れるまで音を止める決まりなので、その間は無音で動きを見せ、音を出せるようになった時に、動きと同じ所から鳴らす
+   ・曲は、いつも動きの頭から鳴らす(2026-12-30 ユーザー決定)。ブラウザは画面に一度触れるまで音を止めるので、その時だけ title.html がまっ暗な画面に「タップして開始」を出し、触れてから始める
    ・読めない音や、音を出せない端末では、鳴らないだけで動きは止まらない
    ========================================================================= */
 const TitleSound=(()=>{
@@ -11,7 +11,7 @@ const LOOP=[7.2548,37.7310];                  // くり返す所(秒)。build_ti
 const LEAD=.15, MARK=.05;                     // mp3 の頭の前置きの長さと、その中の目印の音の位置(秒)。目印を探して、機種による頭のずれを直す
 const VOL=.8;                                 // 全体の大きさ
 const AC=window.AudioContext||window.webkitAudioContext, OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-const buf={}; let ctx=null, on=null, from0=null, hold=false;   // on=鳴っている曲 from0=動きが始まった時刻(performance.now の値) hold=動きに合わせて鳴らすのを止めている(飛ぶ途中・札をタップしたあと)
+const buf={}, wait=ms=>new Promise(y=>setTimeout(y,ms)); let all=null, ctx=null, on=null, from0=null, hold=false;   // on=鳴っている曲 from0=動きが始まった時刻(performance.now の値) hold=動きに合わせて鳴らすのを止めている(飛ぶ途中・札をタップしたあと)
 
 const file=n=>fetch(`audio/title/${n}.mp3`).then(r=>{ if(!r.ok) throw Error(r.status); return r.arrayBuffer(); })
   .then(b=>new Promise((y,x)=>{ const q=new OC(2,1,44100).decodeAudioData(b,y,x); if(q&&q.catch) q.catch(x); }))
@@ -33,12 +33,11 @@ function follow(){                            // まだ鳴っていなければ�
 }
 document.addEventListener("visibilitychange",()=>{ if(!ctx) return; if(document.hidden){ hush(on,.05); on=null; } else wake().then(follow); });   // ほかのアプリへ移ったら消し、戻ったら動きに合わせて続ける
 return {
-  load(){                                     // 読みこむ。返す約束は「動きを始めてよい」の合図: 音を出せる環境なら曲がそろうまで待ち(長くて3秒)、最初から鳴らす。出せない環境では待たない
-    if(!AC||!OC) return Promise.resolve();
-    const wait=ms=>new Promise(y=>setTimeout(y,ms)), up=wake(), all=Promise.all(["song","start"].map(file)).then(follow);
-    up.then(()=>wait(120)).then(follow);       // 触れて音の出口が開いた時は、すぐあとの jump・go に任せる(少し待つ)
-    return Promise.race([up,wait(300)]).then(()=>live()?Promise.race([all,wait(3000)]):0);
+  load(){                                     // 読みこむ。返す約束は「触れずに音を出せるか」。音の機能が無い端末では、待っても鳴らないので true
+    if(!AC||!OC) return Promise.resolve(true);
+    all=Promise.all(["song","start"].map(file)); return Promise.race([wake(),wait(300)]).then(live);
   },
+  open(){ return AC&&OC?Promise.race([wake(),wait(500)]).then(()=>live()?Promise.race([all,wait(3000)]):0):Promise.resolve(); },   // 音の出口を開き、曲がそろうのを待つ(長くて3秒)。指が触れた合図の中で呼ぶ
   at(t){ from0=t; hold=false; follow(); },
   tap(){ return wake().then(follow); },
   jump(t,sec){ from0=t; if(!AC) return; hold=true; const f=()=>{ if(from0!==t||!hold) return; hold=false; if(buf.song&&live()) song(sec); }; live()?f():wake().then(f); },   // sec=題字がぶつかる所(秒)。そこから鳴らす

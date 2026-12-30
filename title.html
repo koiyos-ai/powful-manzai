@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="漫才の頂き">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <title>漫才の頂き</title>
 <!-- タイトル画面(せり上がり)。決定は DESIGN.md「Layout」、絵の作り方は tools/title/。
      絵と飾りは横216ドットのキャンバスに描き、画面の幅に拡大する(1ドット=画面の幅÷216)。題字・リボン・札だけは、ドットではない高い解像度の絵。
@@ -45,6 +46,9 @@
   @keyframes rise{0%{transform:translateY(60%);opacity:0;}100%{transform:none;opacity:1;}}
   @keyframes glow{0%{filter:brightness(1);}100%{filter:brightness(1.32);}}
   @keyframes shine{0%{background-position:130% 0;}22%,100%{background-position:-30% 0;}}
+  #gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:calc(var(--fw)*.062)/1.5 DotGothic16,sans-serif;letter-spacing:.12em;color:#fff;visibility:hidden;}
+  .gate #gate{visibility:visible;animation:dim 1.2s ease-in-out infinite alternate;}
+  @keyframes dim{0%{opacity:1;}100%{opacity:.35;}}
   #off{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;}
   #off.on{opacity:1;transition:opacity .45s linear;}
   @media (prefers-reduced-motion:reduce){#app *{animation:none!important;}}
@@ -58,6 +62,7 @@
     <canvas id="fv" width="216" height="467"></canvas>
     <img id="tap" src="images/title/start.webp" alt="">
   </span>
+  <span id="gate">タップして開始</span>
 </button>
 <div id="off"></div>
 <script src="js/title-sound.js"></script>
@@ -194,15 +199,17 @@ function tick(now){
 }
 const last=()=>{ skip+=DONE+400; app.classList.add("skip"); };
 let bye=0; const leave=()=>{ clearTimeout(bye); location.href=NEXT; };
+let opened=null; const shut=()=>app.classList.remove("gate"), ask=()=>new Promise(y=>{ opened=()=>{ opened=null; shut(); y(TitleSound.open()); }; app.classList.add("gate"); });   // ask=まっ暗な画面に「タップして開始」を出し、触れたら音の出口を開く
 // 1回目のタップ=最後の絵まで飛ばす(音は題字がぶつかる所へ) / 最後の絵でタップ=札の音を鳴らし、暗くなって次の画面へ(もう一度タップすれば、すぐ進む)
 app.addEventListener("click",()=>{
+  if(opened) return opened();
   if(gone||!art) return leave();
   if(done){ gone=true; $("off").className="on"; bye=setTimeout(leave,450); return TitleSound.go().then(s=>{ if(s&&gone){ clearTimeout(bye); bye=setTimeout(leave,1000); } }); }
   if(!app.classList.contains("skip")){ last(); TitleSound.jump(start-skip,DON/1000); }
 });
 addEventListener("resize",()=>{ place(); if(calm&&art) draw(DONE+400); });
 addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; $("off").className=""; TitleSound.at(start-skip); TitleSound.tap(); requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
-place(); const heard=TitleSound.load();
+place(); const heard=TitleSound.load().then(ok=>ok?TitleSound.open():ask());
 Promise.all([load("seriagari.webp"),load("miage.png"),load("miage_fg.png"),load("retro.png"),load("kumo.png"),load("logo_mask.webp"),...["l1","l2","rb","tap"].map(i=>ready($(i)))])
   .then(([a,m,fg,r,k])=>{ const go=()=>{ art={a,m,f:fg,r,k}; if(calm||!a) last(); requestAnimationFrame(tick); }; return heard.then(go,go); });
 }
