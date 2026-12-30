@@ -698,6 +698,54 @@
     "weight": 10,
     "cond": {}
   },
+  "日-66": {
+    "id": "日-66",
+    "pool": "random",
+    "script": "日-66",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-68": {
+    "id": "日-68",
+    "pool": "random",
+    "script": "日-68",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-69": {
+    "id": "日-69",
+    "pool": "random",
+    "script": "日-69",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-70": {
+    "id": "日-70",
+    "pool": "random",
+    "script": "日-70",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-71": {
+    "id": "日-71",
+    "pool": "random",
+    "script": "日-71",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-72": {
+    "id": "日-72",
+    "pool": "random",
+    "script": "日-72",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "倉-1": {
     "id": "倉-1",
     "pool": "random",
