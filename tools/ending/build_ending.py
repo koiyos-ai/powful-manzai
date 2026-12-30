@@ -44,6 +44,15 @@ def poly(im, pts, fill, k=4):
     im.paste(Image.new('RGB', m.size, fill), (x0, y0), m)
 
 
+def wipe(im, cx, cy, rx, ry, sx, sy, k=4):
+    """小さな口や鼻を消す(だ円の中を、(sx, sy) の肌の色で塗る)"""
+    c = tuple(int(v) for v in np.array(im.crop((sx - 1, sy - 1, sx + 2, sy + 2))).reshape(-1, 3).mean(0).round())
+    m = Image.new('L', ((2 * rx + 5) * k, (2 * ry + 5) * k), 0)
+    ImageDraw.Draw(m).ellipse((2 * k, 2 * k, (2 * rx + 3) * k, (2 * ry + 3) * k), fill=255)
+    m = m.resize((2 * rx + 5, 2 * ry + 5), Image.LANCZOS)
+    im.paste(Image.new('RGB', m.size, c), (cx - rx - 2, cy - ry - 2), m)
+
+
 def fix(name, im):
     if name == 'ogura':        # 男の子の手の指を消す
         mitten(im, 813, 502, 20, 18)
@@ -78,6 +87,9 @@ def fix(name, im):
         poly(im, [(711, 322), (728, 312), (742, 303), (752, 307), (763, 317), (752, 311), (742, 311), (730, 319), (717, 328), (712, 327)], (26, 24, 22))
     if name == 'koushi':       # 右手前の生徒の開いた口を消す(鼻と口は描かない)
         poly(im, [(1057, 586), (1070, 586), (1073, 597), (1072, 606), (1067, 606), (1064, 603), (1061, 599), (1059, 595), (1057, 591)], (245, 206, 172))
+    if name == 'cult':         # 列の客4人の口と、お年寄りの鼻を消す(鼻と口は描かない)
+        for q in ((347, 437, 5, 5, 356, 437), (554, 434, 8, 5, 563, 430), (718, 416, 13, 4, 718, 410), (716, 399, 3, 5, 722, 400), (923, 422, 7, 6, 935, 420)):
+            wipe(im, *q)
     if name == 'shinbashi':    # ズボンのすそに残った赤(見本の塗り残し)を紺に。靴の茶色は変えない
         a = np.array(im).astype(int)
         y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]
@@ -104,7 +116,7 @@ def build(name, w=W):
 
 
 if __name__ == '__main__':
-    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu', 'nitoryu', 'waki', 'koushi'):
+    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu', 'nitoryu', 'waki', 'koushi', 'cult'):
         _, o = build(n)
         o.quantize(colors=TONES, dither=Image.Dither.NONE).save(os.path.join(OUT, n + '.png'), optimize=True)
         print(n, o.size, os.path.getsize(os.path.join(OUT, n + '.png')))
