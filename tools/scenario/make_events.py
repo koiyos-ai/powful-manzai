@@ -67,7 +67,7 @@ for i in ["稽-01","稽-02","稽-03","N-22"]: add(i,"cmd:awase")   # 稽-03・�
 add("29","cmd:awase",once=True)
 for i in ["休-01","休-02","休-03","N-19"]: add(i,"cmd:rest")
 add("09","cmd:input",cond={"minPop":30})
-for i in ["入-01","入-02","入-03","入-04"]: add(i,"cmd:input")
+for i in ["入-01","入-02","入-03","入-04","入-05","入-06","入-07","入-08","入-09","入-10"]: add(i,"cmd:input")
 for n in range(1,13): add("遊-%02d"%n,"cmd:asobi")
 # ---- 連動(抽選しない) ----
 add("日-05","linked",after="21",chance=0.5)   # 21の次の週に50%(2026-12-14ユーザー決定)

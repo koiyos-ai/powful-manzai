@@ -1072,6 +1072,54 @@
     "weight": 10,
     "cond": {}
   },
+  "入-05": {
+    "id": "入-05",
+    "pool": "cmd:input",
+    "script": "入-05",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "入-06": {
+    "id": "入-06",
+    "pool": "cmd:input",
+    "script": "入-06",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "入-07": {
+    "id": "入-07",
+    "pool": "cmd:input",
+    "script": "入-07",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "入-08": {
+    "id": "入-08",
+    "pool": "cmd:input",
+    "script": "入-08",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "入-09": {
+    "id": "入-09",
+    "pool": "cmd:input",
+    "script": "入-09",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "入-10": {
+    "id": "入-10",
+    "pool": "cmd:input",
+    "script": "入-10",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "遊-01": {
     "id": "遊-01",
     "pool": "cmd:asobi",
