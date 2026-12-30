@@ -45,6 +45,8 @@
   @keyframes rise{0%{transform:translateY(60%);opacity:0;}100%{transform:none;opacity:1;}}
   @keyframes glow{0%{filter:brightness(1);}100%{filter:brightness(1.32);}}
   @keyframes shine{0%{background-position:130% 0;}22%,100%{background-position:-30% 0;}}
+  #off{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;}
+  #off.on{opacity:1;transition:opacity .45s linear;}
   @media (prefers-reduced-motion:reduce){#app *{animation:none!important;}}
 </style>
 </head>
@@ -57,6 +59,8 @@
     <img id="tap" src="images/title/start.webp" alt="">
   </span>
 </button>
+<div id="off"></div>
+<script src="js/title-sound.js"></script>
 <script>
 {
 const W=216, PH=384, FR=28, MS=100;                 // 絵の大きさ(ドット)と、せり上がりのコマ数・1コマの長さ(元のGIFと同じ0.1秒)
@@ -182,18 +186,23 @@ function draw(t){
 }
 function tick(now){
   if(gone) return;
-  if(!start) start=now;
+  if(!start){ start=now; TitleSound.at(start-skip); }
   const t=now-start+skip; draw(t);
   while(mark<MARK.length&&t>=MARK[mark][1]) app.classList.add(MARK[mark++][0]);
   done=mark===MARK.length;
   if(!(calm&&done)) requestAnimationFrame(tick);
 }
 const last=()=>{ skip+=DONE+400; app.classList.add("skip"); };
-// 1回目のタップ=最後の絵まで飛ばす / 最後の絵でタップ=次の画面へ
-app.addEventListener("click",()=>{ if(done||!art){ gone=true; location.href=NEXT; } else if(!app.classList.contains("skip")) last(); });
+let bye=0; const leave=()=>{ clearTimeout(bye); location.href=NEXT; };
+// 1回目のタップ=最後の絵まで飛ばす(音は題字がぶつかる所へ) / 最後の絵でタップ=札の音を鳴らし、暗くなって次の画面へ(もう一度タップすれば、すぐ進む)
+app.addEventListener("click",()=>{
+  if(gone||!art) return leave();
+  if(done){ gone=true; $("off").className="on"; bye=setTimeout(leave,450); return TitleSound.go().then(s=>{ if(s&&gone){ clearTimeout(bye); bye=setTimeout(leave,1000); } }); }
+  if(!app.classList.contains("skip")){ last(); TitleSound.jump(start-skip,DON/1000); }
+});
 addEventListener("resize",()=>{ place(); if(calm&&art) draw(DONE+400); });
-addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
-place();
+addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; $("off").className=""; TitleSound.at(start-skip); TitleSound.tap(); requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
+place(); TitleSound.load();
 Promise.all([load("seriagari.webp"),load("miage.png"),load("miage_fg.png"),load("retro.png"),load("kumo.png"),load("logo_mask.webp"),...["l1","l2","rb","tap"].map(i=>ready($(i)))])
   .then(([a,m,fg,r,k])=>{ art={a,m,f:fg,r,k}; if(calm||!a) last(); requestAnimationFrame(tick); });
 }

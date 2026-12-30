@@ -25,6 +25,7 @@
 | `js/story.js` | 固定シナリオの発生と分岐(§4.4) | success-play |
 | `js/gacha.js` | ネタ作りの画面: 回数を選ぶ札・演出・結果(`03 §3.2`)。見せるだけで、発想力を引くのもパーツを足すのも success-play の `drawParts()`(演出の前に確定して保存) | success-play |
 | `js/gacha-sound.js` | ネタ作りの演出の音を、演出の時刻に合わせて鳴らす(§6.2)。`js/gacha.js` が呼ぶので、先に読む | success-play |
+| `js/title-sound.js` | タイトル画面の音を、せり上がりの動きの時刻に合わせて鳴らす(§6.2) | title |
 | `js/combos.js` | ネタコンボの判定(`03 §3.5`) | neta-builder・manzai-play・manzai2 |
 | `js/tokusyu.js` | 特殊能力の表と、どれが効いているかの判定(`03 §2.3`) | success-play・neta-builder・manzai-play・manzai2 |
 | `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・manzai2・success-play |
@@ -383,6 +384,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
   - 音の出口は、文字送りの音と同じ AudioContext(success-play の `ensureAudio()`)。iPhoneは電話などで止められたあと `"interrupted"` になるので、`"running"` でなければ起こす。
   - 読みこむのは、1回/10回の札を開いたとき(絵が先、音はそのあと)。読めない音・音を出せない端末では、その音が鳴らないだけで、演出は止めない。
   - mp3は機種によって頭に短い無音が付くので、鳴り始めを探して、ずれた分だけ飛ばす。
+- 例外(2026-12-30 ユーザー決定「Bで確定」): **タイトル画面の音**は、`audio/title/` のmp3 2個(曲 `song.mp3`・札の音 `start.mp3`。合わせて約620KB)を使う。作るのは `tools/audio/build_title.py`(素材はネタ作りの音と同じもの。曲はこのスクリプトに書いた自作)。鳴らすのは `js/title-sound.js`。`song.mp3` は0秒=動きの始まりなので、いつ鳴り始めても、動きと同じ所から鳴らす。頭の0.05秒の所の目印で、機種による頭のずれを直す。読めないとき・音を出せないときは、鳴らないだけで動きは止まらない。
 - 例外(2026-12-22 ユーザー決定): ミニゲーム「ひな壇ガヤ」のBGM・笑い声・「し〜ん」は、商用利用できるフリー音源のmp3(`audio/gaya/`)を使う。出典とライセンスは `audio/CREDITS.md`、作るのは `tools/audio/build_gaya.py`。ファイルが読めないときは合成音で代わりに鳴らす。BGMのmp3は、頭の0.05秒の所に目印の音を入れてあり、ページ側がその位置から拍の頭を求める(mp3は読み方によって頭が最大0.05秒ほどずれるため)。大喜利ライブ `ogiri-play.html` も、このBGM・笑い声・「チーン」を使う(2026-12-23 ユーザー「BGM効果音もオーケー」)。漫才プレイ `manzai2/` は笑い声だけを使う(2026-12-26 ユーザー承認。`02 §4.11`)。
 
 ### 6.3 背景

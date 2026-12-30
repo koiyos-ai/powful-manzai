@@ -41,7 +41,7 @@
 | `manzai-play.html` | 前の漫才プレイ（控え）。譜面・判定・採点の式の置き場所でもある。出番スキップ（デバッグ）はこちらが受け持つ |
 | `manzai2/` | 漫才プレイ（リズムゲーム・`02 §4.11`）。2026-12-30に、育成とメニューの漫才プレイをこちらに切り替えた |
 | `neta-builder.html` | ネタ構成（しゃべくり・コントの9枠の打線を組む）画面 |
-| `js/` | 画面で共有するコード（`scenario` 台本の再生 / `events` イベント抽選 / `story` メインシナリオ / `judges` 審査員 / `gacha` ネタ作りの画面 / `gacha-sound` その演出の音 / `combos` コンボ判定） |
+| `js/` | 画面で共有するコード（`scenario` 台本の再生 / `events` イベント抽選 / `story` メインシナリオ / `judges` 審査員 / `gacha` ネタ作りの画面 / `gacha-sound` その演出の音 / `title-sound` タイトル画面の音 / `combos` コンボ判定） |
 | `data/` | 台本・イベント・キャラの絵・背景の一覧（JSON。`scripts.json` と `events.json` は設計mdから `tools/scenario/` で作る） |
 
 ### 制作用のページ・道具
@@ -57,7 +57,7 @@
 | `tools/manzai2/` | 漫才プレイ（`manzai2/`）の道具: 前の漫才プレイから採点を取り出す（`make_core.py`）・点が同じか確かめる（`check_same.js`）・足した叩き方の判定を確かめる（`check_waza.js`）・客席の絵の切り抜き（`build_aud.py`） |
 | `tools/ending/` | エンディングの一枚絵の、Gemini用プロンプトと、セピアのドット絵への変換(`build_ending.py`) |
 | `tools/title/` | タイトル画面の動く絵の、Gemini用プロンプトと、ドット絵への変換（`build_title.py`）・筆文字の題字を作る道具（`build_logo.py`） |
-| `tools/audio/` | ネタ作りの演出の音を作る道具と、ひな壇ガヤの音の切り出し、大喜利ライブの音量の測定 |
+| `tools/audio/` | ネタ作りの演出の音・タイトル画面の音を作る道具と、ひな壇ガヤの音の切り出し、大喜利ライブの音量の測定 |
 | `tools/balance_check.html` | 満点基準・温度倍率を切り替えて舞台を見比べる確認用ページ |
 | `tools/check_params.ps1` | PARAMS.md の出典・状態の書き方を機械で点検（PowerShell） |
 | `tools/PXFEEDBACK.md` | ドット絵へのフィードバックと、そこから決まったルール |
@@ -70,7 +70,7 @@
 | `images/parts/` | キャラとネタ作りの演出の原画（[README](images/parts/README.md)） |
 | `images/bg/` | 背景・舞台・客席・マイク |
 | `racing_the_high_noon_1.mp3` / `against_the_curb.mp3` | 舞台の曲（しゃべくり / コント。どちらもBPM150） |
-| `audio/` | ネタ作りの演出の音（`gacha/`）・ひな壇ガヤの音（`gaya/`。笑い声は大喜利ライブと漫才プレイでも使う）と、出典・ライセンス（[CREDITS](audio/CREDITS.md)） |
+| `audio/` | ネタ作りの演出の音（`gacha/`）・タイトル画面の音（`title/`）・ひな壇ガヤの音（`gaya/`。笑い声は大喜利ライブと漫才プレイでも使う）と、出典・ライセンス（[CREDITS](audio/CREDITS.md)） |
 | [research/gacha-tuner.html](research/gacha-tuner.html) | ネタガチャの傾斜と発想力の収支の**調整ツール** |
 | [research/neta-gacha-design.md](research/neta-gacha-design.md) | ネタガチャ／発想力サイクルの**設計メモ**（確定値の計算の根拠） |
 | [research/powerpro-success-ux.md](research/powerpro-success-ux.md) | パワプロ／パワポケ サクセスUXの**リサーチ** |
