@@ -202,9 +202,9 @@ app.addEventListener("click",()=>{
 });
 addEventListener("resize",()=>{ place(); if(calm&&art) draw(DONE+400); });
 addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; $("off").className=""; TitleSound.at(start-skip); TitleSound.tap(); requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
-place(); TitleSound.load();
+place(); const heard=TitleSound.load();
 Promise.all([load("seriagari.webp"),load("miage.png"),load("miage_fg.png"),load("retro.png"),load("kumo.png"),load("logo_mask.webp"),...["l1","l2","rb","tap"].map(i=>ready($(i)))])
-  .then(([a,m,fg,r,k])=>{ art={a,m,f:fg,r,k}; if(calm||!a) last(); requestAnimationFrame(tick); });
+  .then(([a,m,fg,r,k])=>{ const go=()=>{ art={a,m,f:fg,r,k}; if(calm||!a) last(); requestAnimationFrame(tick); }; return heard.then(go,go); });
 }
 </script>
 </body>

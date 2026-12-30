@@ -41,6 +41,10 @@
 | [VCSL](https://github.com/sgossner/VCSL)(拍子木にした木の音の1打) | CC0 1.0 | `gata9`・`don9` | 配布元の `LICENSE` |
 | 計算で作った音 | 自作 | `think`(木魚)、`dark`(心臓の音)。どちらも FluidR3 GM の楽器を重ねてある | — |
 
+### タイトル画面の音
+
+`audio/title/` の2個(曲 `song`・札の音 `start`)も、上の素材を使っている(2026-12-30 ユーザー決定): FluidR3 GM(楽器。2個とも)、SFX Kit(拍手。`song`)、VSCO 2 CE(大太鼓。`song`)。ほかは計算で作った音。曲は、作り直しの道具 `tools/audio/build_title.py` に書いた自作。
+
 FluidR3 GM の許諾の文:
 
 ```
