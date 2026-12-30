@@ -634,6 +634,70 @@
     "weight": 10,
     "cond": {}
   },
+  "日-56": {
+    "id": "日-56",
+    "pool": "random",
+    "script": "日-56",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-57": {
+    "id": "日-57",
+    "pool": "random",
+    "script": "日-57",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-58": {
+    "id": "日-58",
+    "pool": "random",
+    "script": "日-58",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-59": {
+    "id": "日-59",
+    "pool": "random",
+    "script": "日-59",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-61": {
+    "id": "日-61",
+    "pool": "random",
+    "script": "日-61",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-62": {
+    "id": "日-62",
+    "pool": "random",
+    "script": "日-62",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-64": {
+    "id": "日-64",
+    "pool": "random",
+    "script": "日-64",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
+  "日-65": {
+    "id": "日-65",
+    "pool": "random",
+    "script": "日-65",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "倉-1": {
     "id": "倉-1",
     "pool": "random",
