@@ -1,11 +1,11 @@
-/* 新しい漫才プレイ: 音(曲・効果音・笑い声)と時計。
+/* 漫才プレイ: 音(曲・効果音・笑い声)と時計。
    時刻はどれも actx の時刻(秒)。画面と判定は、曲が「耳に聞こえている時刻」(Sound.now)に合わせる。
    時計と音の出口の開き方は、ひな壇ガヤ(gaya-play.html)で直した方式と同じ */
 const Sound=(function(){
   const AND=/Android/.test(navigator.userAgent);
   const mem=(k,v)=>{ try{ return v?localStorage.setItem(k,v):localStorage.getItem(k); }catch(e){ return null; } };
-  // 音量。曲を今の漫才プレイ(0.9)より下げて、笑い声が聞こえるすき間を作る
-  const LV={bgm:.55, duck:.38, still:.16, sfx:.8, laugh:.85};
+  // 音量。曲を前の漫才プレイ(0.9)より下げて、笑い声が聞こえるすき間を作る
+  const LV={bgm:.55, duck:.38, still:.28, sfx:.8, laugh:.85};
   const TAKES={room:3, hall:3, few:1};
   const buf={}, job={};
   let bus=null, bgm=null, voices=[], last={t:-9, lv:0, take:-1};
@@ -64,7 +64,7 @@ const Sound=(function(){
     return Math.min(t,c+.02)-(pn-perf)/1000;
   }
 
-  /* ---- 効果音(今の漫才プレイと同じ部品: 手拍子の芯と、木の音) ---- */
+  /* ---- 効果音(前の漫才プレイと同じ部品: 手拍子の芯と、木の音) ---- */
   function clap(t,fc,q,vol,dur){
     const n=actx.sampleRate*dur|0, b=actx.createBuffer(1,n,actx.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);

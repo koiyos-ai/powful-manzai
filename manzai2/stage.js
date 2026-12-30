@@ -1,4 +1,4 @@
-/* 新しい漫才プレイ: 舞台の絵(背景・二人・マイク・光・客席)。
+/* 漫才プレイ: 舞台の絵(背景・二人・マイク・光・客席)。
    舞台の絵(高さ312点)・キャラ(192点の枠)・客席を、どれも同じ大きさの点でキャンバスに描き、そのまま拡大する。
    絵はすべて今のゲームにあるもの。客席だけは、今の客席の絵から人を切り抜いたもの(tools/manzai2/build_aud.py) */
 const Stage=(function(){
@@ -35,7 +35,7 @@ const Stage=(function(){
     [mic,x]=mk(w,SH);
     if(img.front) x.drawImage(img.front,0,0);
     if(img.mic) x.drawImage(img.mic,Math.round((w-img.mic.width)/2),FY+9-img.mic.height);
-    if(STAGE_KEY==="yose"){   // 演芸グランプリ(絵は仮): 舞台の絵に描いてあるマイクを、その形で切り抜いて使う。今の漫才プレイが手前に置いているマイクの絵は太く、この近さでは顔を隠す
+    if(STAGE_KEY==="yose"){   // 演芸グランプリ(絵は仮): 舞台の絵に描いてあるマイクを、その形で切り抜いて使う。前の漫才プレイが手前に置いているマイクの絵は太く、この近さでは顔を隠す
       const k=SH/img.bg.height; x.save(); x.scale(k,k); x.beginPath(); x.ellipse(520,348,17,17,0,0,7); x.rect(514,362,12,154); x.moveTo(554,526); x.ellipse(520,526,34,15,0,0,7); x.clip(); x.setTransform(1,0,0,1,0,0); x.drawImage(bg,0,0); x.restore(); }
     [micLit,x]=mk(w,SH); x.drawImage(mic,0,0); x.globalCompositeOperation="source-atop"; x.fillStyle="rgba(255,240,190,.5)"; x.fillRect(0,0,w,SH);
   }

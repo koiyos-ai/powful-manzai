@@ -1,5 +1,5 @@
 /* 自動で作ったファイル。手で直さない(tools/manzai2/make_core.py が manzai-play.html から取り出す)。
-   新しい漫才プレイの「譜面・判定・会場温度・採点・コンボ」。中身は今の漫才プレイと同じ文。
+   漫才プレイの「譜面・判定・会場温度・採点・コンボ」。中身は前の漫才プレイと同じ文。
    ちがうのは次の3つだけ: ①時刻を引数で受け取る(tapAt / releaseAt / settle) ②判定のあとに react(札, 判定) を呼ぶ
    ③終わったときの記録(pm_result)を pmResult() で返す。画面と音は play.js・stage.js・sound.js が受け持つ */
 

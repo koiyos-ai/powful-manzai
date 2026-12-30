@@ -620,7 +620,7 @@ const STORY_IDS_ALL = () => Object.keys(SCRIPTS_DATA || {}).filter(k => /^(S-|TV
 function storyDebugOpen(){
   const s = storyState();
   openModal(`<h2>🧪 テスト用ジャンプ</h2>
-    <div style="display:flex;gap:6px;margin:0 0 8px">${[["manzai-play.html","今のほう"],["manzai2/index.html","新しいほう(試作)"]].map(([u,n])=>
+    <div style="display:flex;gap:6px;margin:0 0 8px">${[["manzai2/index.html","今のほう"],["manzai-play.html","前のほう(控え)"]].map(([u,n])=>
       `<button class="modal-btn" style="margin:0;flex:1;font-size:12px;padding:7px 4px;line-height:1.35" data-play="${u}">漫才プレイを試す<br>${n}</button>`).join("")}</div>
     <p style="font-size:12px;color:#8a93c0;margin:0 0 6px">実機テスト版だけの機能です。選んだ週の始まりに移動します。</p>
     <div style="display:flex;flex-direction:column;gap:6px;max-height:calc(46vh / var(--z,1));overflow:auto">

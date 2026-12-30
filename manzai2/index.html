@@ -13,10 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
-<title>漫才の頂き ─ 漫才プレイ(新・試作)</title>
+<title>漫才の頂き ─ 漫才プレイ</title>
 <script src="../js/fit.js"></script>
 <style>
-  /* 新しい漫才プレイ(試作)。今の漫才プレイは ../manzai-play.html。
+  /* 漫才プレイ(manzai2)。前の漫才プレイは ../manzai-play.html。
      舞台・二人・客席はキャンバス(stage.js)、札と文字はその上に重ねたHTML(play.js)。大きさは stage.js の layout() が決め、--top(舞台の高さ) --lane(札の通り道の高さ) に入れる */
   :root{
     --ink:#16234f; --ink-deep:#0a1130; --cream:#fff8e6; --yellow:#ffce2b; --red:#ff5252; --orange:#ff9a3c; --green:#3ccf6e; --blue:#34a6ff;
@@ -71,13 +71,13 @@
   .card.rest>div{--c:#4b558a;border-style:dotted;border-color:#aeb8e6}
   .card.rest b,.card.rest small{color:#dfe5ff}
   .card.back>div{outline:2px dashed #fff;outline-offset:-6px}
-  /* 叩き方のふだ(間・裏・連打・長押し) */
+  /* 叩き方のふだ(間・裏・連打・ため) */
   .card i{position:absolute;z-index:2;left:50%;top:-17px;transform:translateX(-50%);font-style:normal;font-size:16px;line-height:1;padding:4px 8px;border-radius:6px;white-space:nowrap;color:#fff;background:#5a648c;box-shadow:0 0 0 2px var(--ink-deep)}
   .card.back i{background:#9a4fd0}
   .card.roll i{background:#e0301c;font-size:18px;top:-19px;animation:bibi .16s steps(2) infinite}
   .card.hold i{background:#1d5fa8}
   @keyframes bibi{50%{transform:translateX(-50%) rotate(-4deg) scale(1.08)}}
-  /* 連打・長押し: 頭がまん中で止まり、尻尾が縮んでいく */
+  /* 連打・ため: 頭がまん中で止まり、尻尾が縮んでいく */
   .card.long>div{flex-direction:row;justify-content:flex-start;background:repeating-linear-gradient(115deg,rgba(255,255,255,.30) 0 7px,transparent 7px 16px),var(--c)}
   .card.long.l>div{justify-content:flex-end}
   .card.long p{flex:none;width:var(--w);display:flex;flex-direction:column;align-items:center}
@@ -197,7 +197,20 @@
   .ov h2{top:calc(var(--top)*.08 + var(--sat)*.5);font-size:42px}
   .box{padding:34px 16px calc(16px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(180deg,rgba(10,17,48,0),rgba(10,17,48,.93) 34px)}
   button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
-  #back{position:absolute;left:12px;top:calc(12px + var(--sat));min-height:40px;padding:0 14px;font-size:14px;background:var(--ink);border:2px solid #fff;border-radius:8px}
+  #back,#howBtn{position:absolute;left:12px;top:calc(12px + var(--sat));min-height:40px;padding:0 14px;font-size:14px;background:var(--ink);border:2px solid #fff;border-radius:8px}
+  #howBtn{left:auto;right:12px}
+  #how{z-index:30;justify-content:center;align-items:center;gap:min(1.6vh,12px);padding:calc(8px + var(--sat)) 14px calc(8px + var(--sab));background:var(--ink-deep)}
+  #how h3{font-weight:400;font-size:24px;line-height:1.1;color:var(--yellow)}
+  #howList{list-style:none;margin:0;padding:0;width:100%;max-width:420px}
+  #howList li{display:flex;align-items:center;gap:14px;height:min(9.2vh,74px);border-top:2px solid #26315f}
+  #howList .card{--w:78px;--h:36px;--f:16px;position:relative;flex:none;margin:12px 0 0;visibility:visible;will-change:auto}
+  #howList .card i{font-size:13px;top:-13px;padding:2px 6px;animation:none}
+  #howList .card.rally>div{border-radius:15px}
+  #howList .card.rally::after{width:18px;height:13px}
+  #howList .card.cut::before{width:14px}
+  #how .hint{text-align:center}
+  #howList p{flex:1;text-align:left;font-size:13px;line-height:1.35;color:#dfe5ff}
+  #howList p b{display:block;font-weight:400;font-size:16px;line-height:1.3;color:#fff}
   #info{font-size:14px;line-height:1.6;color:#ffe9a8;word-break:keep-all;overflow-wrap:anywhere}
   .songs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:400px}
   .song{min-height:76px;padding:8px 6px;border:4px solid var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--ink)}
@@ -241,6 +254,7 @@
 
   <section class="ov" id="title">
     <button id="back">‹ もどる</button>
+    <button id="howBtn">叩き方</button>
     <h1>漫才プレイ</h1>
     <div class="box">
       <p id="info"></p>
@@ -252,6 +266,13 @@
       <div class="ofs"><span>音ズレ調整</span><button data-ofs="-50">−50</button><button data-ofs="-10">−10</button><output id="ofs">0 ms</output><button data-ofs="10">＋10</button><button data-ofs="50">＋50</button></div>
       <p class="hint">タップが「早い」と感じたら＋、「遅い」と感じたら−</p>
     </div>
+  </section>
+
+  <section class="ov" id="how" hidden>
+    <h3>叩き方</h3>
+    <ul id="howList"></ul>
+    <p class="hint">画面のどこを叩いてもOK<br>小さい札ほど強いネタで、タイミングがきびしい</p>
+    <button class="main" id="howClose">とじる</button>
   </section>
 
   <section class="ov" id="result" hidden>

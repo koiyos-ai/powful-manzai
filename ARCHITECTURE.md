@@ -31,7 +31,7 @@
 | `js/fit.js` | 広い画面で漫才プレイの画面を丸ごと拡大する倍率(`DESIGN Layout`)。最初の絵が出る前に読む | manzai-play・manzai2 |
 | `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | index・success-play |
 
-- **新しい漫才プレイ(試作・`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `waza.js`(叩き方。どのパーツに何を付けるかの表 `TATAKI`)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
+- **漫才プレイ(`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `waza.js`(叩き方。どのパーツに何を付けるかの表 `TATAKI`)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
 
 ## 2. 画面構成と遷移
 
@@ -40,18 +40,18 @@ title.html(タイトル画面。ゲームを開くと最初に出る) ─→ ind
 index.html(メニュー。#menu を付けずに開くと title.html へ移る。メニューへ戻るリンクは必ず index.html#menu にする)
  ├─→ success-play.html(育成・ハブ画面)
  │     ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()
- │     ├─→ manzai-play.html(本番モード)    … pm_honban を積んで遷移
+ │     ├─→ manzai2/index.html(本番モード)  … pm_honban を積んで遷移
  │     │     └─→ success-play.html         … pm_result を積んで戻る
- │     ├─→ manzai2/index.html(同じ本番モード・試作) … 出番の前の画面で新しいほうを選んだとき(pm_stage2)。往復の中身は manzai-play と同じ
+ │     ├─→ manzai-play.html(前の漫才プレイ=控え) … 出番スキップ(デバッグ)と、manzai2 が2回続けて開けなかったとき。往復の中身は同じ
  │     └─→ ogiri-play.html(大喜利ライブ)・gaya-play.html(ひな壇ガヤ) … pm_mini を積んで遷移
  │           └─→ success-play.html         … pm_mini_result を積んで戻る
- ├─→ manzai-play.html(単体・フリープレイ)・manzai2/index.html(試作の入口)
+ ├─→ manzai2/index.html(単体・フリープレイ)
  ├─→ neta-builder.html(単体)
  └─→ credits.html(素材の権利の表記)
 ```
 
 - **本番往復プロトコル**(変更時は両側を同時改修):
-  1. 育成側: `startHonban()` が `pm_honban` を set → `manzai-play.html` へ(試作の舞台を選んでいれば `manzai2/index.html` へ。行き先は `stageURL()` が決める)
+  1. 育成側: `startHonban()` が `pm_honban` を set → `manzai2/index.html` へ(行き先は `STAGE_PAGE` と `stageURL()` が決める)
   2. 漫才側: 起動時に `pm_honban` を読む。終演時に `pm_result` を set → 育成へ戻る
   3. 育成側: 起動時に `maybeApplyHonbanResult()` が `pm_result` を消費(読んだら即削除)
 - 新画面を足す場合もこの「**行きはリクエスト、帰りはリザルト、受信側が消費削除**」の形を踏襲する。
@@ -77,8 +77,8 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 | `pm_mini_result` | ogiri-play・gaya-play | success | 結果。大喜利ライブ `{id, ok, score}` / ひな壇ガヤ `{id, ba, uke:ウケた回数}`(消費削除) |
 | `pm_flow` | success(打線の組み替えだけ neta-builder も書く) | success | 途中で閉じた場面から再開するための控え(§3.4)。`{v, kind, arg, seed, ui, snap, log}`。流れが終わると消す |
 | `pm_gacha_fx` | success | success | ネタ作りの演出のスイッチ `"1"`=オン / `"0"`=オフ(2026-12-22)。端末ごとの好みなので、`clearSave()` でも `?newgame=1` でも**消さない**。まだ無いときはオン(端末が「動きを減らす」の設定ならオフ) |
-| `pm_stage2` | success | success | 出番の舞台に、新しい漫才プレイ(試作・`02 §4.11`)を使うか(`"1"`=使う。無い・`"0"`=今の漫才プレイ)。出番の前の画面のボタン `#dbg-stage` で切り替える。端末ごとの選択なので、`clearSave()` でも `?newgame=1` でも**消さない**(2026-12-26) |
-| `pm_stage2_miss` | success・manzai2 | success | 新しい漫才プレイを開こうとして、まだ開けていない回数。育成側が移る前に+1し、向こうの画面が開いたら消える。2になったら今の漫才プレイで開く(開けないページへ出番待ちのたびに飛んで、先へ進めなくなるのを防ぐ。ボタンで選び直せば数え直し。2026-12-26) |
+| `pm_ofs` | manzai2 | manzai2 | 漫才プレイの音ズレ調整(ミリ秒の整数・±990まで。`02 §4.10`)。無い・こわれた値のときは0。端末ごとの設定なので、`clearSave()` でも `?newgame=1` でも**消さない**(2026-12-30)。なお `pm_stage2`(新旧の選択・2026-12-26〜30)は使わなくなった。残っていても読まない |
+| `pm_stage2_miss` | success・manzai2 | success | 漫才プレイ(`manzai2/`)を開こうとして、まだ開けていない回数。育成側が移る前に+1し、向こうの画面が開いたら消える。2になったら、その1回だけ前の漫才プレイで開き、数え直す(開けないページへ出番待ちのたびに飛んで、先へ進めなくなるのを防ぐ。2026-12-26) |
 | `pm_snd0`・`pm_snd` | success・gaya-play・manzai2 | gaya-play・manzai2 | ひな壇ガヤが、Androidで音の出口(AudioContext)を開くときの控え(2026-12-24)。`pm_snd0`=文字送りの音の出口の大きさ(`baseLatency`・秒)、`pm_snd`=前回その何倍で開いたか(`"1.5"`/`"2.5"`)。Androidのブラウザは、大きさが同じ出口を、止めて5秒のあいだ使い回す。作り直した出口では音が0.05〜0.15秒遅れて出ることがあり、ページには分からないので、毎回違う大きさにして新しい出口を開く。開いているあいだは、聞こえない小さな信号(-120dB)を流し続ける(まったくの無音が30秒続くと、ブラウザが出口を止めて開き直すため)。無くても動く |
 
 **`pm_honban`**
@@ -358,11 +358,11 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 
 > 原則: **「舞台の上」は漫才側、「舞台の外」は育成側**。同じ式を両側に書かない。育成側は出来%を受け取るだけで、計算し直さない。
 >
-> **新しい漫才プレイ(`manzai2/`)も、式は書かない**。`manzai2/core.js` は、`tools/manzai2/make_core.py` が `manzai-play.html` から譜面・判定・温度・採点・コンボの関数を文字どおり取り出したもの(手で直さない)。`manzai-play.html` のそこを直したら `make_core.py` を動かし直し、`tools/manzai2/check_same.js` で、同じ叩き方なら同じ `pm_result` になることを確かめる。足した叩き方(`02 §4.11`)は `manzai2/waza.js` にだけ書く: 譜面をタグごとに書きかえ、「叩かない札」と「離す札」の判定を足し、点はどの札も `core.js` の `judgeNote` に渡す。決めたとおりに判定されるかは `tools/manzai2/check_waza.js` で確かめる。
+> **漫才プレイ(`manzai2/`)にも、式は書かない**。`manzai2/core.js` は、`tools/manzai2/make_core.py` が `manzai-play.html` から譜面・判定・温度・採点・コンボの関数を文字どおり取り出したもの(手で直さない)。`manzai-play.html` のそこを直したら `make_core.py` を動かし直し、`tools/manzai2/check_same.js` で、同じ叩き方なら同じ `pm_result` になることを確かめる。足した叩き方(`02 §4.11`)は `manzai2/waza.js` にだけ書く: 譜面をタグごとに書きかえ、「叩かない札」と「離す札」の判定を足し、点はどの札も `core.js` の `judgeNote` に渡す。決めたとおりに判定されるかは `tools/manzai2/check_waza.js` で確かめる。
 >
 > **【デバッグ・一時的】劇場出番スキップ(2026-12-19ユーザー指示)**: 劇場出番のタップ待ちに「DEBUG 出番スキップ(90%)」ボタン(`success-play` の `#dbg-skip`)。押すと `pm_honban.debugSkip=0.9` を付けて manzai-play へ行き、`debugSkipStage()` が今の打線(しゃべくり/コントの良い方)を**ふだんと同じ `judgeNote()` で全部ピタッ!**で演じたウケ量の90%を出来として返し、すぐ育成へ戻る(採点は舞台側の1か所のまま)。出番の前後のイベントはふだんどおり。ゲームを仕上げるときに両方を消す。
 >
-> **【試作】舞台の選択(2026-12-26ユーザー承認)**: 出番のタップ待ちに、今の漫才プレイと新しいほうを切り替えるボタン(`#dbg-stage`・`pm_stage2`)。劇場・MIグランプリ・演芸グランプリのどれでも選べる。出番スキップは、選んだほうに関係なく manzai-play が受け持つ。新しいほうが2回続けて開けなかったら、今のほうで開く(`stageURL()`・`pm_stage2_miss`)。🧪の画面からは、どちらもフリープレイで試せる(テスト版はタイトルを通らないため)。どちらを使うか決まったら、ボタンと `stage2()` を消す。
+> **舞台のページ(2026-12-30ユーザー決定で切り替え)**: 劇場・MIグランプリ・演芸グランプリとも `manzai2/`。決めているのは `success-play` の `STAGE_PAGE`(前の漫才プレイに戻すときは、ここを `manzai-play.html` にする)。出番スキップは manzai-play が受け持つ。`manzai2/` が2回続けて開けなかったら、その1回だけ前の漫才プレイで開く(`stageURL()`・`pm_stage2_miss`)。🧪の画面からは、どちらもフリープレイで試せる。
 
 ## 6. アセット規約
 
@@ -383,7 +383,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
   - 音の出口は、文字送りの音と同じ AudioContext(success-play の `ensureAudio()`)。iPhoneは電話などで止められたあと `"interrupted"` になるので、`"running"` でなければ起こす。
   - 読みこむのは、1回/10回の札を開いたとき(絵が先、音はそのあと)。読めない音・音を出せない端末では、その音が鳴らないだけで、演出は止めない。
   - mp3は機種によって頭に短い無音が付くので、鳴り始めを探して、ずれた分だけ飛ばす。
-- 例外(2026-12-22 ユーザー決定): ミニゲーム「ひな壇ガヤ」のBGM・笑い声・「し〜ん」は、商用利用できるフリー音源のmp3(`audio/gaya/`)を使う。出典とライセンスは `audio/CREDITS.md`、作るのは `tools/audio/build_gaya.py`。ファイルが読めないときは合成音で代わりに鳴らす。BGMのmp3は、頭の0.05秒の所に目印の音を入れてあり、ページ側がその位置から拍の頭を求める(mp3は読み方によって頭が最大0.05秒ほどずれるため)。大喜利ライブ `ogiri-play.html` も、このBGM・笑い声・「チーン」を使う(2026-12-23 ユーザー「BGM効果音もオーケー」)。新しい漫才プレイ `manzai2/` は笑い声だけを使う(2026-12-26 ユーザー承認。`02 §4.11`)。
+- 例外(2026-12-22 ユーザー決定): ミニゲーム「ひな壇ガヤ」のBGM・笑い声・「し〜ん」は、商用利用できるフリー音源のmp3(`audio/gaya/`)を使う。出典とライセンスは `audio/CREDITS.md`、作るのは `tools/audio/build_gaya.py`。ファイルが読めないときは合成音で代わりに鳴らす。BGMのmp3は、頭の0.05秒の所に目印の音を入れてあり、ページ側がその位置から拍の頭を求める(mp3は読み方によって頭が最大0.05秒ほどずれるため)。大喜利ライブ `ogiri-play.html` も、このBGM・笑い声・「チーン」を使う(2026-12-23 ユーザー「BGM効果音もオーケー」)。漫才プレイ `manzai2/` は笑い声だけを使う(2026-12-26 ユーザー承認。`02 §4.11`)。
 
 ### 6.3 背景
 

@@ -1,9 +1,9 @@
-/* 新しい漫才プレイ: 進行・札・二人の振り付け・最初と結果の画面。
-   採点と判定の土台は core.js(今の漫才プレイと同じ文)、足した叩き方は waza.js。舞台の絵は stage.js、音は sound.js。
+/* 漫才プレイ: 進行・札・二人の振り付け・最初と結果の画面。
+   採点と判定の土台は core.js(前の漫才プレイと同じ文)、足した叩き方は waza.js。舞台の絵は stage.js、音は sound.js。
    決めたことは 02_MANZAI_PLAY §4.11 */
 const $=id=>document.getElementById(id);
 const sec=()=>performance.now()/1000;
-if(HONBAN && typeof HONBAN.debugSkip==="number") location.replace("../manzai-play.html");   // 【デバッグ】出番スキップは、今の漫才プレイが受け持つ
+if(HONBAN && typeof HONBAN.debugSkip==="number") location.replace("../manzai-play.html");   // 【デバッグ】出番スキップは、前の漫才プレイが受け持つ
 
 /* =========================================================================
    だれの札か・振り付け
@@ -33,19 +33,22 @@ const CHO={
   "ツッコミ/例え":  [["upO shinken talk","base - nod"],["reachI shinken grow","base odoroki lean"],["sideI tsukkomi chop","base odoroki hit",1.4]],
   "ツッコミ/ノリ":  [["upO warai hop","upO warai hop"],["up warai shake","up warai shake"],["sideI tsukkomi chop","base odoroki hit",1.6]],
   "ツッコミ/説明":  [["sideI shinken talk","base relax nod"],["base katamayu still","base - still"],["sideI tsukkomi chop","base odoroki hit",1.3]],
-  "ツッコミ/スカシ":[["base relax away","upI odoroki still"],["lowI katamayu talk","base suberi koke",1.1]],
+  "ツッコミ/スカシ":[["lowI relax talk","base relax nod"],["base relax away","upI odoroki still"],["lowI katamayu talk","base suberi koke",1.1]],
   "オチ/裏切り":    [["base - nod","lowI - talk"],["base katamayu nod","lowO shinken talk"],["base odoroki hit","upI warai spin",1.5]],
   "オチ/回収":      [["base - nod","lowI - talk"],["base katamayu still","sideI shinken talk"],["base odoroki lean","reachI shinken hop"],["base odoroki lean","banzai odoroki grow"]],
   // 足した叩き方(waza.js)のとき
   "言い合い/フリ":  [["sideI shinken talk","base - nod"],["base odoroki lean","reachI shinken talk"],["sideI tsukkomi chop","base odoroki lean",.8],["base odoroki lean","upI tsukkomi hop",1.2]],
+  // 4つ目=離したとき。無い札は react の「ドン」(矢田のばんざい)
+  "ため/フリ":      [["sideO relax talk","base - nod"],["lowI relax talk","base relax nod"],["reachI shinken grow","base - nod"],["upI warai hop","base warai nod",1.1]],
+  "ため/ツッコミ":  [["upO shinken talk","base - nod"],["lowI shinken talk","base relax nod"],["reachI shinken grow","base odoroki lean"],["sideI tsukkomi chop","base odoroki hit",1.6]],
   "ため":           [["base - nod","lowI - talk"],["base katamayu still","sideI shinken talk"],["base odoroki lean","reachI shinken grow"]],
 };
 const FINALE=["sideI tsukkomi chop","base odoroki hit",1.9];
-const choOf=nt=>nt.partIdx<0 ? FINALE : ((CHO[nt.waza]||CHO[nt.waza+"/"+nt.kind]||CHO[nt.kind+"/"+nt.tag]||CHO[nt.kind+"/"+TAG_FALLBACK[nt.kind]]||[])[nt.k]||["base - nod","base - nod"]);
+const choOf=nt=>nt.partIdx<0 ? FINALE : ((CHO[nt.waza+"/"+nt.kind]||CHO[nt.waza]||CHO[nt.kind+"/"+nt.tag]||CHO[nt.kind+"/"+TAG_FALLBACK[nt.kind]]||[])[nt.k]||["base - nod","base - nod"]);
 const swing=(spec,n)=>spec.replace(/^up /,n%2?"upI ":"upO ");   // 連打: 叩くたびに左右の手を入れかえる
 
 /* =========================================================================
-   core.js が呼ぶ名前。今の漫才プレイでは1つずつの演出。ここでは react() がまとめて受け持つ
+   core.js が呼ぶ名前。前の漫才プレイでは1つずつの演出。ここでは react() がまとめて受け持つ
    ========================================================================= */
 function sfxTap(){} function sfxMiss(){} function sfxLaugh(){} function spawnSparks(){} function bounceAudience(){}
 function actBoke(){} function showBurst(){} function spawnLaughPops(){}
@@ -77,7 +80,7 @@ function rollHitEffect(nt){
   puff(nt.kind,"",nt.d); kick(.006,.8);
   if(nt.cnt) nt.cnt.textContent=n<nt.rollNeed?n+"/"+nt.rollNeed:n+"!";
 }
-// 長押し・ためを押し始めた: 押しているあいだ、だんだん大きくなる
+// ためを押し始めた: 押しているあいだ、だんだん大きくなる
 function holdStartEffect(nt,j){
   Sound.tap(nt.kind,j||nt.holdStartJudge); pair(nt,1,3); puff(nt.kind,j,nt.d); (nt.rel||nt).els.forEach(e=>{ e.classList.remove("lost"); e.classList.add("busy"); });
   Stage.zoom(nt.kind==="オチ"?1.26:1.12,ownerOf(nt)==="hero"?.38:.62,.5,3); if(nt.rel) Sound.charge(Math.max(.1,G.t0+nt.rel.beat*G.spb-Sound.now()));
@@ -101,7 +104,7 @@ function react(nt,j){
   showStamp(nt.type==="wait"&&j==="perfect"?"both":who);
   if(j==="miss"){ sceen(nt,who,now); return; }
   if(!fin&&nt.type!=="wait") cueAbil(nt.partIdx);
-  if(nt.type==="wait"){ if(j==="perfect"){ G.waited=true; return; } Sound.hush(); }   // 間: 待てた。静けさはそのままで、次の札でドッと来る
+  if(nt.type==="wait"){ if(j==="perfect"){ G.waited=true; return; } Sound.hush(); }   // 間: 待てた。静けさはそのままで、次の札へ
   const boom=G.waited&&j==="perfect"&&!quiet(); G.waited=false;
   if(fin){ finale(nt,j,now); return; }
   if(nt.charge){ nt.rel.held=true; holdStartEffect(nt,j); return; }
@@ -117,14 +120,14 @@ function react(nt,j){
   const good=j==="good";
   if(nt.type==="hold"||rel){   // 押しきった・離した: 大きくなった体を、ドンと決める
     if(who==="yada"){ Stage.act("yada","banzai warai jump",good?.7:1.25,now,.8); Stage.act("hero","base odoroki hit",good?.5:1,now,.8); }
-    else{ Stage.act("hero",nt.kind==="ツッコミ"?"upI tsukkomi hop":"upI warai hop",good?.6:1.1,now,.5); Stage.act("yada",nt.kind==="ツッコミ"?"base odoroki hit":"base warai nod",good?.5:.9,now,.5); }
+    else pair(nt,good?.6:1,.8);
     if(!good&&nt.kind!=="フリ"){ const x=Stage.pt(who); lines(now,x,Stage.FY-110,96,.3); Stage.bits(now,x,Stage.FY-150,18,["#ffce2b","#ff7a5c","#fff"]); }
     Sound.tap(nt.kind,j); kick(good?.02:.05,good?1:3.5);
   }
   else if(nt.type!=="roll") pair(nt,good?.6:1,last?.75:.62);
   if(!good && last && !held && nt.kind!=="フリ"){ const x=who==="both"?Stage.V.W/2:Stage.pt(who); Stage.bits(now,x,Stage.FY-150,10,["#ffce2b","#fff"]); }
-  if(boom){ const x=Stage.V.W/2; kick(.05,3.5); lines(now,x,Stage.FY-100,92,.3); Stage.bits(now,x,Stage.FY-150,14,["#ffce2b","#fff"]); }   // 間のあと: ドッ
-  laughFor(nt,boom?1.5:(last?1:.62)*(good?.5:1),boom||last&&!good);
+  if(boom){ const x=Stage.V.W/2; kick(.05,3.5); lines(now,x,Stage.FY-100,92,.3); Stage.bits(now,x,Stage.FY-150,14,["#ffce2b","#fff"]); }   // 間のあと: 光と紙吹雪(笑い声の大きさは、ふつうの札と同じ。2026-12-30ユーザー決定)
+  laughFor(nt,(last?1:.62)*(good?.5:1),last&&!good);
 }
 // シーン: 二人とも固まる。明かりが落ちて、客席が静まる
 function sceen(nt,who,now){
@@ -226,7 +229,7 @@ const X=d=>bl*(1.437*d-.1254*d*d), SC=d=>1-.28*Math.min(1,Math.max(0,d)/2);
 const SWAP=2.2;                                // 入れかわりの札が、反対側に現れる所(×bl)
 let bl=60, fz=1, rallies=[], hitD=0, hitWait=false;  // bl=1拍で進む距離(px)
 function buildCards(){
-  document.querySelectorAll(".card").forEach(e=>e.remove()); if(!G.all) wazaSplit();
+  document.querySelectorAll("#lane .card").forEach(e=>e.remove()); if(!G.all) wazaSplit();
   const W=Stage.V.w, SZ=SIZES, N=G.all; fz=Math.min(1.2,(Stage.V.lane-38)/112); bl=(W/2+34)/LANE_TRAVEL_BEATS; rallies=[]; hitD=0;
   N.forEach((nt,i)=>{
     const prev=N[i-1], next=N[i+1], same=N.filter(n=>n.partIdx===nt.partIdx), fin=nt.partIdx<0, who=ownerOf(nt), wait=nt.type==="wait", rel=nt.type==="release";
@@ -285,7 +288,7 @@ function drawCards(beat,now){
   // 叩く丸は、いま叩く札の大きさに合わせる。間のときは、叩かない印(点線)にする
   if(cur&&cur.d!==hitD){ hitD=cur.d; $("lane").style.setProperty("--d",hitD+"px"); }
   const wt=!!cur&&cur.type==="wait"&&cur.beat-beat<.75; if(wt!==hitWait){ hitWait=wt; $("hit").classList.toggle("wait",wt); }
-  // 次の札までの合図: 輪が1拍かけて縮み、丸とぴったり重なったときが叩くとき。押しているあいだ(長押し・ため)は、丸のまわりの目盛りが1周したときが離すとき
+  // 次の札までの合図: 輪が1拍かけて縮み、丸とぴったり重なったときが叩くとき。押しているあいだ(ため)は、丸のまわりの目盛りが1周したときが離すとき
   const c=G.rel.find(n=>n.held&&!n.judged)||G.notes.find(n=>n.holding&&!n.judged), g=$("gauge"), r=$("ring"), d=next&&!c&&next.type!=="wait"?next.beat-beat:9;
   if(d<1){ r.style.opacity=.15+.75*(1-d); r.style.transform=`scale(${(next.d+(RING*fz-next.d)*d)/hitD})`; } else r.style.opacity=0;
   g.style.opacity=c?1:0; if(c) g.style.setProperty("--p",Math.max(0,Math.min(1,(beat-c.head)/c.len))*360+"deg");
@@ -305,7 +308,7 @@ function direct(beat,now){
   if(beat>=TAME){ Stage.talk("both"); Z(1.16+.05*(beat-TAME),.5,.56,4); return; }
   const nt=G.all.find(n=>n.partIdx===part); if(!nt) return;
   const who=nt.rally>=0?"both":ownerOf(nt), x=who==="hero"?.34:who==="yada"?.66:.5; Stage.talk(who);
-  if(holding()) return;                                 // 長押し・ためのあいだは holdStartEffect の寄りのまま
+  if(holding()) return;                                 // ためのあいだは holdStartEffect の寄りのまま
   if(wait){ Z(1.10,.5,.56,9); return; }
   if(beat>=OCHI) Z(1.03+.045*(beat-OCHI),.60,.52,4); else Z(1.035,x,.6,5);
 }
@@ -373,7 +376,7 @@ function press(e){
   wazaSettle(t); wazaTap(t);
   if(!had&&holding()) holdPtr=e.pointerId===undefined?"key":e.pointerId;
 }
-function release(e){ if(!G||G.finished) return; const id=e.pointerId===undefined?"key":e.pointerId; if(id===holdPtr) wazaRelease(Sound.now(e.timeStamp)); }   // 長押し・ためは、押し始めた指を離したときだけ
+function release(e){ if(!G||G.finished) return; const id=e.pointerId===undefined?"key":e.pointerId; if(id===holdPtr) wazaRelease(Sound.now(e.timeStamp)); }   // ためは、押し始めた指を離したときだけ
 $("tap").addEventListener("pointerdown",press); $("tap").addEventListener("pointerup",release); $("tap").addEventListener("pointercancel",release);
 $("tap").addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{ if(e.key===" "&&!e.repeat&&G&&!G.finished) press(e); });
@@ -396,15 +399,29 @@ function showTitle(msg){
     if(!hasLineup("konto")) off("konto","コント打線が未編成");
   }else info.textContent=hasLineup("shab")?"育成の打線で本番 ─ "+getNeta("shab").length+"枚":"(サンプルネタで試遊)";
   document.querySelectorAll(".song").forEach(b=>b.addEventListener("click",()=>start(b.dataset.song)));
+  // 音ズレ調整は端末が覚える(2026-12-30ユーザー承認)
   const ofs=()=>{ $("ofs").textContent=(userOffsetMs>0?"+":"")+userOffsetMs+" ms"; };
-  document.querySelectorAll("[data-ofs]").forEach(b=>b.addEventListener("click",()=>{ userOffsetMs+=+b.dataset.ofs; ofs(); }));
+  try{ userOffsetMs=Math.max(-990,Math.min(990,Math.round(+localStorage.getItem("pm_ofs"))||0)); }catch(e){}
+  ofs();
+  document.querySelectorAll("[data-ofs]").forEach(b=>b.addEventListener("click",()=>{ userOffsetMs+=+b.dataset.ofs; ofs(); try{ localStorage.setItem("pm_ofs",userOffsetMs); }catch(e){} }));
+  // 叩き方の一覧。見本は、本番の札と同じ形・同じ「ふだ」で出す
+  const HOW=[["","t-tsukami","自己紹介","","タップ","丸に重なったら叩く"],
+    ["rest wait","","間","待つ","間","叩かずに待つ"],
+    ["back","t-boke","ひねり","裏","裏","半拍おくれて叩く"],
+    ["roll","t-boke","動き","連打!!","連打","丸にいるあいだに6回叩く"],
+    ["hold charge","t-furi","説明","ためる","ためる","押したまま、目盛りが1周したら離す"],
+    ["rally","t-furi","持論","言い合い","言い合い","行き来する札が、丸を通るたびに叩く"],
+    ["cut r","t-tsukkomi","直球","食い気味","食い気味","半拍早く、2倍の速さで来る"],
+    ["swap","t-boke","裏切り","入れかわり","入れかわり","丸の手前で消えて、反対側から来る"]];
+  $("howList").innerHTML=HOW.map(([c,k,tag,mark,name,text])=>`<li><span class="card sz-M ${c} ${k}">${mark?`<i>${mark}</i>`:""}<div><b>${tag}</b></div></span><p><b>${name}</b>${text}</p></li>`).join("");
+  $("howBtn").addEventListener("click",()=>{ $("how").hidden=false; }); $("howClose").addEventListener("click",()=>{ $("how").hidden=true; });
 })();
 
 /* ---- 結果 ---- */
 function finish(){
   if(G.finished) return; G.finished=true; $("lane").hidden=true;
   const r=pmResult(), c=G.counts, acc=r.acc, t=G.temp;
-  // 文言は今の漫才プレイと同じ。手ごたえ(二人の気持ち)だけを言い、客の反応は決めつけない(02 §4.7)
+  // 文言は前の漫才プレイと同じ。手ごたえ(二人の気持ち)だけを言い、客の反応は決めつけない(02 §4.7)
   const flop=HONBAN&&HONBAN.forceSuberi, k=flop?3:acc>=85?0:acc>=65?1:acc>=40?2:3;
   $("rank").textContent=flop?"スベった":["カンペキや!","ええ感じ!","ビミョー…","ガタガタや…"][k]; $("rank").style.color=["#ffce2b","#3ccf6e","#34a6ff","#b4bcd6"][k];
   const chips=(id,list)=>$(id).replaceChildren(...list.map(([s,n,col])=>{ const e=document.createElement("span"); e.style.setProperty("--c",col); e.append(s); if(n!==""){ const b=document.createElement("b"); b.textContent=" "+n; e.append(b); } return e; }));

@@ -42,11 +42,12 @@ function run(cases){
   // ② 1枚だけ動きを変える
   const deck=w=>[["ツカミ","ギャグ",w],["フリ","日常",w],["フリ","持論",w],["ボケ","誇張",w],["ツッコミ","直球",w],["フリ","説明",w],["ツッコミ","スカシ",w],["ボケ","裏切り",w],["オチ","回収",w]];
   const W={2:[.075,.138,.207],5:[.065,.12,.18],8:[.052,.096,.144]}, one=async(w,act,off)=>(await p.evaluate(run,[{parts:deck(w),act,off}]))[0];
+  { const k=await p.evaluate(()=>Object.values(TATAKI).filter(w=>!PATTERN[w])); ok("表にない叩き方 "+k,!k.length); }
   for(const w of [2,5,8]){
     const k=(await one(w,{})).kinds, at=s=>k.indexOf(s), [P,Gd,B]=W[w], [LP,LG,LB]=W[2], T=async(name,i,a,want,others)=>{ const r=await one(w,Object.assign({[i]:a},others)); ok(`${name} 威力${w} ${a}→${r.j[i]}(${want})`, r.j[i]===want&&r.sum===r.n&&r.j.every((j,x)=>x===i||others&&x in others||j==="perfect")); };
-    const wait=at("wait"), rel=at("release"), ch=at("tap/charge"), cut=at("tap/cut"), hold=at("hold"), ra=at("tap/rally");
+    const wait=at("wait"), rel=at("release"), ch=at("tap/charge"), cut=at("tap/cut"), ra=at("tap/rally");
     for(const s of [-1,1]){ await T("間を叩いた",wait,s*.05,"bad"); await T("ため・離す",rel,s*(LP-.01),"perfect"); await T("ため・離す",rel,s*(LG-.01),"good"); await T("ため・離す",rel,s*(LB-.01),"bad"); await T("食い気味",cut,s*(P-.005),"perfect"); await T("食い気味",cut,s*(Gd-.005),"good"); await T("言い合い",ra+2,s*(P-.005),"perfect"); await T("ため・押す",ch,s*(Gd-.005),"good"); }
-    await T("間の前のほう",wait,-(B-.01),"bad"); await T("間のあと(次の札には早すぎる)",wait,Gd+.02,"perfect"); await T("離すのが早すぎ",rel,-.33,"bad"); await T("離さない",rel,null,"bad"); for(const s of [-1,1]) await T("長押し・押す",hold,s*(Gd-.005),"good"); await T("長押しを押さない",hold,null,"miss"); await T("食い気味をのがす",cut,null,"miss"); await T("言い合いの2回目をのがす",ra+1,null,"miss");
+    await T("間の前のほう",wait,-(B-.01),"bad"); await T("間のあと(次の札には早すぎる)",wait,Gd+.02,"perfect"); await T("離すのが早すぎ",rel,-.33,"bad"); await T("離さない",rel,null,"bad"); await T("食い気味をのがす",cut,null,"miss"); await T("言い合いの2回目をのがす",ra+1,null,"miss");
     await T("押さない",ch,null,"miss",{[rel]:null}); { const r=await one(w,{[ch]:null,[rel]:null}); ok("押さない→離すもシーン 威力"+w,r.j[rel]==="miss"&&r.sum===r.n); }
     { const r=await one(w,{[ch]:.25}); ok(`押すのが遅れても、離すのは間に合う 威力${w} ${r.j[ch]},${r.j[rel]}`,r.j[ch]==="miss"&&r.j[rel]==="perfect"); }
   }

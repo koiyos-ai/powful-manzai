@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""新しい漫才プレイ(manzai2/)の「譜面・判定・採点」を、今の漫才プレイ(manzai-play.html)から取り出して manzai2/core.js を作る。
+"""漫才プレイ(manzai2/)の「譜面・判定・採点」を、前の漫才プレイ(manzai-play.html)から取り出して manzai2/core.js を作る。
 
 譜面・判定・温度・採点・コンボの式は manzai-play.html にだけ書く(採点は1か所の原則・ARCHITECTURE §5)。
 manzai2/core.js は手で直さない。manzai-play.html を直したら、これをもう一度動かす。
@@ -57,7 +57,7 @@ def sub(text, old, new):
 
 
 out = ["""/* 自動で作ったファイル。手で直さない(tools/manzai2/make_core.py が manzai-play.html から取り出す)。
-   新しい漫才プレイの「譜面・判定・会場温度・採点・コンボ」。中身は今の漫才プレイと同じ文。
+   漫才プレイの「譜面・判定・会場温度・採点・コンボ」。中身は前の漫才プレイと同じ文。
    ちがうのは次の3つだけ: ①時刻を引数で受け取る(tapAt / releaseAt / settle) ②判定のあとに react(札, 判定) を呼ぶ
    ③終わったときの記録(pm_result)を pmResult() で返す。画面と音は play.js・stage.js・sound.js が受け持つ */
 """]
