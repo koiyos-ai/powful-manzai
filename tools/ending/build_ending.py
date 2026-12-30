@@ -76,6 +76,8 @@ def fix(name, im):
         # 主人公が怒って見える → 片方の眉を上げて余裕のある顔に
         poly(im, [(700, 326), (716, 326), (742, 309), (764, 318), (764, 327), (742, 328), (722, 334), (722, 337), (714, 343), (702, 340)], (249, 204, 163))
         poly(im, [(711, 322), (728, 312), (742, 303), (752, 307), (763, 317), (752, 311), (742, 311), (730, 319), (717, 328), (712, 327)], (26, 24, 22))
+    if name == 'koushi':       # 右手前の生徒の開いた口を消す(鼻と口は描かない)
+        poly(im, [(1057, 586), (1070, 586), (1073, 597), (1072, 606), (1067, 606), (1064, 603), (1061, 599), (1059, 595), (1057, 591)], (245, 206, 172))
     if name == 'shinbashi':    # ズボンのすそに残った赤(見本の塗り残し)を紺に。靴の茶色は変えない
         a = np.array(im).astype(int)
         y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]
@@ -102,7 +104,7 @@ def build(name, w=W):
 
 
 if __name__ == '__main__':
-    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu', 'nitoryu', 'waki'):
+    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu', 'nitoryu', 'waki', 'koushi'):
         _, o = build(n)
         o.quantize(colors=TONES, dither=Image.Dither.NONE).save(os.path.join(OUT, n + '.png'), optimize=True)
         print(n, o.size, os.path.getsize(os.path.join(OUT, n + '.png')))
