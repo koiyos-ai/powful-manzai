@@ -116,7 +116,7 @@ def build(name, w=W):
 
 
 if __name__ == '__main__':
-    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu', 'nitoryu', 'waki', 'koushi', 'cult'):
+    for n in ('intai', 'ogura', 'shinbashi', 'variety', 'oudou', 'oomono', 'yuiitsu', 'nitoryu', 'waki', 'koushi', 'cult', 'kaisan'):
         _, o = build(n)
         o.quantize(colors=TONES, dither=Image.Dither.NONE).save(os.path.join(OUT, n + '.png'), optimize=True)
         print(n, o.size, os.path.getsize(os.path.join(OUT, n + '.png')))

@@ -2723,13 +2723,14 @@ function makeStillView(src){
       doneCb=done;
       const cs=scDeco(st ? scRawText(st) : text, false).cs, old=log.querySelector(".cue"), p=document.createElement("p"), t=document.createElement("span");
       if(old) old.remove();
+      const cue=document.createElement("span"); cue.className="cue"; cue.textContent="▼";
       if(speaker){ const w=document.createElement("span"); w.className="who"; w.textContent=speaker; p.appendChild(w); }
       p.appendChild(t); log.appendChild(p);
-      cs.forEach(o=>scPutChar(t,o)); p.style.minHeight=p.offsetHeight+"px";   // 先に全文の高さを取っておく(文字送りの途中で行がずれない)
+      cs.forEach(o=>scPutChar(t,o)); p.appendChild(cue); p.style.minHeight=p.offsetHeight+"px"; cue.remove();   // 先に全文と▼の高さを取っておく(文字送りの途中で行がずれず、▼が次の行に回っても収まる)
       log.scrollTop=log.scrollHeight;
       scAutoCancel();
       scTypeDeco(t, cs, ()=>{
-        const c=document.createElement("span"); c.className="cue"; c.textContent="▼"; p.appendChild(c);
+        p.appendChild(cue);
         if(doneCb){ const cb=doneCb; doneCb=null; cb(); }
         if(_scAuto && _scHandle) _scAutoTimer=setTimeout(()=>{ _scAutoTimer=null; if(_scAuto && _scHandle) _scHandle.onTap(); }, SC_AUTO_MS);
       });
