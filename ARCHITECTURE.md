@@ -99,7 +99,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 
 **`pm_result`**: `kind`・`turn`・`round`・`stage`・`forceSuberi`(`pm_honban` の写し)/ `style`(使った形式。能力の重みとMIグランプリのネタバレ減点に使う。`01 §6.1`)/ `deki`(出来%)/ `acc`・`netaPow`(診断ヒント用)/ `counts`(判定ごとの数。審査員の技術軸)/ `combos`(成立したコンボの名前)/ `detail={parts:[{kind,tag,pow}×9], comboN, abil}`(審査員の材料。`abil`=その舞台の実効能力。§4.3)/ `score`・`finalTemp`(バランス確認機 `tools/balance_check.html` 用)。
 
-### 3.2 `pm_save` の主なフィールド(v5)
+### 3.2 `pm_save` の主なフィールド(v6)
 
 ```js
 { v,              // スキーマ版数(§3.3)
@@ -114,7 +114,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
   m1Best,         // MIグランプリで突破した最高ラウンドidx(3年間通し・-1=未突破)。人気ボーナスは更新時のみ(01_SUCCESS §6.1)
   m1Fps,          // {year, fps:{roundIdx:形式}} その年のMIグランプリラウンドで使った形式(準決勝のネタバレ減点)
   payMult,        // 劇場出番の出演料の倍率(初期1。EVENTS 07で人気50以上なら×1.3を重ねる。PARAMS §13)
-  slump,          // 状態異常スランプ(01 §5.7)。null / {start,end,rollTurn,rolled}=陥った週・抜ける週・途中脱出の判定の週・判定済み
+  slump,          // 状態異常スランプ(01 §5.7)。null / {start,end,rolled}=陥った週・抜ける週・途中脱出を最後に判定した週
   rentPaid,       // 家賃を払った月(年×100+月。同じ月に二重に払わない。PARAMS §14)
   evWeek,         // {turn,on} その週が「イベントあり」か(週の始まりに85%。§4.2)
   story:{         // 物語・イベントの記録(js/story.js が主に使う。欠けていれば未発生扱い)
@@ -150,7 +150,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 - 版数 `v` を上げ、`migrate(save)` に1つ前の版からの変換を足す(旧版は順送りで今の版になる)。フィールドの追加は「デフォルト値を与えるだけ」の後方互換を基本とする。
 - `story` の中の記録を足すだけなら版数は上げない(欠けていれば未発生扱い)。
 - 消費削除キー(`pm_honban`/`pm_result`/`pm_mini`/`pm_mini_result`)と `pm_flow`・`pm_snd0`・`pm_snd` は揮発なので、`pm_save` の版数は不要(`pm_flow` は中身の形を変えたら自分の `v` を上げる。古い控えは捨てる)。
-- **これまでの版**: v2=`tokusyu` を追加 / v3=1年を53ターンに(同じ年・週へ付け替え)・`story` を追加 / v4=`payMult`・`slump` を追加 / v5=最大体力 `hpMax` を150に(2026-12-17ユーザー決定。今の体力 `hp` はそのまま)。`pm_flags.seen` の古いイベントID(`EV_MISAKI_01`・`EV_JIKKA_01`)は、`loadFlags()` が今のID(N-38・N-30)にも付ける(1周1回の判定を引き継ぐ)。
+- **これまでの版**: v2=`tokusyu` を追加 / v3=1年を53ターンに(同じ年・週へ付け替え)・`story` を追加 / v4=`payMult`・`slump` を追加 / v5=最大体力 `hpMax` を150に(2026-12-17ユーザー決定。今の体力 `hp` はそのまま) / v6=`slump` の `rollTurn` をやめ、`rolled` を最後に判定した週に(2026-12-31。途中脱出を毎週の判定にしたため)。`pm_flags.seen` の古いイベントID(`EV_MISAKI_01`・`EV_JIKKA_01`)は、`loadFlags()` が今のID(N-38・N-30)にも付ける(1周1回の判定を引き継ぐ)。
 
 ### 3.4 途中で閉じたときの再開(2026-12-23ユーザー決定)
 
@@ -303,7 +303,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 "07": { id:"07", pool:"random",   // 抽選プール(上の表)
   script:"07",                    // §4.1の台本ID(EVENTS.md のIDと同じ)
   once:false,                     // true=1周1回(pm_flags.seenで管理)
-  weight:20,                      // 重み(普通=10・当たり/レア=5・掘り下げチェーンの1話目=2。一覧は EVENTS §1・PARAMS §13)
+  weight:20,                      // 重み(普通=10・当たり/レア=2・掘り下げチェーンの1話目=2。一覧は EVENTS §1・PARAMS §13)
   cond:{} }                       // 条件(§9.1 の語彙)
 // ほかの項目: chance・prio(theater-cond)/ after・chance(linked)/ teach(教わるコンボの段か名前。始まる前に1つ選んで台詞の {コンボ} に入れ、終わったら名前を開く)
 // 生成: python3 tools/scenario/make_events.py data/scripts.json data/events.json

@@ -715,7 +715,7 @@ function saveStarterLineup(){
 }
 function newGame(){
   // 開始資金40,000円(2026-12-12ユーザー決定・PARAMS §14)。payMult=劇場出番の出演料の倍率(EVENTS 07で×1.3を重ねる)
-  // slump=状態異常スランプ(01 §5.7)。null=なし / {start,end,rollTurn,rolled}
+  // slump=状態異常スランプ(01 §5.7)。null=なし / {start,end,rolled}
   S={ v:SAVE_V, turn:1, hp:100, hpMax:HP_MAX, idea:20, money:40000, pop:10, trust:0, m1Alive:0, m1Best:-1, payMult:1, slump:null,
     kontoUnlocked:false, m1Fps:{year:0,fps:{}}, // コント形式解禁フラグ / MIグランプリで使ったネタの指紋(ネタバレ減点用)
     abil:rollInitAbil(),
@@ -728,7 +728,7 @@ function newGame(){
 }
 // ===== セーブ/ロード(localStorage) = 3画面連携の土台 =====
 // スキーマ版数。フィールドを追加したらここを上げ、migrate()に順送りの変換stepを足す(ARCHITECTURE §3.3)。
-const SAVE_V = 5;
+const SAVE_V = 6;
 const HP_MAX = 150;   // 最大体力(2026-12-17ユーザー決定。開始時の体力は100)
 function migrate(save){
   // v無し(旧v1)は暫定でv1扱いにしてから順送りする。壊れたデータはnullを返し、呼び出し側で新規扱いにする。
@@ -762,6 +762,11 @@ function migrate(save){
         // v4→v5(2026-12-17): 最大体力 100→150(ユーザー決定)。今の体力はそのまま
         if(!(save.hpMax>=HP_MAX)) save.hpMax=HP_MAX;
         save.v=5;
+        break;
+      case 5:
+        // v5→v6(2026-12-31): スランプの途中脱出が「1回につき1度だけの判定」から毎週の判定に。rolled=最後に判定した週
+        if(save.slump) save.slump={start:save.slump.start, end:save.slump.end, rolled:save.turn||0};
+        save.v=6;
         break;
       default:
         // 未知の版数はこれ以上進めない(無限ループ防止)
@@ -2113,8 +2118,7 @@ function slumpOnset(done){
   S.idea-=loseIdea;
   const a=ABILS[rint(0,ABILS.length-1)], before=S.abil[a];
   S.abil[a]=clamp(before-rint(5,15),0,100);
-  // 1回のスランプにつき1度だけ、途中の週の始まりに脱出の判定(30%)をする
-  S.slump={start:t, end:t+dur, rollTurn:t+rint(1,dur-1), rolled:false};
+  S.slump={start:t, end:t+dur, rolled:t};   // rolled=脱出を最後に判定した週。判定は次の週の始まりから毎週
   FLAGS.vars["能力名"]=a; saveFlags(); saveGame();
   // 減った数値はスキップ時の結果表示と、終わった後の基本画面のメッセージに出す
   playScenario("ス-01", ()=>{ evResultMsg(false, _scLastSkipped); done(); }, {effLog:[`発想力 -${loseIdea}`, `${a} -${before-S.abil[a]}`]});
@@ -2130,15 +2134,15 @@ function slumpNaturalEnd(t, next){
   document.getElementById("slump-ok").addEventListener("click",()=>{ closeModal(); S.busy=false; render(); next(); });
   return true;
 }
-// 途中で抜ける: 1回につき1度だけの判定(30%・2026-12-31ユーザー決定。それまで10%)。当たれば美咲(ス-02)か新橋(ス-03)が50:50(劇場出番の前でもよい)
-const SLUMP_ESCAPE=0.30;
+// 途中で抜ける: スランプ中、毎週の始まりに判定。美咲(ス-02)10%・新橋(ス-03)10%(2026-12-31ユーザー決定。それまでは1回のスランプにつき1度だけの判定。劇場出番の前でもよい)
+const SLUMP_ESCAPE={"ス-02":0.10, "ス-03":0.10};
 function slumpEscape(t, next){
   const sl=S.slump;
-  if(!sl || sl.rolled || t<sl.rollTurn || isXmasTurn(t)) return false;
-  sl.rolled=true; saveGame();
-  if(Math.random()>=SLUMP_ESCAPE) return false;
-  let id = Math.random()<0.5 ? "ス-02" : "ス-03";
-  if(id==="ス-03" && S.story && S.story.silence) id="ス-02";       // 沈黙中は矢田が出る場面を避ける
+  if(!sl || t<=sl.rolled || isXmasTurn(t)) return false;   // 同じ週に2度は判定しない(画面を開き直したとき・ミニゲームから戻ったとき)
+  sl.rolled=t; saveGame();
+  const x=Math.random();
+  const id = x<SLUMP_ESCAPE["ス-02"] ? "ス-02" : x<SLUMP_ESCAPE["ス-02"]+SLUMP_ESCAPE["ス-03"] ? "ス-03" : "";
+  if(!id || (id==="ス-03" && S.story && S.story.silence)) return false;       // 沈黙中は矢田が出る場面(ス-03)を避ける
   if(!SCRIPTS_DATA || !SCRIPTS_DATA[id]) return false;
   FLAGS.seen[id]=1; saveFlags();
   playScenario(id, next);

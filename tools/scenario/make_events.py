@@ -2,7 +2,7 @@
 # 使い方: python3 tools/scenario/make_events.py data/scripts.json data/events.json
 import json, sys
 N=10            # 普通の重み
-RARE=5          # 当たり・レア(18・劇-06)=普通の1/2(PARAMS §13・2026-12-31に1/5から変更)
+RARE=2          # 当たり・レア(18・劇-06)=普通の1/5(PARAMS §13)
 CHAIN_NEXT = 80   # チェーンの続きの話=普通の8倍(審査員=PARAMS §11 / 小倉・新橋=§12-8・2026-12-31に5倍から変更)
 JUDGE1 = 16       # 審査員のチェーンの1話目=普通の1.6倍(PARAMS §11・2026-12-31に普通から変更)
 WUP=20          # 07・12・日-47=普通の2倍(PARAMS §13・§15・2026-12-31。07はそれまで約2/3、12・日-47は普通)
