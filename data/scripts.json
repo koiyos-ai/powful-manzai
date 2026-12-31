@@ -30935,5 +30935,452 @@
     "label": "END"
    }
   ]
+ },
+ "日-107": {
+  "title": "兄ちゃんの相方",
+  "steps": [
+   {
+    "bg": "yada_room_night"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "矢田",
+    "text": "「{player}くん、実家の弟たちから電話でげす。{player}くんと話したいって」"
+   },
+   {
+    "say": "{player}",
+    "text": "「ほな、ちょっとだけな。……もしもし」",
+    "faces": {
+     "hero": "base"
+    }
+   },
+   {
+    "say": "弟(電話)",
+    "text": "「兄ちゃんの相方さん? ねえ、兄ちゃんって、おもしろい?」"
+   },
+   {
+    "say": "{player}",
+    "text": "「おう。おもろいで」"
+   },
+   {
+    "say": "弟(電話)",
+    "text": "「じゃあ、替わるね」"
+   },
+   {
+    "say": "妹(電話)",
+    "text": "「ねえ、兄ちゃんって、おもしろい?」"
+   },
+   {
+    "say": "{player}",
+    "text": "「……おもろいで」"
+   },
+   {
+    "say": "妹(電話)",
+    "text": "「替わるね」"
+   },
+   {
+    "say": "{player}",
+    "text": "「矢田! これ、あと何人おるんや!」",
+    "faces": {
+     "hero": "tsukkomi"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「全員、並んでるでげす」"
+   },
+   {
+    "say": "",
+    "text": "《・・・》"
+   },
+   {
+    "say": "末っ子(電話)",
+    "text": "「兄ちゃんって、おもしろい?」"
+   },
+   {
+    "say": "{player}",
+    "text": "「おもろい! めっちゃおもろい! 日本一や!」",
+    "faces": {
+     "hero": "warai"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「……{player}くん。オイラ、横で全部聞いてるでげすよ」",
+    "faces": {
+     "hero": "odoroki"
+    }
+   },
+   {
+    "eff": {
+     "hp": 10
+    }
+   },
+   {
+    "say": "",
+    "text": "次のネタ合わせで、矢田の声がいつもより大きかった。（体力 小アップ）"
+   }
+  ]
+ },
+ "日-94": {
+  "title": "右と左",
+  "steps": [
+   {
+    "bg": "wings"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "矢田",
+    "text": "「{player}くん、大変でげす。靴が、左右で違うでげす」"
+   },
+   {
+    "say": "{player}",
+    "text": "「あほ! 出番、次やぞ!」",
+    "faces": {
+     "hero": "tsukkomi"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「右はオイラので、左は……」"
+   },
+   {
+    "say": "{player}",
+    "text": "「俺のや! ……待て。ほな、俺も左右ちゃうんか!」",
+    "faces": {
+     "hero": "odoroki"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「おそろいでげす! ゲスゲス!」",
+    "faces": {
+     "partner": "warai"
+    }
+   },
+   {
+    "choice": [
+     {
+      "label": "急いで履き替える",
+      "goto": "A"
+     },
+     {
+      "label": "「このまま行くぞ」",
+      "goto": "B"
+     }
+    ]
+   },
+   {
+    "label": "A"
+   },
+   {
+    "say": "",
+    "text": "（ドタバタドタバタ）",
+    "fx": 1
+   },
+   {
+    "say": "矢田",
+    "text": "「履けたでげす!」"
+   },
+   {
+    "say": "{player}",
+    "text": "「よし! ……矢田。俺、両方右や」",
+    "pose": {
+     "hero": "up"
+    },
+    "faces": {
+     "hero": "suberi"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「オイラは、両方左でげす」"
+   },
+   {
+    "eff": {
+     "idea": 10,
+     "hp": -10
+    }
+   },
+   {
+    "say": "",
+    "text": "二人とも、少し斜めに歩いて舞台に出た。（発想力 小アップ・体力 小ダウン）"
+   },
+   {
+    "jump": "END"
+   },
+   {
+    "label": "B"
+   },
+   {
+    "say": "{player}",
+    "text": "「堂々としとったら、ばれへん。行くぞ」",
+    "faces": {
+     "hero": "shinken"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「合点でげす!」"
+   },
+   {
+    "bg": "black"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "say": "",
+    "text": "（出番のあと）",
+    "fx": 1
+   },
+   {
+    "bg": "wings"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「おい。俺の靴、左だけねえんだ。知らねえか」"
+   },
+   {
+    "say": "",
+    "text": "《・・・》"
+   },
+   {
+    "say": "{player}",
+    "text": "「(……どうりで、左だけぶかぶかやと思た)」",
+    "faces": {
+     "hero": "suberi"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「(オイラの左、楽屋に残ってたでげす……)」",
+    "faces": {
+     "partner": "suberi"
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「{player}。お前、なんで片足で立ってんだ」"
+   },
+   {
+    "eff": {
+     "hp": -10
+    }
+   },
+   {
+    "say": "",
+    "text": "新橋さんの靴は、三回磨いて返した。（体力 小ダウン）"
+   },
+   {
+    "label": "END"
+   }
+  ]
+ },
+ "日-109": {
+  "title": "止めてな",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "neesan",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "姉さん",
+    "text": "「うち、今日からダイエットやねん。食べようとしたら、止めてな」"
+   },
+   {
+    "say": "{player}",
+    "text": "「わかりました。任しといてください」",
+    "faces": {
+     "hero": "warai"
+    }
+   },
+   {
+    "bg": "black"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "say": "",
+    "text": "（十分後）",
+    "fx": 1
+   },
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "neesan",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "姉さん",
+    "text": "「……どら焼き、一個だけ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「(早い!)」",
+    "faces": {
+     "hero": "odoroki"
+    }
+   },
+   {
+    "choice": [
+     {
+      "label": "心を鬼にして止める",
+      "goto": "A"
+     },
+     {
+      "label": "見なかったことにする",
+      "goto": "B"
+     }
+    ]
+   },
+   {
+    "label": "A"
+   },
+   {
+    "say": "{player}",
+    "text": "「あきません!」",
+    "faces": {
+     "hero": "tsukkomi"
+    }
+   },
+   {
+    "say": "姉さん",
+    "text": "「……ほな、あんたが食べ。うちの前で」"
+   },
+   {
+    "say": "{player}",
+    "text": "「えっ。……いただきます」",
+    "faces": {
+     "hero": "suberi"
+    }
+   },
+   {
+    "say": "姉さん",
+    "text": "「どんな味? あんこは? 皮は? 細かく言うて」"
+   },
+   {
+    "say": "{player}",
+    "text": "「食べづらいっす!」",
+    "faces": {
+     "hero": "tsukkomi"
+    }
+   },
+   {
+    "eff": {
+     "idea": 10,
+     "hp": -10
+    }
+   },
+   {
+    "say": "",
+    "text": "どら焼き一個の感想を、三十分しゃべらされた。（発想力 小アップ・体力 小ダウン）"
+   },
+   {
+    "jump": "END"
+   },
+   {
+    "label": "B"
+   },
+   {
+    "say": "姉さん",
+    "text": "「なんで止めへんのや!」"
+   },
+   {
+    "say": "{player}",
+    "text": "「もう食べてはるやないっすか!」",
+    "faces": {
+     "hero": "tsukkomi"
+    }
+   },
+   {
+    "say": "姉さん",
+    "text": "「一口目で止めな! ……ほら、残り、あんたが食べ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「残りて、これ、皮だけっすよ」",
+    "faces": {
+     "hero": "suberi"
+    }
+   },
+   {
+    "eff": {
+     "hp": 10
+    }
+   },
+   {
+    "say": "",
+    "text": "ダイエットは、明日からになった。（体力 小アップ）"
+   },
+   {
+    "label": "END"
+   }
+  ]
  }
 }
