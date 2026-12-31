@@ -2,7 +2,8 @@
 # 使い方: python3 tools/scenario/make_events.py data/scripts.json data/events.json
 import json, sys
 N=10            # 普通の重み
-RARE=2          # 当たり・レア(18・劇-06)=普通の1/5(PARAMS §13)
+RARE=2          # 当たり・レア(劇-06)=普通の1/5(PARAMS §13)
+W18=1           # 18 超大物の来場=普通の1/10(PARAMS §13・2026-12-31に1/5から変更)
 CHAIN_NEXT = 80   # チェーンの続きの話=普通の8倍(審査員=PARAMS §11 / 小倉・新橋=§12-8・2026-12-31に5倍から変更)
 JUDGE1 = 16       # 審査員のチェーンの1話目=普通の1.6倍(PARAMS §11・2026-12-31に普通から変更)
 WUP=20          # 07・12・日-47=普通の2倍(PARAMS §13・§15・2026-12-31。07はそれまで約2/3、12・日-47は普通)
@@ -18,8 +19,8 @@ for i in ["28","劇-01"]: add(i,"theater-pre")
 add("劇-03","theater-pre",once=True)
 # ---- 劇場イベント(出番の後) ----
 for i in ["02","03","04","05","17","24","25","劇-05","小-01","小-02"]: add(i,"theater-post")
-add("18","theater-post",w=RARE,once=True)
-add("劇-06","theater-post",w=RARE,cond={"comboLeft":"中"},teach="中")   # 新橋が中コンボを1つ教える(2026-12-24)
+add("18","theater-post",w=W18,once=True)
+add("劇-06","theater-post",w=RARE,teach="中")   # 新橋が中コンボを1つ教える(2026-12-24。もう知っているものも教わる=2026-12-31)
 # 劇-02はスべった…(ウケない…を含む)の日だけ出番の後の候補に入り、ほかと同じ重みで抽選(優先しない・2026-12-19ユーザー決定)
 add("劇-02","theater-post",cond={"verdict":"suberi"})
 # ---- 劇場イベント(条件つき=優先。prioの小さい順に判定) ----

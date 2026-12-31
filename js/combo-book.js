@@ -6,7 +6,6 @@
    ComboBook.label(名前)   表示する名前(未発見は「???」)     … ネタ構成のチップ・舞台のバナー・舞台の結果
    ComboBook.open()        図鑑を今の画面の上に重ねて出す        … ネタ構成・ステータス
    ComboBook.count()       {got, all}
-   ComboBook.sort(名前たち) 難しい順(役満→中→小)に並べる
    ComboBook.feel(名前)    発見イベントの言い回し(「教科書みたい」「ど真ん中って感じ」)
    ========================================================================= */
 (function(root){
@@ -43,16 +42,13 @@
   ];
   // 発見イベントで「◯◯みたい」と言う名前。ほかは「◯◯って感じ」(2026-12-24ユーザー指示: 教科書=みたい / ど真ん中=って感じ)
   const MITAI = ["天丼", "教科書", "波状攻撃", "マシンガン", "名人芸", "七変化"];
-  const TIERS = ["役満", "中", "小"];
   const COLOR = {"ツカミ": "#8e4fd0", "フリ": "#1f7fc0", "ボケ": "#c98a00", "ツッコミ": "#c0392b", "オチ": "#2a8f4a"};
 
   // まだ名前の開いていないコンボ。k は段(小・中・役満)かコンボの名前
   function hidden(k){ const m = known(); return LIST.filter(c => (c[0] === k || c[1] === k) && !m[c[1]]).map(c => c[1]); }
   function known(){ try{ const m = JSON.parse(localStorage.getItem("pm_meta") || "null"); return (m && m.combos) || {}; }catch(e){ return {}; } }
   const label = name => known()[name] ? name : "???";
-  const at = name => LIST.findIndex(x => x[1] === name);
   const feel = name => name + (MITAI.includes(name) ? "みたい" : "って感じ");
-  const sort = names => names.filter(n => at(n) >= 0).sort((a, b) => TIERS.indexOf(LIST[at(a)][0]) - TIERS.indexOf(LIST[at(b)][0]) || at(a) - at(b));
   function count(){ const k = known(); return {got: LIST.filter(x => k[x[1]]).length, all: LIST.length}; }
 
   const CSS = `
@@ -92,7 +88,7 @@
     document.body.appendChild(d);
   }
 
-  const api = {LIST, hidden, label, feel, sort, count, open, MITAI};
+  const api = {LIST, hidden, label, feel, count, open, MITAI};
   root.ComboBook = api;
   if(typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

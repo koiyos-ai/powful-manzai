@@ -108,7 +108,7 @@
     "pool": "theater-post",
     "script": "18",
     "once": true,
-    "weight": 2,
+    "weight": 1,
     "cond": {}
   },
   "劇-06": {
@@ -117,9 +117,7 @@
     "script": "劇-06",
     "once": false,
     "weight": 2,
-    "cond": {
-      "comboLeft": "中"
-    },
+    "cond": {},
     "teach": "中"
   },
   "劇-02": {

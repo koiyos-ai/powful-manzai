@@ -303,7 +303,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 "07": { id:"07", pool:"random",   // 抽選プール(上の表)
   script:"07",                    // §4.1の台本ID(EVENTS.md のIDと同じ)
   once:false,                     // true=1周1回(pm_flags.seenで管理)
-  weight:20,                      // 重み(普通=10・当たり/レア=2・掘り下げチェーンの1話目=2。一覧は EVENTS §1・PARAMS §13)
+  weight:20,                      // 重み(普通=10・当たり/レア=2(18は1)・掘り下げチェーンの1話目=2。一覧は EVENTS §1・PARAMS §13)
   cond:{} }                       // 条件(§9.1 の語彙)
 // ほかの項目: chance・prio(theater-cond)/ after・chance(linked)/ teach(教わるコンボの段か名前。始まる前に1つ選んで台詞の {コンボ} に入れ、終わったら名前を開く)
 // 生成: python3 tools/scenario/make_events.py data/scripts.json data/events.json

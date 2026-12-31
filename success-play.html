@@ -2134,8 +2134,8 @@ function slumpNaturalEnd(t, next){
   document.getElementById("slump-ok").addEventListener("click",()=>{ closeModal(); S.busy=false; render(); next(); });
   return true;
 }
-// 途中で抜ける: スランプ中、毎週の始まりに判定。美咲(ス-02)10%・新橋(ス-03)10%(2026-12-31ユーザー決定。それまでは1回のスランプにつき1度だけの判定。劇場出番の前でもよい)
-const SLUMP_ESCAPE={"ス-02":0.10, "ス-03":0.10};
+// 途中で抜ける: スランプ中、毎週の始まりに判定。美咲(ス-02)3%・新橋(ス-03)3%(仮。2026-12-31ユーザー決定「軽すぎるな。もっと減らして」。それまでは1回のスランプにつき1度だけの判定。劇場出番の前でもよい)
+const SLUMP_ESCAPE={"ス-02":0.03, "ス-03":0.03};
 function slumpEscape(t, next){
   const sl=S.slump;
   if(!sl || t<=sl.rolled || isXmasTurn(t)) return false;   // 同じ週に2度は判定しない(画面を開き直したとき・ミニゲームから戻ったとき)

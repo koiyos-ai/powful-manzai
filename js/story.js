@@ -279,24 +279,25 @@ function storyAfterTheater(done){
 
 /* ---- コンボ発見イベント(03 §3.6・2026-12-24ユーザー決定) ----
    劇場出番のあとに強制で起きる。固定シナリオ・劇場イベントとは別枠で、その後ろに重ねて起きる。
-   本番で成立したのに名前が開いていないコンボ(MIグランプリ・演芸グランプリのぶんも含む)を、1回でまとめて開く。無ければ起きない */
+   本番で成立したのに名前が開いていないコンボ(MIグランプリ・演芸グランプリのぶんも含む)のうち、図鑑のいちばん上の1個だけを開く。残りは次の劇場出番のあと。無ければ起きない(2026-12-31ユーザー決定) */
 function comboFind(done){
-  const names = ComboBook.sort(S.combos.filter(n => !META.combos[n]));
-  if(!names.length){ done(); return; }
-  const feel = ComboBook.feel(names[0]), v = FLAGS.vars;                       // 台詞に入れるのは、いちばん難しいコンボ
-  v["コンボ"] = feel; v["まるでコンボ"] = (/みたい$/.test(feel) ? "まるで" : "") + feel; v["発見コンボ"] = names.map(n => "「" + n + "」").join("");
+  const row = ComboBook.LIST.find(c => S.combos.includes(c[1]) && !META.combos[c[1]]), name = row && row[1];   // LIST=図鑑の並び順
+  if(!name){ done(); return; }
+  const feel = ComboBook.feel(name), v = FLAGS.vars;
+  v["コンボ"] = feel; v["まるでコンボ"] = (/みたい$/.test(feel) ? "まるで" : "") + feel; v["発見コンボ"] = "「" + name + "」";
   const id = storyState().silence || Math.random() < 0.5 ? "コ-02" : "コ-01";   // 矢田と小倉は半々。解散危機の沈黙中は小倉
   playStory([id], () => {
-    names.forEach(n => { META.combos[n] = 1; }); saveMeta();
+    META.combos[name] = 1; saveMeta();
     ["コンボ", "まるでコンボ", "発見コンボ"].forEach(k => delete v[k]); saveFlags();
     done();
   });
 }
 
 /* ---- コンボを教わるイベント(03 §3.6・2026-12-24ユーザー決定) ----
-   まだ名前の開いていないものから1つ選んで台詞の {コンボ} に入れ、台本が終わったら名前を開く(返す関数)。k は段かコンボの名前 */
+   1つ選んで台詞の {コンボ} に入れ、台本が終わったら名前を開く(返す関数)。k は段かコンボの名前。
+   もう知っているコンボを教わることもある(2026-12-31ユーザー決定。まだのものだけに絞るときは events.json の cond "comboLeft") */
 function comboTeach(k){
-  const left = ComboBook.hidden(k), name = left[Math.floor(Math.random() * left.length)];
+  const all = ComboBook.LIST.filter(c => c[0] === k || c[1] === k).map(c => c[1]), name = all[Math.floor(Math.random() * all.length)];
   if(!name) return null;
   FLAGS.vars["コンボ"] = name;
   return () => { META.combos[name] = 1; saveMeta(); delete FLAGS.vars["コンボ"]; };
