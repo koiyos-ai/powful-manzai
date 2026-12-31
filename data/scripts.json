@@ -80,11 +80,11 @@
    {
     "say": "矢田",
     "text": "「おーい、なに辛気くさい顔してるでげすか。次の出番、もうすぐでげすよ」",
-    "pose": {
-     "partner": "reach"
-    },
     "faces": {
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "reach"
     }
    },
    {
@@ -108,12 +108,12 @@
    {
     "say": "矢田",
     "text": "「『帰ってこい』でげすか? オイラは『や〜だ』。……矢田だけに! ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "katamayu",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -512,13 +512,13 @@
       }
      }
     ],
-    "pose": {
-     "partner": "up"
-    },
     "faces": {
      "hero": "relax",
      "ogura": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "up"
     }
    },
    {
@@ -1419,8 +1419,8 @@
     "text": "「……おおきに。直してみるわ」",
     "faces": {
      "hero": "suberi",
-     "partner": "suberi",
      "hirakata": "base",
+     "partner": "suberi",
      "takeda": "base"
     }
    },
@@ -2013,12 +2013,12 @@
    {
     "say": "矢田",
     "text": "「ゲスゲス! こういうの、断ったら失礼でげすからね。顔をつないでおくのも、芸人の仕事のうちでげすよ」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -2059,12 +2059,12 @@
    {
     "say": "矢田",
     "text": "「ゲスゲス! ……じゃ、お先でげす〜!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -2221,13 +2221,13 @@
    {
     "say": "矢田",
     "text": "「いやいや、オイラなんて、お茶くみくらいしか能がないでげすから。ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hirakata": "base",
      "partner": "warai",
      "takeda": "base"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -4054,12 +4054,12 @@
    {
     "say": "矢田",
     "text": "「平成レトロに『マネージャーやる?』って聞かれたら……オイラは『や〜だ』。……矢田だけに! ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "suberi",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -4100,12 +4100,12 @@
    {
     "say": "矢田",
     "text": "「知ってるでげす! 十年スベってるでげす! ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -4310,34 +4310,34 @@
    {
     "say": "{player}",
     "text": "「…………したわ」",
-    "pose": {
-     "hero": "low"
-    },
     "faces": {
      "hero": "katamayu",
      "partner": "suberi"
+    },
+    "pose": {
+     "hero": "low"
     }
    },
    {
     "say": "{player}",
     "text": "「したわ、諦めた顔! 自分でも分かっとった! せやから焦って……お前に当たってもうたんや!」",
-    "pose": {
-     "hero": "side"
-    },
     "faces": {
      "hero": "tsukkomi",
      "partner": "suberi"
+    },
+    "pose": {
+     "hero": "side"
     }
    },
    {
     "say": "{player}",
     "text": "「……悪いのは、俺や」",
-    "pose": {
-     "hero": "low"
-    },
     "faces": {
      "hero": "suberi",
      "partner": "suberi"
+    },
+    "pose": {
+     "hero": "low"
     }
    },
    {
@@ -4950,12 +4950,12 @@
    {
     "say": "矢田",
     "text": "「『緊張してる?』って聞かれたら……オイラは『や〜だ』。……矢田だけに! ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "suberi",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -5610,14 +5610,14 @@
    {
     "say": "矢田",
     "text": "「……{player}くん。……{player}くん!! 勝ったでげす!! オイラたち、勝ったでげすよ!!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "hirakata": "base",
      "partner": "warai",
      "takeda": "base"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -5712,14 +5712,14 @@
    {
     "say": "矢田",
     "text": "「ゲスゲス! 今すぐするでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "hirakata": "base",
      "partner": "warai",
      "takeda": "base"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    }
   ]
@@ -6801,12 +6801,12 @@
    {
     "say": "矢田",
     "text": "「バ、バラエティでげすか!?」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -7007,12 +7007,12 @@
    {
     "say": "矢田",
     "text": "「み、三つもでげすか!? {player}くん、オイラたち、売れっ子でげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -7063,12 +7063,12 @@
    {
     "say": "矢田",
     "text": "「ゲスゲス! そうこなくっちゃでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "shinken",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -7837,12 +7837,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん、大変でげす! スーツのボタン、取れてるでげすよ!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -7996,12 +7996,12 @@
    {
     "say": "矢田",
     "text": "「えっ、オイラたちにでげすか!? ……うわ、嬉しいでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -8132,12 +8132,12 @@
    {
     "say": "矢田",
     "text": "「お、いいでげすね〜。じゃあ景気よく行くでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -8325,12 +8325,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん、{player}くん! 大変でげす! さっき客席に……あ、あの大御所がいたらしいでげすよ!?」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -8547,12 +8547,12 @@
    {
     "say": "矢田",
     "text": "「……{player}くん、ちょっとこれ見てくださいでげす。あの若手コンビのネタ……なんか、オイラたちのと似てないでげすか?」",
-    "pose": {
-     "partner": "reach"
-    },
     "faces": {
      "hero": "base",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "reach"
     }
    },
    {
@@ -9227,12 +9227,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん、見たでげすか！？ 今日のオイラの星座、運勢ランキング堂々の１位だったでげす！」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -9271,12 +9271,12 @@
    {
     "say": "矢田",
     "text": "「でも１位は１位でげす！ きっと今日は良いネタが閃くに違いないでげすよ！」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "tsukkomi",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -9601,12 +9601,12 @@
    {
     "say": "矢田",
     "text": "「もちろんでげす! オイラたち、現役バリバリでげすよ!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "base"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -9924,12 +9924,12 @@
    {
     "say": "{player}",
     "text": "「……よし。……もういっぺん、あの頃みたいに、楽しんでやったろ。……そしたら、ええネタも書ける気がするわ」",
-    "pose": {
-     "hero": "up"
-    },
     "faces": {
      "hero": "base",
      "partner": "shinken"
+    },
+    "pose": {
+     "hero": "up"
     }
    },
    {
@@ -10291,12 +10291,12 @@
    {
     "say": "{player}",
     "text": "「……よし、もう一回、頭からいくで」",
-    "pose": {
-     "hero": "up"
-    },
     "faces": {
      "hero": "base",
      "partner": "relax"
+    },
+    "pose": {
+     "hero": "up"
     }
    },
    {
@@ -10552,12 +10552,12 @@
    {
     "say": "{player}",
     "text": "「……よっしゃ。……燃えてきたな」",
-    "pose": {
-     "hero": "up"
-    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "hero": "up"
     }
    }
   ]
@@ -10687,12 +10687,12 @@
    {
     "say": "矢田",
     "text": "「えっ、オイラたちのこと知ってくれてるんでげすか!? うわ〜!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -10782,12 +10782,12 @@
    {
     "say": "{player}",
     "text": "「……なあ矢田、見てみ。あのおっちゃんとおばちゃんの言い合い」",
-    "pose": {
-     "hero": "reach"
-    },
     "faces": {
      "hero": "base",
      "partner": "base"
+    },
+    "pose": {
+     "hero": "reach"
     }
    },
    {
@@ -11488,12 +11488,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん! のど自慢、二人でエントリーしといたでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -12216,13 +12216,13 @@
    {
     "say": "矢田",
     "text": "「理論上の汗……! 今のは小倉さんの一番のボケでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "ogura": "suberi",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -12301,12 +12301,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん、これ見るでげす! 楽屋の棚の裏から出てきたでげす!」",
-    "pose": {
-     "partner": "reach"
-    },
     "faces": {
      "hero": "base",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "reach"
     }
    },
    {
@@ -13182,12 +13182,12 @@
    {
     "say": "矢田",
     "text": "「ほんとでげすか! やった〜!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -13271,12 +13271,12 @@
    {
     "say": "矢田",
     "text": "「で、出るに決まってるでげす〜!! テレビ! テレビでげす{player}くん!!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -13385,12 +13385,12 @@
    {
     "say": "矢田",
     "text": "「実はオイラ、すっごい儲け話を掴んだでげす! これに乗っかれば、オイラたち一気に左うちわでげすよ!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "suberi",
      "partner": "shinken"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -13460,12 +13460,12 @@
    {
     "say": "矢田",
     "text": "「ゲ、ゲスゲス〜!! 大当たりでげす〜!! 言った通りでげしょ!?」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -13713,12 +13713,12 @@
       }
      }
     ],
-    "pose": {
-     "hero": "up"
-    },
     "faces": {
      "hero": "shinken",
      "partner": "odoroki"
+    },
+    "pose": {
+     "hero": "up"
     }
    },
    {
@@ -13749,12 +13749,12 @@
    {
     "say": "矢田",
     "text": "「う、受かったでげす〜!! {player}くん、やったでげす!!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -14083,12 +14083,12 @@
    {
     "say": "矢田",
     "text": "「えっ、ネタ帳でげすか!? ……ど、どこにもないでげす!?」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -14437,12 +14437,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん、大変でげす! さっきのオイラの投稿、なんか荒れてるでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "suberi"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -14527,12 +14527,12 @@
    {
     "say": "{player}",
     "text": "「……よし。こういうのは、笑いに変えたるのが芸人やろ」",
-    "pose": {
-     "hero": "up"
-    },
     "faces": {
      "hero": "base",
      "partner": "suberi"
+    },
+    "pose": {
+     "hero": "up"
     }
    },
    {
@@ -14567,12 +14567,12 @@
    {
     "say": "矢田",
     "text": "「さすが{player}くん! ピンチをチャンスに変えたでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -14811,12 +14811,12 @@
    {
     "say": "矢田",
     "text": "「ほんとでげすか!? {player}くんに褒められたでげす! ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -15842,12 +15842,12 @@
    {
     "say": "矢田",
     "text": "「動きやすいでげす! これなら、どこまでも動けるでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -15884,12 +15884,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん!? 家賃、大丈夫でげすか!?」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "shinken",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -16373,11 +16373,11 @@
    {
     "say": "{player}",
     "text": "「なんでやねん! ……ちゃうな。なんでやねん!!」",
-    "pose": {
-     "hero": "side"
-    },
     "faces": {
      "hero": "shinken"
+    },
+    "pose": {
+     "hero": "side"
     }
    },
    {
@@ -16560,12 +16560,12 @@
    {
     "say": "矢田",
     "text": "「今夜はもやし祭りでげす! 炒め、ナムル、スープ、全部もやしでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -16965,12 +16965,12 @@
    {
     "say": "矢田",
     "text": "「ネタは書けないけど、仕事は取れるでげす。ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -17224,12 +17224,12 @@
    {
     "say": "{player}",
     "text": "「今ですか!?」",
-    "pose": {
-     "hero": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "shinbashi": "base"
+    },
+    "pose": {
+     "hero": "banzai"
     }
    },
    {
@@ -18971,13 +18971,13 @@
    {
     "say": "矢田",
     "text": "「やるでげす!」",
-    "pose": {
-     "partner": "up"
-    },
     "faces": {
      "hero": "relax",
      "ogura": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "up"
     }
    },
    {
@@ -19328,23 +19328,23 @@
    {
     "say": "矢田",
     "text": "「{player}くん!!やったでげす！呼ばれたでげすよ！！」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
     "say": "{player}",
     "text": "「うるさいな！聞こえへんやないか！でも…やった！！」",
-    "pose": {
-     "hero": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "hero": "banzai"
     }
    },
    {
@@ -19642,12 +19642,12 @@
    {
     "say": "矢田",
     "text": "「{player}くん!!オイラたちでげす!!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -20091,13 +20091,13 @@
    {
     "say": "矢田",
     "text": "「語尾以外は、完璧でげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "relax",
      "ogura": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -20175,12 +20175,12 @@
    {
     "say": "矢田",
     "text": "「よ、読まれたでげす!! ゲスゲス!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "base",
      "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -20272,12 +20272,12 @@
    {
     "say": "矢田",
     "text": "「知られてないってことは、これから知られるってことでげす!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "suberi",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
@@ -20530,12 +20530,12 @@
    {
     "say": "矢田",
     "text": "「母ちゃん、見てるでげすかー! オイラたち、やったでげすー!!」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "relax",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {

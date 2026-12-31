@@ -367,7 +367,7 @@ def known_combo(st, combo, new, idea):
 
 
 def apply_face_pick(data):
-    """FACE_PICK を台詞の step に付ける(確定記録のあとに呼ぶ)。探す文字の $ は台詞の終わり"""
+    """FACE_PICK を台詞の step に付ける(確定記録の前に呼ぶ=確定した記録が勝つ)。探す文字の $ は台詞の終わり"""
     for sid, picks in FACE_PICK.items():
         for frag, faces in picks:
             hit = [st for st in data[sid]['steps'] if 'say' in st and frag in st['text'] + '$']
@@ -382,36 +382,61 @@ def apply_face_pick(data):
             st['faces'] = {'hero': h, 'misaki': m}
 
 
+REC_KEY = re.compile(r'(\d+)(?:t(\d+))?([ab])?')
+MA_LEN = {1: '《・・・》', 2: '《・・・・・・》'}   # 編集ページの「間」の長さ(1=台本の【間】と同じ0.9秒 / 2=1.8秒)
+
+
+def clear_faces(data):
+    """前回の変換で付けた表情・間・背景の変更を消す(この変換で作らない S-00 などは、前回の結果を読み込んでいるため)"""
+    for sc in data.values():
+        for st in (sc.get('steps', []) if isinstance(sc, dict) else []):
+            for k in ('faces', 'pre', 'post', 'bgTo'):
+                st.pop(k, None)
+
+
 def apply_face_records(data):
     """表情・ポーズ決めページで確定した記録(data/face_records.json)を台詞の step に付ける。
     faces={キャラ: 表情}(その台詞から変える。次に記録のある台詞まで続く)/pose={キャラ: ポーズ}(その台詞の間だけ。記録では「なし」も決めたもの)。
     記録の話す人と台本の話す人が違うときは付けない(台本を直して行がずれた記録を別の台詞に当てないため)。文だけ違うのは承認済みの台詞の直しなので付ける。
-    2026-12-20 ユーザー指示「表情・ポーズ案も八割近く確定しました。いったんプッシュで」"""
+    2026-12-20 ユーザー指示「表情・ポーズ案も八割近く確定しました。いったんプッシュで」
+    2026-12-31 ユーザー指示「背景の変更と、「間」を挿入する調整もできるようにして」:
+      bg → bgTo(この台詞から背景を変える)/ ma → 間のページを、台詞の前(pre)か直後(post)に足す。どちらも step の番号は動かさない。
+    記録の番号: 12=step 12 / 12t0=step 12 の then の0番目 / 12b=step 12 の前の間 / 12a=step 12 の直後の間(js/face-pages.js と同じ)"""
     path = os.path.join(os.path.dirname(OUT), 'face_records.json')
-    for sc in data.values():
-        for st in (sc.get('steps', []) if isinstance(sc, dict) else []):
-            st.pop('faces', None)
     if not os.path.exists(path):
         return
     recs = json.load(open(path, encoding='utf-8'))
-    ok, bad, edited = 0, [], []
+    ok, ma, bg, bad, edited = 0, 0, 0, [], []
     for key, r in recs.items():
         if key.startswith('_'):
             continue
         sid, i = key.rsplit('|', 1)
+        i, t, side = REC_KEY.fullmatch(i).groups()
         st = data.get(sid, {}).get('steps', [])
         x = st[int(i)] if int(i) < len(st) else None
+        if x and t is not None:
+            th = x.get('then', [])
+            x = th[int(t)] if int(t) < len(th) else None
+        if not x or 'say' not in x:
+            bad.append(key); continue
+        look = {'faces': {c: v['face'] for c, v in r['chars'].items()}}
+        pose = {c: v['pose'] for c, v in r['chars'].items() if v['pose']}
+        if pose:
+            look['pose'] = pose
+        if r.get('bg'):
+            look['bgTo'] = r['bg']; bg += 1
+        if side:   # 台詞の前・直後に足した間
+            x['pre' if side == 'b' else 'post'] = [{'say': '', 'text': MA_LEN[r['ma']], **look}]
+            ma += 1; continue
         spk = r['speaker'].replace('母(', 'オカン(')   # 2026-12-19 名前札「母」→「オカン」(記録はその前に確定したもの)
-        if not x or 'say' not in x or x['say'] != spk:
+        if x['say'] != spk:
             bad.append(key); continue
         if (x.get('text') or '')[:80] != r['text']:
             edited.append(key)   # 同じ行・同じ話す人で、文だけ直したもの(承認済みの台詞の直し)。記録はそのまま使う
-        x['faces'] = {c: v['face'] for c, v in r['chars'].items()}
-        pose = {c: v['pose'] for c, v in r['chars'].items() if v['pose']}
-        if pose: x['pose'] = pose
-        else: x.pop('pose', None)
+        x.pop('pose', None)
+        x.update(look)
         ok += 1
-    print('表情・ポーズの確定記録: %d 件を反映(うち文を直した台詞 %d 件) / 話す人が合わず外した記録 %d 件%s' % (ok, len(edited), len(bad), (' ' + ' '.join(bad[:20])) if bad else ''))
+    print('表情・ポーズの確定記録: %d 件を反映(うち文を直した台詞 %d 件・背景の変更 %d 件) / 足した間 %d 件 / 話す人が合わず外した記録 %d 件%s' % (ok, len(edited), bg, ma, len(bad), (' ' + ' '.join(bad[:20])) if bad else ''))
 
 
 def add_poses(out):
@@ -1412,8 +1437,9 @@ if __name__ == '__main__':
     apply_acts(out)   # 2026-12-20: 短い動き(日-18 の一発ギャグ)
     apply_scenes(out)   # 2026-12-20: 場面の差し替え・立ち位置(S-06 連覇宣言)
     add_poses(data)   # 2026-12-18: 腕のポーズ(全台本)
-    apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(ポーズは自動の付け方より優先)
+    clear_faces(data)
     apply_face_pick(data)   # 2026-12-24: 台詞ごとに決めた表情(12「島本さんの番組」)
+    apply_face_records(data)   # 2026-12-20: 表情・ポーズ決めページの確定記録(自動の付け方・FACE_PICK より優先)
     for sc in data.values():   # 名前札に「(モブ)」は出さない(台本の中だけの目印)
         for st in ([y for x in sc.get('steps', []) for y in [x] + x.get('then', [])] if isinstance(sc, dict) else []):
             if st.get('say', '').endswith('(モブ)'):

@@ -25,7 +25,7 @@
 | 絵 | キャラのドット絵(主人公・矢田・平成レトロ・新橋・小倉・美咲は表情と腕のポーズ。審査員は10人の胸から上)・背景21か所・ネタ作りの演出30コマ | `images/px2` `images/bg` `images/gacha` |
 | 音 | 漫才プレイの曲2つと効果音・文字送りの音・ネタ作りの演出の音13個 | `manzai-play.html` `success-play.html` `js/gacha-sound.js` `audio/gacha` |
 | セーブ | 自動セーブ1つ・古いセーブの引き上げ(v6) | `success-play.html` |
-| 作業用 | 台本mdからゲームのデータを作る変換(`tools/scenario`)・表情とポーズを決めるページ(`face-editor.html`)・ドット絵と背景を作る道具(`tools/dotart` `tools/bg`)・バランス確認機(`tools/balance_check.html`)・PARAMSの検査(`tools/check_params.ps1`) | 使い方は `README.md` と各ファイルの頭 |
+| 作業用 | 台本mdからゲームのデータを作る変換(`tools/scenario`)・表情・ポーズ・背景・「間」を決めるページ(`face-editor.html`)・ドット絵と背景を作る道具(`tools/dotart` `tools/bg`)・バランス確認機(`tools/balance_check.html`)・PARAMSの検査(`tools/check_params.ps1`) | 使い方は `README.md` と各ファイルの頭 |
 
 ### 1.2 決定済み・未実装
 

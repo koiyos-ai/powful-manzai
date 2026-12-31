@@ -93,7 +93,9 @@
       return null;
     }
     // then(2026-12-25): step の直後に続ける小さな step の並び。元の step の番号を変えずに足せる(表情・ポーズ決めの記録は番号で引くため)
-    const steps = script.steps.flatMap(st=> st.then ? [st].concat(st.then) : [st]);
+    // pre / post(2026-12-31): 表情・ポーズ決めページで、台詞の前・直後に足した「間」(「・・・」のページ)。build_scripts.py が確定記録から付ける
+    const open = st => [].concat((st.pre||[]).flatMap(open), [st], (st.post||[]).flatMap(open), (st.then||[]).flatMap(open));
+    const steps = script.steps.flatMap(open);
     const labelIdx = buildLabelIndex(steps);
 
     let pc = 0;              // program counter(現stepのindex)
@@ -125,6 +127,7 @@
     function stageExtras(st){
       // scene(2026-12-20): 台詞の前に背景・立ち絵を入れ替える({bg, hide, show:[[キャラ, 位置, 表情?]]})。step を増やさずに場面を変える(S-06)
       if(st.scene!==undefined && view && view.onScene) view.onScene(st.scene);
+      if(st.bgTo && view && view.onBg) view.onBg(st.bgTo);   // 表情・ポーズ決めページで変えた背景(この台詞から次に変わるまで・2026-12-31)
       if(st.panel!==undefined && view && view.onPanel) view.onPanel(st.panel);
       if(st.phone!==undefined && view && view.onPhone) view.onPhone(st.phone);
       if(st.faces && view && view.onFaces) view.onFaces(st.faces);   // 表情・ポーズ決めページで確定した表情(2026-12-20)
