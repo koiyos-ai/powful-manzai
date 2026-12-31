@@ -1021,8 +1021,7 @@
     "once": true,
     "weight": 16,
     "cond": {
-      "judged": "tamagawa",
-      "comboLeft": "奇想天外"
+      "judged": "tamagawa"
     }
   },
   "多-2": {
@@ -1032,8 +1031,7 @@
     "once": true,
     "weight": 80,
     "cond": {
-      "seen": "多-1",
-      "comboLeft": "奇想天外"
+      "seen": "多-1"
     }
   },
   "多-3": {
@@ -1043,8 +1041,7 @@
     "once": true,
     "weight": 80,
     "cond": {
-      "seen": "多-2",
-      "comboLeft": "奇想天外"
+      "seen": "多-2"
     },
     "teach": "奇想天外"
   },
@@ -1055,8 +1052,7 @@
     "once": true,
     "weight": 16,
     "cond": {
-      "judged": "asahi",
-      "comboLeft": "本格しゃべくり"
+      "judged": "asahi"
     }
   },
   "朝-2": {
@@ -1066,8 +1062,7 @@
     "once": true,
     "weight": 80,
     "cond": {
-      "seen": "朝-1",
-      "comboLeft": "本格しゃべくり"
+      "seen": "朝-1"
     }
   },
   "朝-3": {
@@ -1077,8 +1072,7 @@
     "once": true,
     "weight": 80,
     "cond": {
-      "seen": "朝-2",
-      "comboLeft": "本格しゃべくり"
+      "seen": "朝-2"
     },
     "teach": "本格しゃべくり"
   },
@@ -1089,8 +1083,7 @@
     "once": true,
     "weight": 16,
     "cond": {
-      "judged": "kitamura",
-      "comboLeft": "演技派コント"
+      "judged": "kitamura"
     }
   },
   "北-2": {
@@ -1100,8 +1093,7 @@
     "once": true,
     "weight": 80,
     "cond": {
-      "seen": "北-1",
-      "comboLeft": "演技派コント"
+      "seen": "北-1"
     }
   },
   "北-3": {
@@ -1111,8 +1103,7 @@
     "once": true,
     "weight": 80,
     "cond": {
-      "seen": "北-2",
-      "comboLeft": "演技派コント"
+      "seen": "北-2"
     },
     "teach": "演技派コント"
   },

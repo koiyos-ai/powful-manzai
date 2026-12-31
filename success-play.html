@@ -179,7 +179,7 @@
   .sc-mi b.dot{position:relative;}
   .sc-mi b.dot::before{content:"";position:absolute;left:50%;top:-.12em;width:.22em;height:.22em;margin-left:-.11em;background:currentColor;}
   .sc-nm{color:#e06a00;}
-  .sc-cb{color:#8a35c8;}   /* コンボの名前=紫(2026-12-31ユーザー指示) */
+  .sc-cb-s{color:#3f8f16;} .sc-cb-m{color:#e07800;} .sc-cb-y{color:#e0418a;}   /* コンボの名前: 小=緑 / 中=オレンジ / 役満=ピンク(2026-12-31ユーザー指示) */
   .sc-eff .lg,.sc-log-text .lg{color:#1f9e54;font-weight:900;}
   .sc-eff .ll,.sc-log-text .ll{color:var(--pop-red);font-weight:900;}
 
@@ -450,7 +450,7 @@
     -webkit-mask-image:linear-gradient(transparent,#000 calc(16 * var(--k)));mask-image:linear-gradient(transparent,#000 calc(16 * var(--k)));   /* 上へ流れた行は、絵の下でぼかす */
     font-weight:800;font-size:calc(13 * var(--k));line-height:1.6;color:#f3e2c4;}
   #sc-still-log p{margin:0 0 calc(7 * var(--k));}
-  #sc-still-log .sc-cb{color:#cfa0f5;}
+  #sc-still-log .sc-cb-s{color:#a5e26f;} #sc-still-log .sc-cb-m{color:#ffb060;} #sc-still-log .sc-cb-y{color:#ff8ac2;}
   #sc-still-log .sc-nm,#sc-still-log .who{color:#e9a95c;}
   #sc-still-log .cue{color:#a98a63;font-size:calc(11 * var(--k));margin-left:calc(4 * var(--k));display:inline-block;animation:scTapCue 1.1s ease infinite;}
   #scenario-overlay.still #sc-msgbox{top:auto;bottom:calc(56 * var(--k) + env(safe-area-inset-bottom));height:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;z-index:4;}
@@ -2230,7 +2230,7 @@ function playScenario(id, onEnd, opt){
   _msgUnread="";
   const rec=Flow.script(id), rnd=Flow.scriptRnd(), picks=[];   // rec=閉じた場面へ戻る早送り(もう読み終えた台本。js/flow.js)
   const ctx={ S, flags:FLAGS, applyEff:(e)=>Flow.withRnd(rnd, ()=>scenarioApplyEff(e)), unlock:scenarioUnlock, random:rnd, fast:!!rec,
-    cond:(c)=> (typeof EventEngine!=="undefined") ? EventEngine.condOk(c, S, {flags:FLAGS, honbanToday:!!honbanAt(S.turn)}) : true };
+    cond:(c)=> (typeof EventEngine!=="undefined") ? EventEngine.condOk(c, S, {flags:FLAGS, honbanToday:!!honbanAt(S.turn), comboLeft:(k)=> ComboBook.hidden(k).length>0}) : true };
   const overlay=document.getElementById("scenario-overlay");
   scPlace();
   if(!rec){ overlay.classList.add("show"); ensureAudio(); }   // 操作ボタン(#sc-ctrl)は台詞窓の子なのでCSSだけで直下に付く
@@ -2769,7 +2769,7 @@ if(document.fonts && document.fonts.addEventListener) document.fonts.addEventLis
   if(el && !_typer && _msgPage===0 && el.scrollHeight>el.clientHeight+LINE_SLACK) msgShow(S.lastMsg);
 });
 // ---- 台詞窓の文字の装飾(2026-12-16ユーザー決定・DESIGN Typography・CAST 量産時の共通書式/9) ----
-// 演出文字の行=青(.sc-fx) / 人名とコンビ名=オレンジ(.sc-nm) / 見つけた・教わったコンボの名前=紫(.sc-cb) / 《 》で囲んだ文字=一字ずつゆっくり(《 》自体は出さない)
+// 演出文字の行=青(.sc-fx) / 人名とコンビ名=オレンジ(.sc-nm) / 見つけた・教わったコンボの名前=段の色(.sc-cb-s/m/y) / 《 》で囲んだ文字=一字ずつゆっくり(《 》自体は出さない)
 const SC_SLOW_MS=300;   // 《 》の文字の間合い(1文字0.3秒・2026-12-16ユーザー決定)
 const SC_FAST_MS=6;     // 早口の台詞(step.fast=ト書き「早口に」の次の台詞)の文字送り=通常TYPE_MSの3倍速(2026-12-17ユーザー決定)
 const SC_NAMES=["矢田","美咲","枚方ばいく","枚方","竹田スモーク","竹田","平成レトロ","小倉","新橋",
@@ -2791,17 +2791,17 @@ function scRawText(st){
 }
 // 1文字ずつ {c, slow, cls} にする。plain=画面に出す文字(《 》と印を除いた本文)
 function scDeco(raw, fx){
-  const cs=[]; let slow=false, nm=false, cb=false;
+  const cs=[]; let slow=false, nm=false, cb="";
   for(let i=0;i<raw.length;i++){
     const c=raw[i];
     if(c==="《"){ slow=true; continue; } if(c==="》"){ slow=false; continue; }
     if(c===SC_NM_ON){ nm=true; continue; } if(c===SC_NM_OFF){ nm=false; continue; }
-    if(c===SC_CB_ON){ cb=true; continue; } if(c===SC_CB_OFF){ cb=false; continue; }
+    if(c===SC_CB_ON){ const n=raw.slice(i+1, raw.indexOf(SC_CB_OFF,i)), x=ComboBook.LIST.find(y=>y[1]===n); cb=x ? {"小":"sc-cb-s","中":"sc-cb-m","役満":"sc-cb-y"}[x[0]] : ""; continue; } if(c===SC_CB_OFF){ cb=""; continue; }
     cs.push({c, slow, nm, cb});
   }
   const plain=cs.map(o=>o.c).join("");
   if(!fx) SC_NAMES.forEach(n=>{ let k=plain.indexOf(n); while(k>=0){ for(let j=k;j<k+n.length;j++) cs[j].nm=true; k=plain.indexOf(n,k+n.length); } });
-  cs.forEach(o=>{ o.cls = fx ? "sc-fx" : o.cb ? "sc-cb" : o.nm ? "sc-nm" : ""; });
+  cs.forEach(o=>{ o.cls = fx ? "sc-fx" : o.cb ? o.cb : o.nm ? "sc-nm" : ""; });
   if(!fx) [...plain.matchAll(SC_MI_RE)].reverse().forEach(m=>cs.splice(m.index, m[0].length, {c:m[0], slow:cs[m.index].slow, nm:false, cls:m[0]===SC_MI?"sc-mi":"sc-nb"}));
   return {plain, cs};
 }

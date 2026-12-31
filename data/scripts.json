@@ -22756,7 +22756,7 @@
    },
    {
     "say": "新橋",
-    "text": "「よう、{player}。お前らのネタ、つなぎがもったいねえんだよ」"
+    "text": "「よう、{player}。今日のネタ、袖で見てたぞ。つなぎがもったいねえんだよ」"
    },
    {
     "say": "{player}",
@@ -22765,6 +22765,14 @@
    {
     "say": "新橋",
     "text": "「『{コンボ}』って型がある。ハマったら、客がドッと沸くぞ」"
+   },
+   {
+    "say": "{player}",
+    "text": "「{コンボ}……」"
+   },
+   {
+    "say": "新橋",
+    "text": "「知ってるだけじゃ意味ねえぞ。舞台でハメて、初めて自分のもんだ」"
    },
    {
     "say": "",
@@ -23136,12 +23144,46 @@
     "text": "「それを、漫才にしてみい。ボクらは『本格しゃべくり』と呼んどる」"
    },
    {
+    "when": {
+     "comboLeft": "本格しゃべくり"
+    },
+    "goto": "NEW"
+   },
+   {
+    "jump": "KNOWN"
+   },
+   {
+    "label": "NEW"
+   },
+   {
     "say": "",
     "text": "コンボ「本格しゃべくり」を教わった！",
     "faces": {
      "hero": "warai",
      "partner": "warai"
     }
+   },
+   {
+    "jump": "NEXT"
+   },
+   {
+    "label": "KNOWN"
+   },
+   {
+    "eff": {
+     "idea": 50
+    }
+   },
+   {
+    "say": "",
+    "text": "コンボ「本格しゃべくり」を教わった！（発想力 大アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "label": "NEXT"
    },
    {
     "say": "朝日",
@@ -23194,12 +23236,46 @@
     "text": "「客も、意味がわからないまま笑わせてごらん。うちの師匠は『奇想天外』と呼んでたがね」"
    },
    {
+    "when": {
+     "comboLeft": "奇想天外"
+    },
+    "goto": "NEW"
+   },
+   {
+    "jump": "KNOWN"
+   },
+   {
+    "label": "NEW"
+   },
+   {
     "say": "",
     "text": "コンボ「奇想天外」を教わった！",
     "faces": {
      "hero": "warai",
      "partner": "warai"
     }
+   },
+   {
+    "jump": "NEXT"
+   },
+   {
+    "label": "KNOWN"
+   },
+   {
+    "eff": {
+     "idea": 50
+    }
+   },
+   {
+    "say": "",
+    "text": "コンボ「奇想天外」を教わった！（発想力 大アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "label": "NEXT"
    },
    {
     "say": "矢田",
@@ -23399,12 +23475,46 @@
     "text": "「でしょ! すり足は裏切らない! それが『演技派コント』だよ!」"
    },
    {
+    "when": {
+     "comboLeft": "演技派コント"
+    },
+    "goto": "NEW"
+   },
+   {
+    "jump": "KNOWN"
+   },
+   {
+    "label": "NEW"
+   },
+   {
     "say": "",
     "text": "コンボ「演技派コント」を教わった！",
     "faces": {
      "hero": "warai",
      "partner": "warai"
     }
+   },
+   {
+    "jump": "NEXT"
+   },
+   {
+    "label": "KNOWN"
+   },
+   {
+    "eff": {
+     "idea": 50
+    }
+   },
+   {
+    "say": "",
+    "text": "コンボ「演技派コント」を教わった！（発想力 大アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "label": "NEXT"
    },
    {
     "say": "矢田",
