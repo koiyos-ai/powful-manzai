@@ -108,7 +108,7 @@
     "pool": "theater-post",
     "script": "18",
     "once": true,
-    "weight": 2,
+    "weight": 5,
     "cond": {}
   },
   "劇-06": {
@@ -116,7 +116,7 @@
     "pool": "theater-post",
     "script": "劇-06",
     "once": false,
-    "weight": 2,
+    "weight": 5,
     "cond": {
       "comboLeft": "中"
     },
@@ -397,7 +397,7 @@
     "pool": "random",
     "script": "07",
     "once": false,
-    "weight": 6.7,
+    "weight": 20,
     "cond": {}
   },
   "12": {
@@ -405,7 +405,7 @@
     "pool": "random",
     "script": "12",
     "once": false,
-    "weight": 10,
+    "weight": 20,
     "cond": {
       "minPop": 50
     }
@@ -583,7 +583,7 @@
     "pool": "random",
     "script": "日-47",
     "once": false,
-    "weight": 10,
+    "weight": 20,
     "cond": {}
   },
   "補": {
@@ -943,7 +943,7 @@
     "pool": "random",
     "script": "倉-1",
     "once": true,
-    "weight": 1,
+    "weight": 2,
     "cond": {}
   },
   "倉-2": {
@@ -951,7 +951,7 @@
     "pool": "random",
     "script": "倉-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "倉-1"
     }
@@ -961,7 +961,7 @@
     "pool": "random",
     "script": "倉-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "倉-2"
     }
@@ -971,7 +971,7 @@
     "pool": "random",
     "script": "倉-4",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "倉-3"
     }
@@ -981,7 +981,7 @@
     "pool": "random",
     "script": "橋-1",
     "once": true,
-    "weight": 1,
+    "weight": 2,
     "cond": {
       "noHonban": true
     }
@@ -991,7 +991,7 @@
     "pool": "random",
     "script": "橋-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "橋-1"
     }
@@ -1001,7 +1001,7 @@
     "pool": "random",
     "script": "橋-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "橋-2"
     }
@@ -1011,7 +1011,7 @@
     "pool": "random",
     "script": "橋-4",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "橋-3"
     }
@@ -1021,7 +1021,7 @@
     "pool": "random",
     "script": "多-1",
     "once": true,
-    "weight": 10,
+    "weight": 16,
     "cond": {
       "judged": "tamagawa",
       "comboLeft": "奇想天外"
@@ -1032,7 +1032,7 @@
     "pool": "random",
     "script": "多-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "多-1",
       "comboLeft": "奇想天外"
@@ -1043,7 +1043,7 @@
     "pool": "random",
     "script": "多-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "多-2",
       "comboLeft": "奇想天外"
@@ -1055,7 +1055,7 @@
     "pool": "random",
     "script": "朝-1",
     "once": true,
-    "weight": 10,
+    "weight": 16,
     "cond": {
       "judged": "asahi",
       "comboLeft": "本格しゃべくり"
@@ -1066,7 +1066,7 @@
     "pool": "random",
     "script": "朝-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "朝-1",
       "comboLeft": "本格しゃべくり"
@@ -1077,7 +1077,7 @@
     "pool": "random",
     "script": "朝-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "朝-2",
       "comboLeft": "本格しゃべくり"
@@ -1089,7 +1089,7 @@
     "pool": "random",
     "script": "北-1",
     "once": true,
-    "weight": 10,
+    "weight": 16,
     "cond": {
       "judged": "kitamura",
       "comboLeft": "演技派コント"
@@ -1100,7 +1100,7 @@
     "pool": "random",
     "script": "北-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "北-1",
       "comboLeft": "演技派コント"
@@ -1111,7 +1111,7 @@
     "pool": "random",
     "script": "北-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "北-2",
       "comboLeft": "演技派コント"
@@ -1123,7 +1123,7 @@
     "pool": "random",
     "script": "鵠-1",
     "once": true,
-    "weight": 10,
+    "weight": 16,
     "cond": {
       "judged": "kugenuma"
     }
@@ -1133,7 +1133,7 @@
     "pool": "random",
     "script": "鵠-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "鵠-1"
     }
@@ -1143,7 +1143,7 @@
     "pool": "random",
     "script": "鵠-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "鵠-2"
     }
@@ -1153,7 +1153,7 @@
     "pool": "random",
     "script": "島-1",
     "once": true,
-    "weight": 10,
+    "weight": 16,
     "cond": {
       "judged": "shimamoto"
     }
@@ -1163,7 +1163,7 @@
     "pool": "random",
     "script": "島-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "島-1"
     }
@@ -1173,7 +1173,7 @@
     "pool": "random",
     "script": "島-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "島-2"
     }
@@ -1183,7 +1183,7 @@
     "pool": "random",
     "script": "綿-1",
     "once": true,
-    "weight": 10,
+    "weight": 16,
     "cond": {
       "judged": "watanuki"
     }
@@ -1193,7 +1193,7 @@
     "pool": "random",
     "script": "綿-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "綿-1"
     }
@@ -1203,7 +1203,7 @@
     "pool": "random",
     "script": "綿-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "綿-2"
     }
@@ -1213,7 +1213,7 @@
     "pool": "random",
     "script": "梅-1",
     "once": true,
-    "weight": 10,
+    "weight": 16,
     "cond": {
       "judged": "umeda"
     }
@@ -1223,7 +1223,7 @@
     "pool": "random",
     "script": "梅-2",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "梅-1"
     }
@@ -1233,7 +1233,7 @@
     "pool": "random",
     "script": "梅-3",
     "once": true,
-    "weight": 50,
+    "weight": 80,
     "cond": {
       "seen": "梅-2"
     }

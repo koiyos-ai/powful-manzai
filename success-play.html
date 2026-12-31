@@ -2113,7 +2113,7 @@ function slumpOnset(done){
   S.idea-=loseIdea;
   const a=ABILS[rint(0,ABILS.length-1)], before=S.abil[a];
   S.abil[a]=clamp(before-rint(5,15),0,100);
-  // 1回のスランプにつき1度だけ、途中の週の始まりに脱出の判定(10%前後)をする
+  // 1回のスランプにつき1度だけ、途中の週の始まりに脱出の判定(30%)をする
   S.slump={start:t, end:t+dur, rollTurn:t+rint(1,dur-1), rolled:false};
   FLAGS.vars["能力名"]=a; saveFlags(); saveGame();
   // 減った数値はスキップ時の結果表示と、終わった後の基本画面のメッセージに出す
@@ -2130,8 +2130,8 @@ function slumpNaturalEnd(t, next){
   document.getElementById("slump-ok").addEventListener("click",()=>{ closeModal(); S.busy=false; render(); next(); });
   return true;
 }
-// 途中で抜ける: 1回につき1度だけの判定(10%)。当たれば美咲(ス-02)か新橋(ス-03)が50:50(劇場出番の前でもよい)
-const SLUMP_ESCAPE=0.10;
+// 途中で抜ける: 1回につき1度だけの判定(30%・2026-12-31ユーザー決定。それまで10%)。当たれば美咲(ス-02)か新橋(ス-03)が50:50(劇場出番の前でもよい)
+const SLUMP_ESCAPE=0.30;
 function slumpEscape(t, next){
   const sl=S.slump;
   if(!sl || sl.rolled || t<sl.rollTurn || isXmasTurn(t)) return false;
