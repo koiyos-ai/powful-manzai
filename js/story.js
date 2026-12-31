@@ -299,8 +299,9 @@ function comboFind(done){
 function comboTeach(k){
   const all = ComboBook.LIST.filter(c => c[0] === k || c[1] === k).map(c => c[1]), name = all[Math.floor(Math.random() * all.length)];
   if(!name) return null;
-  FLAGS.vars["コンボ"] = name;
-  return () => { META.combos[name] = 1; saveMeta(); delete FLAGS.vars["コンボ"]; };
+  const v = FLAGS.vars; v["コンボ"] = name;
+  if(META.combos[name]) v["知っているコンボ"] = 1; else delete v["知っているコンボ"];   // 台本の分かれ道(新橋の型。知っていれば発想力+30)
+  return () => { META.combos[name] = 1; saveMeta(); delete v["コンボ"]; delete v["知っているコンボ"]; };
 }
 
 /* ---- 舞台に上がる直前(タップ後)。必要なら台本を挟んでから go(extra) ---- */

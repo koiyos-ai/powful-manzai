@@ -22775,12 +22775,46 @@
     "text": "「知ってるだけじゃ意味ねえぞ。舞台でハメて、初めて自分のもんだ」"
    },
    {
+    "when": {
+     "noVar": "知っているコンボ"
+    },
+    "goto": "NEW"
+   },
+   {
+    "jump": "KNOWN"
+   },
+   {
+    "label": "NEW"
+   },
+   {
     "say": "",
     "text": "コンボ「{コンボ}」を教わった！",
     "faces": {
      "hero": "warai",
      "partner": "warai"
     }
+   },
+   {
+    "jump": "NEXT"
+   },
+   {
+    "label": "KNOWN"
+   },
+   {
+    "eff": {
+     "idea": 30
+    }
+   },
+   {
+    "say": "",
+    "text": "コンボ「{コンボ}」を教わった！（発想力 中アップ）",
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "label": "NEXT"
    },
    {
     "say": "矢田",

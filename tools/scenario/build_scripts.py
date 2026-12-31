@@ -144,7 +144,7 @@ MOBS = {
 }
 # 台詞ごとに決めた表情。台本 → [(台詞の一部, {キャラ: 表情})]。その台詞から変え、次に決めた台詞まで続く(step.faces)。step は増やさない
 # 2026-12-24 ユーザー「OK」: 12「島本さんの番組」の主人公(驚き・笑顔・困り顔)。台本が変わって当たらなくなったら止まる
-NEW3, KNOWN3 = 'を教わった！$', 'を教わった！（発想力'   # 審査員に教わるチェーンの3話目(初めて / もう知っている)
+NEW3, KNOWN3 = 'を教わった！$', 'を教わった！（発想力'   # コンボを教わったとき(初めて / もう知っている)
 FACE_PICK = {
     # 2026-12-30 追加したランダムイベント(表情は Claude の案)
     '日-56': [('おまけに道で', {'hero': 'suberi'})], '日-57': [('今、着とるんやけどな', {'hero': 'suberi'})],
@@ -192,7 +192,7 @@ FACE_PICK = {
     '12-win': [('ほんまっすか', {'hero': 'warai'})],
     '12-lose': [('すんません', {'hero': 'suberi'})],
     # 2026-12-24 ユーザー「OK」: コンボ発見のシステム表示で2人とも笑顔
-    '劇-06': [('を教わった', {'hero': 'warai', 'partner': 'warai'})],
+    '劇-06': [(NEW3, {'hero': 'warai', 'partner': 'warai'}), (KNOWN3, {'hero': 'warai', 'partner': 'warai'})],
     '多-3': [(NEW3, {'hero': 'warai', 'partner': 'warai'}), (KNOWN3, {'hero': 'warai', 'partner': 'warai'})],
     '北-3': [(NEW3, {'hero': 'warai', 'partner': 'warai'}), (KNOWN3, {'hero': 'warai', 'partner': 'warai'})],
     '朝-3': [(NEW3, {'hero': 'warai', 'partner': 'warai'}), (KNOWN3, {'hero': 'warai', 'partner': 'warai'}), ('モチモチやで', {'hero': 'warai', 'partner': 'warai'})],
@@ -356,6 +356,14 @@ def apply_bg_event(out):
                 x['bg'] = to[hit] if isinstance(to, list) else to   # 並び=出てくる順に別の背景
                 hit += 1
         assert hit, (sid, '置き換える背景がない')
+
+
+def known_combo(st, combo, new, idea):
+    """「コンボ「…」を教わった！」の2行(初めて / もう知っている)を分ける。new=初めてのときの条件。知っていれば代わりに発想力が上がる"""
+    i = next(k for k, x in enumerate(st) if x.get('text') == 'コンボ「%s」を教わった！' % combo)
+    assert '（発想力 ' in st[i + 1]['text']
+    st[i:i + 2] = [{'when': new, 'goto': 'NEW'}, {'jump': 'KNOWN'}, {'label': 'NEW'}, st[i], {'jump': 'NEXT'},
+                   {'label': 'KNOWN'}, {'eff': {'idea': idea}}, st[i + 1], {'label': 'NEXT'}]
 
 
 def apply_face_pick(data):
@@ -909,10 +917,7 @@ def build():
     add('北-3', '思てたんと違う', ev('# 北-3.'))
     # 3話目: コンボの名前がもう開いていれば、代わりに発想力+50(2026-12-31ユーザー決定)
     for sid, combo in (('多-3', '奇想天外'), ('朝-3', '本格しゃべくり'), ('北-3', '演技派コント')):
-        st = out[sid]['steps']; i = next(k for k, x in enumerate(st) if x.get('text') == 'コンボ「%s」を教わった！' % combo)
-        assert '発想力 大アップ' in st[i + 1]['text']
-        st[i:i + 2] = [{'when': {'comboLeft': combo}, 'goto': 'NEW'}, {'jump': 'KNOWN'}, {'label': 'NEW'}, st[i], {'jump': 'NEXT'},
-                       {'label': 'KNOWN'}, {'eff': {'idea': 50}}, st[i + 1], {'label': 'NEXT'}]
+        known_combo(out[sid]['steps'], combo, {'comboLeft': combo}, 50)
     add('小-01', '半拍の間', ev('# 小-01.'), eff_at={'間の取り方': {'abil.トーク': 2}})
     add('小-02', '理屈の沼', ev('# 小-02.'), eff_at={'ボケが鈍った': {'abil.ボケ': -2}})
     add('小-03', '新喜劇の稽古場', ev('# 小-03.'), eff_at={'演技の勘': {'abil.演技': 2}})
@@ -1071,6 +1076,8 @@ def build_events(out, srcs, S, E):
     }
     for sid, effs in LINEAR.items():
         linear(sid, effs)
+
+    known_combo(out['劇-06']['steps'], '{コンボ}', {'noVar': '知っているコンボ'}, 30)   # 新橋の型(2026-12-31ユーザー決定)。目印は js/story.js の comboTeach
 
     def seq(*parts):
         """parts: ('steps', steps, says) か ('raw', [step...])。steps と says を順につなぐ"""
