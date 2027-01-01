@@ -7,7 +7,7 @@
   1行1件の JSON(db_list の書き出し)と、1件1ファイルのフォルダのどちらも読める。
 - **前に取り込んだ記録(at が _imported 以前)は読まない**。データベースには古い番号のままの記録が残っていて、
   台本に行を足したときの番号の直しは data/face_records.json の側だけにしてあるため(2026-12-31)。
-- 記録の中身: chars={キャラ:{face,pose}} / bg=この台詞から変える背景 / ma=足した「間」(1=0.9秒 2=1.8秒) / del=確定の取り消し。
+- 記録の中身: chars={キャラ:{face,pose}} / bg=この台詞から変える背景(bg1=この台詞だけ) / ma=足した「間」(1=0.9秒 2=1.8秒) / off=キャラOFF / place={キャラ: 横位置%} / del=確定の取り消し。
   番号(step)の書き方は js/face-pages.js の頭にある。
 - 台本への反映は build_scripts.py(apply_face_records)。step の数は変えない。
 - 確定したページの Claude の案(data/face_suggest.json)は、役目が終わったので消す。残るのは、まだ確定していないページの案だけ。
@@ -67,9 +67,11 @@ def main():
             continue
         recs[key] = {'speaker': r.get('speaker', ''), 'text': r.get('text', ''),
                      'chars': {c: {'face': v.get('face') or 'base', 'pose': v.get('pose') or ''} for c, v in sorted(r['chars'].items())}}
-        for k in ('bg', 'ma'):
+        for k in ('bg', 'bg1', 'ma', 'off'):
             if r.get(k):
                 recs[key][k] = r[k]
+        if r.get('place') is not None:   # 空 {} =自動の並びに戻す
+            recs[key]['place'] = dict(sorted(r['place'].items()))
         new += 1
     n = save(recs, last)
     print('新しい記録 %d 件・取り消し %d 件 → 確定記録 %d 件(%s まで取り込み済み)' % (new, gone, n, last))

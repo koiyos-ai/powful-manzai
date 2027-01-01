@@ -16,7 +16,7 @@ import sys
 
 import import_faces as F
 
-LOOK = ('faces', 'pose', 'then', 'scene', 'act', 'pre', 'post', 'bgTo')   # 台詞に付くだけのキー(比べるときは外す)
+LOOK = ('faces', 'pose', 'then', 'scene', 'act', 'pre', 'post', 'bgTo', 'bgOnce', 'off', 'place')   # 台詞に付くだけのキー(比べるときは外す)
 
 
 def move_table(old, new):

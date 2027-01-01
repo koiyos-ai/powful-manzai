@@ -390,7 +390,7 @@ def clear_faces(data):
     """前回の変換で付けた表情・間・背景の変更を消す(この変換で作らない S-00 などは、前回の結果を読み込んでいるため)"""
     for sc in data.values():
         for st in (sc.get('steps', []) if isinstance(sc, dict) else []):
-            for k in ('faces', 'pre', 'post', 'bgTo'):
+            for k in ('faces', 'pre', 'post', 'bgTo', 'bgOnce', 'off', 'place'):
                 st.pop(k, None)
 
 
@@ -401,12 +401,14 @@ def apply_face_records(data):
     2026-12-20 ユーザー指示「表情・ポーズ案も八割近く確定しました。いったんプッシュで」
     2026-12-31 ユーザー指示「背景の変更と、「間」を挿入する調整もできるようにして」:
       bg → bgTo(この台詞から背景を変える)/ ma → 間のページを、台詞の前(pre)か直後(post)に足す。どちらも step の番号は動かさない。
+    2027-01-01 ユーザー指示「背景のみや暗転を入れたいので、キャラOFFのボタンも作って。それとキャラの配置も変えられるように」:
+      bg1 → bgOnce(背景はこの台詞の間だけ)/ off → キャラOFF(この台詞の間だけ)/ place={キャラ: 横位置%}(次に動かすか、人が出入りするまで。空なら自動の並びに戻す)
     記録の番号: 12=step 12 / 12t0=step 12 の then の0番目 / 12b=step 12 の前の間 / 12a=step 12 の直後の間(js/face-pages.js と同じ)"""
     path = os.path.join(os.path.dirname(OUT), 'face_records.json')
     if not os.path.exists(path):
         return
     recs = json.load(open(path, encoding='utf-8'))
-    ok, ma, bg, bad, edited = 0, 0, 0, [], []
+    ok, ma, bg, off, place, bad, edited = 0, 0, 0, 0, 0, [], []
     for key, r in recs.items():
         if key.startswith('_'):
             continue
@@ -425,6 +427,12 @@ def apply_face_records(data):
             look['pose'] = pose
         if r.get('bg'):
             look['bgTo'] = r['bg']; bg += 1
+            if r.get('bg1'):
+                look['bgOnce'] = True
+        if r.get('off'):
+            look['off'] = True; off += 1
+        if r.get('place') is not None:
+            look['place'] = r['place']; place += 1
         if side:   # 台詞の前・直後に足した間
             x['pre' if side == 'b' else 'post'] = [{'say': '', 'text': MA_LEN[r['ma']], **look}]
             ma += 1; continue
@@ -436,7 +444,7 @@ def apply_face_records(data):
         x.pop('pose', None)
         x.update(look)
         ok += 1
-    print('表情・ポーズの確定記録: %d 件を反映(うち文を直した台詞 %d 件・背景の変更 %d 件) / 足した間 %d 件 / 話す人が合わず外した記録 %d 件%s' % (ok, len(edited), bg, ma, len(bad), (' ' + ' '.join(bad[:20])) if bad else ''))
+    print('表情・ポーズの確定記録: %d 件を反映(うち文を直した台詞 %d 件・背景の変更 %d 件・キャラOFF %d 件・配置 %d 件) / 足した間 %d 件 / 話す人が合わず外した記録 %d 件%s' % (ok, len(edited), bg, off, place, ma, len(bad), (' ' + ' '.join(bad[:20])) if bad else ''))
 
 
 def add_poses(out):

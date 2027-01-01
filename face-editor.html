@@ -32,6 +32,10 @@ select,button{font:inherit;color:inherit}
 .ch.small3{height:38.34%}.ch.small4{height:29%}
 .ch img{position:absolute;top:0;left:-38.889%;width:177.778%;height:auto;clip-path:inset(0 0 29.1667% 0);image-rendering:pixelated}
 .ch.posing{z-index:2}.ch.front{z-index:3}
+/* 動かした場面は、しゃべった人が手前(ゲームの #sc-chara-layer.placed と同じ) */
+.ch.placed{z-index:1}.ch.placed.front{z-index:2}.ch.placed.talk{z-index:3}
+.ch[data-id]{cursor:grab;touch-action:pan-y}.ch img{pointer-events:none}.ch.drag{cursor:grabbing;outline:2px dashed var(--yellow);outline-offset:-2px}
+#scr.bare :is(#lay,#pan,#bg2){visibility:hidden}#scr.bare.phone #bgi{right:0}   /* キャラOFF(ゲームの #scenario-overlay.bare と同じ) */
 /* 奥の人(ゲームの #sc-chara-layer.depth .pos-BL/BR と同じ: 全身の高さ=バストアップの窓×0.85・足の高さ=窓×0.18) */
 .ch.back{aspect-ratio:108/192;height:calc(53.25% * .85);bottom:calc(53.25% * .18);z-index:0}.ch.back img{clip-path:none}
 .sil{display:flex;flex-direction:column;align-items:center}
@@ -94,8 +98,9 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
 #pan img{position:absolute;top:0;left:-22.727%;width:145.455%;image-rendering:pixelated}
 #pan img.std{left:-38.889%;width:177.778%}
 #pan b{display:inline-block;max-width:100%;margin-top:2px;padding:0 4px;overflow:hidden;white-space:nowrap;font-size:calc(10*var(--v));line-height:1.35;color:#fff;background:var(--red);border:2px solid #16234f;border-radius:6px}
-.tools{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
-.tools button{flex:1 1 30%;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;padding:4px 8px;cursor:pointer;line-height:1.25}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 4px}
+.tools button:last-child:nth-child(odd){grid-column:1/-1}
+.tools button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;padding:4px 8px;cursor:pointer;line-height:1.25}
 .tools button small{display:block;font-weight:400;color:var(--sub);font-size:11px}
 .tools button.on{border-color:var(--on-line);background:var(--on-bg)}
 .tools button:disabled{opacity:.45}
@@ -105,6 +110,7 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
 .bgc.on{border-color:var(--on-line);background:var(--on-bg)}
 .bgc.now::after{content:"台本";font-size:10px;color:var(--blue)}
 .chip.txt{justify-content:center;min-width:64px;font-size:13px}
+.chip.pos{justify-content:center;min-width:44px;font-size:13px}
 .line{display:flex;gap:4px 10px;align-items:center;justify-content:space-between;margin:6px 0 8px}
 .line .tg{flex:none}
 .line button,.big{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;padding:4px 12px;cursor:pointer}
@@ -138,8 +144,8 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
   <div id="ctl"></div>
   <button type="button" class="big" id="all" hidden></button>
   <label class="tg"><input type="checkbox" id="showall"> 立ち絵のないページも出す(背景と間だけ決められます)</label>
-  <p class="note">青い見出しのページには、確定済みの記録から学んだ Claude の案が入っています。「今」= いまのゲームでの表情・ポーズ。確定すると、表情・ポーズ・背景を記録して次のページへ進みます。腕は相手のいる側(画面の中央側)に出ます。</p>
-  <p class="note">背景は、変えたページから、次に背景が変わるところまで続きます。「間」は「・・・」がゆっくり出るだけのページで、入れるとすぐ記録されます。「再生」は、いまのページから最後まで、ゲームと同じ速さで流します。</p>
+  <p class="note">青い見出しのページには、確定済みの記録から学んだ Claude の案が入っています。「今」= いまのゲームでの表情・ポーズ。確定すると、表情・ポーズ・背景・キャラOFF・位置を記録して次のページへ進みます。腕は相手のいる側(画面の中央側)に出ます。</p>
+  <p class="note">背景は、変えたページから、次に背景が変わるところまで続きます。「間」は「・・・」がゆっくり出るだけのページで、入れるとすぐ記録されます。背景だけ・暗転の場面は、間を入れて「キャラ」をOFFにし、背景を選びます。人の位置は、上の絵を指で横に動かすか、「位置」のボタンで変えます。次に動かすか、人が出入りするまで続きます。「再生」は、いまのページから最後まで、ゲームと同じ速さで流します。</p>
 </div>
 <div id="toast" role="status" hidden></div>
 <div id="bar"><div class="in"><button id="reset" type="button">今に戻す</button><button id="undo" type="button" hidden>取り消す</button><button id="ok" type="button">確定</button></div></div>
@@ -151,12 +157,12 @@ const F=window.FacePages, $=id=>document.getElementById(id);
 const FACE_JA={base:"ふつう",warai:"笑顔",relax:"リラックス",suberi:"困り",tsukkomi:"怒り",odoroki:"驚き",shinken:"真剣",kuyashii:"悔しい",ikezu:"いけず",katamayu:"片眉"};
 const POSES=[["","なし"],["up","片手上げ"],["banzai","バンザイ"],["reach","斜め上"],["side","横"],["low","斜め下"]];
 const POSE_TRY={banzai:["banzai","up*","reach*"],up:["up*","reach*"],reach:["reach*"],low:["low*"],side:["side*"]};
-const PAIRS=[["hero","partner"],["hirakata","takeda"]];
+const PAIRS=[["hero","partner"],["hirakata","takeda"],["mob_05","mob_13"]];   // success-play の SC_PAIRS と同じ
 const ORDER=["BL","L","LC","CL","C","CR","RC","R","BR"];
 const TIME_JA={day:"昼",evening:"夕方",night:"夜"};
 const PLACE_JA={room:"主人公の部屋",yada_room:"矢田の部屋",apartment:"アパートの外",street:"街",shopping:"商店街",river:"河川敷",park:"公園",cafe:"喫茶店",famires:"ファミレス",izakaya:"居酒屋",office:"事務所",conbini:"コンビニ",backstage:"楽屋",wings:"舞台袖",stage:"劇場の舞台",theater_front:"劇場の前",osaka:"大阪",ogiri:"大喜利ライブ",gaya:"ひな壇のスタジオ",m1_yosen:"予選の舞台",m1_final:"決勝の舞台",announce:"決勝進出者発表",
   black:"暗転",awase:"ネタ合わせの場所(週で変わる)",final:"決勝会場(絵なし)",sento:"銭湯(絵なし)",sepia_flashback:"回想(色だけ)"};
-const PLACES=["backstage","wings","stage","theater_front","room","yada_room","apartment","street","shopping","river","park","cafe","famires","izakaya","office","conbini","osaka","ogiri","gaya","m1_yosen","m1_final","announce","black"];
+const PLACES=["black","backstage","wings","stage","theater_front","room","yada_room","apartment","street","shopping","river","park","cafe","famires","izakaya","office","conbini","osaka","ogiri","gaya","m1_yosen","m1_final","announce"];
 const TYPE_MS=18, SLOW_MS=300, AUTO_MS=1200;   // 文字送り・《 》・自動送り(success-play と同じ)
 // 絵の無い場所の色(success-play の BG_COLORS と同じ)
 const BG_COLORS={street_night:"#0a1130",river_dusk:"#4a3a5c",backstage:"#241c30",river_night:"#1c2742",room:"#2e2a3a",studio:"#1f2f4a",stage:"#3a1f2a",office:"#2a3340",street:"#2c3b4a",gaya:"#e9dfca",izakaya:"#3b2a22",famires:"#33302c",shopping:"#3a3226",apartment:"#2f3438",river:"#2c3b4a",conbini:"#2e3540",park:"#2c3b4a",cafe:"#3b2a22",wings:"#1a1620",final:"#3a1f2a",yada_room:"#2e2a3a",sento:"#2f4048",osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",sepia_flashback:"#6b5a3e",black:"#000000",default:"#0a1130"};
@@ -164,7 +170,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 const mem=(k,v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){} return null; };
 let SCRIPTS={}, CH={}, BG={images:{}}, SUG={}, BASE={}, SINCE="";   // SUG=Claudeの案 / BASE=取り込み済みの確定記録(data/face_records.json) / SINCE=取り込んだ記録のいちばん新しい時刻
-let cur={id:null, pages:[], i:0}, sel={}, selBg="", dirty=false, bgOpen=false, docs=new Map(), store=null, playing=null;
+let cur={id:null, pages:[], i:0}, sel={}, L={bg:"",bg1:false,off:false,place:null}, autoX={}, dirty=false, bgOpen=false, docs=new Map(), store=null, playing=null;
 
 /* ---- 記録: 取り込み済みの記録(BASE)に、この後で確定した記録(データベース)を重ねる ----
    データベースには取り込み済みの古い記録も残っている。台本に行を足すと番号がずれるので、SINCE より古い記録は見ない(BASE が番号を直したもの) */
@@ -173,7 +179,7 @@ function recOf(id, key){
   if(d && String(d.at||"")>SINCE) return d.del ? null : d;
   return BASE[id+"|"+key]||null;
 }
-const recFn=id=>key=>recOf(id,key);
+const recFn=id=>(key,sid)=>recOf(sid||id,key);
 async function openStore(){
   let db=null; try{ db = window.claude && window.claude.use ? await window.claude.use("db") : null; }catch(e){ db=null; }
   if(db){
@@ -226,16 +232,27 @@ function bgName(id){ if(!id) return "なし"; const s=split(id), set=(BG.images|
 // コンビの手前(ゲームと同じ: そのコンビで最後にしゃべった人。最初は主人公・枚方)
 function frontOf(i){ const f={}; for(let j=0;j<=i;j++){ const id=speakerId(cur.pages[j]), pr=PAIRS.find(p=>p.includes(id)); if(pr) f[pr[0]]=id; } return f; }
 
+/* 背景・キャラOFF・配置(このページで変えた分だけ)。L={bg:背景, bg1:このページだけ, off:キャラOFF, place:{キャラ: 横位置%} か null(前のページのまま)} */
+const lookOf=pg=>({bg:pg.own, bg1:pg.bg1, off:pg.off, place:pg.ownPlace});
+const mapKey=m=>m ? JSON.stringify(Object.keys(m).sort().map(k=>[k,m[k]])) : "";
+const sameLook=(a,b)=>a.bg===b.bg && (!a.bg || a.bg1===b.bg1) && a.off===b.off && mapKey(a.place)===mapKey(b.place);
+const noLook=l=>!l.bg && !l.off && !l.place;
+const placeOf=pg=>L.place||pg.place0||{};   // いま効いている配置
+function setX(id, x){   // x=null で自動の位置に戻す
+  const pg=cur.pages[cur.i], m=Object.assign({}, placeOf(pg)); if(x===null) delete m[id]; else m[id]=Math.max(0, Math.min(100, Math.round(x)));
+  L.place = mapKey(m)===mapKey(pg.place0||{}) ? null : m; dirty=true; render();
+}
+
 /* ---- 画面 ---- */
 function drawStage(text){
   const pg=cur.pages[cur.i], lay=$("lay"); lay.innerHTML="";
   $("via").textContent = pg && pg.via ? pg.via+(/^選択/.test(pg.via)?" を選んだとき":"") : "";
   if(!pg) return;
-  const bg=selBg||pg.under, still=SCRIPTS[cur.id].still, src=still||bgSrc(bg), on=!!pg.phone && !still;
+  const bg=L.bg||pg.under, still=SCRIPTS[cur.id].still, src=still||bgSrc(bg), on=!!pg.phone && !still;
   $("scr").style.background=bgColor(bg);
   $("bgi").style.backgroundImage=src?'url("'+src+'")':"none";
   $("scr").classList.toggle("still", !!still); $("msg").classList.toggle("still", !!still);
-  $("scr").classList.toggle("phone", on); $("bg2").hidden=!on;
+  $("scr").classList.toggle("bare", L.off); $("scr").classList.toggle("phone", on); $("bg2").hidden=!on;
   if(on){ const q=split(bg).time, s2=((BG.images||{})[pg.phone.bg]||{}); $("bg2").style.backgroundColor=bgColor(pg.phone.bg); $("bg2").style.backgroundImage=(s2[q]||s2.day)?'url("'+(s2[q]||s2.day)+'")':"none"; }
   const pn=pg.panel, row=pn ? (pn.row||[pn.up]) : []; $("pan").className=pn&&pn.up?"up":"";
   $("pan").innerHTML=row.map(id=>{ const sp=(CH[id]||{}).sprite; return '<div class="cd"><span class="pc">'+(sp?'<img alt="" src="'+esc(sp.body)+'"'+(/judge_/.test(sp.body)?"":' class="std"')+'>':"")+'</span><b>'+esc((CH[id]||{}).name||id)+'</b></div>'; }).join("");
@@ -257,16 +274,19 @@ function drawStage(text){
     else if(has("L")&&has("C")&&has("R")){ size="small3"; const q={L:16.7,C:50,R:83.3}; ids.forEach(id=>left[id]=q[at[id]]); }
     else { const q={L:25,C:(has("L")&&!has("R"))?75:50,R:75}; ids.forEach(id=>left[id]=q[at[id]]); }
   }
-  const front=frontOf(cur.i);
+  autoX=Object.assign({}, left);
+  const map=placeOf(pg), placed=Object.keys(map).length>0; ids.forEach(id=>{ if(map[id]!==undefined) left[id]=map[id]; });
+  const front=frontOf(cur.i); let talk=null; for(let j=0;j<=cur.i;j++) talk=speakerId(cur.pages[j])||talk;
   ids.forEach(id=>{
-    const sp=(CH[id]||{}).sprite, el=document.createElement("div");
+    const sp=(CH[id]||{}).sprite, el=document.createElement("div"); el.dataset.id=id;
     el.className="ch "+size+(depth && /^B/.test(at[id]) ? " back" : ""); el.style.left=left[id]+"%";
+    if(placed && !depth){ el.classList.add("placed"); if(talk===id) el.classList.add("talk"); }
     if(!sp){ el.classList.add("sil"); el.innerHTML="<i></i><b></b>"; lay.appendChild(el); return; }
     const s=sel[id]||{face:"base",pose:""}, side = left[id]<=50 ? "R" : "L";   // 左半分の人は右腕(中央側)
     const pf = s.pose ? poseFile(sp, s.pose, side) : null;
     el.innerHTML='<img alt="" src="'+esc(pf||sp.body)+'">'+(s.face && s.face!=="base" ? '<img alt="" src="'+esc(sp.facePrefix+s.face+".png")+'">' : "");
     if(pf) el.classList.add("posing");
-    if(groups || (depth && /^C[LR]$/.test(at[id]))){ const pr=PAIRS.find(p=>p.includes(id)); if(pr && (front[pr[0]]||pr[0])===id) el.classList.add("front"); }
+    if(groups || placed || (depth && /^C[LR]$/.test(at[id]))){ const pr=PAIRS.find(p=>p.includes(id)); if(pr && (front[pr[0]]||pr[0])===id) el.classList.add("front"); }
     lay.appendChild(el);
   });
   $("nm").textContent = pg.fx ? "" : deco(pg.say);
@@ -276,9 +296,10 @@ const thumb=(sp, face)=>'<span class="th"><img alt="" src="'+esc(sp.body)+'">'+(
 // 背景と間のボタン
 function drawTools(){
   const pg=cur.pages[cur.i], box=$("tools"); if(!pg){ box.innerHTML=""; $("bgbox").innerHTML=""; return; }
-  const bg=selBg||pg.under, state = selBg ? "このページから変更" : pg.under!==pg.sbg ? "前の変更の続き" : "台本どおり";
+  const bg=L.bg||pg.under, state = L.bg ? (L.bg1?"このページだけ変更":"このページから変更") : pg.under!==pg.sbg ? "前の変更の続き" : "台本どおり";
   const still=!!SCRIPTS[cur.id].still;
-  let h=still ? "" : '<button type="button" data-t="bg" class="'+(bgOpen?"on":"")+'" aria-expanded="'+bgOpen+'">背景: '+esc(bgName(bg))+'<small>'+state+""+'</small></button>';
+  let h=still ? "" : '<button type="button" data-t="bg" class="'+(bgOpen?"on":"")+'" aria-expanded="'+bgOpen+'">背景: '+esc(bgName(bg))+'<small>'+state+'</small></button>';
+  if(!still){ const any=Object.keys(pg.vis).length||pg.panel; h+='<button type="button" data-t="off" class="'+(L.off?"on":"")+'" aria-pressed="'+L.off+'"'+(any||L.off?"":" disabled")+'>キャラ'+(L.off?"OFF":any?"ON":": なし")+'<small>'+(L.off?"このページだけ消しています":any?"このページだけ消せます":"このページには出ていません")+'</small></button>'; }
   if(pg.ma) h+=[[1,"ふつう","・・・ 0.9秒"],[2,"長め","・・・・・・ 1.8秒"]].map(([m,n,s])=>'<button type="button" data-t="len" data-m="'+m+'" class="'+(pg.ma===m?"on":"")+'" aria-pressed="'+(pg.ma===m)+'">間の長さ: '+n+'<small>'+s+'</small></button>').join("")+'<button type="button" data-t="rm">この間を消す</button>';
   else h+=[["b","前"],["a","後"]].map(([k,n])=>{ const got=recOf(cur.id, pg.key+k); return '<button type="button" data-t="ma" data-k="'+k+'"'+(got&&got.ma?" disabled":"")+'>'+n+'に間を入れる<small>'+(got&&got.ma?"もう入っています":"「・・・」を足す")+'</small></button>'; }).join("");
   box.innerHTML=h;
@@ -287,7 +308,8 @@ function drawTools(){
   const list=PLACES.filter(p=>p==="black" || (BG.images||{})[p]);
   if(PLACES.indexOf(sc.place)<0 && sc.place) list.unshift(sc.place);
   const times=Object.keys(TIME_JA).filter(t=>set[t]);
-  $("bgbox").innerHTML='<div class="cc"><h3>背景 <small>このページから、次に背景が変わるところまで</small></h3>'
+  $("bgbox").innerHTML='<div class="cc"><h3>背景</h3>'
+    +(L.bg ? '<div class="lab">いつまで</div><div class="chips">'+[[0,"次に変わるまで続ける"],[1,"このページだけ"]].map(([v,n])=>'<button type="button" class="chip txt'+(+L.bg1===v?" on":"")+'" data-once="'+v+'" aria-pressed="'+(+L.bg1===v)+'">'+n+'</button>').join("")+'</div>' : "")
     +(times.length>1 ? '<div class="lab">時間帯</div><div class="chips">'+times.map(t=>'<button type="button" class="chip txt'+(now.time===t?" on":"")+'" data-bg="'+esc(now.place+(t==="day"?"":"_"+t))+'" aria-pressed="'+(now.time===t)+'">'+TIME_JA[t]+'</button>').join("")+'</div>' : "")
     +'<div class="lab">場所</div><div class="bgs">'+list.map(p=>{ const id=p===sc.place ? pg.sbg : p, src=bgSrc(p==="black"?"black":id); return '<button type="button" class="bgc'+(now.place===p?" on":"")+(sc.place===p?" now":"")+'" data-bg="'+esc(id)+'" aria-pressed="'+(now.place===p)+'"><i style="'+(src?"background-image:url(&quot;"+esc(src)+"&quot;)":"background-color:"+bgColor(p))+'"></i>'+esc(PLACE_JA[p]||p)+' </button>'; }).join("")+'</div></div>';
 }
@@ -297,36 +319,41 @@ function drawCtl(){
   const a=autoOf(pg), spk=speakerId(pg), posOf=id=>ORDER.indexOf(Object.keys(pg.vis).find(p=>pg.vis[p].id===id));
   const ids=Object.values(pg.vis).map(v=>v.id).sort((x,y)=>posOf(x)-posOf(y)), picks=ids.filter(canPick), rest=ids.filter(id=>!canPick(id));
   const rec=recOf(cur.id, pg.key), sg=sugOf(pg);
-  const head = !picks.length ? '<div class="empty">'+(ids.length?"このページには、表情やポーズを選べる人がいません":SCRIPTS[cur.id].still?"一枚絵の場面です(立ち絵なし)":"このページは立ち絵がいません")+'</div>'
+  const head = L.off ? '<div class="ph'+(rec?" ok":"")+'">'+(rec?"確定済み・":"")+'キャラOFF</div><div class="empty">このページは背景だけです</div>'
+    : !picks.length && (!ids.length || SCRIPTS[cur.id].still) ? '<div class="empty">'+(SCRIPTS[cur.id].still?"一枚絵の場面です(立ち絵なし)":"このページは立ち絵がいません")+'</div>'
     : rec ? '<div class="ph ok">'+(pg.ma?"「間」のページ(記録済み)":"確定済み")+'</div>'
     : sg ? '<div class="ph sug">Claudeの案(まだ確定していません)'+(sameSel(sg)?'':' <button type="button" id="tosug">案に戻す</button>')+'</div>'
-    : '<div class="ph">まだ確定していません</div>';
+    : picks.length ? '<div class="ph">まだ確定していません</div>' : "";
+  if(L.off || SCRIPTS[cur.id].still){ box.innerHTML=head; return; }
+  const map=placeOf(pg), posRow=id=>{
+    const x=map[id]!==undefined ? map[id] : Math.round(autoX[id]), b=(v,n,on,lab)=>'<button type="button" class="chip pos'+(on?' on':'')+'" data-c="'+esc(id)+'" data-x="'+v+'"'+(lab?' aria-label="'+lab+'"':' aria-pressed="'+!!on+'"')+'>'+n+'</button>';
+    return '<div class="lab">位置 <small>'+(map[id]===undefined?"自動":"左から "+x+"%")+'・上の絵を指で動かしても変えられます</small></div><div class="chips">'+b("auto","自動",map[id]===undefined)+b(x-5,"◀",0,"少し左へ")+b(25,"左",map[id]===25)+b(50,"中央",map[id]===50)+b(75,"右",map[id]===75)+b(x+5,"▶",0,"少し右へ")+'</div>'; };
   box.innerHTML=head+picks.map(id=>{
     const def=CH[id], sp=def.sprite, s=sel[id]||{face:"base",pose:""};
     const fh=["base"].concat(sp.faces||[]).map(f=>'<button type="button" class="chip'+(s.face===f?' on':'')+(a[id].face===f?' auto':'')+'" data-c="'+esc(id)+'" data-f="'+esc(f)+'" aria-pressed="'+(s.face===f)+'">'+thumb(sp,f)+esc(FACE_JA[f]||f)+'</button>').join("");
     const pz=POSES.filter(([p])=>hasPose(sp,p));
     const ph=pz.map(([p,ja])=>'<button type="button" class="chip'+(s.pose===p?' on':'')+(a[id].pose===p?' auto':'')+'" data-c="'+esc(id)+'" data-p="'+esc(p)+'" aria-pressed="'+(s.pose===p)+'">'+esc(ja)+'</button>').join("");
-    return '<div class="cc"><h3>'+esc(def.name||id)+(spk===id?' <span class="spk">しゃべる人</span>':'')+'</h3><div class="lab">表情</div><div class="chips">'+fh+'</div>'+(pz.length>1?'<div class="lab">動き(腕)</div><div class="chips">'+ph+'</div>':"")+'</div>';
-  }).join("")+(rest.length?'<p class="note">'+rest.map(id=>esc((CH[id]||{}).name||id)).join("・")+' は絵が1つだけなので、選ぶものはありません。</p>':"");
+    return '<div class="cc"><h3>'+esc(def.name||id)+(spk===id?' <span class="spk">しゃべる人</span>':'')+'</h3><div class="lab">表情</div><div class="chips">'+fh+'</div>'+(pz.length>1?'<div class="lab">動き(腕)</div><div class="chips">'+ph+'</div>':"")+posRow(id)+'</div>';
+  }).join("")+rest.map(id=>'<div class="cc"><h3>'+esc((CH[id]||{}).name||id)+' <small>変えられるのは位置だけです</small></h3>'+posRow(id)+'</div>').join("");
 }
 const sameSel=sg=>Object.keys(sel).every(id=>!sg[id] || (sel[id].face===(sg[id].face||"base") && sel[id].pose===(sg[id].pose||"")));
-function bodyOf(pg, s, bg, ma){
+function bodyOf(pg, s, l, ma){
   const chars={}; Object.keys(s).forEach(id=>{ chars[id]={face:s[id].face, pose:s[id].pose, pos:Object.keys(pg.vis).find(p=>pg.vis[p].id===id)||"C"}; });
   const b={n:pg.n, speaker:pg.say, text:String(pg.text).slice(0,80), chars, auto:autoOf(pg)};
-  if(bg) b.bg=bg; if(ma) b.ma=ma; return b;
+  if(l.bg){ b.bg=l.bg; if(l.bg1) b.bg1=true; } if(l.off) b.off=true; if(l.place) b.place=l.place; if(ma) b.ma=ma; return b;
 }
 function changed(pg, rec){
   if(!rec) return true;
   const c=rec.chars||{};
-  return (rec.bg||"")!==selBg || Object.keys(sel).some(id=>{ const r=c[id]||{}; return (r.face||"base")!==sel[id].face || (r.pose||"")!==sel[id].pose; });
+  return !sameLook(L, lookOf(pg)) || Object.keys(sel).some(id=>{ const r=c[id]||{}; return (r.face||"base")!==sel[id].face || (r.pose||"")!==sel[id].pose; });
 }
 function drawBar(){
   const pg=cur.pages[cur.i], ok=$("ok"), undo=$("undo"); ok.classList.remove("done");
   if(!pg){ ok.disabled=true; ok.textContent="確定"; undo.hidden=true; return; }
-  const rec=recOf(cur.id, pg.key); ok.disabled=false; undo.hidden=!rec || !!pg.ma; $("reset").hidden=!pg.pick;
-  if(!pg.pick && !rec && !selBg) ok.textContent="次へ";
+  const rec=recOf(cur.id, pg.key); ok.disabled=false; undo.hidden=!rec || !!pg.ma; $("reset").hidden=!pg.pick && noLook(L);
+  if(!pg.pick && !rec && noLook(L)) ok.textContent="次へ";
   else if(!changed(pg, rec)){ ok.textContent="確定済み ✓(次へ)"; ok.classList.add("done"); }
-  else { const sg=!rec && !selBg && sugOf(pg); ok.textContent= rec ? "変更を確定" : (sg && sameSel(sg)) ? "この案で確定" : "確定"; }
+  else { const sg=!rec && noLook(L) && sugOf(pg); ok.textContent= rec ? "変更を確定" : (sg && sameSel(sg)) ? "この案で確定" : "確定"; }
 }
 const openPages=()=>cur.pages.filter(p=>p.pick && !p.ma && !recOf(cur.id,p.key));
 function drawNav(){
@@ -334,7 +361,7 @@ function drawNav(){
   $("prev").disabled = k<=0; $("next").disabled = k<0 || k>=vis.length-1;
   const need=cur.pages.filter(p=>p.pick && !p.ma), open=openPages();
   $("pg").innerHTML= pg ? (pg.ma?"間のページ":'ページ '+pg.n+' / '+cur.pages.filter(p=>!p.ma).length)+'<small>確定 '+(need.length-open.length)+' / '+need.length+'</small>' : "-";
-  $("dots").innerHTML=cur.pages.map((p,i)=>(i&&p.via?'<span class="br"></span>':"")+'<button type="button" data-i="'+i+'" class="'+[recOf(cur.id,p.key)?"ok":"", i===cur.i?"cur":"", p.pick?"":"none", p.ma?"ma":"", p.own?"bg":""].join(" ")+'" aria-label="'+(p.ma?"間":"ページ"+p.n)+(p.own?"・背景を変更":"")+'">'+p.n+'</button>').join("");
+  $("dots").innerHTML=cur.pages.map((p,i)=>(i&&p.via?'<span class="br"></span>':"")+'<button type="button" data-i="'+i+'" class="'+[recOf(cur.id,p.key)?"ok":"", i===cur.i?"cur":"", p.pick?"":"none", p.ma?"ma":"", noLook(lookOf(p))?"":"bg"].join(" ")+'" aria-label="'+(p.ma?"間":"ページ"+p.n)+(p.own?"・背景を変更":"")+(p.off?"・キャラOFF":"")+(p.ownPlace?"・配置を変更":"")+'">'+p.n+'</button>').join("");
   const c=$("dots").querySelector(".cur"), d=$("dots"); if(c) d.scrollLeft=c.offsetLeft-d.offsetLeft-d.clientWidth/2+15;
   const b=$("all"); b.hidden=open.length<2; b.classList.remove("sure"); b.disabled=false; b.textContent="このイベントの残り "+open.length+" ページを、まとめて案のとおり確定";
 }
@@ -342,7 +369,7 @@ function render(){ if(!cur.id) return; drawStage(); drawTools(); drawCtl(); draw
 function visibleIdx(){ const all=$("showall").checked; return cur.pages.map((p,i)=>i).filter(i=>all || cur.pages[i].sprites || cur.pages[i].ma || !cur.pages.some(p=>p.sprites)); }
 function goPage(i, keep){
   cur.i=Math.max(0, Math.min(cur.pages.length-1, i)); const pg=cur.pages[cur.i];
-  sel=pg?initialOf(pg):{}; selBg=pg?pg.own:""; dirty=false;
+  sel=pg?initialOf(pg):{}; if(pg) L=lookOf(pg); dirty=false;
   if(pg) mem("fe_last", {id:cur.id, key:pg.key});
   render(); if(!keep) window.scrollTo({top:0});
 }
@@ -350,7 +377,7 @@ const build=id=>F.pagesOf(SCRIPTS, CH, id, recFn(id));
 // 記録が変わったら、ページの並び(間)と背景を作り直す。まだ確定していない選択はそのまま
 function reload(){
   countCache={};
-  if(cur.id){ const pg=cur.pages[cur.i], key=pg&&pg.key; cur.pages=build(cur.id); const i=cur.pages.findIndex(p=>p.key===key); if(i<0) goPage(Math.min(cur.i,cur.pages.length-1), true); else { cur.i=i; if(!dirty && !playing){ sel=initialOf(cur.pages[i]); selBg=cur.pages[i].own; } if(!playing) render(); } }
+  if(cur.id){ const pg=cur.pages[cur.i], key=pg&&pg.key; cur.pages=build(cur.id); const i=cur.pages.findIndex(p=>p.key===key); if(i<0) goPage(Math.min(cur.i,cur.pages.length-1), true); else { cur.i=i; if(!dirty && !playing){ sel=initialOf(cur.pages[i]); L=lookOf(cur.pages[i]); } if(!playing) render(); } }
   drawList();
 }
 function openEvent(id, key){
@@ -396,7 +423,7 @@ async function play(){
   const me=playing={}; $("play").textContent="停止";
   for(let i=cur.i;i<cur.pages.length;i++){
     if(!visibleIdx().includes(i)) continue;
-    if(i!==cur.i || !dirty){ cur.i=i; const pg=cur.pages[i]; sel=initialOf(pg); selBg=pg.own; dirty=false; }
+    if(i!==cur.i || !dirty){ cur.i=i; const pg=cur.pages[i]; sel=initialOf(pg); L=lookOf(pg); dirty=false; }
     drawStage(""); drawNav(); $("tx").textContent="";
     const pg=cur.pages[i]; let slow=false, out="";
     for(const c of deco(pg.text)){
@@ -412,30 +439,47 @@ async function play(){
 $("ctl").addEventListener("click", e=>{
   if(playing) stop();
   if(e.target.id==="tosug"){ const sg=sugOf(cur.pages[cur.i]); if(sg) sel=pick(sel, sg); dirty=true; render(); return; }
-  const b=e.target.closest(".chip"); if(!b || !sel[b.dataset.c]) return;
+  const b=e.target.closest(".chip"); if(!b) return;
+  if(b.dataset.x!==undefined){ setX(b.dataset.c, b.dataset.x==="auto" ? null : +b.dataset.x); return; }
+  if(!sel[b.dataset.c]) return;
   if(b.dataset.f!==undefined) sel[b.dataset.c].face=b.dataset.f; else sel[b.dataset.c].pose=b.dataset.p;
   dirty=true; drawStage(); drawCtl(); drawBar();
 });
+// 人を指で横に動かす
+let drag=null;
+$("lay").addEventListener("pointerdown", e=>{
+  const el=e.target.closest(".ch[data-id]"); if(!el || playing || e.button) return;
+  drag={el, id:el.dataset.id, from:e.clientX, x0:parseFloat(el.style.left), x:null}; try{ $("lay").setPointerCapture(e.pointerId); }catch(er){}
+});
+$("lay").addEventListener("pointermove", e=>{
+  if(!drag) return; const d=e.clientX-drag.from; if(drag.x===null && Math.abs(d)<5) return;
+  drag.x=Math.max(0, Math.min(100, drag.x0+d/$("lay").clientWidth*100)); drag.el.classList.add("drag"); drag.el.style.left=drag.x+"%";
+});
+const drop=e=>{ const d=drag; drag=null; if(!d || d.x===null) return; if(e.type==="pointercancel") drawStage(); else setX(d.id, d.x); };
+$("lay").addEventListener("pointerup", drop); $("lay").addEventListener("pointercancel", drop);
 $("bgbox").addEventListener("click", e=>{
+  const o=e.target.closest("[data-once]"); if(o){ if(playing) stop(); L.bg1=o.dataset.once==="1"; dirty=true; drawTools(); drawBar(); return; }
   const b=e.target.closest("[data-bg]"); if(!b) return; if(playing) stop();
   const pg=cur.pages[cur.i], id=b.dataset.bg;
-  selBg = id===pg.under ? "" : id; dirty=true; drawStage(); drawTools(); drawBar();
+  if(!L.bg) L.bg1=!!pg.ma;   // 足した間の背景は、まず「このページだけ」にしておく(暗転のあと元の場所に戻る)
+  L.bg = id===pg.under ? "" : id; if(!L.bg) L.bg1=false; dirty=true; drawStage(); drawTools(); drawBar();
 });
 $("tools").addEventListener("click", async e=>{
   const b=e.target.closest("button"); if(!b) return; if(playing) stop();
   const pg=cur.pages[cur.i], t=b.dataset.t;
   if(t==="bg"){ bgOpen=!bgOpen; drawTools(); return; }
+  if(t==="off"){ L.off=!L.off; dirty=true; render(); return; }
   b.disabled=true;
   try{
     if(t==="ma"){   // 間を入れる。選びかけの表情は先に確定する
       const key=pg.key+b.dataset.k, mine=JSON.parse(JSON.stringify(sel));
-      if(dirty) await putRec(pg.key, bodyOf(pg, sel, selBg));
+      if(dirty) await putRec(pg.key, bodyOf(pg, sel, L));
       const from=b.dataset.k==="b" && cur.pages.find(p=>p.key===pg.from), s = from ? pick(mine, initialOf(from)) : mine;
       Object.values(s).forEach(v=>v.pose="");
-      await putRec(key, bodyOf(Object.assign({}, pg, {n:"間", say:"", text:F.MA_TEXT[1], pose:{}}), s, "", 1));
-      dirty=false; reload(); goPage(cur.pages.findIndex(p=>p.key===key), true); toast("間を入れました。表情もここで変えられます");
+      await putRec(key, bodyOf(Object.assign({}, pg, {n:"間", say:"", text:F.MA_TEXT[1], pose:{}}), s, {}, 1));
+      dirty=false; reload(); goPage(cur.pages.findIndex(p=>p.key===key), true); toast("間を入れました。表情・背景・キャラOFFも選べます");
     } else if(t==="len"){
-      const m=+b.dataset.m; await putRec(pg.key, bodyOf(Object.assign({}, pg, {text:F.MA_TEXT[m]}), sel, selBg, m)); dirty=false; reload(); toast(m===2?"長めの間にしました":"ふつうの間にしました");
+      const m=+b.dataset.m; await putRec(pg.key, bodyOf(Object.assign({}, pg, {text:F.MA_TEXT[m]}), sel, L, m)); dirty=false; reload(); toast(m===2?"長めの間にしました":"ふつうの間にしました");
     } else if(t==="rm"){
       const back=pg.key.replace(/[ab]$/,""); await delRec(pg.key); dirty=false; reload(); goPage(cur.pages.findIndex(p=>p.key===back), true); toast("間を消しました");
     }
@@ -451,7 +495,7 @@ $("ev").onchange=()=>openEvent($("ev").value);
 $("showall").onchange=()=>render();
 $("onlyopen").onchange=()=>{ mem("fe_only", $("onlyopen").checked); drawList(); };
 $("nextev").onclick=()=>{ const at=ordered.indexOf(cur.id), q=ordered.slice(at+1).concat(ordered.slice(0,at+1)), id=q.find(x=>countOf(x).open); if(id) openEvent(id); };
-$("reset").onclick=()=>{ if(playing) stop(); const pg=cur.pages[cur.i]; if(!pg) return; sel=pick(autoOf(pg), {}); dirty=true; render(); };
+$("reset").onclick=()=>{ if(playing) stop(); const pg=cur.pages[cur.i]; if(!pg) return; sel=pick(autoOf(pg), {}); L={bg:"", bg1:false, off:false, place:null}; dirty=true; render(); };
 $("undo").onclick=async()=>{
   const pg=cur.pages[cur.i]; if(!pg) return; stop(); $("undo").disabled=true;
   try{ await delRec(pg.key); dirty=false; reload(); toast("確定を取り消しました"); }catch(e){ fail("取り消せませんでした", e); }
@@ -461,7 +505,7 @@ $("ok").onclick=async()=>{
   const pg=cur.pages[cur.i]; if(!pg) return; stop();
   const rec=recOf(cur.id, pg.key), btn=$("ok"), key=pg.key;
   try{
-    if((pg.pick || rec || selBg) && changed(pg, rec)){ btn.disabled=true; btn.textContent="保存中…"; await putRec(key, bodyOf(pg, sel, selBg, pg.ma)); dirty=false; reload(); }
+    if((pg.pick || rec || !noLook(L)) && changed(pg, rec)){ btn.disabled=true; btn.textContent="保存中…"; await putRec(key, bodyOf(pg, sel, L, pg.ma)); dirty=false; reload(); }
     const v=visibleIdx(), k=v.indexOf(cur.pages.findIndex(p=>p.key===key));
     if(k>=0 && k<v.length-1) goPage(v[k+1]); else { goPage(v[Math.max(0,k)]??0, true); toast(openPages().length?"最後のページです。未確定が "+openPages().length+" ページ残っています":"このイベントは、すべて確定しました"); }
   }catch(e){ fail("保存できませんでした", e); btn.disabled=false; drawBar(); }
@@ -472,7 +516,7 @@ $("all").onclick=async()=>{
   b.disabled=true; const id=cur.id;
   try{
     for(let i=0;i<list.length;i++){ b.textContent="保存中… "+(i+1)+" / "+list.length; const pg=list[i], mine=pg.key===cur.pages[cur.i].key;
-      await store.set(F.docId(id,pg.key), Object.assign({script:id, step:/^\d+$/.test(pg.key)?+pg.key:pg.key, at:new Date().toISOString()}, bodyOf(pg, mine?sel:initialOf(pg), mine?selBg:pg.own))); }
+      await store.set(F.docId(id,pg.key), Object.assign({script:id, step:/^\d+$/.test(pg.key)?+pg.key:pg.key, at:new Date().toISOString()}, bodyOf(pg, mine?sel:initialOf(pg), mine?L:lookOf(pg)))); }
     dirty=false; reload(); toast(list.length+" ページを確定しました");
   }catch(e){ fail("途中で保存できなくなりました", e); reload(); }
 };

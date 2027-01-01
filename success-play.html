@@ -352,6 +352,9 @@
   #scenario-overlay.phone #sc-bg-img{right:40%;}
   #scenario-overlay.phone .sc-chara.pos-L,#scenario-overlay.phone .sc-chara.pos-C{left:30%;}
   #scenario-overlay.phone .sc-chara.pos-R{left:80%;}
+  /* キャラOFF(表情・ポーズ決めページ・2027-01-01ユーザー指示「背景のみや暗転を入れたいので、キャラOFFのボタンも作って」): 立ち絵・電話の相手の側・審査員のパネルを消して、背景だけにする */
+  #scenario-overlay.bare :is(#sc-chara-layer,#sc-bg-split,#sc-panel){visibility:hidden;}
+  #scenario-overlay.bare #sc-bg-img{right:0;}
   /* 立ち絵レイヤーの下端=台詞帯の上端(--sc-msg-topはplayScenarioが本編#msgboxの実座標から設定) */
   #sc-chara-layer{position:absolute;left:0;right:0;top:0;bottom:calc(100dvh - var(--sc-msg-top,58dvh));
     display:flex;align-items:flex-end;pointer-events:none;}
@@ -374,6 +377,10 @@
      横位置は scTrioLayout が要素に直接書く。大きさは2人のときと同じ(縮めない)。手前の人に .front */
   #sc-chara-layer.pairs .sc-chara,#sc-chara-layer.pairs .sc-sil-shape{transform:translateX(-50%);z-index:1;}
   #sc-chara-layer.pairs .sc-chara.front,#sc-chara-layer.pairs .sc-sil-shape.front{z-index:3;}
+  /* 表情・ポーズ決めページで人を動かした場面(2027-01-01): 重なったら、しゃべった人を手前に(2026-12-19ユーザー指示「しゃべっている方を手前にする」と同じ) */
+  #sc-chara-layer.placed:not(.depth) :is(.sc-chara,.sc-sil-shape){z-index:1;}
+  #sc-chara-layer.placed:not(.depth) :is(.sc-chara,.sc-sil-shape).front{z-index:2;}
+  #sc-chara-layer.placed:not(.depth) :is(.sc-chara,.sc-sil-shape).talk{z-index:3;}
   .sc-chara.spr.pos-L,.sc-sil-shape.pos-L{left:25%;transform:translateX(-50%);}
   .sc-chara.spr.pos-C,.sc-sil-shape.pos-C{left:50%;transform:translateX(-50%);}
   .sc-chara.spr.pos-R,.sc-sil-shape.pos-R{left:75%;transform:translateX(-50%);}
@@ -2324,7 +2331,7 @@ function scApplyPoses(poseMap){
     const pose=poseMap && poseMap[id];
     if(pose && lr){
       const r=wrap.getBoundingClientRect();
-      const side=(r.left+r.width/2) <= (lr.left+lr.width/2) ? "R" : "L";   // 左半分の人は右腕(中央側)
+      const side=(r.left+r.width/2) <= (lr.left+lr.width/2)+.5 ? "R" : "L";   // 左半分の人は右腕(中央側)
       src=scPoseFile(sp, pose, side);
     }
     const want=src||sp.body;
@@ -2344,7 +2351,10 @@ const SC_PAIRS=[["hero","partner"],["hirakata","takeda"],
   ["mob_05","mob_13"]];   // 先頭=基本で手前の人。モブの組=楽屋の芸人A・B(15・S-06A)
 const SC_POS_ORDER=["L","LC","C","RC","R"];
 const SC_PAIR_SHIFT=10;   // 組の中心から左右にずらす量(画面幅の%)
-let _scPairFront={};
+let _scPairFront={}, _scTalk=null;   // _scTalk=最後にしゃべった人
+// 表情・ポーズ決めページで決めた配置 {map:{キャラ: 横位置%}, sig:そのときの顔ぶれ}。顔ぶれが変わったら使わない(自動の並びに戻る)
+let _scPlace=null;
+const scSig=()=>Object.keys(_scCharaEls).sort().map(p=>p+":"+_scCharaEls[p].dataset.chara).join();
 function scPairGroups(){
   const at={};   // キャラID → pos
   Object.keys(_scCharaEls).forEach(p=>{ const el=_scCharaEls[p]; if(el && el.dataset && el.dataset.chara) at[el.dataset.chara]=p; });
@@ -2365,6 +2375,7 @@ function scPairFront(){
     const front=_scPairFront[pr[0]] || pr[0];
     pr.forEach(id=>{ const el=Object.values(_scCharaEls).find(e=>e && e.dataset && e.dataset.chara===id); if(el) el.classList.toggle("front", id===front); });
   });
+  Object.values(_scCharaEls).forEach(e=>e.classList.toggle("talk", e.dataset.chara===_scTalk));
 }
 // しゃべった人をコンビの手前にする(台本の話者名 → キャラID。「枚方(声だけ)」などのかっこ書きは外して見る)
 // モブは台詞に付いている who(キャラID)で見る
@@ -2373,13 +2384,22 @@ function scPairSpeaker(say, who){
   const name=String(say).replace(/[(（].*$/,"");
   const id = who ? who : name==="{player}" ? "hero"
     : Object.keys(CHARAS_DATA||{}).find(k=>CHARAS_DATA[k] && CHARAS_DATA[k].name===name);
-  const pr=id && SC_PAIRS.find(p=>p.includes(id));
-  if(!pr) return;
-  _scPairFront[pr[0]]=id;
+  if(!id) return;
+  _scTalk=id;
+  const pr=SC_PAIRS.find(p=>p.includes(id));
+  if(pr) _scPairFront[pr[0]]=id;
+  scPairFront();
+}
+function scTrioLayout(){
+  scAutoLayout();
+  const on=!!_scPlace && _scPlace.sig===scSig(), layer=document.getElementById("sc-chara-layer");
+  if(layer) layer.classList.toggle("placed", on);
+  if(!on) return;
+  Object.values(_scCharaEls).forEach(el=>{ const x=_scPlace.map[el.dataset.chara]; if(x!==undefined) el.style.setProperty("left", x+"%", "important"); });
   scPairFront();
 }
 // 左・中央・右の3人がそろったら、3等分の並びに切り替える(CSS #sc-chara-layer.trio)
-function scTrioLayout(){
+function scAutoLayout(){
   const layer=document.getElementById("sc-chara-layer");
   if(!layer) return;
   // 手前と奥の並び(位置 CL/CR/BL/BR・2026-12-20 S-06B)。コンビの重ね・3等分・4等分より優先
@@ -2495,10 +2515,24 @@ function makeScenarioView(carry){
   { const pn=document.getElementById("sc-panel"); pn.innerHTML=""; pn.classList.remove("on"); }   // 上部パネルも持ち越さない
   document.getElementById("scenario-overlay").classList.remove("phone"); document.getElementById("sc-bg-split").classList.remove("on");   // 電話の分割も
   let phoneChara=null;
-  _scPairFront={};   // コンビの手前は主人公・枚方から始める
+  _scPairFront={}; _scTalk=null;   // コンビの手前は主人公・枚方から始める
+  _scPlace=(carry && carry.place)||null;
+  let bgBack=null;   // 1ページだけの背景(onBg の once)を出している間の、元の背景
+  document.getElementById("scenario-overlay").classList.remove("bare");
   let sayDoneCb=null;
   const view={
-    onBg(bgId){ curBg = bgId==="awase" ? awasePlace() : bgId; bgShow(curBg); },
+    onBg(bgId, once){ bgBack = once ? (bgBack||{id:curBg}) : null; curBg = bgId==="awase" ? awasePlace() : bgId; bgShow(curBg); },
+    onPage(){
+      document.getElementById("scenario-overlay").classList.remove("bare");
+      if(bgBack){ curBg=bgBack.id; bgBack=null; bgShow(curBg); }
+    },
+    onLook(st){
+      document.getElementById("scenario-overlay").classList.toggle("bare", !!st.off);
+      if(!st.place && !_scPlace) return;
+      if(st.place) _scPlace = Object.keys(st.place).length ? {map:st.place, sig:scSig()} : null;
+      else if(_scPlace.sig!==scSig()) _scPlace=null;
+      scTrioLayout();
+    },
     onChara(charaId, face, pos){
       // 同じposに既にいるキャラを一旦除去してから差替(1pos=1体)。同じキャラが別のposにいたら、そちらも除く(並び替えで動くとき)
       if(_scCharaEls[pos]){ _scCharaEls[pos].remove(); delete _scCharaEls[pos]; }
@@ -2533,6 +2567,7 @@ function makeScenarioView(carry){
     // 短い動き(step.act・2026-12-20ユーザー指示「主人公ひとりを画面の中央に配置して、顔は驚いた顔のまま、バンザイ→右手上げ→左手上げに動かして」日-18)。
     // act={solo:キャラ, face:表情, poses:[体の絵の名前…], ms:1枚の長さ}。ほかの人をいったん下げてひとりを中央に出し、終わったら元の並び・表情に戻す
     onAct(a, done){
+      view.onPage();
       const saved=Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; });
       nameTab.style.display="none"; textEl.textContent=""; if(tapCue) tapCue.style.visibility="hidden";
       view.onHide("all"); view.onChara(a.solo, a.face||"base", "C");
@@ -2694,8 +2729,8 @@ function makeScenarioView(carry){
     },
     onWait(ms, done){ setTimeout(done, ms); },
     onEnd(){
-      view.onPanel(null); view.onPhone(null);
-      _scLastScene={bg:curBg, charas:Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; })};
+      view.onPage(); view.onPanel(null); view.onPhone(null);
+      _scLastScene={bg:curBg, place:_scPlace, charas:Object.keys(_scCharaEls).map(p=>{ const el=_scCharaEls[p]; return {id:el.dataset.chara, face:el.dataset.face||"base", pos:p}; })};
       homeFollowScene(curBg);   // ネタ合わせの週は、ホーム画面をイベントの終わりの場所にそろえる(2026-12-20ユーザー指示)
       _scNextPage=null; _scRefit=null;
       Object.keys(_scCharaEls).forEach(p=>{ _scCharaEls[p].remove(); delete _scCharaEls[p]; });

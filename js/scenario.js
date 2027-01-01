@@ -63,7 +63,9 @@
    * @param {object} ctx          - {S, flags, applyEff, unlock, cond}
    * @param {function} onEnd      - 再生終了時に呼ばれる(引数なし)
    * @param {object} view         - 描画コールバック群(呼び出し側=UI実装)
-   *   view.onBg(bgId)                        背景切替
+   *   view.onBg(bgId, once)                  背景切替。once=この台詞の間だけ(次の台詞の onPage で元の背景に戻す)
+   *   view.onPage()                          台詞のページが変わる合図(1ページだけの背景とキャラOFFを戻す。台詞の前に呼ぶ・2027-01-01)
+   *   view.onLook({off, place})              表情・ポーズ決めページで決めたキャラOFF(この台詞の間だけ)と配置({キャラ: 横位置%}。次に動かすか、人が出入りするまで)。立ち絵がそろった後に呼ぶ
    *   view.onChara(charaId, face, pos)       立ち絵表示/差替
    *   view.onHide(charaId|"all")             立ち絵を隠す
    *   view.onPanel(panel|null)               画面上部のパネル(S-23 審査員: {row:[id…]}=横一列 / {up:id}=アップ / null=消す)
@@ -126,10 +128,12 @@
 
     function stageExtras(st){
       // scene(2026-12-20): 台詞の前に背景・立ち絵を入れ替える({bg, hide, show:[[キャラ, 位置, 表情?]]})。step を増やさずに場面を変える(S-06)
+      if(st.say!==undefined && view && view.onPage) view.onPage();
       if(st.scene!==undefined && view && view.onScene) view.onScene(st.scene);
-      if(st.bgTo && view && view.onBg) view.onBg(st.bgTo);   // 表情・ポーズ決めページで変えた背景(この台詞から次に変わるまで・2026-12-31)
+      if(st.bgTo && view && view.onBg) view.onBg(st.bgTo, !!st.bgOnce);   // 表情・ポーズ決めページで変えた背景(この台詞から次に変わるまで・2026-12-31)
       if(st.panel!==undefined && view && view.onPanel) view.onPanel(st.panel);
       if(st.phone!==undefined && view && view.onPhone) view.onPhone(st.phone);
+      if(st.say!==undefined && view && view.onLook) view.onLook(st);
       if(st.faces && view && view.onFaces) view.onFaces(st.faces);   // 表情・ポーズ決めページで確定した表情(2026-12-20)
     }
 

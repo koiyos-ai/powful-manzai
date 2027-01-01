@@ -61,18 +61,28 @@ function apply(st, s){
   else if(s.hide!==undefined){ if(s.hide==="all") st.vis = {}; else drop(st.vis, s.hide); }
   if(s.faces) Object.values(st.vis).forEach(v => { if(s.faces[v.id]!==undefined) v.face = s.faces[v.id]||"base"; });   // ゲームの onFaces と同じ(次の記録まで続く)
 }
-function endState(scripts, id){
-  const par = contOf(id), st = par && scripts[par] ? endState(scripts, par) : {vis:{}, bg:null, phone:null, panel:null};
-  flat(scripts[id].steps||[]).forEach(x => apply(st, x.s));
+// 記録した背景と配置を画面の状態に当てる(ゲームの stageExtras・onPlace と同じ)。配置(人 → 横位置%)は、次に動かすか、人が出入りするまで続く。「このページだけ」の背景(bg1)は状態に残さない
+const sigOf = vis => Object.keys(vis).sort().map(p => p+":"+vis[p].id).join();
+function look(st, r){
+  if(st.place && st.place.sig!==sigOf(st.vis)) st.place = null;
+  const before = st.place ? st.place.map : null;
+  if(r && r.bg && !r.bg1) st.bg = r.bg;
+  if(r && r.place) st.place = Object.keys(r.place).length ? {map:r.place, sig:sigOf(st.vis)} : null;
+  return before;
+}
+const START = () => ({vis:{}, bg:null, phone:null, panel:null, place:null});
+function endState(scripts, id, rec){
+  const par = contOf(id), st = par && scripts[par] ? endState(scripts, par, rec) : START(), mine = k => rec ? rec(k, id) : null;
+  flat(scripts[id].steps||[], mine).forEach(x => { apply(st, x.s); if(x.s.say!==undefined) look(st, mine(x.key)); });
   st.phone = null; st.panel = null;
   return st;
 }
-/* rec(key) = そのページの記録(確定した表情・背景・間)。背景は、記録で変えたところから、次に台本か記録で変わるまで続く。
-   ページ = {key, step, vis, bg(出る背景), sbg(台本の背景), own(このページで変えた背景), say, text, fx, pose, faces, phone, panel, who, ma, via(選択肢など), from(1つ前に出るページの key), n(台本の台詞の番号。間は「間」), sprites, pick(表情か腕を選べる人の数)} */
+/* rec(key, 台本ID) = そのページの記録(確定した表情・背景・間・キャラOFF・配置)。台本IDが無ければ id の台本。背景は、記録で変えたところから、次に台本か記録で変わるまで続く。
+   ページ = {key, step, vis, bg(出る背景), sbg(台本の背景), own(このページで変えた背景), bg1(背景はこのページだけ), off(キャラOFF), place(人 → 横位置%)・place0(前から続いている配置)・ownPlace(このページで決めた配置), say, text, fx, pose, faces, phone, panel, who, ma, via(選択肢など), from(1つ前に出るページの key), n(台本の台詞の番号。間は「間」), sprites, pick(表情か腕を選べる人の数)} */
 function pagesOf(scripts, chars, id, rec){
   const seq = flat(scripts[id].steps||[], rec), lab = {};
   seq.forEach((x,i) => { if(x.s.label!==undefined) lab[x.s.label] = i; });
-  const par = contOf(id), init = par && scripts[par] ? endState(scripts, par) : {vis:{}, bg:null, phone:null, panel:null};
+  const par = contOf(id), init = par && scripts[par] ? endState(scripts, par, rec) : START();
   init.sbg = init.bg;
   const out = new Map(), stack = [{pc:0, st:init, via:""}];
   while(stack.length){
@@ -91,8 +101,9 @@ function pagesOf(scripts, chars, id, rec){
       if(s.say!==undefined){
         if(out.has(pc)) break;
         const r = rec && rec(x.key), under = st.bg;   // under = このページで何もしないときの背景
-        if(r && r.bg) st.bg = r.bg;
-        out.set(pc, {key:x.key, step:x.step, vis:clone(st.vis), bg:st.bg, under, sbg:sb, own:(r&&r.bg)||"", say:s.say, text:s.text||"", fx:!!s.fx,
+        const place0 = look(st, r);
+        out.set(pc, {key:x.key, step:x.step, vis:clone(st.vis), bg:(r&&r.bg)||st.bg, under, sbg:sb, own:(r&&r.bg)||"", bg1:!!(r&&r.bg&&r.bg1), off:!!(r&&r.off),
+          place0, place:st.place?st.place.map:null, ownPlace:(r&&r.place)||null, say:s.say, text:s.text||"", fx:!!s.fx,
           pose:s.pose||{}, faces:s.faces||null, phone:st.phone, panel:st.panel, who:s.who||null, ma:x.ma||0, via, from:st.last||""});
         via = ""; st.last = x.key;
       }
