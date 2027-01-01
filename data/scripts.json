@@ -37544,5 +37544,118 @@
     "label": "END"
    }
   ]
+ },
+ "日-111": {
+  "title": "伝言",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "{player}",
+    "text": "「おい。矢田に、そこのお茶取ってくれて、言うといて」",
+    "scene": {
+     "show": [
+      [
+       "mob_01",
+       "C"
+      ]
+     ]
+    },
+    "faces": {
+     "hero": "base",
+     "partner": "base"
+    }
+   },
+   {
+    "say": "後輩",
+    "text": "「……矢田さん、目の前にいますけど」",
+    "who": "mob_01"
+   },
+   {
+    "say": "矢田",
+    "text": "「{player}くんに、自分で取ってって、言っといてほしいでげす」"
+   },
+   {
+    "say": "後輩",
+    "text": "「お二人、ケンカしてるんですか」",
+    "who": "mob_01"
+   },
+   {
+    "say": "{player}",
+    "text": "「こいつが、俺のプリンを食うたんや。名前まで書いとったのに」",
+    "faces": {
+     "hero": "tsukkomi"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「食べてないでげす! ……って、言っといてほしいでげす」",
+    "faces": {
+     "partner": "tsukkomi"
+    }
+   },
+   {
+    "say": "後輩",
+    "text": "「……あの。それ、冷蔵庫の上の段の、ですか」",
+    "who": "mob_01"
+   },
+   {
+    "say": "{player}",
+    "text": "「なんで知っとるんや」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
+    }
+   },
+   {
+    "say": "",
+    "text": "《・・・》"
+   },
+   {
+    "say": "後輩",
+    "text": "「……ごちそうさまでした」",
+    "who": "mob_01"
+   },
+   {
+    "say": "矢田",
+    "text": "「ほらぁ! 三日も疑われたでげす!」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "tsukkomi"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……矢田に、すまんかったて、言うといて」"
+   },
+   {
+    "say": "後輩",
+    "text": "「それは、直接言ってください」",
+    "who": "mob_01"
+   },
+   {
+    "eff": {
+     "trust": -1
+    }
+   },
+   {
+    "say": "",
+    "text": "プリンは返ってきた。謝る言葉は、まだ言えていない。（信頼度 小ダウン）"
+   }
+  ]
  }
 }
