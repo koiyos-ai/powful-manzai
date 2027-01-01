@@ -95,6 +95,9 @@
   "sento": {
    "day": "images/bg/own/sento_day.png"
   },
+  "room_tv": {
+   "day": "images/bg/own/room_tv_day.png"
+  },
   "gaya": {
    "day": "images/bg/own/gaya_studio.png"
   }

@@ -2145,7 +2145,7 @@
   "title": "優勝祝い(独立発表をテレビで)",
   "steps": [
    {
-    "bg": "room_night"
+    "bg": "room_tv"
    },
    {
     "hide": "all"
@@ -2189,12 +2189,13 @@
       ]
      ]
     },
-    "pose": {
-     "hirakata": "side"
-    },
     "faces": {
-     "hirakata": "relax",
+     "hirakata": "base",
      "takeda": "base"
+    },
+    "place": {
+     "hirakata": 35,
+     "takeda": 65
     }
    },
    {
@@ -2202,14 +2203,14 @@
     "text": "「これまでお世話になった皆さまには、感謝しかありません。連覇に向けて、変わらず精進いたします」",
     "faces": {
      "hirakata": "relax",
-     "takeda": "shinken"
+     "takeda": "base"
     }
    },
    {
     "say": "{player}",
     "text": "「……独立、か」",
     "scene": {
-     "bg": "room_night",
+     "bg": "room_tv",
      "hide": "all",
      "show": [
       [
@@ -2220,8 +2221,7 @@
     },
     "faces": {
      "hero": "suberi"
-    },
-    "bgTo": "room_night"
+    }
    },
    {
     "say": "{player}",
@@ -2233,6 +2233,9 @@
    {
     "say": "{player}",
     "text": "「……俺は、俺のネタや」",
+    "scene": {
+     "bg": "room_night"
+    },
     "faces": {
      "hero": "shinken"
     }
@@ -6105,7 +6108,7 @@
   "title": "決勝に届かなかった",
   "steps": [
    {
-    "bg": "room_night"
+    "bg": "room_tv"
    },
    {
     "hide": "all"
@@ -6139,19 +6142,19 @@
       ]
      ]
     },
-    "pose": {
-     "hirakata": "reach"
-    },
     "faces": {
      "hirakata": "warai",
      "takeda": "warai"
+    },
+    "pose": {
+     "hirakata": "reach"
     }
    },
    {
     "say": "{player}",
     "text": "「…………」",
     "scene": {
-     "bg": "room_night",
+     "bg": "room_tv",
      "hide": "all",
      "show": [
       [
@@ -6165,8 +6168,7 @@
     },
     "pose": {
      "hero": "low"
-    },
-    "bgTo": "room_night"
+    }
    },
    {
     "say": "{player}",
@@ -6178,6 +6180,9 @@
    {
     "say": "{player}",
     "text": "「……明日、美咲に、なんて言うたらええんやろな」",
+    "scene": {
+     "bg": "room_night"
+    },
     "faces": {
      "hero": "suberi"
     },

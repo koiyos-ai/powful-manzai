@@ -128,6 +128,7 @@ def main():
             name = make(Image.open(os.path.join(ROOT, src)).convert('RGB'), OWN_CROP.get(bg), OWN_DIR, bg, t, raw)
             images.setdefault(bg, {})[t] = 'images/bg/own/' + name
     images['sento'] = {'day': 'images/bg/own/sento_day.png'}   # 銭湯(N-19)。絵は tools/bg/build_sento.py が描く(2027-01-01)
+    images['room_tv'] = {'day': 'images/bg/own/room_tv_day.png'}   # 主人公の部屋(夜)のテレビがついている絵。tools/bg/build_room_tv.py が room_night から作る(2027-01-01)
     images['gaya'] = {'day': 'images/bg/own/gaya_studio.png'}   # ひな壇ガヤのスタジオ。絵は tools/minigame/build_gaya_bg.py が作る(テレビの収録の場面で使う・2026-12-25)
     data = {'_note': 'tools/bg/build_bg.py が書く。背景の絵: みんちりえ https://min-chi.material.jp/ (images/bg/mc)・ユーザーが Gemini で作った原画 (images/bg/own)',
             'pixel': not raw, 'images': images}
