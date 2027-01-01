@@ -455,7 +455,7 @@ def apply_face_records(data):
             x['pre' if side == 'b' else 'post'] = [{'say': '', 'text': MA_LEN[r['ma']], **look}]
             ma += 1; continue
         spk = r['speaker'].replace('母(', 'オカン(')   # 2026-12-19 名前札「母」→「オカン」(記録はその前に確定したもの)
-        if x['say'] != spk:
+        if x['say'].replace('(モブ)', '') != spk.replace('(モブ)', ''):   # 「(モブ)」は台本の中だけの目印。編集ページの名前札には出ない
             bad.append(key); continue
         if (x.get('text') or '')[:80] != r['text']:
             edited.append(key)   # 同じ行・同じ話す人で、文だけ直したもの(承認済みの台詞の直し)。記録はそのまま使う
