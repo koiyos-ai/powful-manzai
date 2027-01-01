@@ -93,6 +93,9 @@ BG_EVENT = {
     # 2026-12-20 ユーザー決定「S-27・倉-3は楽屋背景で」(ト書きは「劇場の稽古場。夜」「夜の稽古場」)
     'S-27': {'keiko_night': 'backstage_night'}, '倉-3': {'keiko_night': 'backstage_night'},
     'S-06B': {'final': 'm1_final'},   # 2026-12-20 ユーザー指示「主人公らも決勝進出している場合は決勝舞台背景で」(ト書きは「決勝会場のステージ袖」。下の SCENES)
+    # 2027-01-01 ユーザー承認「舞台袖と決勝の舞台の絵もOK」: S-16 の最終決戦の直前と、残れなかった場面=舞台袖 / 優勝の発表=決勝の舞台
+    'S-16-B': {'final': 'wings'}, 'S-16-B-rival': {'final': 'wings'}, 'S-16-B2': {'final': 'wings'}, "S-16-B'": {'final': 'wings'},
+    'S-16-C-win': {'final': 'm1_final'}, 'S-16-C-lose': {'final': 'm1_final'},
     'S-26-2': {'final': 'm1_revival'},   # 2027-01-01 結果発表も本番前と同じ会場(ト書きは「同じ会場。…舞台に並ぶ」)
     '補': {'office': 'm1_yosen'},      # 2026-12-25 ユーザー指示「事務所の本流の劇場（M1予選会場の背景で。）」(ト書きは「事務所の本流の劇場」)
     # 2026-12-25 ユーザー指示「バラエティ番組のオファーイベントで…収録中の背景は島本ミニゲームにして」。gaya=ひな壇ガヤのスタジオの絵。
@@ -125,6 +128,9 @@ SCENES = {
 POS_EVENT = {'S-06B': {'hero': 'BL', 'partner': 'BR'}, '日-72': {'ogura': 'R'}, '日-85': {'shinbashi': 'R'}}   # 日-72: 新橋と小倉が同じ場所に重ならないように
 # 収録の場面のマネージャー(2026-12-25 ユーザー指示「収録中もマネージャーがいるまんまになっている。無くして」)。
 #   ト書きの登場にマネージャーがいるので、収録に入った最初の台詞で下げる(TV-1 の収録後の廊下にはいる)
+# S-10: 2027-01-01 ユーザー承認「審査員席の切り替えもOK」。矢田の「あれ! 五人目、新橋さんでげす!」の1行だけ、5人が座った審査員席にする(panel=エンジンの審査員パネル)
+SCENES['S-10'] = [('あれ! 五人目、新橋さん', {'bg': 'gp_judges', 'hide': 'all', 'panel': {'seats': ['gpA', 'gpB', 'gpC', 'gpD', 'shinbashi']}}),
+                  ('新橋さんが審査員か', {'bg': 'gp_stage', 'show': [['hero', 'L'], ['partner', 'R']], 'panel': None})]
 SCENES['TV-1'] = [('足、震えてるでげす', {'hide': 'manager'})]
 SCENES['S-03'] = [('長いこと居はる', {'hide': 'hirakata'})]   # 枚方は先に行き、竹田だけが残っていけずを言う(あとの「枚方(声だけ)」とそろえる・2026-12-26)
 SCENES['07'] = [('ひな壇で爪痕を残した', {'hide': 'manager'})]
@@ -325,7 +331,9 @@ def apply_scenes(out):
         for frag, sc in lst:
             hits = [x for x in out[sid]['steps'] if 'say' in x and frag in x.get('text', '')]
             assert len(hits) == 1, (sid, frag, '場面を差し替える台詞が1つに決まらない')
-            hits[0]['scene'] = sc
+            hits[0]['scene'] = {k: v for k, v in sc.items() if k != 'panel'}
+            if 'panel' in sc:
+                hits[0]['panel'] = sc['panel']
     for sid, d in MOBS.items():
         says = [x for x in out[sid]['steps'] if 'say' in x]
         def one(frag):

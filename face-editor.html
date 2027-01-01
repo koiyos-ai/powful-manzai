@@ -98,6 +98,17 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
 #pan img{position:absolute;top:0;left:-22.727%;width:145.455%;image-rendering:pixelated}
 #pan img.std{left:-38.889%;width:177.778%}
 #pan b{display:inline-block;max-width:100%;margin-top:2px;padding:0 4px;overflow:hidden;white-space:nowrap;font-size:calc(10*var(--v));line-height:1.35;color:#fff;background:var(--red);border:2px solid #16234f;border-radius:6px}
+/* 演芸グランプリの審査員席(ゲームの #sc-panel.seats と同じ) */
+#pan.seats{display:block;inset:0;overflow:hidden;--d:calc(338 / 312 * var(--v))}
+.scs{position:absolute;left:50%;top:50%;width:0;height:0;}
+.scs-who{position:absolute;overflow:hidden;left:calc((var(--x) - 277.5 - 96 * var(--s)) * var(--d));top:calc((var(--y) - 156 - 118 * var(--s)) * var(--d));width:calc(192 * var(--s) * var(--d));height:calc(118 * var(--s) * var(--d));}
+.scs-who img{display:block;width:100%;image-rendering:pixelated;}
+.scs-who .sil-head,.scs-who .sil-body{position:absolute;left:50%;transform:translateX(-50%);background:#0d1533;border:calc(2 * var(--d)) solid #16234f;box-sizing:border-box;}
+.scs-who .sil-head{top:10%;width:44%;aspect-ratio:1/1;border-radius:50%;}
+.scs-who .sil-body{top:76%;width:54%;height:40%;border-radius:calc(14 * var(--d)) calc(14 * var(--d)) 0 0;}
+.scs-mon{position:absolute;left:calc((var(--mx) - 277.5) * var(--d));top:calc((var(--my) - 156) * var(--d));width:calc(var(--mw) * var(--d));height:calc(var(--mh) * var(--d));
+    display:flex;align-items:center;justify-content:center;font-size:calc(var(--mh) * .88 * var(--d));line-height:1;font-weight:900;color:var(--red);background:#fff6dc;}
+.scs-mon.tri{color:#2f6fd0;}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 4px}
 .tools button:last-child:nth-child(odd){grid-column:1/-1}
 .tools button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;padding:4px 8px;cursor:pointer;line-height:1.25}
@@ -160,6 +171,9 @@ const POSE_TRY={banzai:["banzai","up*","reach*"],up:["up*","reach*"],reach:["rea
 const PAIRS=[["hero","partner"],["hirakata","takeda"],["mob_05","mob_13"]];   // success-play の SC_PAIRS と同じ
 const ORDER=["BL","L","LC","CL","C","CR","RC","R","BR"];
 const TIME_JA={day:"昼",evening:"夕方",night:"夜"};
+// 審査員席の位置(success-play の SC_SEATS と同じ)
+const SC_SEATS=["--x:232;--y:165;--s:.5;--mx:203;--my:173;--mw:49;--mh:29", "--x:323;--y:165;--s:.5;--mx:303;--my:173;--mw:49;--mh:29",
+  "--x:179;--y:193;--s:.58;--mx:141;--my:204;--mw:56;--mh:34", "--x:376;--y:193;--s:.58;--mx:358;--my:204;--mw:56;--mh:34", "--x:277.5;--y:193;--s:.58;--mx:249;--my:204;--mw:57;--mh:34"];
 const PLACE_JA={room:"主人公の部屋",yada_room:"矢田の部屋",apartment:"アパートの外",street:"街",shopping:"商店街",river:"河川敷",park:"公園",cafe:"喫茶店",famires:"ファミレス",izakaya:"居酒屋",office:"事務所",conbini:"コンビニ",backstage:"楽屋",wings:"舞台袖",stage:"劇場の舞台",theater_front:"劇場の前",osaka:"大阪",ogiri:"大喜利ライブ",gaya:"ひな壇のスタジオ",m1_yosen:"予選の舞台",m1_revival:"敗者復活の舞台",gp_stage:"演芸グランプリの舞台",gp_judges:"演芸グランプリの審査員席",m1_final:"決勝の舞台",announce:"決勝進出者発表",
   black:"暗転",awase:"ネタ合わせの場所(週で変わる)",final:"決勝会場(絵なし)",sento:"銭湯(絵なし)",sepia_flashback:"回想(色だけ)"};
 const PLACES=["black","backstage","wings","stage","theater_front","room","yada_room","apartment","street","shopping","river","park","cafe","famires","izakaya","office","conbini","osaka","ogiri","gaya","m1_yosen","m1_revival","gp_stage","gp_judges","m1_final","announce"];
@@ -254,8 +268,9 @@ function drawStage(text){
   $("scr").classList.toggle("still", !!still); $("msg").classList.toggle("still", !!still);
   $("scr").classList.toggle("bare", L.off); $("scr").classList.toggle("phone", on); $("bg2").hidden=!on;
   if(on){ const q=split(bg).time, s2=((BG.images||{})[pg.phone.bg]||{}); $("bg2").style.backgroundColor=bgColor(pg.phone.bg); $("bg2").style.backgroundImage=(s2[q]||s2.day)?'url("'+(s2[q]||s2.day)+'")':"none"; }
-  const pn=pg.panel, row=pn ? (pn.row||[pn.up]) : []; $("pan").className=pn&&pn.up?"up":"";
+  const pn=pg.panel, row=pn&&!pn.seats ? (pn.row||[pn.up]) : []; $("pan").className=pn&&pn.up?"up":pn&&pn.seats?"seats":"";
   $("pan").innerHTML=row.map(id=>{ const sp=(CH[id]||{}).sprite; return '<div class="cd"><span class="pc">'+(sp?'<img alt="" src="'+esc(sp.body)+'"'+(/judge_/.test(sp.body)?"":' class="std"')+'>':"")+'</span><b>'+esc((CH[id]||{}).name||id)+'</b></div>'; }).join("");
+  if(pn&&pn.seats) $("pan").innerHTML=pn.seats.map((id,i)=>{ const sp=(CH[id]||{}).sprite; return '<div class="scs" style="'+SC_SEATS[i]+'"><div class="scs-who">'+(sp?'<img alt="" src="'+esc(sp.body)+'" style="position:static;width:100%">':'<div class="sil-body"></div><div class="sil-head"></div>')+'</div></div>'; }).join("");
   // 並び(success-play の scTrioLayout と同じ)
   const vis=pg.vis, at={}; Object.keys(vis).forEach(p=>at[vis[p].id]=p);
   const ids=Object.keys(at), left={}; let size="", groups=null;

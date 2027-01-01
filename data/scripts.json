@@ -2893,6 +2893,19 @@
    {
     "say": "矢田",
     "text": "「{player}くん、あれ! 五人目、新橋さんでげす!」",
+    "scene": {
+     "bg": "gp_judges",
+     "hide": "all"
+    },
+    "panel": {
+     "seats": [
+      "gpA",
+      "gpB",
+      "gpC",
+      "gpD",
+      "shinbashi"
+     ]
+    },
     "faces": {
      "hero": "odoroki",
      "partner": "odoroki"
@@ -2901,6 +2914,20 @@
    {
     "say": "{player}",
     "text": "「……ほんまや。新橋さんが審査員か。……心強いな」",
+    "scene": {
+     "bg": "gp_stage",
+     "show": [
+      [
+       "hero",
+       "L"
+      ],
+      [
+       "partner",
+       "R"
+      ]
+     ]
+    },
+    "panel": null,
     "faces": {
      "hero": "warai",
      "partner": "base"
@@ -5175,7 +5202,7 @@
   "title": "最終決戦前の対面",
   "steps": [
    {
-    "bg": "final"
+    "bg": "wings"
    },
    {
     "hide": "all"
@@ -5321,7 +5348,7 @@
   "title": "最終決戦前の対面(好敵手)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "wings"
    },
    {
     "hide": "all"
@@ -5437,7 +5464,7 @@
   "title": "最終決戦に残れなかった",
   "steps": [
    {
-    "bg": "final"
+    "bg": "wings"
    },
    {
     "hide": "all"
@@ -5551,7 +5578,7 @@
   "title": "最終決戦(勝った)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "m1_final"
    },
    {
     "hide": "all"
@@ -5728,7 +5755,7 @@
   "title": "最終決戦(負けた)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "m1_final"
    },
    {
     "hide": "all"
@@ -19919,7 +19946,7 @@
   "title": "最終決戦の前のネタの調整",
   "steps": [
    {
-    "bg": "final"
+    "bg": "wings"
    },
    {
     "hide": "all"

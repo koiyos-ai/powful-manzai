@@ -419,12 +419,12 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 | `ogiri` | 大喜利ライブの会場(S-28) | ユーザーの原画(ミニゲームの会場と同じ絵の、舞台のところ) |
 | `gaya` | テレビの収録(TV-1・07) | ユーザーの原画(ひな壇ガヤのスタジオと同じ絵。`tools/minigame/build_gaya_bg.py`) |
 | `gp_stage` / `gp_judges` | 演芸グランプリ(S-10)の舞台 / 審査員席(審査のあいだだけ)。舞台は漫才プレイの演芸グランプリにも使う | 自前(昼) |
-| `final` / `sento` | MIグランプリ最終決戦の前後/銭湯 | **まだ無い**(色だけ。PLAYBOOK P4-02) |
+| `sento` | 銭湯 | **まだ無い**(色だけ。PLAYBOOK P4-02) |
 | `awase` | その週のネタ合わせの場所(公園・河川敷・喫茶店のどれか) | 上の3か所の絵(稽-01・N-22・チ-01) |
 | `black` / `sepia_flashback` | 暗転/回想 | 色だけ(2026-12-30 から `sepia_flashback` を使う台本は無い。S-00 の回想は `street_evening`) |
 
 - 台本の場所のト書き → bg ID は `tools/scenario/build_scripts.py` の `BG_KEYS`(上から順に見て最初に当たった言葉)と `BG_TIME`。同じ場所の言い直しは背景を出し直さない。場所だけ変わるト書き(立ち絵の指定なし)は同じ顔ぶれのまま続く。
-- **イベントごとの指定**(`BG_EVENT`。ト書きの場所より優先・印のないものは2026-12-20ユーザー指示): 日-22=backstage / 小-03=wings / 稽-01・N-22・チ-01=awase / S-27・倉-3=backstage / 03=theater_front / S-06B=m1_final / S-26 の結果発表=m1_revival(2027-01-01。本番前と同じ会場) / TV-1・07 の収録=gaya(2026-12-25ユーザー指示「収録中の背景は島本ミニゲームにして」。TV-1 の収録後の廊下は、日-22 の廊下と同じ backstage)。
+- **イベントごとの指定**(`BG_EVENT`。ト書きの場所より優先・印のないものは2026-12-20ユーザー指示): 日-22=backstage / 小-03=wings / 稽-01・N-22・チ-01=awase / S-27・倉-3=backstage / 03=theater_front / S-06B=m1_final / S-16 の最終決戦の直前・残れなかった場面=wings、優勝の発表=m1_final(2027-01-01ユーザー承認) / S-26 の結果発表=m1_revival(2027-01-01。本番前と同じ会場) / TV-1・07 の収録=gaya(2026-12-25ユーザー指示「収録中の背景は島本ミニゲームにして」。TV-1 の収録後の廊下は、日-22 の廊下と同じ backstage)。
 - **絵の作り方**: `tools/bg/build_bg.py` が `data/backgrounds.json`(`{pixel, images:{場所:{day,evening,night: パス}}}`)と一緒に作る。原画を高さ312px・48色のドット絵にして `image-rendering:pixelated` で出す(画面での点の大きさがキャラとそろう。`--raw` で加工なしにもできる)。
   - **自前の絵**: ユーザーが Gemini で作った原画 `images/bg/src/`(`OWN`)→ `images/bg/own/`。プロンプトは `tools/bg/GEMINI_PROMPTS.md`。
   - **みんちりえ**(https://min-chi.material.jp/): `images/bg/mc/`。**規約で素材の再配布が禁止**のため、リポジトリが公開のあいだは git に入れない(`.gitignore`。`build_bg.py` を回せば手元に作れる)。一部だけ使うときは `BG` の3つ目に切り抜き(割合)を書く(喫茶店は手前の丸テーブルを外してカウンター側を切り抜き)。
