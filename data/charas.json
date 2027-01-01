@@ -182,7 +182,11 @@
     "name": "姉さん",
     "sprite": {
       "body": "images/px2/neesan_base.png",
-      "faces": [],
+      "facePrefix": "images/px2/face_neesan_",
+      "faces": [
+        "warai",
+        "tsukkomi"
+      ],
       "poses": []
     }
   },
