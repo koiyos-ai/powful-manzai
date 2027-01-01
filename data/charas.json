@@ -289,6 +289,14 @@
       "poses": []
     }
   },
+  "kid": {
+    "name": "子ども",
+    "sprite": {
+      "body": "images/px2/kid_base.png",
+      "faces": [],
+      "poses": []
+    }
+  },
   "mob_01": {
     "name": "後輩芸人",
     "sprite": {
