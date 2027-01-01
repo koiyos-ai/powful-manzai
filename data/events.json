@@ -103,6 +103,14 @@
     "weight": 10,
     "cond": {}
   },
+  "01": {
+    "id": "01",
+    "pool": "theater-post",
+    "script": "01",
+    "once": false,
+    "weight": 5,
+    "cond": {}
+  },
   "18": {
     "id": "18",
     "pool": "theater-post",

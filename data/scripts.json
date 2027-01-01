@@ -37657,5 +37657,257 @@
     "text": "プリンは返ってきた。謝る言葉は、まだ言えていない。（信頼度 小ダウン）"
    }
   ]
+ },
+ "01": {
+  "title": "先輩芸人のアドバイス",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「おう。今日の出番、見てたぞ。……ついて来い」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「お説教でげすか……」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "suberi"
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「飯だよ」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "warai"
+    }
+   },
+   {
+    "roll": [
+     {
+      "w": 3,
+      "goto": "A"
+     },
+     {
+      "w": 7,
+      "goto": "B"
+     }
+    ]
+   },
+   {
+    "label": "A"
+   },
+   {
+    "bg": "izakaya"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「{player}。お前、自分のいいとこ、自分でわかってねえだろ」",
+    "faces": {
+     "hero": "base",
+     "partner": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……いいとこ、っすか」",
+    "faces": {
+     "hero": "katamayu"
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「お前にしかねえ武器が、ちゃんとあんだよ。もっと尖らせろ」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「いいか、こうやるんだ。……俺の経験、全部くれてやる」"
+   },
+   {
+    "say": "",
+    "text": "閉店まで、みっちり仕込まれた。",
+    "then": [
+     {
+      "eff": {
+       "tok": {
+        "pool": "blue"
+       }
+      }
+     },
+     {
+      "when": {
+       "noVar": "特殊能力"
+      },
+      "goto": "TOK-blue"
+     }
+    ]
+   },
+   {
+    "say": "",
+    "text": "{特殊能力}",
+    "tok": 1,
+    "then": [
+     {
+      "when": {
+       "noVar": "消えた特殊能力"
+      },
+      "goto": "TOK-blue"
+     },
+     {
+      "say": "",
+      "text": "{消えた特殊能力}が消えた!"
+     },
+     {
+      "label": "TOK-blue"
+     }
+    ]
+   },
+   {
+    "say": "{player}",
+    "text": "「……ありがとうございます! 絶対、モノにします」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "warai"
+    }
+   },
+   {
+    "jump": "COM"
+   },
+   {
+    "label": "B"
+   },
+   {
+    "bg": "izakaya"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "shinbashi",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "新橋",
+    "text": "「お前、煮詰まってんだろ。顔に出てんぞ」",
+    "faces": {
+     "hero": "suberi",
+     "partner": "base"
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「机にかじりついてんじゃねえよ。ネタなんてのは、街ん中にいくらでも転がってんだ」",
+    "faces": {
+     "hero": "odoroki"
+    }
+   },
+   {
+    "say": "新橋",
+    "text": "「今日は俺のおごりだ。難しいこと忘れて、飲め」",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai"
+    }
+   },
+   {
+    "eff": {
+     "idea": 40
+    }
+   },
+   {
+    "say": "",
+    "text": "久しぶりに、頭が軽くなった。（発想力 大アップ）"
+   },
+   {
+    "say": "{player}",
+    "text": "「……なんか、肩の力抜けました。ごちそうさまです」",
+    "faces": {
+     "hero": "relax"
+    }
+   },
+   {
+    "label": "COM"
+   },
+   {
+    "say": "新橋",
+    "text": "「お前らは、まだ伸びる。……腐ってんじゃねえぞ」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
+   },
+   {
+    "hide": "shinbashi"
+   },
+   {
+    "say": "矢田",
+    "text": "「……いい人でげすね、ほんとに」",
+    "faces": {
+     "hero": "relax",
+     "partner": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「ああ。……ああいう先輩に、なりたいわ」"
+   }
+  ]
  }
 }

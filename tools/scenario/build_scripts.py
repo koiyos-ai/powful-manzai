@@ -216,6 +216,10 @@ FACE_PICK = {
     '日-107': [('ほな、ちょっとだけ', {'hero': 'base'}), ('あと何人おるんや', {'hero': 'tsukkomi'}), ('日本一や', {'hero': 'warai'}), ('横で全部聞いてる', {'hero': 'odoroki'})],
     '日-109': [('わかりました', {'hero': 'warai'}), ('早い!', {'hero': 'odoroki'}), ('あきません', {'hero': 'tsukkomi'}), ('いただきます', {'hero': 'suberi'}), ('食べづらいっす', {'hero': 'tsukkomi'}), ('もう食べてはる', {'hero': 'tsukkomi'}), ('皮だけっすよ', {'hero': 'suberi'})],
     '日-111': [('そこのお茶取ってくれて', {'hero': 'base', 'partner': 'base'}), ('俺のプリンを食うた', {'hero': 'tsukkomi'}), ('食べてないでげす', {'partner': 'tsukkomi'}), ('なんで知っとるんや', {'hero': 'odoroki', 'partner': 'odoroki'}), ('三日も疑われた', {'hero': 'suberi', 'partner': 'tsukkomi'})],
+    '01': [('……ついて来い', {'hero': 'odoroki', 'partner': 'odoroki'}), ('お説教でげすか', {'hero': 'suberi', 'partner': 'suberi'}), ('飯だよ', {'hero': 'odoroki', 'partner': 'warai'}),
+           ('いいとこ、自分で', {'hero': 'base', 'partner': 'base'}), ('いいとこ、っすか', {'hero': 'katamayu'}), ('もっと尖らせろ', {'hero': 'shinken', 'partner': 'shinken'}), ('絶対、モノにします', {'hero': 'shinken', 'partner': 'warai'}),
+           ('煮詰まってんだろ', {'hero': 'suberi', 'partner': 'base'}), ('机にかじりついて', {'hero': 'odoroki'}), ('難しいこと忘れて', {'hero': 'relax', 'partner': 'warai'}), ('肩の力抜けました', {'hero': 'relax'}),
+           ('まだ伸びる', {'hero': 'shinken', 'partner': 'shinken'}), ('いい人でげすね', {'hero': 'relax', 'partner': 'relax'})],
     # 2026-12-25 追加した台詞(表情は Claude の案)
     'S-04': [('直してみるわ', {'hero': 'suberi', 'partner': 'suberi', 'hirakata': 'base', 'takeda': 'base'})],   # モノローグを台詞に替えた(2026-12-26)
     'S-10-offer': [('そういう仕事だけは早いな', {'hero': 'base'}), ('誰に刺しにいくか', {'hero': 'shinken'})],
@@ -1326,6 +1330,10 @@ def build_events(out, srcs, S, E):
         parts += [R({'label': 'P%d' % i}), S_(pl), S_(com_say), S_(sysl[i], {0: effp[i]}), R({'jump': 'END'})]
     parts += [R({'label': 'END'})]
     put('劇-05', *seq(*parts))
+    # 01 先輩芸人のアドバイス(A=特殊能力3:B=発想力7。締めは共通)
+    b = ev('01'); pre = until(b, '**パターンA**')
+    put('01', *seq(S_(pre), R({'roll': [{'w': 3, 'goto': 'A'}, {'w': 7, 'goto': 'B'}]}, {'label': 'A'}), S_(_between(b, '**パターンA**', '**パターンB**')),
+                   R({'jump': 'COM'}, {'label': 'B'}), S_(_between(b, '**パターンB**', '**共通の締め**'), {0: {'idea': 40}}), R({'label': 'COM'}), S_(_between(b, '**共通の締め**'))))
     # 遊-05 商店街の福引き(当たり3:外れ7)
     b = ev('遊-05'); pre = until(b, '**当たり**'); hit = _between(b, '**当たり**', '**外れ**'); miss = _between(b, '**外れ**')
     put('遊-05', *seq(S_(pre), R({'roll': [{'w': 3, 'goto': 'HIT'}, {'w': 7, 'goto': 'MISS'}]}, {'label': 'HIT'}), S_(hit, {0: {'money': 2000}}),
