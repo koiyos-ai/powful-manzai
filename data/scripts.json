@@ -2175,21 +2175,49 @@
    {
     "say": "枚方(テレビ)",
     "text": "「えー、このたび、二人で事務所をつくることにしました。まあ、自分たちのペースで、面白いことやりたいなって」",
-    "faces": {
-     "hero": "base"
+    "scene": {
+     "bg": "office",
+     "hide": "all",
+     "show": [
+      [
+       "hirakata",
+       "L"
+      ],
+      [
+       "takeda",
+       "R"
+      ]
+     ]
     },
-    "bgTo": "black"
+    "pose": {
+     "hirakata": "side"
+    },
+    "faces": {
+     "hirakata": "relax",
+     "takeda": "base"
+    }
    },
    {
     "say": "竹田(テレビ)",
     "text": "「これまでお世話になった皆さまには、感謝しかありません。連覇に向けて、変わらず精進いたします」",
     "faces": {
-     "hero": "base"
+     "hirakata": "relax",
+     "takeda": "shinken"
     }
    },
    {
     "say": "{player}",
     "text": "「……独立、か」",
+    "scene": {
+     "bg": "room_night",
+     "hide": "all",
+     "show": [
+      [
+       "hero",
+       "L"
+      ]
+     ]
+    },
     "faces": {
      "hero": "suberi"
     },
@@ -2960,14 +2988,7 @@
       "shinbashi"
      ]
     },
-    "faces": {
-     "hero": "odoroki",
-     "partner": "odoroki"
-    },
-    "pose": {
-     "partner": "reach"
-    },
-    "bgTo": "wings"
+    "faces": {}
    },
    {
     "say": "{player}",
@@ -6104,14 +6125,41 @@
    {
     "say": "枚方(テレビ)",
     "text": "「去年『連覇します』って言っちゃったんで、ほっとしてます! ほんとに、ありがとうございました!」",
-    "faces": {
-     "hero": "suberi"
+    "scene": {
+     "bg": "m1_final",
+     "hide": "all",
+     "show": [
+      [
+       "hirakata",
+       "L"
+      ],
+      [
+       "takeda",
+       "R"
+      ]
+     ]
     },
-    "bgTo": "black"
+    "pose": {
+     "hirakata": "reach"
+    },
+    "faces": {
+     "hirakata": "warai",
+     "takeda": "warai"
+    }
    },
    {
     "say": "{player}",
     "text": "「…………」",
+    "scene": {
+     "bg": "room_night",
+     "hide": "all",
+     "show": [
+      [
+       "hero",
+       "L"
+      ]
+     ]
+    },
     "faces": {
      "hero": "suberi"
     },
@@ -11128,7 +11176,7 @@
   "title": "寝だめ",
   "steps": [
    {
-    "bg": "room"
+    "bg": "room_evening"
    },
    {
     "hide": "all"
@@ -33157,6 +33205,7 @@
    {
     "say": "オカンの声(電話)",
     "text": "「あんた、ちゃんと食べてるか」",
+    "phone": null,
     "faces": {
      "hero": "base",
      "misaki": "base"
@@ -33208,6 +33257,10 @@
    {
     "say": "美咲(電話)",
     "text": "「……うちやで」",
+    "phone": {
+     "chara": "misaki",
+     "bg": "osaka"
+    },
     "faces": {
      "hero": "relax",
      "misaki": "base"
@@ -33235,6 +33288,7 @@
    {
     "say": "オカン(電話)",
     "text": "「あんた、野菜食べてへんのか」",
+    "phone": null,
     "faces": {
      "hero": "base",
      "misaki": "base"
@@ -33291,6 +33345,10 @@
    {
     "say": "",
     "text": "受話器の向こうで、二人分の笑い声がした。（体力 小アップ）",
+    "phone": {
+     "chara": "misaki",
+     "bg": "osaka"
+    },
     "faces": {
      "hero": "warai",
      "misaki": "warai"
@@ -35420,6 +35478,9 @@
    {
     "say": "{player}",
     "text": "「はぁ、はぁ……。朝の走り込み、もう一周いくか」",
+    "scene": {
+     "hide": "ogura"
+    },
     "faces": {
      "hero": "suberi",
      "ogura": "base"
@@ -35428,6 +35489,14 @@
    {
     "say": "小倉",
     "text": "「{player}さん! 今日から、僕もいっしょに走らせてください」",
+    "scene": {
+     "show": [
+      [
+       "ogura",
+       "C"
+      ]
+     ]
+    },
     "faces": {
      "hero": "odoroki",
      "ogura": "warai"

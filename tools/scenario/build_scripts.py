@@ -134,6 +134,19 @@ SCENES['S-10'] = [('あれ! 五人目、新橋さん', {'bg': 'gp_judges', 'hide
 # 稽-02: 2027-01-01 ユーザー指示「河川敷の通し稽古の最初のページに笑顔の子どものソロを」。次の台詞でコンビに戻す
 SCENES['稽-02'] = [('（キャッキャッ）', {'hide': 'all', 'show': [['kid', 'C', 'warai']]}),
                   ('散歩中の子が、笑ってる', {'hide': 'all', 'show': [['hero', 'L'], ['partner', 'R']]})]
+# S-07-2・S-16-D: 2027-01-01 ユーザー指示「テレビに出ている誰かをみているので、シーンを変更したい。平成レトロなどが話していて、主人公からカットが切り替わる」。
+#   S-06A と同じやり方。平成レトロがテレビで話す台詞の間だけ二人の画面にし、主人公の台詞で部屋に戻す。
+#   背景は、優勝の場面=決勝の舞台(S-06A と同じ)。独立の会見=事務所の絵は【提案・未承認】(会見場の絵は無い。新しい絵は作らない)
+_ROOM = {'bg': 'room_night', 'hide': 'all', 'show': [['hero', 'L']]}
+_RETRO = [['hirakata', 'L'], ['takeda', 'R']]
+SCENES['S-07-2'] = [('二人で事務所をつくることに', {'bg': 'office', 'hide': 'all', 'show': _RETRO}), ('……独立、か', _ROOM)]
+SCENES['S-16-D'] = [('連覇します』って言っちゃった', {'bg': 'm1_final', 'hide': 'all', 'show': _RETRO}), ('「…………」', _ROOM)]
+# 日-76: 2027-01-01 ユーザー承認。オカンの声の間は美咲(電話の分割画面)を出さない。「……うちやで」のオチが先にわからないように
+_MISAKI = {'chara': 'misaki', 'bg': 'osaka'}
+SCENES['日-76'] = [('ちゃんと食べてるか', {'phone': None}), ('……うちやで', {'phone': _MISAKI}),
+                   ('野菜食べてへんのか', {'phone': None}), ('二人分の笑い声', {'phone': _MISAKI})]
+# 日-89: 2027-01-01 ユーザー承認。小倉は、声をかける台詞から出す
+SCENES['日-89'] = [('もう一周いくか', {'hide': 'ogura'}), ('僕もいっしょに走らせて', {'show': [['ogura', 'C']]})]
 SCENES['TV-1'] = [('足、震えてるでげす', {'hide': 'manager'})]
 SCENES['S-03'] = [('長いこと居はる', {'hide': 'hirakata'})]   # 枚方は先に行き、竹田だけが残っていけずを言う(あとの「枚方(声だけ)」とそろえる・2026-12-26)
 SCENES['07'] = [('ひな壇で爪痕を残した', {'hide': 'manager'})]
@@ -162,6 +175,9 @@ MOBS = {
 # 2026-12-24 ユーザー「OK」: 12「島本さんの番組」の主人公(驚き・笑顔・困り顔)。台本が変わって当たらなくなったら止まる
 NEW3, KNOWN3 = 'を教わった！$', 'を教わった！（発想力'   # コンボを教わったとき(初めて / もう知っている)
 FACE_PICK = {
+    # 2027-01-01 テレビの中の平成レトロ(SCENES。表情は Claude の案・編集ページで未確定)
+    'S-07-2': [('二人で事務所をつくることに', {'hirakata': 'relax', 'takeda': 'base'}), ('感謝しかありません', {'hirakata': 'relax', 'takeda': 'shinken'})],
+    'S-16-D': [('連覇します』って言っちゃった', {'hirakata': 'warai', 'takeda': 'warai'})],
     # 2026-12-30 追加したランダムイベント(表情は Claude の案)
     '日-56': [('おまけに道で', {'hero': 'suberi'})], '日-57': [('今、着とるんやけどな', {'hero': 'suberi'})],
     '日-58': [('「は?」', {'hero': 'odoroki'}), ('どれがよかったんや', {'hero': 'base'})],
@@ -240,6 +256,7 @@ POSE_TOGAKI = [('up', ('拳を振り上げ', '手を上げ', '手を振'))]   # 
 # 言葉では拾えないもの(台本ID → [(台詞の一部, {キャラ: ポーズ})])。台本が変わって当たらなくなったら止まる
 _OCHO = lambda *frags: [(f, {'partner': 'banzai'}) for f in frags]
 POSE_PICK = {
+    'S-07-2': [('二人で事務所をつくることに', {'hirakata': 'side'})], 'S-16-D': [('連覇します』って言っちゃった', {'hirakata': 'reach'})],   # 2027-01-01 表情と同じく Claude の案
     # 矢田のお調子者な発言 → バンザイ(2026-12-18ユーザー指示)
     'S-00': _OCHO('や〜だ』。……矢田だけに'),
     'S-07': _OCHO('ゲスゲス! こういうの、断ったら失礼', 'ゲスゲス! ……じゃ、お先でげす'),
@@ -338,9 +355,12 @@ def apply_scenes(out):
         for frag, sc in lst:
             hits = [x for x in out[sid]['steps'] if 'say' in x and frag in x.get('text', '')]
             assert len(hits) == 1, (sid, frag, '場面を差し替える台詞が1つに決まらない')
-            hits[0]['scene'] = {k: v for k, v in sc.items() if k != 'panel'}
-            if 'panel' in sc:
-                hits[0]['panel'] = sc['panel']
+            stage = {k: v for k, v in sc.items() if k not in ('panel', 'phone')}
+            if stage:
+                hits[0]['scene'] = stage
+            for k in ('panel', 'phone'):   # 審査員パネル・電話の分割画面(None=閉じる)
+                if k in sc:
+                    hits[0][k] = sc[k]
     for sid, d in MOBS.items():
         says = [x for x in out[sid]['steps'] if 'say' in x]
         def one(frag):
