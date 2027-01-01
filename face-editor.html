@@ -34,6 +34,7 @@ select,button{font:inherit;color:inherit}
 .ch.posing{z-index:2}.ch.front{z-index:3}
 /* 動かした場面は、しゃべった人が手前(ゲームの #sc-chara-layer.placed と同じ) */
 .ch.placed{z-index:1}.ch.placed.front{z-index:2}.ch.placed.talk{z-index:3}
+#scr.bath #lay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(53.25% * 32 / 136);background:#8fd8f0;z-index:9;pointer-events:none}   /* 銭湯の湯(ゲームの #scenario-overlay.bath と同じ) */
 .ch[data-id]{cursor:grab;touch-action:pan-y}.ch img{pointer-events:none}.ch.drag{cursor:grabbing;outline:2px dashed var(--yellow);outline-offset:-2px}
 #scr.bare :is(#lay,#pan,#bg2){visibility:hidden}#scr.bare.phone #bgi{right:0}   /* キャラOFF(ゲームの #scenario-overlay.bare と同じ) */
 /* 奥の人(ゲームの #sc-chara-layer.depth .pos-BL/BR と同じ: 全身の高さ=バストアップの窓×0.85・足の高さ=窓×0.18) */
@@ -175,7 +176,7 @@ const TIME_JA={day:"昼",evening:"夕方",night:"夜"};
 const SC_SEATS=["--x:232;--y:165;--s:.5;--mx:203;--my:173;--mw:49;--mh:29", "--x:323;--y:165;--s:.5;--mx:303;--my:173;--mw:49;--mh:29",
   "--x:179;--y:193;--s:.58;--mx:141;--my:204;--mw:56;--mh:34", "--x:376;--y:193;--s:.58;--mx:358;--my:204;--mw:56;--mh:34", "--x:277.5;--y:193;--s:.58;--mx:249;--my:204;--mw:57;--mh:34"];
 const PLACE_JA={room:"主人公の部屋",yada_room:"矢田の部屋",apartment:"アパートの外",street:"街",shopping:"商店街",river:"河川敷",park:"公園",cafe:"喫茶店",famires:"ファミレス",izakaya:"居酒屋",office:"事務所",conbini:"コンビニ",backstage:"楽屋",wings:"舞台袖",stage:"劇場の舞台",theater_front:"劇場の前",osaka:"大阪",ogiri:"大喜利ライブ",gaya:"ひな壇のスタジオ",m1_yosen:"予選の舞台",m1_revival:"敗者復活の舞台",gp_stage:"演芸グランプリの舞台",gp_judges:"演芸グランプリの審査員席",m1_final:"決勝の舞台",announce:"決勝進出者発表",
-  black:"暗転",awase:"ネタ合わせの場所(週で変わる)",final:"決勝会場(絵なし)",sento:"銭湯(絵なし)",sepia_flashback:"回想(色だけ)"};
+  black:"暗転",awase:"ネタ合わせの場所(週で変わる)",final:"決勝会場(絵なし)",sento:"銭湯",sepia_flashback:"回想(色だけ)"};
 const PLACES=["black","backstage","wings","stage","theater_front","room","yada_room","apartment","street","shopping","river","park","cafe","famires","izakaya","office","conbini","osaka","ogiri","gaya","m1_yosen","m1_revival","gp_stage","gp_judges","m1_final","announce"];
 const TYPE_MS=18, SLOW_MS=300, AUTO_MS=1200;   // 文字送り・《 》・自動送り(success-play と同じ)
 // 絵の無い場所の色(success-play の BG_COLORS と同じ)
@@ -266,7 +267,7 @@ function drawStage(text){
   $("scr").style.background=bgColor(bg);
   $("bgi").style.backgroundImage=src?'url("'+src+'")':"none";
   $("scr").classList.toggle("still", !!still); $("msg").classList.toggle("still", !!still);
-  $("scr").classList.toggle("bare", L.off); $("scr").classList.toggle("phone", on); $("bg2").hidden=!on;
+  $("scr").classList.toggle("bath", !!bg && split(bg).place==="sento"); $("scr").classList.toggle("bare", L.off); $("scr").classList.toggle("phone", on); $("bg2").hidden=!on;
   if(on){ const q=split(bg).time, s2=((BG.images||{})[pg.phone.bg]||{}); $("bg2").style.backgroundColor=bgColor(pg.phone.bg); $("bg2").style.backgroundImage=(s2[q]||s2.day)?'url("'+(s2[q]||s2.day)+'")':"none"; }
   const pn=pg.panel, row=pn&&!pn.seats ? (pn.row||[pn.up]) : []; $("pan").className=pn&&pn.up?"up":pn&&pn.seats?"seats":"";
   $("pan").innerHTML=row.map(id=>{ const sp=(CH[id]||{}).sprite; return '<div class="cd"><span class="pc">'+(sp?'<img alt="" src="'+esc(sp.body)+'"'+(/judge_/.test(sp.body)?"":' class="std"')+'>':"")+'</span><b>'+esc((CH[id]||{}).name||id)+'</b></div>'; }).join("");

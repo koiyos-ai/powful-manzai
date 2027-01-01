@@ -364,6 +364,8 @@
     --ch:min(calc(180 * var(--u)), max(calc(var(--h) * .62), min(calc(118 * var(--u)), calc(var(--h) * .8))));}
   .sc-chara{position:absolute;bottom:0;height:var(--ch);width:auto;left:50%;
     filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transition:opacity .15s;}
+  /* 銭湯(N-19)は絵を作らず、首の線から下を水色で塗って湯につかって見せる(2027-01-01ユーザー指示)。首の付け根=体の絵の上から104行目(窓は136行) */
+  #scenario-overlay.bath #sc-chara-layer::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--ch) * 32 / 136);background:#8fd8f0;z-index:4;}
   /* ドット絵(px2)はバストアップで見せる(2026-12-18ユーザー指示「イベント中はフルサイズではなくバストアップでいい」)。
      体の画像(192x192)のうち 横42〜150・上から136行(頭〜胸)だけを窓で切り出す。窓の高さは全身のときの0.8倍(顔は全身のときの約1.1倍)。
      左右は画面の1/4・3/4を中心に置く */
@@ -2513,6 +2515,7 @@ function makeScenarioView(carry){
     const m=/^(.+?)_(day|evening|dusk|night)$/.exec(bgId||"");
     const place=m?m[1]:bgId, time=m?(m[2]==="dusk"?"evening":m[2]):"day";
     bgEl.style.backgroundColor = BG_COLORS[bgId] || BG_COLORS[place] || BG_COLORS.default;
+    document.getElementById("scenario-overlay").classList.toggle("bath", place==="sento");
     const set=BG_DATA && BG_DATA.images && BG_DATA.images[place];
     const src=set && (set[time] || set.day);
     if(src){ bgImg.style.backgroundImage='url("'+src+'")'; bgImg.classList.toggle("px", !!BG_DATA.pixel); bgImg.classList.add("on"); }
