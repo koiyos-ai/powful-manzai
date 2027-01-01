@@ -10280,6 +10280,16 @@
     "say": "",
     "text": "（キャッキャッ）",
     "fx": 1,
+    "scene": {
+     "hide": "all",
+     "show": [
+      [
+       "kid",
+       "C",
+       "warai"
+      ]
+     ]
+    },
     "faces": {
      "hero": "base",
      "partner": "base"
@@ -10288,6 +10298,19 @@
    {
     "say": "矢田",
     "text": "「……{player}くん。散歩中の子が、笑ってるでげす。今の、ウケたでげす」",
+    "scene": {
+     "hide": "all",
+     "show": [
+      [
+       "hero",
+       "L"
+      ],
+      [
+       "partner",
+       "R"
+      ]
+     ]
+    },
     "faces": {
      "hero": "base",
      "partner": "base"

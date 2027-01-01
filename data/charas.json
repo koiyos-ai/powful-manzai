@@ -218,7 +218,11 @@
     "name": "島本伸一",
     "sprite": {
       "body": "images/px2/judge_shimamoto.png",
-      "faces": [],
+      "facePrefix": "images/px2/face_shimamoto_",
+      "faces": [
+        "relax",
+        "ikari"
+      ],
       "poses": []
     }
   },

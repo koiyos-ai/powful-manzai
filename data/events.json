@@ -1283,6 +1283,14 @@
     "weight": 10,
     "cond": {}
   },
+  "休-03": {
+    "id": "休-03",
+    "pool": "cmd:awase",
+    "script": "休-03",
+    "once": false,
+    "weight": 10,
+    "cond": {}
+  },
   "29": {
     "id": "29",
     "pool": "cmd:awase",
@@ -1303,14 +1311,6 @@
     "id": "休-02",
     "pool": "cmd:rest",
     "script": "休-02",
-    "once": false,
-    "weight": 10,
-    "cond": {}
-  },
-  "休-03": {
-    "id": "休-03",
-    "pool": "cmd:rest",
-    "script": "休-03",
     "once": false,
     "weight": 10,
     "cond": {}

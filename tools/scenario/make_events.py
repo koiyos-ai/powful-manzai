@@ -70,9 +70,10 @@ for c,judge in (("鵠","kugenuma"),("島","shimamoto"),("綿","watanuki"),("梅"
     for k in (2,3): add("%s-%d"%(c,k),"random",w=CHAIN_NEXT,once=True,cond={"seen":"%s-%d"%(c,k-1)})
 # ---- コマンドに結びつくイベント ----
 for i in ["B-01","B-02","B-03"]: add(i,"cmd:baito")
-for i in ["稽-01","稽-02","稽-03","N-22"]: add(i,"cmd:awase")   # 稽-03・休-02・休-03・入-01〜04 は2026-12-22確定
+for i in ["稽-01","稽-02","稽-03","N-22","休-03"]: add(i,"cmd:awase")   # 休-03 余白の落書き: 2027-01-01 ユーザー指示で「休む」から移した(番号はそのまま)
+# 稽-03・休-02・休-03・入-01〜04 は2026-12-22確定
 add("29","cmd:awase",once=True)
-for i in ["休-01","休-02","休-03","N-19"]: add(i,"cmd:rest")
+for i in ["休-01","休-02","N-19"]: add(i,"cmd:rest")
 add("09","cmd:input",cond={"minPop":30})
 for i in ["入-01","入-02","入-03","入-04","入-05","入-06","入-07","入-08","入-09","入-10"]: add(i,"cmd:input")
 for n in range(1,13): add("遊-%02d"%n,"cmd:asobi")
