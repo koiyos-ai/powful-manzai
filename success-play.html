@@ -364,8 +364,10 @@
     --ch:min(calc(180 * var(--u)), max(calc(var(--h) * .62), min(calc(118 * var(--u)), calc(var(--h) * .8))));}
   .sc-chara{position:absolute;bottom:0;height:var(--ch);width:auto;left:50%;
     filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transition:opacity .15s;}
-  /* 銭湯(N-19)は絵を作らず、首の線から下を水色で塗って湯につかって見せる(2027-01-01ユーザー指示)。首の付け根=体の絵の上から104行目(窓は136行) */
-  #scenario-overlay.bath #sc-chara-layer::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--ch) * 32 / 136);background:#8fd8f0;z-index:4;}
+  /* 銭湯(N-19): 主人公の首の線から下に湯を重ねて、つかって見せる(2027-01-01ユーザー指示)。首の付け根=体の絵の上から104行目(窓は136行)。絵は tools/bg/build_sento.py */
+  #scenario-overlay.bath #sc-chara-layer::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:4;pointer-events:none;image-rendering:pixelated;--wh:calc(var(--ch) * 32 / 136);height:var(--wh);
+    background:url("images/bg/own/sento_ripple.png") calc(25% - var(--wh) * 150 / 39 / 4) 0/calc(var(--wh) * 150 / 39) 100% no-repeat, url("images/bg/own/sento_water.png") 50% 0/auto 100% repeat-x;animation:bathSway 3.2s steps(1) infinite;}
+  @keyframes bathSway{0%,100%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,50% 0;}25%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,calc(50% + var(--wh) / 39) 0;}50%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,calc(50% + var(--wh) * 2 / 39) 0;}75%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,calc(50% + var(--wh) / 39) 0;}}
   /* ドット絵(px2)はバストアップで見せる(2026-12-18ユーザー指示「イベント中はフルサイズではなくバストアップでいい」)。
      体の画像(192x192)のうち 横42〜150・上から136行(頭〜胸)だけを窓で切り出す。窓の高さは全身のときの0.8倍(顔は全身のときの約1.1倍)。
      左右は画面の1/4・3/4を中心に置く */

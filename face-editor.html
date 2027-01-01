@@ -34,7 +34,10 @@ select,button{font:inherit;color:inherit}
 .ch.posing{z-index:2}.ch.front{z-index:3}
 /* 動かした場面は、しゃべった人が手前(ゲームの #sc-chara-layer.placed と同じ) */
 .ch.placed{z-index:1}.ch.placed.front{z-index:2}.ch.placed.talk{z-index:3}
-#scr.bath #lay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(53.25% * 32 / 136);background:#8fd8f0;z-index:9;pointer-events:none}   /* 銭湯の湯(ゲームの #scenario-overlay.bath と同じ) */
+/* 銭湯の湯(ゲームの #scenario-overlay.bath と同じ) */
+#scr.bath #lay::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:9;pointer-events:none;image-rendering:pixelated;--wh:calc(180 * 32 / 136 * var(--v));height:var(--wh);
+  background:url("images/bg/own/sento_ripple.png") calc(25% - var(--wh) * 150 / 39 / 4) 0/calc(var(--wh) * 150 / 39) 100% no-repeat, url("images/bg/own/sento_water.png") 50% 0/auto 100% repeat-x;animation:bathSway 3.2s steps(1) infinite;}
+@keyframes bathSway{0%,100%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,50% 0;}25%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,calc(50% + var(--wh) / 39) 0;}50%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,calc(50% + var(--wh) * 2 / 39) 0;}75%{background-position:calc(25% - var(--wh) * 150 / 39 / 4) 0,calc(50% + var(--wh) / 39) 0;}}
 .ch[data-id]{cursor:grab;touch-action:pan-y}.ch img{pointer-events:none}.ch.drag{cursor:grabbing;outline:2px dashed var(--yellow);outline-offset:-2px}
 #scr.bare :is(#lay,#pan,#bg2){visibility:hidden}#scr.bare.phone #bgi{right:0}   /* キャラOFF(ゲームの #scenario-overlay.bare と同じ) */
 /* 奥の人(ゲームの #sc-chara-layer.depth .pos-BL/BR と同じ: 全身の高さ=バストアップの窓×0.85・足の高さ=窓×0.18) */
