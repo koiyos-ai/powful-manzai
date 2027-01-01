@@ -293,8 +293,14 @@
     "name": "子ども",
     "sprite": {
       "body": "images/px2/kid_base.png",
-      "faces": [],
-      "poses": []
+      "facePrefix": "images/px2/face_kid_",
+      "faces": [
+        "warai"
+      ],
+      "posePrefix": "images/px2/kid_",
+      "poses": [
+        "banzai"
+      ]
     }
   },
   "mob_01": {
