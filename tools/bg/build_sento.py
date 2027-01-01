@@ -10,7 +10,7 @@ import math
 import os
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'images', 'bg', 'own')
 W, H = 555, 312
@@ -129,27 +129,22 @@ def wall():
     for y in range(258, H):
         for x in range(W):
             p[x, y] = (96, 184, 206)
-    # 湯気: 湯の面から立ちのぼる筋(上ほど細く薄い。市松の点で3段に薄くする)
-    for cx, top, w0 in ((70, 176, 20), (172, 158, 22), (262, 196, 18), (352, 164, 24), (462, 182, 20), (536, 168, 18)):
-        for y in range(top, 258):
-            t = (y - top) / (258 - top)
-            mid = cx + 9 * math.sin(y / 13 + cx) * (1.2 - t)
-            hw = 3 + w0 * t ** .8
-            for x in range(max(0, int(mid - hw)), min(W, int(mid + hw) + 1)):
-                k = .62 * t ** .6 * (1 - ((x - mid) / hw) ** 2)
-                lv = int(k * 6 + ((x + y) % 2) * .5)
-                if lv > 0:
-                    p[x, y] = mix(p[x, y], (246, 250, 248), min(.6, lv * .13))
-    # ふちに伏せた木の桶(文字なし)
-    bx, by = 384, 241
-    d.polygon([(bx, by), (bx + 4, by - 19), (bx + 36, by - 19), (bx + 40, by)], fill=(206, 152, 92))
-    for k in range(6):
-        d.line([(bx + 4 + k * 6.4, by - 18), (bx + 2 + k * 7.6, by)], fill=(172, 118, 68))
-    d.line([(bx + 4, by - 19), (bx + 36, by - 19)], fill=(238, 196, 136), width=2)
-    for yy in (by - 14, by - 5):
-        d.line([(bx + 2, yy), (bx + 38, yy)], fill=(120, 84, 56), width=2)
-    d.line([(bx, by), (bx + 40, by)], fill=(88, 60, 46))
-    im = im.quantize(colors=64, method=Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE)
+    # 奥をぼかして、湯気で包む(2027-01-01 ユーザー「湯気を増やして背景をぼやかすことでごまかして」「桶は削除」)
+    im = im.filter(ImageFilter.GaussianBlur(1.7))
+    p = im.load()
+
+    def noise(cell, sx, sy):   # なめらかなむら(0〜1)
+        n = Image.new('L', (W // cell + 3, H // cell + 3))
+        n.putdata([R.randrange(256) for _ in range(n.width * n.height)])
+        return n.resize((int(n.width * cell * sx), int(n.height * cell * sy)), Image.Resampling.BICUBIC).load()
+    n1, n2 = noise(64, 1.5, 1), noise(26, 1.6, 1)
+    for y in range(H):
+        for x in range(W):
+            m = (n1[x, y] * .68 + n2[x, y] * .32) / 255
+            low = min(1, max(0, (y - 30) / 215))            # 下ほど濃い
+            k = .20 + .48 * low ** 1.1 + (m - .5) * (.95 + .35 * low)
+            p[x, y] = mix(p[x, y], (240, 246, 245), max(.04, min(.86, k)))
+    im = im.quantize(colors=96, method=Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE)
     im.save(os.path.join(OUT, 'sento_day.png'), optimize=True)
 
 
