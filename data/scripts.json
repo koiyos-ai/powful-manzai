@@ -2875,7 +2875,7 @@
   "title": "演芸グランプリ(本番前)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "gp_stage"
    },
    {
     "hide": "all"
@@ -2944,7 +2944,7 @@
   "title": "演芸グランプリ(優勝)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "gp_stage"
    },
    {
     "hide": "all"
@@ -3013,7 +3013,7 @@
   "title": "演芸グランプリ(優勝を逃す)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "gp_stage"
    },
    {
     "hide": "all"
@@ -25370,7 +25370,7 @@
   "title": "演芸グランプリ(審査員の札)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "gp_stage"
    },
    {
     "hide": "all"

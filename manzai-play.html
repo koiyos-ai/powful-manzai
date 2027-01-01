@@ -54,8 +54,8 @@
   #title::after{content:"";position:absolute;inset:0;
     background:radial-gradient(ellipse 90% 60% at 50% 42%, transparent 30%, rgba(10,17,48,.88) 100%);}
   #title>*{position:relative;z-index:2;}
-  /* ドット絵の舞台は点のまま拡大(寄席の絵 st-yose だけはドット絵でない) */
-  body:not(.st-yose) #title::before,body:not(.st-yose) #result::before{image-rendering:pixelated;}
+  /* ドット絵の舞台は点のまま拡大 */
+  #title::before,#result::before{image-rendering:pixelated;}
   #title .logo-mic{font-size:44px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5));margin-bottom:-10px;}
   #title h1{
     font-size:44px;letter-spacing:.03em;text-align:center;color:var(--yellow);line-height:1.05;
@@ -120,6 +120,7 @@
   /* ---- 舞台ごとの見た目(body の st-* は出番の種類。絵の指定はページの頭の STAGES) ----
      足の下端(--feet)は絵の床に合わせる: 劇場出番=絵のマイクの足元の高さ(下から17%)/ MIグランプリ予選・敗者復活=床の手前寄り(10%)/ MIグランプリ決勝=絵のマイクの足の付け根(10%) */
   body.st-theater .stage{--feet:17%;}
+  body.st-gp .stage{--feet:14.4%;}   /* 演芸グランプリ=床のスポットライトの中 */
   body.st-m1 .stage,body.st-revival .stage,body.st-final .stage{--feet:10%;}
   /* 舞台の絵に描いてあるマイクだけを切り抜いた絵(劇場出番・MIグランプリ決勝)。舞台の絵と同じ置き方(cover・center 62%)で二人より手前に重ねる。
      絵とぴったり重なるので二重にはならない(2026-12-20ユーザー指示「手が動く時にマイクより手が前になる」「キャラの腕に被らないように」) */
@@ -137,14 +138,15 @@
     background:radial-gradient(ellipse closest-side,rgba(18,9,3,.78) 0%,rgba(18,9,3,.6) 60%,rgba(18,9,3,0) 100%);}
   body.st-theater .performer{filter:brightness(.9) sepia(.18) saturate(.92);}
   /* MIグランプリ(予選・敗者復活・決勝): 白い床に合わせた灰色の影。キャラの色はそのまま(明るい照明の舞台なので暗くしない・2026-12-20ユーザー確定) */
-  body.st-m1 .foot-shadow,body.st-revival .foot-shadow,body.st-final .foot-shadow{display:block;
+  body.st-m1 .foot-shadow,body.st-revival .foot-shadow,body.st-gp .foot-shadow,body.st-final .foot-shadow{display:block;
     background:radial-gradient(ellipse closest-side,rgba(20,24,34,.5) 0%,rgba(20,24,34,.36) 60%,rgba(20,24,34,0) 100%);}
-  body.st-m1 .performer,body.st-revival .performer,body.st-final .performer{filter:none;}
-  /* センターマイク(二人の前に置く絵。寄席の舞台と MIグランプリ予選・敗者復活) */
+  body.st-m1 .performer,body.st-revival .performer,body.st-gp .performer,body.st-final .performer{filter:none;}
+  /* センターマイク(二人の前に置く絵。演芸グランプリと MIグランプリ予選・敗者復活) */
   .center-mic{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:52%;width:auto;z-index:4;
     filter:drop-shadow(0 4px 4px rgba(40,10,10,.45));pointer-events:none;}
   /* MIグランプリ予選・敗者復活のマイクは決勝の絵から切り出したもの(2026-12-20ユーザー指示)。大きさと置き方は決勝の舞台と同じ */
-  body.st-m1 .center-mic,body.st-revival .center-mic{bottom:7.1%;height:36.5%;filter:none;image-rendering:pixelated;}
+  body.st-m1 .center-mic,body.st-revival .center-mic,body.st-gp .center-mic{bottom:7.1%;height:36.5%;filter:none;image-rendering:pixelated;}
+  body.st-gp .center-mic{bottom:11.5%;}
   /* リアクション中も中央揃え(-50%)を維持する(transformは上書きされるため毎キーに含める) */
   @keyframes perfJump{
     0%,100%{transform:translateX(-50%);}
@@ -387,11 +389,11 @@ const STAGES={
   m1:     {bg:"images/bg/own/m1_yosen_day.png", mic:"images/bg/own/m1_mic.png"},              // MIグランプリ予選(1回戦〜準決勝)
   revival:{bg:"images/bg/own/m1_revival_day.png", mic:"images/bg/own/m1_mic.png"},            // MIグランプリ敗者復活戦(屋外の仮設ステージ。2027-01-01ユーザーの原画)
   final:  {bg:"images/bg/own/m1_final_day.png", front:"images/bg/own/m1_final_day_mic.png"},  // MIグランプリ決勝(ファーストラウンド・最終決戦)
-  yose:   {bg:"images/bg/stage_yose.png",       mic:"images/bg/mic_center.png"},              // 演芸グランプリ(舞台の絵は未定。決まるまでの仮)
+  gp:     {bg:"images/bg/own/gp_stage_day.png", mic:"images/bg/own/m1_mic.png"},              // 演芸グランプリ(緑のスタジオ。2027-01-01ユーザーの原画)
 };
 const STAGE_KEY = (!HONBAN || HONBAN.kind==="theater") ? "theater"   // フリープレイは劇場出番と同じ舞台(2026-12-22ユーザー決定)
   : HONBAN.kind==="award" ? (/^final/.test(HONBAN.stage||"") ? "final" : HONBAN.stage==="revival" ? "revival" : "m1")
-  : "yose";
+  : "gp";
 document.body.classList.add("st-"+STAGE_KEY);
 document.body.style.setProperty("--stage-bg", 'url("'+STAGES[STAGE_KEY].bg+'")');
 if(STAGES[STAGE_KEY].front) document.body.style.setProperty("--stage-front", 'url("'+STAGES[STAGE_KEY].front+'")');
@@ -445,7 +447,7 @@ if(STAGES[STAGE_KEY].front) document.body.style.setProperty("--stage-front", 'ur
     <script>
     (function(){   // 舞台の絵とマイクを入れる(出番の種類ごと・STAGES)
       const st=STAGES[STAGE_KEY], $=id=>document.getElementById(id);
-      $("bgImg").src=st.bg; $("bgImg").classList.toggle("px-sprite", STAGE_KEY!=="yose");
+      $("bgImg").src=st.bg; $("bgImg").classList.add("px-sprite");
       if(st.mic) $("centerMic").src=st.mic; else $("centerMic").remove();
       if(st.front) $("bgMic").src=st.front; else $("bgMic").remove();
     })();

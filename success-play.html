@@ -440,12 +440,20 @@
   .scp-card.row .scp-pic{width:100%;}
   /* 立ち姿の人(新橋)は胸から上(横42〜150)を切り出す */
   .scp-pic.std img{left:-38.889%;width:177.778%;}
-  /* 演芸グランプリの札(SCRIPTS S-10・2026-12-25): ○=赤 △=青。顔を隠さないように、パネルの上端へ掲げる */
-  .scp-card{position:relative;}
-  .scp-mark{position:absolute;left:50%;top:calc(-19 * var(--k));width:calc(30 * var(--k));height:calc(30 * var(--k));margin-left:calc(-15 * var(--k));background:#fff;border:calc(2 * var(--k)) solid var(--ink);border-radius:calc(4 * var(--k));box-shadow:0 calc(2 * var(--k)) 0 var(--ink);
-    display:flex;align-items:center;justify-content:center;font-size:calc(20 * var(--k));line-height:1;font-weight:900;color:var(--pop-red);animation:scpMark .25s ease-out;}
-  .scp-mark.tri{color:#2f6fd0;}
-  @keyframes scpMark{0%{transform:translateY(calc(14 * var(--k))) scale(.6);opacity:0;}100%{transform:none;opacity:1;}}
+  /* 演芸グランプリの審査員席(2027-01-01): 場所の絵 gp_judges の5つの席に人を座らせ、机のモニターに○△を映す。
+     位置は絵の点(555x312)で書く。--d=絵の1点の大きさ(場所の絵の cover と同じ計算) */
+  #sc-panel.seats{display:block;left:0;right:0;top:var(--sc-bg-top,0px);bottom:calc(100dvh - var(--sc-msg-top,58dvh));overflow:hidden;
+    --d:max(calc((var(--sc-msg-top,58dvh) - var(--sc-bg-top,0px)) / 312), calc(var(--sc-w,100vw) / 555));}
+  .scs{position:absolute;left:50%;top:50%;width:0;height:0;}
+  .scs-who{position:absolute;overflow:hidden;left:calc((var(--x) - 277.5 - 96 * var(--s)) * var(--d));top:calc((var(--y) - 156 - 118 * var(--s)) * var(--d));width:calc(192 * var(--s) * var(--d));height:calc(118 * var(--s) * var(--d));}
+  .scs-who img{display:block;width:100%;image-rendering:pixelated;}
+  .scs-who .sil-head,.scs-who .sil-body{position:absolute;left:50%;transform:translateX(-50%);background:#0d1533;border:calc(2 * var(--d)) solid var(--ink);box-sizing:border-box;}
+  .scs-who .sil-head{top:10%;width:44%;aspect-ratio:1/1;border-radius:50%;}
+  .scs-who .sil-body{top:76%;width:54%;height:40%;border-radius:calc(14 * var(--d)) calc(14 * var(--d)) 0 0;}
+  .scs-mon{position:absolute;left:calc((var(--mx) - 277.5) * var(--d));top:calc((var(--my) - 156) * var(--d));width:calc(var(--mw) * var(--d));height:calc(var(--mh) * var(--d));
+    display:flex;align-items:center;justify-content:center;font-size:calc(var(--mh) * .88 * var(--d));line-height:1;font-weight:900;color:var(--pop-red);background:#fff6dc;animation:scsOn .25s ease-out;}
+  .scs-mon.tri{color:#2f6fd0;}
+  @keyframes scsOn{0%{opacity:0;transform:scaleY(.1);}100%{opacity:1;transform:none;}}
   /* エンディングの一枚絵(台本の still・SCRIPTS 終-xx・04 §3.1): 上にセピアの絵、下に文章が1行ずつ足されていく。
      操作は「自動」と「スキップ」だけ(文章がそのまま残るので「ログ」は要らない) */
   #sc-still{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;background:#0b0705;
@@ -2225,7 +2233,7 @@ uiScale(); addEventListener("resize", uiScale);
 function scPlace(){
   const st=document.getElementById("scenario-overlay").style;
   const mb=document.getElementById("msgbox").getBoundingClientRect(), sg=document.getElementById("stage").getBoundingClientRect();
-  if(mb.top>0){ st.setProperty("--sc-msg-top", Math.round(mb.top)+"px"); st.setProperty("--sc-msg-h", Math.round(mb.height)+"px"); }
+  if(mb.top>0){ st.setProperty("--sc-msg-top", Math.round(mb.top)+"px"); st.setProperty("--sc-msg-h", Math.round(mb.height)+"px"); st.setProperty("--sc-w", Math.round(mb.width)+"px"); }
   if(sg.height>0){ st.setProperty("--sc-bg-top", Math.max(0,Math.round(sg.top))+"px"); st.setProperty("--sc-h", Math.round(mb.top-sg.top)+"px"); }
 }
 addEventListener("resize", scPlace);
@@ -2495,7 +2503,7 @@ function makeScenarioView(carry){
     office:"#2a3340", street:"#2c3b4a",
     gaya:"#e9dfca", izakaya:"#3b2a22", famires:"#33302c", shopping:"#3a3226", apartment:"#2f3438",
     river:"#2c3b4a", conbini:"#2e3540", park:"#2c3b4a", cafe:"#3b2a22",
-    wings:"#1a1620", final:"#3a1f2a", m1_revival:"#2b303c", yada_room:"#2e2a3a", sento:"#2f4048", osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",
+    wings:"#1a1620", final:"#3a1f2a", m1_revival:"#2b303c", gp_stage:"#16322a", gp_judges:"#16322a", yada_room:"#2e2a3a", sento:"#2f4048", osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",
     sepia_flashback:"#6b5a3e",
     black:"#000000",
     default:"#0a1130",
@@ -2680,14 +2688,20 @@ function makeScenarioView(carry){
       });
     },
     // 画面上部のパネル(S-23 審査員): {row:[id…]}=5人を小さく横一列 / {up:id}=1人を中央の写真パネルで / null=消す
-    // row に marks:{id:"○"か"△"} を付けると、その人が札を上げる(S-10 演芸グランプリ)。同じ5人が並んでいる間は、増えた札だけ足す
+    // {seats:[id…], marks:{id:"○"か"△"}}=演芸グランプリの審査員席(S-10。場所の絵 gp_judges に重ねる)。席は SC_SEATS の順。同じ5人の間は、増えた○△だけモニターに映す
     onPanel(p){
-      const el=document.getElementById("sc-panel"), key=(p && p.row) ? p.row.join() : "";
-      const putMarks=()=>{ Object.keys(p.marks||{}).forEach(id=>{ const c=el.children[p.row.indexOf(id)]; if(!c || c.querySelector(".scp-mark")) return;
-        const m=document.createElement("div"); m.className="scp-mark"+(p.marks[id]==="△"?" tri":""); m.textContent=p.marks[id]; c.appendChild(m); }); };
+      const el=document.getElementById("sc-panel"), key=(p && p.seats) ? p.seats.join() : "";
+      const putMarks=()=>{ Object.keys(p.marks||{}).forEach(id=>{ const c=el.children[p.seats.indexOf(id)]; if(!c || c.querySelector(".scs-mon")) return;
+        const m=document.createElement("div"); m.className="scs-mon"+(p.marks[id]==="△"?" tri":""); m.textContent=p.marks[id]; c.appendChild(m); }); };
       if(key && el.classList.contains("on") && el.dataset.row===key){ putMarks(); return; }
-      el.innerHTML=""; el.dataset.row=key;
-      if(!p || (!p.row && !p.up)){ el.classList.remove("on"); return; }
+      el.innerHTML=""; el.dataset.row=key; el.classList.toggle("seats", !!key);
+      if(!p || (!p.row && !p.up && !key)){ el.classList.remove("on"); return; }
+      if(key){
+        el.classList.remove("up");
+        p.seats.forEach((id,i)=>{ const def=(CHARAS_DATA&&CHARAS_DATA[id])||null, c=document.createElement("div"); c.className="scs"; c.style.cssText=SC_SEATS[i];
+          c.innerHTML='<div class="scs-who">'+(def&&def.sprite ? '<img src="'+def.sprite.body+'" alt="">' : '<div class="sil-body"></div><div class="sil-head"></div>')+'</div>'; el.appendChild(c); });
+        putMarks(); el.classList.add("on"); return;
+      }
       const card=(id, kind)=>{
         const def=(CHARAS_DATA&&CHARAS_DATA[id])||null, pool=(typeof JUDGE_POOL!=="undefined")?(JUDGE_POOL.find(j=>j.id===id)||GP_JUDGES.find(j=>j.id===id)):null;
         const c=document.createElement("div"); c.className="scp-card "+kind;
@@ -2699,7 +2713,7 @@ function makeScenarioView(carry){
         c.appendChild(pic); c.appendChild(nm); return c;
       };
       el.classList.toggle("up", !p.row);
-      if(p.row){ p.row.forEach(id=>el.appendChild(card(id, "row"))); putMarks(); }
+      if(p.row){ p.row.forEach(id=>el.appendChild(card(id, "row"))); }
       else el.appendChild(card(p.up, "up"));
       el.classList.add("on");
       if(!p.row){
@@ -2747,6 +2761,9 @@ function makeScenarioView(carry){
 // ページ送り(2026-12-14・2026-12-25): 実物の台詞窓に入れてみて、3行に収まるところまでを1ページにする。
 // 返り値: end=このページの終わり / eff=このページに出す効果の行 / effs=次のページに残した効果(HTML)
 let _scNextPage=null, _scRefit=null;
+// 演芸グランプリの審査員席(絵 gp_judges の点の位置): x,y=人の中心と机の上の面 / s=人の大きさ / m*=机のモニターの中。順は 後ろの左・後ろの右・前の左・前の右・前の中央
+const SC_SEATS=["--x:232;--y:165;--s:.5;--mx:203;--my:173;--mw:49;--mh:29", "--x:323;--y:165;--s:.5;--mx:303;--my:173;--mw:49;--mh:29",
+  "--x:179;--y:193;--s:.58;--mx:141;--my:204;--mw:56;--mh:34", "--x:376;--y:193;--s:.58;--mx:358;--my:204;--mw:56;--mh:34", "--x:277.5;--y:193;--s:.58;--mx:249;--my:204;--mw:57;--mh:34"];
 // エンディングの一枚絵(SCRIPTS 終-xx): 絵を出したまま、読んだ文章を下に残していく。ScenarioEngine から見れば普通の台本と同じ
 function makeStillView(src){
   const ov=document.getElementById("scenario-overlay"), img=document.getElementById("sc-still-img"), log=document.getElementById("sc-still-log");

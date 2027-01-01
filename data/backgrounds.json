@@ -77,6 +77,12 @@
   "m1_revival": {
    "day": "images/bg/own/m1_revival_day.png"
   },
+  "gp_stage": {
+   "day": "images/bg/own/gp_stage_day.png"
+  },
+  "gp_judges": {
+   "day": "images/bg/own/gp_judges_day.png"
+  },
   "m1_final": {
    "day": "images/bg/own/m1_final_day.png"
   },
