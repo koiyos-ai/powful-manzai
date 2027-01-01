@@ -59,6 +59,10 @@ function semiFinalMobs(year, pass){
   const drop = pass ? m.dropPass : m.dropFail;
   return m.list.filter(n => !drop.includes(n));
 }
+// コンビ名に使えない名前(同じ画面に並ぶ組と見分けが付かなくなるため)
+function duoNameTaken(v){
+  return v === "平成レトロ" || Object.values(M1_FINAL_MOBS).some(m => m.revival === v || m.list.includes(v));
+}
 // 決勝のモブ8組(準決勝からのモブ+敗者復活の組。主人公たちが敗者復活から上がった年は敗者復活の組は出ない)
 function finalMobs(year){
   const s = storyState(), m = M1_FINAL_MOBS[year]; if(!m) return [];
@@ -144,7 +148,6 @@ function rivalTotal(lo, hi){
   for(let k = 0; k < 5; k++) t += Math.min(FINAL_VALUES.cap, str + rint(-FINAL_VALUES.jitter, FINAL_VALUES.jitter));
   return t;
 }
-function playerGroupName(){ return ((FLAGS.vars && FLAGS.vars.playerName) || "主人公") + "たち"; }
 // 順位(合計の高い順)。同点はファーストラウンドを作ったときに振った乱数で並べる(SCORING §7.6に定めがないため)
 function rankGroups(groups){ return groups.slice().sort((a, b) => (b.total - a.total) || (b.tb - a.tb)); }
 
@@ -154,7 +157,7 @@ function rankGroups(groups){ return groups.slice().sort((a, b) => (b.total - a.t
 function finalFirstRound(year, deki, f){
   const judges = ensureJudges(year);
   const pj = judges.map(j => judgeEval(j, deki, f));
-  const player = {name: playerGroupName(), player: true, judges: pj, total: pj.reduce((s, x) => s + x.pts, 0), tb: Math.random()};
+  const player = {name: duoName(), player: true, judges: pj, total: pj.reduce((s, x) => s + x.pts, 0), tb: Math.random()};
   const retro = {name: "平成レトロ", retro: true, total: rivalTotal(FINAL_VALUES.retro1[0], FINAL_VALUES.retro1[1]), tb: Math.random()};
   const mobs = finalMobs(year).map(n => ({name: n, total: rivalTotal(FINAL_VALUES.mob[0], FINAL_VALUES.mob[1]), tb: Math.random()}));
   // 出順(01 §6.3): 平成レトロがトップバッター。主人公たちは3年目=ラスト・2年目=2番手。演出だけ
@@ -178,8 +181,7 @@ function finalFirstRound(year, deki, f){
   }
   const ranked = rankGroups(order);
   ranked.forEach((g, i) => { g.rank = i + 1; });
-  return {year, judges: judges.map(j => j.id), order, player, retro,
-          top3: ranked.slice(0, 3).map(g => g.name), playerRank: player.rank};
+  return {year, judges: judges.map(j => j.id), order, player, retro};
 }
 
 /* ---- 3年目 最終決戦(SCORING §7.6): 審査員ごとに点の高い組へ1票。3組目のモブは0票固定 ---- */
@@ -201,65 +203,4 @@ function gpJudge(deki, f){
   const pj = GP_JUDGES.map(j => judgeEval(j, deki, f));
   const total = pj.reduce((s, x) => s + x.pts, 0);
   return {judges: pj, total, win: total >= GP_WIN_TOTAL};
-}
-
-/* =========================================================================
-   結果発表の画面(SCORING §7.6「点が開く演出」・2026-12-15確定)
-   ファーストラウンド: 主人公たちの組だけ審査員ごとの点を1人ずつ開く(一言はその点の後)→合計。ほかの組は合計だけ。
-   最終決戦: 審査員1人ずつ票がめくれていく。モブはいずれドットアニメーションにする予定(今は一覧)
-   ========================================================================= */
-const FINAL_FLIP_MS = 1000;   // 【提案・未承認】最終決戦の票が1枚めくれる間隔(2026-12-16 AI仮置き)
-function fbEsc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-function showFirstRound(fr, done){
-  const y = fr.year, P = fr.player, shown = new Set();
-  let jOpen = 0, line = "", ranked = false;
-  const steps = [];
-  if(y === 3) steps.push(() => { fr.order.forEach(g => { if(!g.player) shown.add(g.name); }); });
-  else steps.push(() => { shown.add(fr.retro.name); });
-  P.judges.forEach((j, i) => steps.push(() => { jOpen = i + 1; line = j.line ? `<b>${fbEsc(j.short)}</b> ${fbEsc(j.line)}` : ""; }));
-  steps.push(() => { shown.add(P.name); line = ""; });
-  if(y === 2){
-    steps.push(() => { line = `（平成レトロは${fr.retro.total}点…届かなかった…）`; });   // 2年目のモノローグ(SCORING §7.6・ユーザー指定の文言)
-    steps.push(() => { fr.order.forEach(g => shown.add(g.name)); line = ""; });
-  }
-  steps.push(() => { ranked = true; line = ""; });
-  let k = 0;
-  const draw = () => {
-    const rows = (ranked ? rankGroups(fr.order) : fr.order).map((g, i) => {
-      const cls = (g.player ? " me" : "") + (ranked && y === 3 && fr.top3.includes(g.name) ? " top" : "");
-      const no = ranked ? (g.rank + "位") : (i + 1);
-      const tot = shown.has(g.name) ? g.total : "—";
-      const badge = ranked && y === 3 && fr.top3.includes(g.name) ? '<span class="fb-badge">最終決戦</span>' : "";
-      return `<div class="fb-row${cls}"><span class="fb-no">${no}</span><span class="fb-name">${fbEsc(g.name)}</span>${badge}<span class="fb-tot">${tot}</span></div>`;
-    }).join("");
-    const js = P.judges.map((j, i) => `<div class="fb-j${i < jOpen ? " open" : ""}">${fbEsc(j.short)}<b>${i < jOpen ? j.pts : "?"}</b></div>`).join("");
-    const last = k >= steps.length;
-    openModal(`<h2>MIグランプリ決勝 ファーストラウンド</h2>
-      <div class="fb-me">${fbEsc(P.name)}${shown.has(P.name) ? ` <b>${P.total}</b>点` : ""}</div>
-      <div class="fb-judges">${js}</div>
-      <div class="fb-line">${line}</div>
-      <div class="fb-board">${rows}</div>
-      <button class="modal-btn" id="fb-next">${last ? "続ける" : "次へ"}</button>`);
-    document.getElementById("fb-next").addEventListener("click", () => {
-      if(last){ closeModal(); if(done) done(); return; }
-      steps[k++](); draw();
-    });
-  };
-  steps[k++](); draw();
-}
-function showFinalVote(vr, done){
-  let open = 0;
-  const pname = playerGroupName();
-  const draw = () => {
-    const cards = vr.votes.map((v, i) => `<div class="fb-card${i < open ? " flip " + v.to : ""}"><span>${fbEsc(v.short)}</span><b>${i < open ? (v.to === "player" ? fbEsc(pname) : "平成レトロ") : "?"}</b></div>`).join("");
-    const p = vr.votes.slice(0, open).filter(v => v.to === "player").length, r = open - p;
-    const fin = open >= vr.votes.length;
-    openModal(`<h2>MIグランプリ決勝 最終決戦</h2>
-      <div class="fb-cards">${cards}</div>
-      <div class="fb-tally"><span>${fbEsc(pname)} <b>${p}</b>票</span><span>平成レトロ <b>${r}</b>票</span></div>
-      ${fin ? '<button class="modal-btn" id="fb-next">続ける</button>' : ""}`);
-    if(fin){ document.getElementById("fb-next").addEventListener("click", () => { closeModal(); if(done) done(); }); return; }
-    setTimeout(() => { open++; draw(); }, Flow.replaying() ? 0 : FINAL_FLIP_MS);
-  };
-  draw();
 }

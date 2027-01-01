@@ -18,7 +18,7 @@
 (function(global){
   "use strict";
 
-  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / wait / roll / when / panel / phone / faces / act ----
+  // ---- step語彙(ARCHITECTURE §4.1): bg / chara / hide / say / choice / label / jump / eff / unlock / wait / roll / when / panel / phone / faces / act / ask ----
   //   roll : {roll:[{w,goto},...]}         重みつきの抽選で goto のラベルへ(イベントの確率分岐。2026-12-13)
   //   when : {when:{条件}, goto}            条件が真なら goto へ、偽なら次のstepへ
   //   choice の各選択肢に cond:{条件} があれば、偽のものは出さない(例: 手持ちの資金が足りない)
@@ -75,6 +75,7 @@
    *   view.onFaces({キャラ: 表情})            表情・ポーズ決めページで確定した表情(台詞の step.faces。台詞の前に呼ぶ・2026-12-20)
    *   view.onSay(speakerName, text, face, done, step) 台詞窓表示。文字送り完了でdone()を呼ぶこと(step.fx=演出文字の行)
    *   view.onChoice(options, choose)         選択肢表示。optionsは[{label,goto}]。選んだら choose(goto) を呼ぶ
+   *   view.onAsk(key, done)                  プレイヤーに名前を決めてもらう(ask step。S-25 のコンビ名)。決まったら done()
    *   view.onWait(ms, done)                  待機。doneで再開
    *   view.onEnd()                           オーバーレイを閉じる等の後始末(onEndと別に呼ばれる)
    *
@@ -262,6 +263,14 @@
           // viewが無い場合は先頭の選択肢を自動選択(デバッグ用フォールバック)
           if(options[0]) choose(options[0].goto); else { pc++; runStep(); }
         }
+        return;
+      }
+
+      if(st.ask!==undefined){
+        fast = !!(ctx && ctx.fast);   // 選択肢と同じ: プレイヤーが決めるので、スキップ中でも必ず止まる
+        tapState = "choice";
+        const next = ()=>{ tapState="busy"; pc++; runStep(); };
+        if(view && view.onAsk) view.onAsk(st.ask, next); else next();
         return;
       }
 

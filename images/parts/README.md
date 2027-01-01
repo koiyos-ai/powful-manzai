@@ -1,6 +1,6 @@
 # images/parts ─ ドット絵のもとになる原画と部品
 
-ここにある絵は `tools/dotart/` がドット絵(`images/px2/`・`images/gacha/`)を作るときに読む**原画**。ゲームは直接読まない。
+ここにある絵は `tools/dotart/` などがドット絵(`images/px2/`・`images/gacha/`・`images/final/`)を作るときに読む**原画**。ゲームは直接読まない。
 **原画は消さない・上書きしない**(作り直せるように残す。`tools/PXFEEDBACK.md` R-05)。
 
 ## 新キャラの原画(ユーザーが Gemini で作ったもの)
@@ -22,6 +22,7 @@
 | ファイル | 場面 | 読むスクリプト(`tools/dotart/`) |
 |---|---|---|
 | `neta_make_source.gif` | ネタ作り(ガチャ)の演出。机で考え込んで、ひらめくまで(360×640・30コマ・2026-12-22) | `build_neta_make.py` |
+| `final_board_source.gif` | 決勝の採点ボード。空席の審査員席と大きなモニター(360×640・30コマ・2027-01-01。使うのは1コマ目だけ) | `tools/bg/build_final_board.py` |
 
 ## 主人公と矢田
 

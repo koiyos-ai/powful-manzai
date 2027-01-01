@@ -5809,6 +5809,7 @@
    {
     "say": "司会(声だけ)",
     "text": "「優勝は――……」",
+    "board": 1,
     "faces": {
      "hero": "shinken",
      "hirakata": "shinken",
@@ -5820,6 +5821,7 @@
    {
     "say": "",
     "text": "《・・・》",
+    "board": 1,
     "faces": {
      "hero": "shinken",
      "hirakata": "shinken",
@@ -5831,6 +5833,7 @@
     "say": "",
     "text": "（ワァァァ…！！）",
     "fx": 1,
+    "board": 1,
     "faces": {
      "hero": "odoroki",
      "hirakata": "shinken",
@@ -5987,6 +5990,7 @@
    {
     "say": "司会(声だけ)",
     "text": "「優勝は――平成レトロ! 宣言どおりの、連覇達成です!」",
+    "board": 1,
     "faces": {
      "hero": "suberi",
      "hirakata": "warai",
@@ -20293,31 +20297,6 @@
     "pose": {
      "hero": "side"
     }
-   },
-   {
-    "say": "",
-    "text": "{player}たちのエントリーナンバーは、◯◯◯◯番。",
-    "faces": {
-     "hero": "shinken",
-     "partner": "suberi"
-    }
-   },
-   {
-    "say": "司会",
-    "text": "「お待たせしました。決勝進出者を、エントリーナンバー順に発表します」",
-    "faces": {
-     "hero": "shinken",
-     "partner": "shinken"
-    }
-   },
-   {
-    "say": "",
-    "text": "（シン…）",
-    "fx": 1,
-    "faces": {
-     "hero": "shinken",
-     "partner": "shinken"
-    }
    }
   ]
  },
@@ -20388,38 +20367,57 @@
   "steps": [
    {
     "say": "司会",
-    "text": "「エントリーナンバー◯◯◯◯《−−−》",
+    "text": "「エントリーナンバー◯◯◯◯《−−−》{コンビ名}！」",
     "faces": {
      "hero": "shinken",
      "partner": "shinken"
     }
    },
    {
-    "say": "矢田",
-    "text": "「{player}くん!!やったでげす！呼ばれたでげすよ！！」",
+    "say": "",
+    "text": "（ワァァ…！）",
+    "fx": 1,
     "faces": {
      "hero": "odoroki",
-     "partner": "odoroki"
-    },
-    "pose": {
-     "partner": "banzai"
+     "partner": "base"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「いい名前のコンビでげすねえ」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "relax"
     }
    },
    {
     "say": "{player}",
-    "text": "「うるさいな！聞こえへんやないか！でも…やった！！」",
-    "faces": {
-     "hero": "warai",
-     "partner": "warai"
-    },
+    "text": "「俺らや！！」",
     "pose": {
-     "hero": "banzai"
+     "hero": "low"
+    },
+    "faces": {
+     "hero": "tsukkomi",
+     "partner": "odoroki"
     }
    },
    {
-    "say": "",
-    "text": "（ワァァ…！）",
-    "fx": 1,
+    "say": "矢田",
+    "text": "「……あっ。やったでげす！！」",
+    "pose": {
+     "partner": "banzai"
+    },
+    "faces": {
+     "hero": "warai",
+     "partner": "warai"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「ああ…やった！！」",
+    "pose": {
+     "hero": "banzai"
+    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
@@ -37907,6 +37905,160 @@
    {
     "say": "{player}",
     "text": "「ああ。……ああいう先輩に、なりたいわ」"
+   }
+  ]
+ },
+ "審-02": {
+  "title": "採点ボードの司会",
+  "mc": {
+   "始まり": "「{コンビ名}の得点を、審査員お一人ずつ見ていきましょう！」",
+   "1人目": "「まずは、{審査員}さん！」",
+   "2人目": "「続いて、{審査員}さん！」",
+   "3人目": "「{審査員}さん！」",
+   "4人目": "「{審査員}さん！」",
+   "5人目": "「最後は、{審査員}さん！」",
+   "合計の前": "「さあ、合計は……！」",
+   "合計": "「{点}点！」",
+   "順位の前": "「順位は？！」",
+   "3位以内": "「{コンビ名}、{順位}位です！ 最終決戦、進出決定！！」",
+   "4位以下": "「{コンビ名}、{順位}位です！」",
+   "2年目の途中": "「{コンビ名}、今のところ{順位}位です！」",
+   "最終決戦の始まり": "「審査員の札が出そろいました。一枚ずつ、開けていきます！」",
+   "優勝の前": "「優勝は――……」",
+   "あと1票": "「{組}、優勝まであと1票……！」",
+   "2票ずつ": "「2票ずつ！ 最後の一枚です！」",
+   "優勝": "「{コンビ名}！！ 優勝は、{コンビ名}です！！」",
+   "平成レトロの優勝": "「平成レトロ! 宣言どおりの、連覇達成です!」"
+  },
+  "steps": []
+ },
+ "S-25-duo-new": {
+  "title": "決勝進出者発表(コンビ名を決める)",
+  "steps": [
+   {
+    "say": "矢田",
+    "text": "「オイラたち、何番でげしたっけ」",
+    "faces": {
+     "hero": "base",
+     "partner": "suberi"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「◯◯◯◯番や。さっきも聞いたやろ」",
+    "faces": {
+     "hero": "katamayu"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「コンビ名は、何でげしたっけ」",
+    "faces": {
+     "hero": "base",
+     "partner": "base"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……それは忘れるな」",
+    "faces": {
+     "hero": "tsukkomi",
+     "partner": "base"
+    }
+   },
+   {
+    "ask": "コンビ名"
+   },
+   {
+    "say": "{player}",
+    "text": "「『{コンビ名}』や」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "base"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「いい名前でげす……。誰がつけたんでげすか」",
+    "faces": {
+     "hero": "base",
+     "partner": "relax"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「お前や」",
+    "faces": {
+     "hero": "tsukkomi",
+     "partner": "odoroki"
+    }
+   }
+  ]
+ },
+ "S-25-duo-again": {
+  "title": "決勝進出者発表(コンビ名を確かめる)",
+  "steps": [
+   {
+    "say": "矢田",
+    "text": "「オイラたち、何番でげしたっけ」",
+    "faces": {
+     "hero": "base",
+     "partner": "suberi"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「◯◯◯◯番や」",
+    "faces": {
+     "hero": "base",
+     "partner": "suberi"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「コンビ名は……」",
+    "faces": {
+     "hero": "base",
+     "partner": "suberi"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「『{コンビ名}』や。去年も聞いたな、それ」",
+    "faces": {
+     "hero": "relax",
+     "partner": "base"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「ゲスゲス。これで、聞き納めでげす」",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai"
+    }
+   }
+  ]
+ },
+ "S-25-2": {
+  "title": "決勝進出者発表(発表の始まり)",
+  "steps": [
+   {
+    "say": "司会",
+    "text": "「お待たせしました。決勝進出者を、エントリーナンバー順に発表します」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
+   },
+   {
+    "say": "",
+    "text": "（シン…）",
+    "fx": 1,
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken"
+    }
    }
   ]
  }

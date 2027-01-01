@@ -216,6 +216,14 @@ FACE_PICK = {
     '日-107': [('ほな、ちょっとだけ', {'hero': 'base'}), ('あと何人おるんや', {'hero': 'tsukkomi'}), ('日本一や', {'hero': 'warai'}), ('横で全部聞いてる', {'hero': 'odoroki'})],
     '日-109': [('わかりました', {'hero': 'warai'}), ('早い!', {'hero': 'odoroki'}), ('あきません', {'hero': 'tsukkomi'}), ('いただきます', {'hero': 'suberi'}), ('食べづらいっす', {'hero': 'tsukkomi'}), ('もう食べてはる', {'hero': 'tsukkomi'}), ('皮だけっすよ', {'hero': 'suberi'})],
     '日-111': [('そこのお茶取ってくれて', {'hero': 'base', 'partner': 'base'}), ('俺のプリンを食うた', {'hero': 'tsukkomi'}), ('食べてないでげす', {'partner': 'tsukkomi'}), ('なんで知っとるんや', {'hero': 'odoroki', 'partner': 'odoroki'}), ('三日も疑われた', {'hero': 'suberi', 'partner': 'tsukkomi'})],
+    # S-25 コンビ名を確かめる場面と、書き直した読み上げ(2027-01-01)
+    'S-25-duo-new': [('何番でげしたっけ', {'hero': 'base', 'partner': 'suberi'}), ('さっきも聞いたやろ', {'hero': 'katamayu'}), ('何でげしたっけ', {'hero': 'base', 'partner': 'base'}),
+                     ('それは忘れるな', {'hero': 'tsukkomi', 'partner': 'base'}), ('{コンビ名}', {'hero': 'shinken', 'partner': 'base'}),
+                     ('誰がつけたんでげすか', {'hero': 'base', 'partner': 'relax'}), ('お前や', {'hero': 'tsukkomi', 'partner': 'odoroki'})],
+    'S-25-duo-again': [('何番でげしたっけ', {'hero': 'base', 'partner': 'suberi'}), ('番や', {'hero': 'base', 'partner': 'suberi'}), ('コンビ名は……', {'hero': 'base', 'partner': 'suberi'}),
+                       ('去年も聞いたな', {'hero': 'relax', 'partner': 'base'}), ('聞き納め', {'hero': 'relax', 'partner': 'warai'})],
+    'S-25-read-player': [('（ワァァ…！）', {'hero': 'odoroki', 'partner': 'base'}), ('いい名前のコンビ', {'hero': 'odoroki', 'partner': 'relax'}), ('俺らや', {'hero': 'tsukkomi', 'partner': 'odoroki'}),
+                         ('あっ。やったでげす', {'hero': 'warai', 'partner': 'warai'}), ('ああ…やった', {'hero': 'warai', 'partner': 'warai'})],
     '01': [('……ついて来い', {'hero': 'odoroki', 'partner': 'odoroki'}), ('お説教でげすか', {'hero': 'suberi', 'partner': 'suberi'}), ('飯だよ', {'hero': 'odoroki', 'partner': 'warai'}),
            ('いいとこ、自分で', {'hero': 'base', 'partner': 'base'}), ('いいとこ、っすか', {'hero': 'katamayu'}), ('もっと尖らせろ', {'hero': 'shinken', 'partner': 'shinken'}), ('絶対、モノにします', {'hero': 'shinken', 'partner': 'warai'}),
            ('煮詰まってんだろ', {'hero': 'suberi', 'partner': 'base'}), ('机にかじりついて', {'hero': 'odoroki'}), ('難しいこと忘れて', {'hero': 'relax', 'partner': 'warai'}), ('肩の力抜けました', {'hero': 'relax'}),
@@ -272,6 +280,7 @@ POSE_PICK = {
     'S-14-mid': _OCHO('オイラは『や〜だ』', '十年スベってるでげす'),
     'S-16-A-mid': _OCHO('オイラは『や〜だ』'),
     'S-16-C-win': _OCHO('ゲスゲス! 今すぐするでげす', '勝ったでげす!!'),   # 後者は優勝の歓喜(「やった!」と同じ扱い)
+    'S-25-read-player': [('俺らや', {'hero': 'low'})],                       # 2027-01-01 Claude の案
     'S-26-pass': _OCHO('オイラたちでげす!!'),                               # 敗者復活の歓喜(同上)
     'TV-2': _OCHO('三つもでげすか', 'ゲスゲス! そうこなくっちゃ'),           # 前者は驚き
     'N-06': _OCHO('運勢ランキング堂々', 'でも１位は１位でげす'),
@@ -677,6 +686,8 @@ class Conv:
             raise SystemExit('【SE:…】は使わない。音は「> 演出文字: （…）」で書く(CAST): %s' % inner)
         if inner == '間':   # 【間】=「・・・」を一字ずつゆっくり出して間を作る(2026-12-17ユーザー指示。《》=1文字0.3秒)
             steps.append({'say': '', 'text': MA_TEXT}); return
+        if inner.startswith('入力:コンビ名'):   # プレイヤーがコンビ名を決める画面(S-25・2027-01-01)
+            steps.append({'ask': 'コンビ名'}); return
         if inner.startswith('時間経過'):
             steps.append({'wait': 700})
             rest = inner[len('時間経過'):].lstrip('。、 ')
@@ -801,10 +812,17 @@ def lines_to_steps(lines, conv=None, eff_at=None):
     """eff_at: {システム表示の本文の一部: eff dict} — その表示の直前に効果を入れる"""
     conv = conv or Conv()
     steps, says = [], []
+    mark = None
     for raw in lines:
         line = raw.rstrip()
         if not line or line.startswith('---') or line.startswith('#') or line.startswith('**'):
             continue
+        if line.startswith('◆ここから(採点ボードの後は飛ばす)'):   # 採点ボード(審-02)で見せた台詞に board の印を付ける(S-16 C)
+            mark = len(steps); continue
+        if line.startswith('◆ここまで') and mark is not None:
+            for st in steps[mark:]:
+                if 'say' in st: st['board'] = 1
+            mark = None; continue
         if line.startswith('【'):
             conv.pose_hold = {}   # 「〜たまま」のポーズは次のト書きで下ろす
             segs = re.findall(r'【([^】]*)】', line) or [line[1:]]   # 1行に【…】が複数あるときは1つずつ(07の「立ち絵:主人公、矢田】【立ち絵登場:…」)
@@ -1416,6 +1434,10 @@ def build_events(out, srcs, S, E):
         if m: jl.append({'judge': m.group(1), 'axis': m.group(2), 'plus': m.group(3), 'minus': m.group(4)})
     if len(jl) != 17: raise SystemExit('審-01の行数がおかしい: %d' % len(jl))
     out['審-01'] = {'title': '審査員の一言', 'lines': jl, 'steps': []}
+    # 審-02: 採点ボードの司会(js/final-board.js が場面の名前で引く)。表をそのまま
+    ml = {m.group(1): m.group(2) for m in (re.match(r'^\| ([^|]+?) \| (「[^|]*」) \|$', l) for l in block(S, '# 審-02.')) if m}
+    if len(ml) != 18: raise SystemExit('審-02の行数がおかしい: %d' % len(ml))
+    out['審-02'] = {'title': '採点ボードの司会', 'mc': ml, 'steps': []}
     # 結果発表(2026-12-25ユーザー承認): 審査員の札と一言の表・司会・優勝を逃したときの歓声。並べるのは実行時の js/story.js composeGp
     gb = block(sec('# S-10.'), '## ◆漫才プレイ後', ('### ',))
     st, sa = _seg(until(gb, '**審査員の一言**')); put('S-10-J', st, sa, '演芸グランプリ(審査員の札)')
@@ -1431,7 +1453,10 @@ def build_events(out, srcs, S, E):
     st, sa = _seg(y3); put('S-24-y3', st, sa, '敗者復活の一行(3年目)')
     # S-25 決勝進出者発表
     b = sec('# S-25.')
-    st, sa = _seg(block(b, '## ① 共通', ('## ',))); put('S-25-1', st, sa, '決勝進出者発表(共通)')
+    cb = block(b, '## ① 共通', ('## ',))   # コンビ名を決める/確かめる場面は、どちらか1つを実行時につなぐ(js/story.js composeS25・2027-01-01)
+    st, sa = _seg(until(cb, '**コンビ名を決める')); put('S-25-1', st, sa, '決勝進出者発表(共通)')
+    for key, head, t in (('duo-new', '**コンビ名を決める', 'コンビ名を決める'), ('duo-again', '**コンビ名を確かめる', 'コンビ名を確かめる'), ('2', '**発表の始まり**', '発表の始まり')):
+        st, sa = _seg(_between(cb, head, '**')); put('S-25-' + key, st, sa, '決勝進出者発表(%s)' % t)
     rb = block(b, '## ②', ('## ',))
     for key, head in (('mob', '**ふつうの組**'), ('retro', '**平成レトロ**'), ('player', '**主人公たち')):
         st, sa = _seg(_between(rb, head, '**')); put('S-25-read-' + key, st, sa, '決勝進出者発表(読み上げ)')

@@ -359,7 +359,7 @@ function storyFinalResult(res, r, year, score){
   const stage = res.stage || "final1";
   if(stage === "final1"){
     const fr = finalFirstRound(year, score, judgeFeatures(res));
-    s.finalRun = {year, playerTotal: fr.player.total, retroTotal: fr.retro.total, top3: fr.top3, rank: fr.player.rank, deki: score};
+    s.finalRun = {year, playerTotal: fr.player.total, retroTotal: fr.retro.total, rank: fr.player.rank, deki: score};
     saveGame();
     showFirstRound(fr, () => {
       if(year < 3){                                                                     // 01 §6.5(2026-12-07確定)
@@ -367,7 +367,7 @@ function storyFinalResult(res, r, year, score){
         playStory(year === 2 ? ["S-06B", "S-06C"] : [], () => { advanceTurn(); });
         return;
       }
-      if(!fr.top3.includes(fr.player.name)){ playStory(["S-16-B'"], () => toLastDate("final")); return; }
+      if(fr.player.rank > 3){ playStory(["S-16-B'"], () => toLastDate("final")); return; }
       const other = (res.style === "konto") ? "shab" : "konto";
       const abilLine = abilGainLine(m1AbilGain(M1_ROUNDS.length - 1));   // 決勝ファーストラウンド突破の能力ポイント(01 §6.1・2026-12-15)
       saveGame();
@@ -394,7 +394,13 @@ function storyFinalResult(res, r, year, score){
   const vr = finalVote(year, score, judgeFeatures(res), {player: {total: fr.playerTotal}, retro: {total: fr.retroTotal}});
   if(vr.won) m1PopLine(M1_ROUNDS.length - 1);   // 決勝の人気ボーナス+20(01 §6.1・2026-12-22ユーザー決定)。結果画面の「人気」に入る
   saveGame();
-  showFinalVote(vr, () => playStory([vr.won ? "S-16-C-win" : "S-16-C-lose"], () => toLastDate(vr.won ? "win" : "final", !vr.won)));
+  showFinalVote(vr, () => playStory([afterBoard(vr.won ? "S-16-C-win" : "S-16-C-lose")], () => toLastDate(vr.won ? "win" : "final", !vr.won)));
+}
+// 採点ボードで見せた所(SCRIPTS S-16 C の「◆」の行=step.board)を抜いた台本。同じ台詞を2回言わない
+function afterBoard(id){
+  FLAGS.seen[id] = 1;
+  SCRIPTS_DATA[id + "-run"] = {title: SCRIPTS_DATA[id].title, steps: SCRIPTS_DATA[id].steps.filter(st => !st.board)};
+  return id + "-run";
 }
 
 /* ---- 演芸グランプリ(S-10)の結果: 審査員5人(新橋+審査員A〜D)の合計が優勝ライン以上で優勝(SCORING §7.6) ----
@@ -448,7 +454,7 @@ function composeS23(y){
   SCRIPTS_DATA[id].steps.forEach(st => { if(st.panel && st.panel.row) st.panel = {row: js.map(j => j.id)}; });
   return id;
 }
-// S-25 決勝進出者発表: エントリーナンバー(1〜9999の完全乱数)の小さい順に9組を読み上げ → 年×合否のリアクション
+// S-25 決勝進出者発表: コンビ名を決める(決めてあれば確かめる) → エントリーナンバー(1〜9999の完全乱数)の小さい順に9組を読み上げ → 年×合否のリアクション
 function composeS25(y, pass){
   const used = new Set(), num = () => { let n; do{ n = rint(1, 9999); } while(used.has(n)); used.add(n); return n; };
   const me = num();
@@ -461,7 +467,7 @@ function composeS25(y, pass){
     if(typeof c.text === "string") rep.forEach(([a, b]) => { c.text = c.text.split(a).join(b); });
     steps.push(c);
   });
-  push("S-25-1", [["◯◯◯◯", String(me)]]);
+  ["S-25-1", FLAGS.vars["コンビ名"] ? "S-25-duo-again" : "S-25-duo-new", "S-25-2"].forEach(id => push(id, [["◯◯◯◯", String(me)]]));
   groups.forEach(g => push("S-25-read-" + g.kind, [["◯◯◯◯", String(g.no)], ["(コンビ名)", g.name || ""]]));
   push("S-25-r" + y + "-" + (pass ? "pass" : "fail"), []);
   SCRIPTS_DATA["S-25-run"] = {title: "決勝進出者発表", steps};

@@ -228,6 +228,7 @@
   #overlay{position:fixed;inset:0;z-index:40;background:rgba(8,12,34,.74);
     display:none;align-items:center;justify-content:center;padding:20px;}
   #overlay.show{display:flex;}
+  #overlay.front{z-index:70;}   /* 台本の途中で名前を入れるとき(S-25) */
   /* --z=広い画面でポップアップを拡大する倍率(スマホでは1。uiScale が入れる)。拡大の中では dvh も拡大されるので割っておく */
   .modal{zoom:var(--z,1);width:100%;max-width:360px;max-height:calc(88dvh / var(--z,1));overflow-y:auto;
     background:var(--panel);border:5px solid var(--ink);border-radius:22px;
@@ -247,32 +248,6 @@
   .modal-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
   .modal-btn.alt{background:linear-gradient(180deg,#6fc6ff,var(--pop-blue));font-size:15px;padding:9px 22px;}
   .modal-btn.ghost{background:#fff;color:var(--ink);font-size:14px;padding:8px 20px;box-shadow:0 3px 0 var(--ink);}
-  /* ============ MIグランプリ決勝の結果発表(SCORING §7.6・2026-12-16) ============ */
-  .fb-me{font-size:15px;font-weight:900;color:var(--ink);margin:2px 0;}
-  .fb-me b{font-size:22px;color:var(--pop-red);}
-  .fb-judges{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0;}
-  .fb-j{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:3px 1px;font-size:10px;line-height:1.2;}
-  .fb-j b{display:block;font-size:20px;color:#8a93c0;}
-  .fb-j.open b{color:var(--pop-red);animation:modalPop .25s ease;}
-  .fb-line{min-height:40px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 9px;
-    font-size:12.5px;line-height:1.5;text-align:left;margin:6px 0;}
-  .fb-board{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 8px;margin:6px 0;text-align:left;font-size:12px;}
-  .fb-row{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px dashed #d8d2bd;}
-  .fb-row:last-child{border-bottom:0;}
-  .fb-row.me{background:#fff3c4;}
-  .fb-row.top .fb-name{color:var(--pop-red);}
-  .fb-no{width:28px;color:#8a93c0;font-size:11px;}
-  .fb-name{flex:1;font-weight:900;}
-  .fb-badge{font-size:9.5px;color:#fff;background:var(--pop-red);border-radius:6px;padding:0 4px;}
-  .fb-tot{width:36px;text-align:right;font-weight:900;font-variant-numeric:tabular-nums;}
-  .fb-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0;}
-  .fb-card{background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 1px;font-size:10px;min-height:64px;
-    transition:transform .35s;}
-  .fb-card b{display:block;font-size:11px;margin-top:6px;word-break:break-all;}
-  .fb-card.flip{background:#fff;color:var(--ink);transform:rotateY(360deg);}
-  .fb-card.flip.player b{color:var(--pop-red);}
-  .fb-tally{display:flex;justify-content:space-around;font-weight:900;font-size:13px;margin:4px 0;}
-  .fb-tally b{font-size:22px;color:var(--pop-red);}
   /* 名前入力(P1-03) */
   .name-input{width:100%;box-sizing:border-box;font-family:inherit;font-size:17px;font-weight:700;
     color:var(--ink);text-align:center;background:#fff;border:3px solid var(--ink);border-radius:12px;
@@ -680,6 +655,7 @@
 <script src="js/combo-book.js"></script>
 <script src="js/ending-book.js"></script>
 <script src="js/tokusyu.js"></script>
+<script src="js/final-board.js"></script>
 <script src="js/story.js"></script>
 <script src="js/gacha-sound.js"></script>
 <script src="js/gacha.js"></script>
@@ -1368,7 +1344,7 @@ function maybeUnlockKonto(){ // 保険発火(通常経路は1年目MIグラン�
 }
 
 function openModal(html){ document.getElementById("modal").innerHTML=html; document.getElementById("overlay").classList.add("show"); Flow.modal(); }
-function closeModal(){ document.getElementById("overlay").classList.remove("show"); }
+function closeModal(){ document.getElementById("overlay").classList.remove("show","front"); }
 
 /* =========================================================================
    名前入力モーダル + オープニングS-00 起動フロー(P1-03)
@@ -1377,21 +1353,38 @@ function closeModal(){ document.getElementById("overlay").classList.remove("show
 const PLAYER_NAME_DEFAULT="コウタ";
 const PLAYER_NAME_MAXLEN=6;
 // 名前入力モーダルを開く。確定(またはEnter)でonConfirm(name)を呼ぶ。空入力は既定値を採用。
-function openNameInputModal(onConfirm){
-  openModal(`<h2 style="color:var(--ink)">主人公の名前</h2>
-    <p>物語の中で、相方や美咲があなたをこう呼びます。</p>
-    <input id="name-input" class="name-input" type="text" maxlength="${PLAYER_NAME_MAXLEN}"
-      placeholder="${PLAYER_NAME_DEFAULT}" autocomplete="off">
-    <p style="font-size:11px;color:#8a93c0">全角${PLAYER_NAME_MAXLEN}文字目安・空欄なら「${PLAYER_NAME_DEFAULT}」</p>
+// o={title, note, limit(長さの説明), def(既定値), max(文字数), ng(名前 → 使えない理由)}。無ければ主人公の名前
+function openNameInputModal(onConfirm, o){
+  o=Object.assign({title:"主人公の名前", note:"物語の中で、相方や美咲があなたをこう呼びます。",
+    limit:`全角${PLAYER_NAME_MAXLEN}文字目安`, def:PLAYER_NAME_DEFAULT, max:PLAYER_NAME_MAXLEN}, o);
+  openModal(`<h2 style="color:var(--ink)">${o.title}</h2>
+    <p>${o.note}</p>
+    <input id="name-input" class="name-input" type="text" placeholder="${o.def}" autocomplete="off">
+    <p id="name-note" style="font-size:11px;color:#8a93c0">${o.limit}・空欄なら「${o.def}」</p>
     <button class="modal-btn" id="name-ok">決定</button>`);
-  const input=document.getElementById("name-input");
+  const input=document.getElementById("name-input"), note=document.getElementById("name-note");
   input.focus();
+  const cut=(v)=>[...v.replace(/[{}《》\uE000-\uE003\x00-\x1f]/g,"")].slice(0,o.max).join("");   // 台本の印に使う文字は名前に入れない
+  // 変換中の文字は数えない(長さの制限を入力欄に付けると、変換の途中で切れる機種があるため)
+  const trim=()=>{ const v=cut(input.value); if(v!==input.value) input.value=v; };
+  input.addEventListener("input",(e)=>{ if(!e.isComposing) trim(); });
+  input.addEventListener("compositionend",()=>setTimeout(trim,0));
   const confirm=()=>{
-    const v=(input.value||"").trim();
-    onConfirm(v.length? v.slice(0,PLAYER_NAME_MAXLEN) : PLAYER_NAME_DEFAULT);
+    const v=cut((input.value||"").trim()).trim(), ng=v && o.ng && o.ng(v);
+    if(ng){ note.textContent=ng; note.style.color="var(--pop-red)"; return; }
+    onConfirm(v || o.def);
   };
   document.getElementById("name-ok").addEventListener("click",()=>{ ensureAudio(); confirm(); });
-  input.addEventListener("keydown",(e)=>{ if(e.key==="Enter"){ ensureAudio(); confirm(); } });
+  input.addEventListener("keydown",(e)=>{ if(e.key==="Enter" && !e.isComposing && e.keyCode!==229){ ensureAudio(); confirm(); } });   // 変換を決めるEnterでは閉じない
+}
+// コンビ名(2027-01-01ユーザー指示・SCRIPTS S-25): 準決勝の後の発表の前に決める。その周のあいだ変わらない(pm_flags の vars["コンビ名"])。
+// まだ決めていないとき(この仕組みの前のセーブなど)は既定の名前で呼ばれる
+const DUO_NAME_DEFAULT="パワーブロー", DUO_NAME_MAXLEN=8;
+function duoName(){ return (FLAGS.vars && FLAGS.vars["コンビ名"]) || DUO_NAME_DEFAULT; }
+function openDuoNameModal(onConfirm){
+  openNameInputModal((v)=>{ closeModal(); onConfirm(v); }, {title:"コンビ名", note:"二人のコンビ名を決めよう。",
+    limit:`${DUO_NAME_MAXLEN}文字まで`, def:DUO_NAME_DEFAULT, max:DUO_NAME_MAXLEN, ng:(v)=>duoNameTaken(v) ? "その名前のコンビは、もういます。" : ""});
+  document.getElementById("overlay").classList.add("front");   // 台本の画面より手前に出す
 }
 // 2周目以降(META.runs>=2)にOPをスキップするか尋ねる確認モーダル。
 function openOpeningSkipConfirm(onPlay, onSkip){
@@ -2261,6 +2254,8 @@ function playScenario(id, onEnd, opt){
   const view=still ? makeStillView(still) : makeScenarioView(opt && opt.carry ? _scLastScene : null);
   const ask=view.onChoice;
   view.onChoice=(options, choose)=>{ const pick=(g)=>{ picks.push(g); choose(g); }; if(rec) pick(rec.c[picks.length]); else ask(options, pick); };
+  // 名前を決める(S-25 のコンビ名)。選んだ先と同じ記録に入れておき、開き直したときは同じ名前で進む
+  view.onAsk=(key, next)=>{ const put=(v)=>{ picks.push(v); FLAGS.vars[key]=v; saveFlags(); next(); }; if(rec) put(rec.c[picks.length]||DUO_NAME_DEFAULT); else openDuoNameModal(put); };
   const finish=()=>{
     const skipped=rec ? !!rec.k : _scSkipped; _scLastSkipped=skipped;
     overlay.classList.remove("show");
@@ -2843,6 +2838,7 @@ function scMarkCombo(s){ const c=ComboBook.LIST.find(x=>s.includes(x[1])); retur
 function scRawText(st){
   const v=(FLAGS && FLAGS.vars) || {};
   return String(st.text||"").replace(/\{player\}/g, SC_NM_ON+(v.playerName||"主人公")+SC_NM_OFF)
+    .replace(/\{コンビ名\}/g, ()=>SC_NM_ON+duoName()+SC_NM_OFF)
     .replace(/\{([^{}\s]+)\}/g, (m,k)=> (v[k]!==undefined && v[k]!==null) ? (/コンボ$/.test(k) ? scMarkCombo(String(v[k])) : String(v[k])) : m)
     .replace(/([「『])([^「」『』]+)(?=[」』])/g, (m,q,n)=> ComboBook.LIST.some(x=>x[1]===n) ? q+SC_CB_ON+n+SC_CB_OFF : m);   // 台本に名前がそのまま書いてあるとき(審査員に教わる 多-3・朝-3・北-3)
 }

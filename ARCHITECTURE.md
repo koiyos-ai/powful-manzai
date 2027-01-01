@@ -22,6 +22,7 @@
 | `js/scenario.js` | 台本の再生機(§4.1) | success-play |
 | `js/events.js` | イベントの抽選器(§4.2) | success-play |
 | `js/judges.js` | 審査員・決勝の採点(§4.3) | success-play |
+| `js/final-board.js` | 決勝の採点ボードの画面(§4.3・`SCORING §7.6`)。計算はしない | success-play |
 | `js/story.js` | 固定シナリオの発生と分岐(§4.4) | success-play |
 | `js/gacha.js` | ネタ作りの画面: 回数を選ぶ札・演出・結果(`03 §3.2`)。見せるだけで、発想力を引くのもパーツを足すのも success-play の `drawParts()`(演出の前に確定して保存) | success-play |
 | `js/gacha-sound.js` | ネタ作りの演出の音を、演出の時刻に合わせて鳴らす(§6.2)。`js/gacha.js` が呼ぶので、先に読む | success-play |
@@ -67,7 +68,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 | キー | 書き手 | 読み手 | 内容 |
 |------|--------|--------|------|
 | `pm_save` | success | success | 育成状態一式(§3.2) |
-| `pm_flags` | success | success | シナリオ・イベントの記録 `{seen:{"S-00":1,...}, vars:{playerName:"", ...}}`。周回で消えてよいもの。`newGame()` でクリア |
+| `pm_flags` | success | success | シナリオ・イベントの記録 `{seen:{"S-00":1,...}, vars:{playerName:"", "コンビ名":"", ...}}`。コンビ名は S-25 で決める(無いときは「パワーブロー」として扱うので `migrate()` は要らない・2027-01-01)。周回で消えてよいもの。`newGame()` でクリア |
 | `pm_meta` | success | success | **周回をまたいで残す**図鑑類 `{endings:{}, combos:{}, runs:回数}`。`clearSave()` でも**消さない**。`bookV` は図鑑の記録の版(`BOOK_V` を上げると図鑑が1度だけ空になる)。`combos` は `{コンボ名:1}`=名前の開いたコンボ(「最初からやり直す」では空にする。コンボ発見イベントで書く。neta-builder・manzai-play も「???」の判定に読む)。`endings` は `{終-01:1}`=最後まで流したエンディング(§4.5。「最初からやり直す」でも残す)。エンディング図鑑が読む |
 | `pm_parts` | success | neta-builder | 所持パーツの配列。各パーツは `{kind,tag,pow,fmt?}`。`fmt`="shab"/"konto"(フリ/ボケ/ツッコミのみ。ツカミ/オチは共有=fmt無し。`03 §3.3.1`) |
 | `pm_abil` | success | neta-builder | 能力と特殊能力 `{ボケ,ツッコミ,大喜利,トーク,演技, tok, tokEnv}`(`pm_honban` の同じ項目と同じもの)。`enterKousei()` で置く。ネタ構成画面で役満の能力条件を見るため(`03 §3.5.6`。実効能力は `js/tokusyu.js` が形式とネタから出す)。無いとき(ネタ構成を単体で開いたとき)は能力条件を問わない |
@@ -208,6 +209,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 | `hide` | 立ち絵を下げる(キャラID か "all") |
 | `say`+`text` | 台詞。`fx:1`=演出文字の行、`fast:1`=早口(3倍速)。文の中の《 》は一字ずつゆっくり。`{player}` は主人公名、ほかの `{名前}` は `pm_flags.vars[名前]` で展開(ス-01 の `{能力名}`) |
 | `choice` | 選択肢。`{label, goto, cond?}` の配列。`cond` が偽のものは出さない(S-21 の所持金など) |
+| `ask` | プレイヤーに名前を決めてもらう(`{ask:"コンビ名"}`。S-25・2027-01-01)。画面側の `view.onAsk(key, done)` が入力の札を出し、決まったら `done()`。スキップはここで止まる。決めた名前は選択肢と同じ並びで流れの記録(§3.4)に残る |
 | `label` / `jump` | 行き先の目印 / そこへ飛ぶ |
 | `roll` | `[{w, goto}…]` 重みつきの抽選で分岐(EVENTS 13 の見つかる3:見つからない7 など)。スキップ中も同じく抽選する |
 | `when`+`goto` | 条件が真ならラベルへ、偽なら次のstepへ(EVENTS 07 の人気50以上 など) |
@@ -328,6 +330,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 - その年の5名は最初に必要になったとき(第51週のS-23か決勝)にランダムに選び、`pm_save.story.judges[年]` に持つ。**漫才プレイには渡さない**(舞台は審査員を知らなくてよい)。
 - 漫才プレイ側はプレイ結果の内訳を `pm_result.detail`(打線の札 kind/tag/pow・成立コンボ数)と `counts` で返し、**採点計算は育成側**で行う(SCORING の式の実装箇所を1箇所に保つ)。
 - 流れ(`js/story.js`): 準決勝の後に決勝進出者発表(S-25・`composeS25()` が台本を組み立てる)→ 第51週に審査員発表(S-23・`composeS23()`)→ 第52週に決勝(S-24→舞台→`finalFirstRound`→`showFirstRound`)/ 敗者復活戦(S-26)。3年目は最終決戦(`finalVote`→`showFinalVote`)。
+- **採点ボード**(`js/final-board.js`・2027-01-01): `showFirstRound(fr, done)`・`showFinalVote(vr, done)`。司会の台詞は `data/scripts.json` の `審-02`(`mc:{場面:台詞}`)。ボードの後ろに札(`#modal`)のボタン `fb-next` を1つ置き、最後のタップでそれを押すので、流れの記録(§3.4)には1回分だけ残る。途中で閉じたら、ボードの頭から見せ直す(点と票は同じ)。票まで見せた後の S-16 C は、ボードで出した台詞(`board:1` の step)を抜いて流す。
 
 ### 4.4 年間カレンダーと固定シナリオ
 
