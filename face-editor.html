@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <title>表情とポーズ決め</title>
 <meta name="claude:search" content="漫才の頂きのイベント台本を1ページずつ再生し、登場キャラの表情と腕のポーズ、背景、台詞のあいだの「間」を選んで確定していく編集ツール。Claudeの下書き、通し再生、まとめて確定つき。上にゲームと同じイベント画面(背景・バストアップの立ち絵・台詞窓)、下にキャラごとの表情とポーズのボタン、ページごとの確定ボタンがある。ノベルゲームの演出エディタ、立ち絵の表情指定シートのような道具。">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 /* 表情とポーズ決め(2026-12-19ユーザー指示「表情、ポーズをイベントごとに細かく決めていきます。専用のページを作成して」)。
    イベント画面はゲーム(success-play の紙芝居)と同じ見た目・並べ方で出す。選んだ表情・ポーズは確定ボタンで保存する */
@@ -8,6 +9,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1130;--panel:#141d4a;--chipbg:#0e1640;--line:#2b3672;--ink:#f3f5ff;--sub:#a9b2e0;--on-bg:#3a3410;--on-line:#ffd23f;--ok-bg:#1f6b45;--ok-line:#3ccf6e;--blue:#58b4ff}}
 :root[data-theme="dark"]{--bg:#0a1130;--panel:#141d4a;--chipbg:#0e1640;--line:#2b3672;--ink:#f3f5ff;--sub:#a9b2e0;--on-bg:#3a3410;--on-line:#ffd23f;--ok-bg:#1f6b45;--ok-line:#3ccf6e;--blue:#58b4ff}
 *{box-sizing:border-box;min-width:0}
+img{max-width:none}   /* アーティファクトにすると img{max-width:100%} が自動で付き、窓より大きい立ち絵(178%)が縮む。それを打ち消す(2027-01-01) */
 html,body{background:var(--bg);color:var(--ink)}
 body{margin:0;font:15px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -19,22 +21,27 @@ select,button{font:inherit;color:inherit}
 #ev{width:100%;min-height:44px;font-size:16px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--ink)}
 .row{display:flex;align-items:center;gap:8px;margin:8px 0}
 /* イベント画面(ゲームの #sc-bg-img と同じ 390×300 の枠+台詞窓) */
-#scr{position:relative;width:100%;aspect-ratio:390/300;overflow:hidden;border-radius:12px 12px 0 0;background:#000;margin-top:8px}
+/* 大きさはゲーム(success-play)を幅390・高さ844のスマホで見たときの実寸に合わせる: 場所の絵 390x338 / 人の窓の高さ 180(3人のとき ×0.72、4人のとき 98)/ 台詞窓 390x106・文字14。
+   どれも枠の幅に対する割合なので、画面の広さが変わっても比は同じ(2027-01-01ユーザー指示「縮尺がおかしい。見直して」) */
+#view{width:min(100%,max(320px,52vh));margin:8px auto 0;container-type:inline-size;--v:calc(100cqw / 390)}
+#scr{position:relative;width:100%;aspect-ratio:390/338;overflow:hidden;border-radius:12px 12px 0 0;background:#000}
+#scr.still{aspect-ratio:316/178}#scr.still #bgi{background-size:100% 100%}   /* エンディングの一枚絵はゲームと同じ 316:178 */
 #bgi{position:absolute;inset:0;background:center/cover no-repeat;image-rendering:pixelated}
 #lay{position:absolute;inset:0}
-.ch{position:absolute;bottom:0;height:56.3%;aspect-ratio:108/136;transform:translateX(-50%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));z-index:1}
-.ch.small3{height:40.5%}.ch.small4{height:32.7%}
+.ch{position:absolute;bottom:0;height:53.25%;aspect-ratio:108/136;transform:translateX(-50%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));z-index:1}
+.ch.small3{height:38.34%}.ch.small4{height:29%}
 .ch img{position:absolute;top:0;left:-38.889%;width:177.778%;height:auto;clip-path:inset(0 0 29.1667% 0);image-rendering:pixelated}
 .ch.posing{z-index:2}.ch.front{z-index:3}
 /* 奥の人(ゲームの #sc-chara-layer.depth .pos-BL/BR と同じ: 全身の高さ=バストアップの窓×0.85・足の高さ=窓×0.18) */
-.ch.back{aspect-ratio:108/192;height:calc(56.3% * .85);bottom:calc(56.3% * .18);z-index:0}.ch.back img{clip-path:none}
+.ch.back{aspect-ratio:108/192;height:calc(53.25% * .85);bottom:calc(53.25% * .18);z-index:0}.ch.back img{clip-path:none}
 .sil{display:flex;flex-direction:column;align-items:center}
 .sil i{width:72%;aspect-ratio:1;border-radius:50%;background:#0d1533;border:3px solid #fff3;margin-bottom:-8%}
 .sil b{width:100%;flex:1;border-radius:26px 26px 0 0;background:#0d1533;border:3px solid #fff3;border-bottom:0}
-#msg{position:relative;background:#fff8e8;color:#1c2340;border-radius:0 0 12px 12px;padding:18px 14px 12px;min-height:92px;border-top:3px solid var(--navy)}
-#nm{position:absolute;top:-13px;left:10px;background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:1px 12px;border-radius:999px;border:2px solid #fff}
+#msg{position:relative;background:linear-gradient(180deg,#fffdf4,#fff1cf);color:#16234f;border-radius:0 0 12px 12px;padding:calc(7*var(--v)) calc(14*var(--v)) calc(8*var(--v));min-height:calc(106*var(--v));border-top:3px solid var(--navy);font-family:"DotGothic16","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+#msg.still{background:#0b0705;color:#f3e2c4;border-top-color:#0b0705}
+#nm{display:table;background:var(--red);color:#fff;font-weight:900;font-size:calc(12*var(--v));border:2px solid #16234f;border-radius:7px;padding:0 8px;margin:0 0 3px}
 #nm:empty{display:none}
-#tx{font-size:14px;line-height:1.6;white-space:pre-wrap}
+#tx{font-size:calc(14*var(--v));font-weight:800;line-height:1.45;white-space:pre-wrap}
 #tx.fx{color:#1f6fd1;font-weight:700}
 /* ページ送り */
 #nav{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
@@ -79,10 +86,14 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
 #via:empty{display:none}
 #scr.phone #bgi{right:40%}
 #bg2{position:absolute;left:60%;right:0;top:0;bottom:0;background:center/cover no-repeat;image-rendering:pixelated;border-left:3px solid var(--navy)}
-#pan{position:absolute;left:0;right:0;top:6px;display:flex;justify-content:center;gap:4px;pointer-events:none}
-#pan span{position:relative;overflow:hidden;width:17%;aspect-ratio:132/142;border:2px solid var(--navy);border-radius:5px;background:#26345f}
-#pan.up span{width:26%}
-#pan img{position:absolute;top:0;left:-22.727%;width:145.455%;max-width:none;image-rendering:pixelated}
+/* 審査員パネル(ゲームの #sc-panel と同じ: 並び=幅71ずつ / アップ=頭の上までの高さ) */
+#pan{position:absolute;left:2%;right:2%;top:calc(8*var(--v));display:flex;justify-content:center;gap:calc(5*var(--v));pointer-events:none}
+#pan .cd{position:relative;width:calc(71*var(--v));background:linear-gradient(180deg,#fffdf4,#fff1cf);border:2px solid #16234f;border-radius:6px;padding:3px 3px 2px;text-align:center}
+#pan.up{top:calc(4*var(--v))}#pan.up .cd{width:calc(112*var(--v))}
+#pan .pc{position:relative;display:block;overflow:hidden;aspect-ratio:132/142;border:2px solid #16234f;border-radius:4px;background:linear-gradient(180deg,#3a4a7a,#1c2442)}
+#pan img{position:absolute;top:0;left:-22.727%;width:145.455%;image-rendering:pixelated}
+#pan img.std{left:-38.889%;width:177.778%}
+#pan b{display:inline-block;max-width:100%;margin-top:2px;padding:0 4px;overflow:hidden;white-space:nowrap;font-size:calc(10*var(--v));line-height:1.35;color:#fff;background:var(--red);border:2px solid #16234f;border-radius:6px}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .tools button{flex:1 1 30%;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;padding:4px 8px;cursor:pointer;line-height:1.25}
 .tools button small{display:block;font-weight:400;color:var(--sub);font-size:11px}
@@ -90,13 +101,12 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
 .tools button:disabled{opacity:.45}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
 .bgc{border:2px solid var(--line);border-radius:10px;background:var(--chipbg);padding:4px;font-size:11px;cursor:pointer;line-height:1.3}
-.bgc i{display:block;aspect-ratio:390/300;border-radius:6px;background:#0a1130 center/cover no-repeat;image-rendering:pixelated;margin-bottom:3px}
+.bgc i{display:block;aspect-ratio:390/338;border-radius:6px;background:#0a1130 center/cover no-repeat;image-rendering:pixelated;margin-bottom:3px}
 .bgc.on{border-color:var(--on-line);background:var(--on-bg)}
 .bgc.now::after{content:"台本";font-size:10px;color:var(--blue)}
 .chip.txt{justify-content:center;min-width:64px;font-size:13px}
 .line{display:flex;gap:4px 10px;align-items:center;justify-content:space-between;margin:6px 0 8px}
 .line .tg{flex:none}
-#nm{z-index:3}
 .line button,.big{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;padding:4px 12px;cursor:pointer}
 .big{width:100%;margin:12px 0 0}
 .big.sure{border-color:var(--red)}
@@ -117,8 +127,10 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
     <button type="button" id="nextev">次の未確定へ</button>
   </div>
   <div id="via"></div>
-  <div id="scr"><div id="bgi"></div><div id="bg2" hidden></div><div id="lay"></div><div id="pan"></div></div>
-  <div id="msg"><span id="nm"></span><div id="tx">台本を読み込んでいます…</div></div>
+  <div id="view">
+    <div id="scr"><div id="bgi"></div><div id="bg2" hidden></div><div id="lay"></div><div id="pan"></div></div>
+    <div id="msg"><span id="nm"></span><div id="tx">台本を読み込んでいます…</div></div>
+  </div>
   <div id="nav"><button type="button" class="nb" id="prev" aria-label="前のページ">◀</button><div id="pg">-</div><button type="button" class="nb" id="play">再生</button><button type="button" class="nb" id="next" aria-label="次のページ">▶</button></div>
   <div id="dots" aria-label="ページ一覧"></div>
   <div class="tools" id="tools"></div>
@@ -130,7 +142,7 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)
   <p class="note">背景は、変えたページから、次に背景が変わるところまで続きます。「間」は「・・・」がゆっくり出るだけのページで、入れるとすぐ記録されます。「再生」は、いまのページから最後まで、ゲームと同じ速さで流します。</p>
 </div>
 <div id="toast" role="status" hidden></div>
-<div id="bar"><div class="in"><button id="reset" type="button">今に戻す</button><button id="undo" type="button" hidden>確定を取り消す</button><button id="ok" type="button">確定</button></div></div>
+<div id="bar"><div class="in"><button id="reset" type="button">今に戻す</button><button id="undo" type="button" hidden>取り消す</button><button id="ok" type="button">確定</button></div></div>
 
 <script src="js/face-pages.js"></script>
 <script>
@@ -222,10 +234,11 @@ function drawStage(text){
   const bg=selBg||pg.under, still=SCRIPTS[cur.id].still, src=still||bgSrc(bg), on=!!pg.phone && !still;
   $("scr").style.background=bgColor(bg);
   $("bgi").style.backgroundImage=src?'url("'+src+'")':"none";
+  $("scr").classList.toggle("still", !!still); $("msg").classList.toggle("still", !!still);
   $("scr").classList.toggle("phone", on); $("bg2").hidden=!on;
   if(on){ const q=split(bg).time, s2=((BG.images||{})[pg.phone.bg]||{}); $("bg2").style.backgroundColor=bgColor(pg.phone.bg); $("bg2").style.backgroundImage=(s2[q]||s2.day)?'url("'+(s2[q]||s2.day)+'")':"none"; }
   const pn=pg.panel, row=pn ? (pn.row||[pn.up]) : []; $("pan").className=pn&&pn.up?"up":"";
-  $("pan").innerHTML=row.map(id=>CH[id]&&CH[id].sprite?'<span><img alt="" src="'+esc(CH[id].sprite.body)+'"></span>':"").join("");
+  $("pan").innerHTML=row.map(id=>{ const sp=(CH[id]||{}).sprite; return '<div class="cd"><span class="pc">'+(sp?'<img alt="" src="'+esc(sp.body)+'"'+(/judge_/.test(sp.body)?"":' class="std"')+'>':"")+'</span><b>'+esc((CH[id]||{}).name||id)+'</b></div>'; }).join("");
   // 並び(success-play の scTrioLayout と同じ)
   const vis=pg.vis, at={}; Object.keys(vis).forEach(p=>at[vis[p].id]=p);
   const ids=Object.keys(at), left={}; let size="", groups=null;
