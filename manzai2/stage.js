@@ -3,9 +3,9 @@
    絵はすべて今のゲームにあるもの。客席だけは、今の客席の絵から人を切り抜いたもの(tools/manzai2/build_aud.py) */
 const Stage=(function(){
   const U=p=>"../"+p, SH=312, CX=54;             // CX=マイクから二人の体の中心まで
-  const FEET={theater:45, m1:31, final:31, yose:14}[STAGE_KEY];   // 足の下端(舞台の絵の下から)
+  const FEET={theater:45, m1:31, revival:31, final:31, yose:14}[STAGE_KEY];   // 足の下端(舞台の絵の下から)
   const FY=SH-FEET, SHOW=SH-Math.max(0,FEET-20);          // SHOW=見せる高さ。足より手前の床は隠して、その分を札の通り道に回す
-  const WARM={theater:1, final:.6, m1:.5, yose:.35}[STAGE_KEY];   // 温まったときの明るさ。もとから明るい舞台ほど弱くする(白く飛ばさない)
+  const WARM={theater:1, revival:.8, final:.6, m1:.5, yose:.35}[STAGE_KEY];   // 温まったときの明るさ。もとから明るい舞台ほど弱くする(白く飛ばさない)
   // 客席の部品(aud.png の中の x,y,幅,高さ, 置く x,y(, 手の持ち主))
   const AUD={"p":[[0,0,44,66,0,42],[45,0,63,70,40,38],[109,0,46,56,102,52],[156,0,52,63,148,45],[0,71,72,67,197,41],[73,71,50,57,266,51],[124,71,60,64,314,44]],"h":[[185,71,16,27,37,56,0],[202,71,13,26,139,69,2],[216,71,9,13,260,80,5],[226,71,9,9,317,77,6]],"s":[[0,139,28,25,0,90],[29,139,46,24,36,91],[76,139,55,25,88,90],[132,139,50,23,150,92],[183,139,54,23,208,92],[0,165,52,24,269,91],[53,165,48,23,327,92]]};
   const AUD_W=374, AUD_TOP=38;
@@ -143,7 +143,7 @@ const Stage=(function(){
   function shadow(a,now,beat){
     if(a.hide) return; const o=MO[a.mo](now-a.t,a.m); let x=V.W/2+a.dir*CX;
     if(a.run){ const q=(beat-a.run.b0)/(a.run.b1-a.run.b0); if(q<0) return; if(q<1){ const e=q; x=(a.run.from)+(x-a.run.from)*(1-(1-e)*(1-e)*.35-(1-e)*.65); } }
-    x+=(o.x||0)*-a.dir; const h=1-clamp(-(o.y||0)/60,0,.4), white=STAGE_KEY==="m1"||STAGE_KEY==="final";
+    x+=(o.x||0)*-a.dir; const h=1-clamp(-(o.y||0)/60,0,.4), white=STAGE_KEY==="m1"||STAGE_KEY==="revival"||STAGE_KEY==="final";
     S.save(); S.translate(Math.round(x),FY-2); S.scale(50*h,8*h);
     const g=S.createRadialGradient(0,0,0,0,0,1), c=white?"20,24,34":"18,9,3", d=white?[.5,.36]:[.78,.6];
     g.addColorStop(0,`rgba(${c},${d[0]})`); g.addColorStop(.6,`rgba(${c},${d[1]})`); g.addColorStop(1,`rgba(${c},0)`); S.fillStyle=g; S.fillRect(-1,-1,2,2); S.restore();

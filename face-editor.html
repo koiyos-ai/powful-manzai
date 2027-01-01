@@ -160,12 +160,12 @@ const POSE_TRY={banzai:["banzai","up*","reach*"],up:["up*","reach*"],reach:["rea
 const PAIRS=[["hero","partner"],["hirakata","takeda"],["mob_05","mob_13"]];   // success-play の SC_PAIRS と同じ
 const ORDER=["BL","L","LC","CL","C","CR","RC","R","BR"];
 const TIME_JA={day:"昼",evening:"夕方",night:"夜"};
-const PLACE_JA={room:"主人公の部屋",yada_room:"矢田の部屋",apartment:"アパートの外",street:"街",shopping:"商店街",river:"河川敷",park:"公園",cafe:"喫茶店",famires:"ファミレス",izakaya:"居酒屋",office:"事務所",conbini:"コンビニ",backstage:"楽屋",wings:"舞台袖",stage:"劇場の舞台",theater_front:"劇場の前",osaka:"大阪",ogiri:"大喜利ライブ",gaya:"ひな壇のスタジオ",m1_yosen:"予選の舞台",m1_final:"決勝の舞台",announce:"決勝進出者発表",
+const PLACE_JA={room:"主人公の部屋",yada_room:"矢田の部屋",apartment:"アパートの外",street:"街",shopping:"商店街",river:"河川敷",park:"公園",cafe:"喫茶店",famires:"ファミレス",izakaya:"居酒屋",office:"事務所",conbini:"コンビニ",backstage:"楽屋",wings:"舞台袖",stage:"劇場の舞台",theater_front:"劇場の前",osaka:"大阪",ogiri:"大喜利ライブ",gaya:"ひな壇のスタジオ",m1_yosen:"予選の舞台",m1_revival:"敗者復活の舞台",m1_final:"決勝の舞台",announce:"決勝進出者発表",
   black:"暗転",awase:"ネタ合わせの場所(週で変わる)",final:"決勝会場(絵なし)",sento:"銭湯(絵なし)",sepia_flashback:"回想(色だけ)"};
-const PLACES=["black","backstage","wings","stage","theater_front","room","yada_room","apartment","street","shopping","river","park","cafe","famires","izakaya","office","conbini","osaka","ogiri","gaya","m1_yosen","m1_final","announce"];
+const PLACES=["black","backstage","wings","stage","theater_front","room","yada_room","apartment","street","shopping","river","park","cafe","famires","izakaya","office","conbini","osaka","ogiri","gaya","m1_yosen","m1_revival","m1_final","announce"];
 const TYPE_MS=18, SLOW_MS=300, AUTO_MS=1200;   // 文字送り・《 》・自動送り(success-play と同じ)
 // 絵の無い場所の色(success-play の BG_COLORS と同じ)
-const BG_COLORS={street_night:"#0a1130",river_dusk:"#4a3a5c",backstage:"#241c30",river_night:"#1c2742",room:"#2e2a3a",studio:"#1f2f4a",stage:"#3a1f2a",office:"#2a3340",street:"#2c3b4a",gaya:"#e9dfca",izakaya:"#3b2a22",famires:"#33302c",shopping:"#3a3226",apartment:"#2f3438",river:"#2c3b4a",conbini:"#2e3540",park:"#2c3b4a",cafe:"#3b2a22",wings:"#1a1620",final:"#3a1f2a",yada_room:"#2e2a3a",sento:"#2f4048",osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",sepia_flashback:"#6b5a3e",black:"#000000",default:"#0a1130"};
+const BG_COLORS={street_night:"#0a1130",river_dusk:"#4a3a5c",backstage:"#241c30",river_night:"#1c2742",room:"#2e2a3a",studio:"#1f2f4a",stage:"#3a1f2a",office:"#2a3340",street:"#2c3b4a",gaya:"#e9dfca",izakaya:"#3b2a22",famires:"#33302c",shopping:"#3a3226",apartment:"#2f3438",river:"#2c3b4a",conbini:"#2e3540",park:"#2c3b4a",cafe:"#3b2a22",wings:"#1a1620",final:"#3a1f2a",m1_revival:"#2b303c",yada_room:"#2e2a3a",sento:"#2f4048",osaka:"#3c5a78",theater_front:"#2c3b4a",announce:"#3a1f2a",sepia_flashback:"#6b5a3e",black:"#000000",default:"#0a1130"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 const mem=(k,v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){} return null; };

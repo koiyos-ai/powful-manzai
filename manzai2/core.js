@@ -7,12 +7,13 @@ let HONBAN=null;
 try{ HONBAN=JSON.parse(localStorage.getItem("pm_honban")||"null"); }catch(e){}
 const STAGES={
   theater:{bg:"images/bg/own/stage_day.png",    front:"images/bg/own/stage_day_mic.png"},     // 劇場出番
-  m1:     {bg:"images/bg/own/m1_yosen_day.png", mic:"images/bg/own/m1_mic.png"},              // MIグランプリ予選(1回戦〜準決勝)・敗者復活戦
+  m1:     {bg:"images/bg/own/m1_yosen_day.png", mic:"images/bg/own/m1_mic.png"},              // MIグランプリ予選(1回戦〜準決勝)
+  revival:{bg:"images/bg/own/m1_revival_day.png", mic:"images/bg/own/m1_mic.png"},            // MIグランプリ敗者復活戦(屋外の仮設ステージ。2027-01-01ユーザーの原画)
   final:  {bg:"images/bg/own/m1_final_day.png", front:"images/bg/own/m1_final_day_mic.png"},  // MIグランプリ決勝(ファーストラウンド・最終決戦)
   yose:   {bg:"images/bg/stage_yose.png",       mic:"images/bg/mic_center.png"},              // 演芸グランプリ(舞台の絵は未定。決まるまでの仮)
 };
 const STAGE_KEY = (!HONBAN || HONBAN.kind==="theater") ? "theater"   // フリープレイは劇場出番と同じ舞台(2026-12-22ユーザー決定)
-  : HONBAN.kind==="award" ? (/^final/.test(HONBAN.stage||"") ? "final" : "m1")
+  : HONBAN.kind==="award" ? (/^final/.test(HONBAN.stage||"") ? "final" : HONBAN.stage==="revival" ? "revival" : "m1")
   : "yose";
 const SONGS={
   shab:{ // しゃべくり: メロコアパンク(MP3) BPM150

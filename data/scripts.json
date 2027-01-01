@@ -19548,7 +19548,7 @@
   "title": "敗者復活戦(本番前)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "m1_revival"
    },
    {
     "hide": "all"
@@ -19594,7 +19594,7 @@
   "title": "敗者復活戦(結果発表)",
   "steps": [
    {
-    "bg": "final"
+    "bg": "m1_revival"
    },
    {
     "hide": "all"

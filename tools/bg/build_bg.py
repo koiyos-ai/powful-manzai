@@ -52,7 +52,8 @@ OWN = {
     'stage':     {'day': 'images/bg/src/stage_day.jpg'},       # 劇場の舞台(黒い幕・スポットライト・スタンドマイク)。2026-12-19ユーザー指示「劇場出番の舞台を一枚目で」=漫才プレイの劇場出番の舞台にも使う
     'osaka':     {'day': 'images/bg/src/osaka_day.png'},       # 大阪(通天閣の見える商店街)。2026-12-19ユーザー提供「美咲との大阪のシーン用」=S-17 の大阪の場面と、美咲の電話の右側
     'theater_front': {'day': 'images/bg/src/theater_front_day.jpg'},   # 劇場の前(2026-12-20ユーザー提供「劇場前のイラストです。ドット絵加工してイベント背景に組み込んで」)。夕方・雨も昼の絵
-    'm1_yosen':  {'day': 'images/bg/src/m1_yosen_day.jpg'},    # MIグランプリ予選(1回戦〜準決勝)と敗者復活戦の舞台(白い床・大きなモニター・照明の吊られたスタジオ)。2026-12-20ユーザー提供「こちらをM1予選舞台背景にして」=漫才プレイのMIグランプリ予選の舞台
+    'm1_yosen':  {'day': 'images/bg/src/m1_yosen_day.jpg'},    # MIグランプリ予選(1回戦〜準決勝)の舞台(白い床・大きなモニター・照明の吊られたスタジオ)。2026-12-20ユーザー提供「こちらをM1予選舞台背景にして」=漫才プレイのMIグランプリ予選の舞台
+    'm1_revival': {'day': 'images/bg/src/m1_revival_day.jpg'},   # MIグランプリ敗者復活戦の舞台(冬の夕暮れの屋外・鉄骨の仮設ステージ・かがり火)。2027-01-01ユーザー提供「敗者復活戦です」=S-26 と、漫才プレイの敗者復活戦の舞台
     'm1_final':  {'day': 'images/bg/src/m1_final_day.jpg'},    # MIグランプリ決勝(ファーストラウンド・最終決戦)の舞台(金色のセット・中央の登場口と階段・センターマイク)。2026-12-20ユーザー提供「こちらをドット絵加工し採用で」(1枚目の案から「M」の文字を外すなど手直し済み)=漫才プレイのMIグランプリ決勝の舞台
     'ogiri':     {'day': 'images/bg/src/ogiri_venue.jpg'},     # 大喜利ライブの会場(S-28)。ミニゲームの会場と同じ原画の、舞台のところ(2026-12-23)
     'announce':  {'day': 'images/bg/src/announce_day.jpg'},    # 決勝進出者発表(芸人が並ぶホール。2026-12-20ユーザー提供)。S-25 の準決勝会場の大部屋
@@ -90,6 +91,13 @@ def make(im, crop, out_dir, bg, t, raw):
             for i in range(8):
                 ref.paste(small.crop((0, 0, e, small.height)), (small.width + e * 2 * i, 0))
                 ref.paste(small.crop((small.width - e, 0, small.width, small.height)), (small.width + e * (2 * i + 1), 0))
+            q = small.quantize(palette=ref.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, kmeans=3), dither=Image.Dither.NONE)
+        elif bg == 'm1_revival':   # 灰色の多い絵なので、火と電球のオレンジ・夕暮れの空の紫を増やした見本から色を選ぶ(そのままだと灰色に落ちて昼に見える)
+            get = lambda im: [im.getpixel((x, y)) for y in range(im.height) for x in range(im.width)]
+            px = get(small)
+            px += [p for p in px if max(p) - min(p) > 70 and p[0] > p[2]] * 6 + get(small.crop((195, 35, 355, 155))) + get(small.crop((238, 105, 316, 155))) * 4
+            ref = Image.new('RGB', (small.width, -(-len(px) // small.width)), px[0])
+            ref.putdata(px)
             q = small.quantize(palette=ref.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, kmeans=3), dither=Image.Dither.NONE)
         else:
             q = small.quantize(colors=PX_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
