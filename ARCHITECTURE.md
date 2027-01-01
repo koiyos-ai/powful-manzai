@@ -249,7 +249,7 @@ index.html(メニュー。#menu を付けずに開くと title.html へ移る。
 | 竹田 `takeda` | `warai/relax/shinken/ikezu`(いけず) |
 | 新橋 `shinbashi` | `warai` |
 | 小倉 `ogura` | `warai/relax/shinken/suberi/odoroki` |
-| 美咲 `misaki` | `warai/relax/shinken`(腕のポーズは無い) |
+| 美咲 `misaki` | `warai/relax/shinken/namida/nakiwarai`(腕のポーズは無い) |
 
 - **表情・ポーズ決めページ**(`face-editor.html`)**の記録の反映**(2026-12-20ユーザー指示。背景の変更と「間」は2026-12-31ユーザー指示「背景の変更と、「間」を挿入する調整もできるようにして」): 台本変換(`apply_face_records`)が、確定記録を台詞の step に `faces`・`pose`・`bgTo`/`bgOnce`・`off`・`place`・`pre`/`post` として付ける。記録のある台詞は、自動で付けたポーズや `FACE_PICK` より記録が勝つ(「なし」も記録どおり)。話す人が合わない記録は付けない(行がずれた記録を別の台詞に当てない)。文だけ違うのは承認済みの台詞の直しなので付ける。まだ確定していない台詞は台本の表情・自動のポーズのまま。**Claude の案はゲームに入れない**(背景と間の案は作らない=ユーザーが決める)。
   - **ページの番号**: `12`=step 12 / `12t0`=step 12 の `then` の0番目 / `12b`・`12a`=その台詞の前・直後に足した間(`12t0b` なども同じ)。ページの並びと画面の状態は `js/face-pages.js` が組み立てる(編集ページと下書き作りで同じもの)。

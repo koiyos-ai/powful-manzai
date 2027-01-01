@@ -63,7 +63,9 @@
       "faces": [
         "warai",
         "relax",
-        "shinken"
+        "shinken",
+        "namida",
+        "nakiwarai"
       ],
       "posePrefix": "images/px2/misaki_",
       "poses": []

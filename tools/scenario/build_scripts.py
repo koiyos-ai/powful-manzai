@@ -282,8 +282,8 @@ FACE_ROWS = {
     'S-29-C': 'base/relax suberi/relax suberi/base suberi/base suberi/base kuyashii/base kuyashii/base shinken/base',
     'S-29-C-call': 'odoroki/base base/base odoroki/base odoroki/base suberi/base suberi/warai suberi/relax shinken/shinken '
                    'shinken/base shinken/warai relax/warai relax/warai shinken/base',
-    'S-29-C-end': 'shinken/warai suberi/warai suberi/base suberi/base suberi/relax suberi/relax odoroki/relax kuyashii/relax '
-                  'kuyashii/base kuyashii/warai relax/warai relax/warai warai/warai',
+    # 2027-01-01 美咲の涙顔(ユーザーの原画「これで」): 「なんで、お前が先に泣くねん」から泣く、「世界一や」から泣き笑い
+    'S-29-C-end': 'shinken/warai suberi/warai suberi/base suberi/base suberi/relax suberi/relax odoroki/namida kuyashii/namida kuyashii/namida kuyashii/nakiwarai relax/nakiwarai relax/nakiwarai warai/nakiwarai',
 }
 
 

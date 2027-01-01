@@ -26197,7 +26197,7 @@
     "text": "「……なんで、お前が先に泣くねん」",
     "faces": {
      "hero": "odoroki",
-     "misaki": "relax"
+     "misaki": "namida"
     }
    },
    {
@@ -26205,7 +26205,7 @@
     "text": "「あんたが、我慢してるからやろ」",
     "faces": {
      "hero": "kuyashii",
-     "misaki": "relax"
+     "misaki": "namida"
     }
    },
    {
@@ -26213,7 +26213,7 @@
     "text": "「……俺の漫才、おもろかったか」",
     "faces": {
      "hero": "kuyashii",
-     "misaki": "base"
+     "misaki": "namida"
     }
    },
    {
@@ -26221,7 +26221,7 @@
     "text": "「世界一や。ずっと言うてるやん」",
     "faces": {
      "hero": "kuyashii",
-     "misaki": "warai"
+     "misaki": "nakiwarai"
     }
    },
    {
@@ -26229,7 +26229,7 @@
     "text": "「……客、一人やけどな」",
     "faces": {
      "hero": "relax",
-     "misaki": "warai"
+     "misaki": "nakiwarai"
     }
    },
    {
@@ -26237,7 +26237,7 @@
     "text": "「おばちゃんも入れたら、二人や」",
     "faces": {
      "hero": "relax",
-     "misaki": "warai"
+     "misaki": "nakiwarai"
     }
    },
    {
@@ -26245,7 +26245,7 @@
     "text": "「身内ばっかりやないか」",
     "faces": {
      "hero": "warai",
-     "misaki": "warai"
+     "misaki": "nakiwarai"
     }
    }
   ]
