@@ -8,7 +8,7 @@ face_ogura_<表情>.png として書き出す(build_faces_dots.py と同じ紙�
 - リラックス(relax): 目を ‿ 型に閉じる(主人公のリラックスの閉じた目の形)+眉を上げる
 - 真剣(shinken)  : 元の眉の形のまま眉頭を下げる+上まぶたを2ドット下ろして目を細める(黒目の白い光はまぶたと同じだけ下へ)
 - 困り(suberi)    : 元の眉の形のまま眉頭を上げ眉尻を下げる(困り眉)+上まぶたを1ドット下ろす
-- 驚き(odoroki)  : 眉を3ドット上げる+上まぶたを細くし、黒目を元の形のまま縮めて白目で囲む
+- 驚き(odoroki)  : 眉を3ドット上げる+上まぶたを細くし、丸い黒目(11×9ドット)を白目で囲む(2027-01-01 ユーザー指示で黒目を大きくした)
 閉じた目の弧・眉を上げる量は 枚方(同じく眼鏡)の作り方(build_faces_dots.py)と同じ。
 眉を傾けるときは列ごとに上下へずらす(recentre_brow と同じ考え方)が、ずらし量の丸め方を縁がギザギザにならないよう選ぶ(tilt_brow)。
 """
@@ -102,12 +102,24 @@ def eye_parts(L0, s):
             for p in c: iris[p] = True
     return fill, line, iris
 
-def small_iris(L, L0, s, scale, gap):
-    """驚き: 目の輪郭(上まぶたと目尻側の縁)はそのまま、中を白目にして、元の黒目を scale 倍に縮めて置く。
-    置く高さは上まぶたの下に gap 行の白目をあけた所(gap=0 なら上まぶたに付ける)。横は目の中の白い所の真ん中。
-    黒目の白い光は、縮めた先で黒目の内側(上下左右が黒目)に入るドットだけ残す(縁にかかると黒目が欠けて見えるため)。
+IRIS_ODOROKI = [      # 驚きの黒目(# 黒 / e 瞳の色 / w 白い光)。左右とも同じ形。色の並びは ふつうの目の黒目と同じ
+    '...#####...',
+    '.#########.',
+    '.##ww#####.',
+    '###ww######',
+    '###########',
+    '##e######e#',
+    '##eee##eee#',
+    '.##eeeeee#.',
+    '...#####...']
+IRIS_TOP = {'L': (71, 72), 'R': (71, 108)}      # 黒目の左上(y, x)。上まぶたとのすき間は2ドット(1ドットだと二重線に見える)
+LID_KEEP = 2                                     # 驚きの上まぶたの太さ
+
+def wide_eye(L, L0, s):
+    """驚き: 目の輪郭(上まぶたと目尻側の縁)はそのまま、中を白目にして、丸い黒目 IRIS_ODOROKI を置く。
+    2027-01-01 ユーザー指示「小倉の驚き顔の黒目を大きくして」: 元の黒目を0.55倍に縮めた7ドットから、11×9ドットへ。
     白目の影(元の白目の影の色)は黒目にかからない所だけ残す"""
-    fill, line, iris = eye_parts(L0, s)
+    fill, line, _ = eye_parts(L0, s)
     ytop = np.where(fill.any(1))[0].min()
     for x in np.where(line.any(0))[0]:                         # 上まぶたを細く(各列の上から LID_KEEP 行だけ残す)。目が大きく開いて見える
         cy = np.where(fill[:, x])[0]; y = cy.min()
@@ -116,22 +128,10 @@ def small_iris(L, L0, s, scale, gap):
         for yy in run[LID_KEEP:]: line[yy, x] = False
     room = fill & ~line
     L[room] = np.where(L0[room] == WHS, WHS, WH)
-    ys, xs = np.where(iris); cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
-    h = (ys.max() - ys.min() + 1) * scale
-    ry, rx = np.where(room); ex = (rx.min() + rx.max()) / 2
-    icol = [x for x in range(int(round(ex - h / 2)), int(round(ex + h / 2)) + 1)]
-    lid_bottom = max(np.where(line[:, x])[0].max() for x in icol if line[:, x].any())
-    ey = lid_bottom + 1 + gap + (h - 1) / 2
-    new = np.zeros_like(fill); val = {}
-    for y, x in zip(ry, rx):                                   # 縮めた先の各ドットに元の黒目のドットを当てる
-        sy = int(round(cy + (y - ey) / scale)); sx = int(round(cx + (x - ex) / scale))
-        if iris[sy, sx]: new[y, x] = True; val[(y, x)] = L0[sy, sx]
-    inside = new & np.roll(new, 1, 0) & np.roll(new, -1, 0) & np.roll(new, 1, 1) & np.roll(new, -1, 1)
-    for (y, x), v in val.items():
-        L[y, x] = v if (v != WH or inside[y, x]) else K
-
-ODOROKI = (0.55, 3)  # 驚きの黒目の大きさ(元の何倍か)と上まぶたとのすき間(行)
-LID_KEEP = 2         # 驚きの上まぶたの太さ
+    y0, x0 = IRIS_TOP[s]
+    for dy, row in enumerate(IRIS_ODOROKI):
+        for dx, c in enumerate(row):
+            if c != '.' and room[y0 + dy, x0 + dx]: L[y0 + dy, x0 + dx] = {'#': K, 'e': EYE, 'w': WH}[c]
 
 def tilt_brow(L, L0, m, x_outer, x_inner, drop, inner_down, keep):
     """眉を傾ける(build_faces_dots.recentre_brow と同じ考え方: 列の中の並びはそのまま、列ごとに上下へずらす)。
@@ -184,7 +184,7 @@ def make(L0, arcs, expr):
             tilt_brow(L, L0, brow_mask(L0, s), OUTER[s], INNER[s], -4, -3, 0.3)
             lid(L, L0, s, 1)
         elif expr == 'odoroki':
-            move_brow(L, L0, s, 3); small_iris(L, L0, s, ODOROKI[0], ODOROKI[1])
+            move_brow(L, L0, s, 3); wide_eye(L, L0, s)
     return L
 
 def check(src_dir, plate, L0):
@@ -192,6 +192,7 @@ def check(src_dir, plate, L0):
     重ねた結果に二重線・トゲ・穴・輪郭の無い縁が生まれないか。立ち姿では表情の顔そのものを、
     ほかのポーズでは「立ち姿+この表情」に無いもの(腕との組み合わせで生まれたもの)を調べる"""
     probs = []; reg = plate >= 0
+    eyes = eye_parts(L0, 'L')[0] | eye_parts(L0, 'R')[0]        # 目の中の白(上まぶたと黒目の間の白目・黒目の光)は正規の形なので二重線に数えない
     F = L0.copy(); F[reg] = plate[reg]                          # 立ち姿+この表情(表情の顔そのものは正規の形)
     for p in POSES:
         B = fd.load(os.path.join(src_dir, 'ogura_%s.png' % p), PAL)
@@ -199,6 +200,7 @@ def check(src_dir, plate, L0):
         if over.any(): probs.append('%s: 腕などと%dドット重なる' % (p, int(over.sum())))
         C = B.copy(); C[reg] = plate[reg]
         dl = qc.new_defects(C, [B, plate] + ([F] if p != 'base' else []))   # プレートそのものの細い帯(眉の帯など)は正規の形(build_faces.check と同じ)
+        dl = [c for c in dl if sum(not (eyes[q] and C[q] in (WH, WHS)) for q in c) >= 4]
         sp = qc.spurs(C) & ~qc.spurs(L0); ho = qc.holes(C) & ~qc.holes(L0)
         if p != 'base': sp &= ~qc.spurs(F); ho &= ~qc.holes(F)
         bare = qc.bare_fill(C) - qc.bare_fill(L0)
