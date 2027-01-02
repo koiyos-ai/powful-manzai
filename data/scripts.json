@@ -20385,23 +20385,23 @@
    {
     "say": "矢田",
     "text": "「やったでげす！！ やったでげすよ！！」",
-    "pose": {
-     "partner": "banzai"
-    },
     "faces": {
      "hero": "odoroki",
      "partner": "warai"
+    },
+    "pose": {
+     "partner": "banzai"
     }
    },
    {
     "say": "{player}",
     "text": "「よっしゃあ！！」",
-    "pose": {
-     "hero": "banzai"
-    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "hero": "banzai"
     }
    }
   ]
@@ -20738,12 +20738,12 @@
    {
     "say": "{player}",
     "text": "「やったな、矢田！！ 上がったで！！」",
-    "pose": {
-     "hero": "up"
-    },
     "faces": {
      "hero": "warai",
      "partner": "warai"
+    },
+    "pose": {
+     "hero": "up"
     }
    }
   ]
@@ -37559,75 +37559,137 @@
     },
     "faces": {
      "hero": "base",
+     "mob_01": "base",
      "partner": "base"
+    },
+    "pose": {
+     "hero": "side"
     }
    },
    {
     "say": "後輩",
     "text": "「……矢田さん、目の前にいますけど」",
-    "who": "mob_01"
+    "who": "mob_01",
+    "faces": {
+     "hero": "base",
+     "mob_01": "base",
+     "partner": "base"
+    }
    },
    {
     "say": "矢田",
-    "text": "「{player}くんに、自分で取ってって、言っといてほしいでげす」"
+    "text": "「{player}くんに、自分で取ってって、言っといてほしいでげす」",
+    "faces": {
+     "hero": "base",
+     "mob_01": "base",
+     "partner": "base"
+    },
+    "pose": {
+     "partner": "side"
+    }
    },
    {
     "say": "後輩",
     "text": "「お二人、ケンカしてるんですか」",
-    "who": "mob_01"
+    "who": "mob_01",
+    "faces": {
+     "hero": "base",
+     "mob_01": "base",
+     "partner": "base"
+    }
    },
    {
     "say": "{player}",
     "text": "「こいつが、俺のプリンを食うたんや。名前まで書いとったのに」",
     "faces": {
-     "hero": "tsukkomi"
+     "hero": "tsukkomi",
+     "mob_01": "base",
+     "partner": "base"
+    },
+    "pose": {
+     "hero": "side"
     }
    },
    {
     "say": "矢田",
     "text": "「食べてないでげす! ……って、言っといてほしいでげす」",
     "faces": {
+     "hero": "tsukkomi",
+     "mob_01": "base",
      "partner": "tsukkomi"
+    },
+    "pose": {
+     "partner": "up"
     }
    },
    {
     "say": "後輩",
     "text": "「……あの。それ、冷蔵庫の上の段の、ですか」",
-    "who": "mob_01"
+    "who": "mob_01",
+    "faces": {
+     "hero": "tsukkomi",
+     "mob_01": "base",
+     "partner": "tsukkomi"
+    }
    },
    {
     "say": "{player}",
     "text": "「なんで知っとるんや」",
     "faces": {
      "hero": "odoroki",
+     "mob_01": "base",
      "partner": "odoroki"
     }
    },
    {
     "say": "",
-    "text": "《・・・》"
+    "text": "《・・・》",
+    "faces": {
+     "hero": "odoroki",
+     "mob_01": "base",
+     "partner": "odoroki"
+    }
    },
    {
     "say": "後輩",
     "text": "「……ごちそうさまでした」",
-    "who": "mob_01"
+    "who": "mob_01",
+    "faces": {
+     "hero": "odoroki",
+     "mob_01": "base",
+     "partner": "odoroki"
+    }
    },
    {
     "say": "矢田",
     "text": "「ほらぁ! 三日も疑われたでげす!」",
     "faces": {
      "hero": "suberi",
+     "mob_01": "base",
      "partner": "tsukkomi"
+    },
+    "pose": {
+     "partner": "up"
     }
    },
    {
     "say": "{player}",
-    "text": "「……矢田に、すまんかったて、言うといて」"
+    "text": "「……矢田に、すまんかったて、言うといて」",
+    "faces": {
+     "hero": "suberi",
+     "mob_01": "base",
+     "partner": "tsukkomi"
+    }
    },
    {
     "say": "後輩",
     "text": "「それは、直接言ってください」",
-    "who": "mob_01"
+    "who": "mob_01",
+    "faces": {
+     "hero": "suberi",
+     "mob_01": "base",
+     "partner": "tsukkomi"
+    }
    },
    {
     "eff": {
@@ -37636,7 +37698,12 @@
    },
    {
     "say": "",
-    "text": "プリンは返ってきた。謝る言葉は、まだ言えていない。（信頼度 小ダウン）"
+    "text": "プリンは返ってきた。謝る言葉は、まだ言えていない。（信頼度 小ダウン）",
+    "faces": {
+     "hero": "suberi",
+     "mob_01": "base",
+     "partner": "tsukkomi"
+    }
    }
   ]
  },
@@ -37669,7 +37736,11 @@
     "text": "「おう。今日の出番、見てたぞ。……ついて来い」",
     "faces": {
      "hero": "odoroki",
-     "partner": "odoroki"
+     "partner": "odoroki",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
     }
    },
    {
@@ -37677,7 +37748,8 @@
     "text": "「お説教でげすか……」",
     "faces": {
      "hero": "suberi",
-     "partner": "suberi"
+     "partner": "suberi",
+     "shinbashi": "base"
     }
    },
    {
@@ -37685,7 +37757,8 @@
     "text": "「飯だよ」",
     "faces": {
      "hero": "odoroki",
-     "partner": "warai"
+     "partner": "warai",
+     "shinbashi": "base"
     }
    },
    {
@@ -37729,14 +37802,20 @@
     "text": "「{player}。お前、自分のいいとこ、自分でわかってねえだろ」",
     "faces": {
      "hero": "base",
-     "partner": "base"
+     "partner": "base",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
     }
    },
    {
     "say": "{player}",
     "text": "「……いいとこ、っすか」",
     "faces": {
-     "hero": "katamayu"
+     "hero": "katamayu",
+     "partner": "base",
+     "shinbashi": "base"
     }
    },
    {
@@ -37744,12 +37823,24 @@
     "text": "「お前にしかねえ武器が、ちゃんとあんだよ。もっと尖らせろ」",
     "faces": {
      "hero": "shinken",
-     "partner": "shinken"
+     "partner": "shinken",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
     }
    },
    {
     "say": "新橋",
-    "text": "「いいか、こうやるんだ。……俺の経験、全部くれてやる」"
+    "text": "「いいか、こうやるんだ。……俺の経験、全部くれてやる」",
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "up"
+    }
    },
    {
     "say": "",
@@ -37768,7 +37859,12 @@
       },
       "goto": "TOK-blue"
      }
-    ]
+    ],
+    "faces": {
+     "hero": "shinken",
+     "partner": "shinken",
+     "shinbashi": "base"
+    }
    },
    {
     "say": "",
@@ -37783,19 +37879,33 @@
      },
      {
       "say": "",
-      "text": "{消えた特殊能力}が消えた!"
+      "text": "{消えた特殊能力}が消えた!",
+      "faces": {
+       "hero": "shinken",
+       "partner": "warai",
+       "shinbashi": "base"
+      }
      },
      {
       "label": "TOK-blue"
      }
-    ]
+    ],
+    "faces": {
+     "hero": "shinken",
+     "partner": "warai",
+     "shinbashi": "base"
+    }
    },
    {
     "say": "{player}",
     "text": "「……ありがとうございます! 絶対、モノにします」",
     "faces": {
      "hero": "shinken",
-     "partner": "warai"
+     "partner": "warai",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "hero": "side"
     }
    },
    {
@@ -37830,14 +37940,23 @@
     "text": "「お前、煮詰まってんだろ。顔に出てんぞ」",
     "faces": {
      "hero": "suberi",
-     "partner": "base"
+     "partner": "base",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
     }
    },
    {
     "say": "新橋",
     "text": "「机にかじりついてんじゃねえよ。ネタなんてのは、街ん中にいくらでも転がってんだ」",
     "faces": {
-     "hero": "odoroki"
+     "hero": "odoroki",
+     "partner": "base",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "shinbashi": "side"
     }
    },
    {
@@ -37845,7 +37964,8 @@
     "text": "「今日は俺のおごりだ。難しいこと忘れて、飲め」",
     "faces": {
      "hero": "relax",
-     "partner": "warai"
+     "partner": "warai",
+     "shinbashi": "base"
     }
    },
    {
@@ -37855,13 +37975,23 @@
    },
    {
     "say": "",
-    "text": "久しぶりに、頭が軽くなった。（発想力 大アップ）"
+    "text": "久しぶりに、頭が軽くなった。（発想力 大アップ）",
+    "faces": {
+     "hero": "relax",
+     "partner": "warai",
+     "shinbashi": "base"
+    }
    },
    {
     "say": "{player}",
     "text": "「……なんか、肩の力抜けました。ごちそうさまです」",
     "faces": {
-     "hero": "relax"
+     "hero": "relax",
+     "partner": "warai",
+     "shinbashi": "base"
+    },
+    "pose": {
+     "hero": "low"
     }
    },
    {
@@ -37872,7 +38002,8 @@
     "text": "「お前らは、まだ伸びる。……腐ってんじゃねえぞ」",
     "faces": {
      "hero": "shinken",
-     "partner": "shinken"
+     "partner": "shinken",
+     "shinbashi": "base"
     }
    },
    {
@@ -37888,7 +38019,11 @@
    },
    {
     "say": "{player}",
-    "text": "「ああ。……ああいう先輩に、なりたいわ」"
+    "text": "「ああ。……ああいう先輩に、なりたいわ」",
+    "faces": {
+     "hero": "relax",
+     "partner": "relax"
+    }
    }
   ]
  },
@@ -37931,7 +38066,8 @@
     "say": "{player}",
     "text": "「◯◯◯◯番や。さっきも聞いたやろ」",
     "faces": {
-     "hero": "katamayu"
+     "hero": "katamayu",
+     "partner": "suberi"
     }
    },
    {
