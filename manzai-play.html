@@ -660,7 +660,7 @@ function trustMult(){
 (function(){
   const back=document.getElementById("mzBack");
   if(HONBAN){ if(back) back.style.display="none"; }   // 本番は強制プレイ(戻る無効)
-  else if(back) back.addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="index.html#menu"; });
+  else if(back) back.addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="menu.html"; });
   const info=document.getElementById("netaInfo");
   if(info){
     if(HONBAN){

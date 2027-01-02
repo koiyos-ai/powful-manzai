@@ -14,9 +14,9 @@
 <title>漫才の頂き</title>
 <!-- タイトル画面(せり上がり)。決定は DESIGN.md「Layout」、絵の作り方は tools/title/。
      絵と飾りは横216ドットのキャンバスに描き、画面の幅に拡大する(1ドット=画面の幅÷216)。題字・リボン・札だけは、ドットではない高い解像度の絵。
-     重なり(奥から): #cv = 夜空・星・光の筋・平成レトロ・雲海・飾り枠 → #logo = 題字 → #fv = 二人と舞台・紙吹雪 → #tap = 開始の札 -->
+     重なり(奥から): #cv = 夜空・星・光の筋・平成レトロ・雲海・飾り枠 → #logo = 題字 → #fv = 二人と舞台・紙吹雪 → #tap = 開始の札 → #sys = 左の端の「システム」(メニューへ) -->
 <style>
-  :root{--fw:min(100vw,max(min(430px,72dvh),54dvh));}
+  :root{--fw:min(100vw,max(min(430px,72dvh),54dvh));--d:calc(var(--fw)/216);}   /* --d=1ドットの大きさ */
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;overflow:hidden;background:#000;}
   body{touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior:none;}
@@ -31,6 +31,16 @@
   #shine{-webkit-mask:url(images/title/logo_mask.webp) 0 0/100% 100% no-repeat;mask:url(images/title/logo_mask.webp) 0 0/100% 100% no-repeat;
     background:linear-gradient(105deg,rgba(255,255,255,0) 46.5%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 53.5%) 130% 0/260% 100% no-repeat;}
   #tap{left:15%;width:70%;}
+  /* 左の端の「システム」。枠から出た赤い札。まわりの透明な余白も、この札のタップになる(開始のタップとまちがえないように) */
+  #sys{position:fixed;left:calc(50% - var(--fw)/2);width:calc(var(--d)*30);height:calc(var(--d)*74);padding:0;border:0;background:none;cursor:pointer;visibility:hidden;}
+  #sys span{position:absolute;left:0;top:calc(var(--d)*8);width:calc(var(--d)*21);height:calc(var(--d)*58);display:flex;align-items:center;justify-content:center;
+    writing-mode:vertical-rl;text-orientation:upright;font:calc(var(--d)*12.5)/1 DotGothic16,sans-serif;-webkit-text-stroke:calc(var(--d)*.35) #fff3c4;color:#fff3c4;text-shadow:calc(var(--d)*.7) calc(var(--d)*.7) 0 #4a0006;
+    background:#c01218;border:solid #ffd95a;border-width:calc(var(--d)*1.2) calc(var(--d)*1.2) calc(var(--d)*1.2) 0;border-radius:0 calc(var(--d)*5) calc(var(--d)*5) 0;
+    box-shadow:0 0 0 calc(var(--d)*1) #3a0006,inset calc(var(--d)*-1.2) 0 0 #8a000c;}
+  #sys:active span{filter:brightness(1.3);}
+  #sys:focus-visible{outline:none;}  #sys:focus-visible span{outline:2px solid #fff;outline-offset:3px;}
+  .end~#sys{visibility:visible;animation:slide .3s ease-out both;}
+  @keyframes slide{0%{transform:translateX(-100%);}100%{transform:none;}}
   #l1,#l2,#rb,#shine,#tap{visibility:hidden;}
   .s1 #l1,.s2 #l2,.s3 #rb,.end #shine,.end #tap{visibility:visible;}
   .s1 #l1{animation:don .2s cubic-bezier(.5,0,.9,.6) both;}
@@ -51,7 +61,7 @@
   @keyframes dim{0%{opacity:1;}100%{opacity:.35;}}
   #off{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;}
   #off.on{opacity:1;transition:opacity .45s linear;}
-  @media (prefers-reduced-motion:reduce){#app *{animation:none!important;}}
+  @media (prefers-reduced-motion:reduce){#app *,#app~#sys{animation:none!important;}}
 </style>
 </head>
 <body>
@@ -64,6 +74,7 @@
   </span>
   <span id="gate">タップして開始</span>
 </button>
+<button id="sys" type="button"><span>システム</span></button>
 <div id="off"></div>
 <script src="js/title-sound.js"></script>
 <script>
@@ -73,7 +84,7 @@ const SMALL=.36, T0=250, CUT=T0+FR*MS;               // せり上がりの始ま
 const HIRA=CUT+600, TAKE=CUT+1000, FADE=900;         // 枚方・竹田が浮かび始める時刻と、かかる時間
 const LOGO=CUT+1900, DON=LOGO+400, DONE=LOGO+1100;   // 題字が落ちてくる時刻(「漫才の」→「頂き」) / 「頂き」がぶつかって光る時刻 / 開始の札が出る時刻
 const MARK=[["s1",LOGO],["s2",DON-200],["s3",DON+260],["end",DONE]];
-const NEXT=location.hash==="#play" ? "success-play.html" : "index.html#menu";   // 実機テスト版は育成画面へ、ふだんはメニューへ
+let next="success-play.html";                        // 札のタップ=育成画面へ。左の端の「システム」=メニュー画面へ
 const LW=214, LR=840/1240;                           // 題字の幅(ドット)と、縦÷横
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $=id=>document.getElementById(id), app=$("app"), cv=$("cv"), fv=$("fv"), g=cv.getContext("2d"), f=fv.getContext("2d");
@@ -94,7 +105,7 @@ function place(){
   for(const c of [cv,fv]){ c.height=H; c.getContext("2d").imageSmoothingEnabled=false; }
   top0=H-PH+Math.round(Math.min(Math.max(500-H,0)*.5,40)); headY=top0+149;                         // 絵の上端 / 主人公の髪の先
   LH=Math.min(LW*LR,headY-33); logoY=Math.round(headY+11-LH-Math.max(0,headY-236)*.3); eyeY=Math.max(30,logoY-34);   // 題字の高さと上端(下の端は主人公の髪の後ろ) / 平成レトロの目の高さ
-  const w=LH/LR; $("logo").style.cssText=`left:${(W-w)/2*d}px;top:${logoY*d+oy}px;width:${w*d}px;height:${LH*d}px`; $("tap").style.top=(top0+312)*d+oy+"px";
+  const w=LH/LR; $("logo").style.cssText=`left:${(W-w)/2*d}px;top:${logoY*d+oy}px;width:${w*d}px;height:${LH*d}px`; $("tap").style.top=(top0+312)*d+oy+"px"; $("sys").style.top=(top0+206)*d+oy+"px";
   // 夜空: 真上は黒 → 藍 → 地平の光
   const S=[["#010208",0],["#02040f",.22],["#040818",.42],["#091231",.60],["#122152",.74],["#2b3a7c",.84],["#7a4c74",.90],["#d9793f",.95],["#ffc46a",1]].map(([c,p])=>[rgb(c),p]), N=24, hz=top0+276;
   const C=[...Array(N+1)].map((_,i)=>{ const v=i/N; let k=0; while(k<S.length-2&&v>S[k+1][1])k++; const t=(v-S[k][1])/(S[k+1][1]-S[k][1]); return dye(...S[k][0].map((a,j)=>Math.round(a+(S[k+1][0][j]-a)*t)),255); });
@@ -198,7 +209,7 @@ function tick(now){
   if(!(calm&&done)) requestAnimationFrame(tick);
 }
 const last=()=>{ skip+=DONE+400; app.classList.add("skip"); };
-let bye=0; const leave=()=>{ clearTimeout(bye); location.href=NEXT; };
+let bye=0; const leave=()=>{ clearTimeout(bye); location.href=next; };
 let opened=null; const shut=()=>app.classList.remove("gate"), ask=()=>new Promise(y=>{ opened=()=>{ opened=null; shut(); y(TitleSound.open()); }; app.classList.add("gate"); });   // ask=まっ暗な画面に「タップして開始」を出し、触れたら音の出口を開く
 // 1回目のタップ=最後の絵まで飛ばす(音は題字がぶつかる所へ) / 最後の絵でタップ=札の音を鳴らし、暗くなって次の画面へ(もう一度タップすれば、すぐ進む)
 app.addEventListener("click",()=>{
@@ -207,8 +218,9 @@ app.addEventListener("click",()=>{
   if(done){ gone=true; $("off").className="on"; bye=setTimeout(leave,450); return TitleSound.go().then(s=>{ if(s&&gone){ clearTimeout(bye); bye=setTimeout(leave,1000); } }); }
   if(!app.classList.contains("skip")){ last(); TitleSound.jump(start-skip,DON/1000); }
 });
+$("sys").addEventListener("click",()=>{ if(gone) return; gone=true; next="menu.html"; $("off").className="on"; TitleSound.stop(); bye=setTimeout(leave,450); });
 addEventListener("resize",()=>{ place(); if(calm&&art) draw(DONE+400); });
-addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; $("off").className=""; TitleSound.at(start-skip); TitleSound.tap(); requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
+addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; next="success-play.html"; $("off").className=""; TitleSound.at(start-skip); TitleSound.tap(); requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
 place(); const heard=TitleSound.load().then(ok=>ok?TitleSound.open():ask());
 Promise.all([load("seriagari.webp"),load("miage.png"),load("miage_fg.png"),load("retro.png"),load("kumo.png"),load("logo_mask.webp"),...["l1","l2","rb","tap"].map(i=>ready($(i)))])
   .then(([a,m,fg,r,k])=>{ const go=()=>{ art={a,m,f:fg,r,k}; if(calm||!a) last(); requestAnimationFrame(tick); }; return heard.then(go,go); });

@@ -1,6 +1,6 @@
 /* =========================================================================
    タイトル画面の音(2026-12-30 ユーザー決定「Bで確定」= 決勝の生中継)
-   ・title.html が呼ぶ: load(読みこむ) open(音の出口を開く) at(動きが始まった時刻を知らせる) tap(指が触れた) jump(最後の絵へ飛んだ) go(札をタップした)。鳴らすだけで、動きの流れには触れない
+   ・title.html が呼ぶ: load(読みこむ) open(音の出口を開く) at(動きが始まった時刻を知らせる) tap(指が触れた) jump(最後の絵へ飛んだ) go(札をタップした) stop(ほかの画面へ移る)。鳴らすだけで、動きの流れには触れない
    ・song.mp3 = はじまり(せり上がり〜題字)+くり返す曲。0秒=動きの始まりなので、動きの時刻と同じ所を鳴らす。作り方は tools/audio/build_title.py
    ・曲は、いつも動きの頭から鳴らす(2026-12-30 ユーザー決定)。ブラウザは画面に一度触れるまで音を止めるので、その時だけ title.html がまっ暗な画面に「タップして開始」を出し、触れてから始める
    ・読めない音や、音を出せない端末では、鳴らないだけで動きは止まらない
@@ -41,6 +41,7 @@ return {
   at(t){ from0=t; hold=false; follow(); },
   tap(){ return wake().then(follow); },
   jump(t,sec){ from0=t; if(!AC) return; hold=true; const f=()=>{ if(from0!==t||!hold) return; hold=false; if(buf.song&&live()) song(sec); }; live()?f():wake().then(f); },   // sec=題字がぶつかる所(秒)。そこから鳴らす
+  stop(){ from0=null; hold=true; if(live()) hush(on,.35); on=null; },   // 曲を消すだけ(左の端の「システム」をタップしたとき)
   go(){                                       // 札の音。鳴らせたら true になる約束を返す(最初に触れたのが札だった時は、音の出口が開くまで少し待つ)
     from0=null; hold=true; if(!AC) return Promise.resolve(false);
     const f=()=>{ if(!live()) return false; hush(on,.35); on=null; if(!buf.start) return false; hush(play("start",0),.25,.75); return true; };

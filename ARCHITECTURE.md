@@ -31,15 +31,19 @@
 | `js/tokusyu.js` | 特殊能力の表と、どれが効いているかの判定(`03 §2.3`) | success-play・neta-builder・manzai-play・manzai2 |
 | `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・manzai2・success-play |
 | `js/fit.js` | 広い画面で漫才プレイの画面を丸ごと拡大する倍率(`DESIGN Layout`)。最初の絵が出る前に読む | manzai-play・manzai2 |
-| `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | index・success-play |
+| `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | menu・success-play |
+| `js/help.js` | ヘルプ「遊び方」(`01 §5.1.3`) | menu・success-play |
 
 - **漫才プレイ(`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `waza.js`(叩き方。どのパーツに何を付けるかの表 `TATAKI`)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
 
 ## 2. 画面構成と遷移
 
 ```
-title.html(タイトル画面。ゲームを開くと最初に出る) ─→ index.html#menu
-index.html(メニュー。#menu を付けずに開くと title.html へ移る。メニューへ戻るリンクは必ず index.html#menu にする)
+index.html(入口。中身は無く、title.html へ移るだけ。実機テスト版では、ここが別の入口ページになる)
+ └─→ title.html(タイトル画面)
+       ├─→ success-play.html … 札「タップではじめる」
+       └─→ menu.html        … 左の端の「システム」
+menu.html(メニュー。メニューへ戻るリンクは menu.html にする)
  ├─→ success-play.html(育成・ハブ画面)
  │     ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()
  │     ├─→ manzai2/index.html(本番モード)  … pm_honban を積んで遷移
