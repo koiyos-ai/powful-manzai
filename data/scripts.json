@@ -38241,30 +38241,35 @@
    {
     "say": "{player}",
     "text": "「落ち着け。俺ら、まだ決勝に上がってへんぞ」",
-    "pose": {
-     "hero": "side"
-    },
     "faces": {
      "hero": "relax",
      "ogura": "shinken",
      "partner": "odoroki"
+    },
+    "pose": {
+     "hero": "side"
     }
    },
    {
     "say": "小倉",
     "text": "「敗者復活で上がったら、その日のうちに決勝です。調べるなら、今しかないんです」",
-    "pose": {
-     "ogura": "side"
-    },
     "faces": {
      "hero": "shinken",
      "ogura": "shinken",
      "partner": "shinken"
+    },
+    "pose": {
+     "ogura": "side"
     }
    },
    {
     "say": "{player}",
     "text": "「……せやな。で、どうやねん、今年の顔ぶれは」",
+    "faces": {
+     "hero": "shinken",
+     "ogura": "shinken",
+     "partner": "shinken"
+    },
     "pose": {
      "hero": "side"
     }
