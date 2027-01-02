@@ -19789,7 +19789,7 @@
    },
    {
     "say": "小倉",
-    "text": "「この人もコント寄りです。ただ、綿貫さんと違って、好きなのは勢い。役に入ったまま、どこまで振り切れるか。そこを見てます」",
+    "text": "「コント寄りで、好きなのは勢いです。役に入ったまま、どこまで振り切れるか。そこを見てます」",
     "faces": {
      "hero": "shinken",
      "ogura": "shinken",
@@ -19821,7 +19821,7 @@
    },
    {
     "say": "小倉",
-    "text": "「見方は島本さんに近いです。仕掛けの数と、一発一発の強さ。後輩ですが……最も辛口かもしれません」",
+    "text": "「見るのは、仕掛けの数と、一発一発の強さ。後輩ですが……最も辛口かもしれません」",
     "faces": {
      "hero": "suberi",
      "ogura": "shinken",
@@ -38177,6 +38177,226 @@
     "fx": 1,
     "faces": {
      "hero": "shinken",
+     "partner": "shinken"
+    }
+   }
+  ]
+ },
+ "S-23-R-1": {
+  "title": "審査員発表・敗者復活待ち(共通)",
+  "steps": [
+   {
+    "bg": "backstage"
+   },
+   {
+    "hide": "all"
+   },
+   {
+    "chara": "hero",
+    "pos": "L",
+    "face": "base"
+   },
+   {
+    "chara": "partner",
+    "pos": "R",
+    "face": "base"
+   },
+   {
+    "say": "矢田",
+    "text": "「{player}くん! MIグランプリの決勝の審査員、発表されたでげす!」",
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
+    },
+    "pose": {
+     "partner": "reach"
+    }
+   },
+   {
+    "say": "",
+    "text": "（バンッ！）",
+    "fx": 1,
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
+    }
+   },
+   {
+    "chara": "ogura",
+    "pos": "C",
+    "face": "base"
+   },
+   {
+    "say": "小倉",
+    "text": "「見ました!? 審査員! ……すみません、走ってきました」",
+    "faces": {
+     "hero": "odoroki",
+     "ogura": "shinken",
+     "partner": "odoroki"
+    },
+    "pose": {
+     "ogura": "reach"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「落ち着け。俺ら、まだ決勝に上がってへんぞ」",
+    "pose": {
+     "hero": "side"
+    },
+    "faces": {
+     "hero": "relax",
+     "ogura": "shinken",
+     "partner": "odoroki"
+    }
+   },
+   {
+    "say": "小倉",
+    "text": "「敗者復活で上がったら、その日のうちに決勝です。調べるなら、今しかないんです」",
+    "pose": {
+     "ogura": "side"
+    },
+    "faces": {
+     "hero": "shinken",
+     "ogura": "shinken",
+     "partner": "shinken"
+    }
+   },
+   {
+    "say": "{player}",
+    "text": "「……せやな。で、どうやねん、今年の顔ぶれは」",
+    "pose": {
+     "hero": "side"
+    }
+   },
+   {
+    "say": "",
+    "text": "今年のMIグランプリ決勝の審査員が発表された。（今年の審査員5人の名前を表示）",
+    "panel": {
+     "row": []
+    },
+    "faces": {
+     "hero": "shinken",
+     "ogura": "base",
+     "partner": "base"
+    }
+   },
+   {
+    "say": "小倉",
+    "text": "「一人ずつ、いきますね」",
+    "faces": {
+     "hero": "shinken",
+     "ogura": "relax",
+     "partner": "shinken"
+    }
+   }
+  ]
+ },
+ "S-23-R-3-shab": {
+  "title": "審査員発表・敗者復活待ち(傾向)",
+  "steps": [
+   {
+    "say": "小倉",
+    "text": "「全体で見ると、今年はしゃべくりに追い風です」",
+    "panel": null,
+    "faces": {
+     "hero": "shinken",
+     "ogura": "base",
+     "partner": "base"
+    },
+    "pose": {
+     "ogura": "side"
+    }
+   },
+   {
+    "say": "小倉",
+    "text": "「上がれたら、決勝は二本で、二本目は形が変わります。どっちを先に出すか。……ここ、考えどころですよ」",
+    "faces": {
+     "hero": "shinken",
+     "ogura": "shinken",
+     "partner": "shinken"
+    },
+    "pose": {
+     "ogura": "low"
+    }
+   }
+  ]
+ },
+ "S-23-R-3-konto": {
+  "title": "審査員発表・敗者復活待ち(傾向)",
+  "steps": [
+   {
+    "say": "小倉",
+    "text": "「全体で見ると、今年はコントに追い風です」",
+    "panel": null,
+    "faces": {
+     "hero": "base",
+     "ogura": "base",
+     "partner": "base"
+    },
+    "pose": {
+     "ogura": "side"
+    }
+   },
+   {
+    "say": "小倉",
+    "text": "「上がれたら、決勝は二本で、二本目は形が変わります。どっちを先に出すか。……ここ、考えどころですよ」",
+    "faces": {
+     "hero": "shinken",
+     "ogura": "shinken",
+     "partner": "shinken"
+    },
+    "pose": {
+     "ogura": "low"
+    }
+   }
+  ]
+ },
+ "S-23-R-4": {
+  "title": "審査員発表・敗者復活待ち(締め)",
+  "steps": [
+   {
+    "say": "{player}",
+    "text": "「……よう調べとるな、お前」",
+    "faces": {
+     "hero": "base",
+     "ogura": "base",
+     "partner": "base"
+    },
+    "pose": {
+     "hero": "side"
+    }
+   },
+   {
+    "say": "小倉",
+    "text": "「僕、こういうの考えるの大好きなんで。……まずは、敗者復活です。あと一週間、ネタ、詰めましょう」",
+    "faces": {
+     "hero": "relax",
+     "ogura": "warai",
+     "partner": "base"
+    },
+    "pose": {
+     "ogura": "up"
+    }
+   },
+   {
+    "say": "矢田",
+    "text": "「やるでげす!」",
+    "faces": {
+     "hero": "relax",
+     "ogura": "warai",
+     "partner": "warai"
+    },
+    "pose": {
+     "partner": "up"
+    }
+   },
+   {
+    "say": "",
+    "text": "まずは敗者復活戦。勝ち上がれば、この5人が待っている。",
+    "faces": {
+     "hero": "shinken",
+     "ogura": "warai",
      "partner": "shinken"
     }
    }

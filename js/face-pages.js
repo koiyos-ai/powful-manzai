@@ -23,6 +23,7 @@ function contOf(id){
   if(/^S-14-/.test(id)) return "S-14";
   if(id==="S-06C") return "S-06A";
   if(/^S-23-(J|3)-/.test(id) || id==="S-23-4") return "S-23-1";
+  if(/^S-23-R-[34]/.test(id)) return "S-23-R-1";
   if(/^S-25-duo-/.test(id)) return "S-25-1";
   if(id==="S-25-2") return "S-25-duo-new";
   if(/^S-25-(read|r[23])-/.test(id)) return "S-25-2";

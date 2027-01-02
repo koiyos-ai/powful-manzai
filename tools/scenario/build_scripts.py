@@ -181,6 +181,8 @@ FACE_PICK = {
     # 2027-01-01 テレビの中の平成レトロ(SCENES。表情は Claude の案。確定の記録が優先)
     'S-07-2': [('二人で事務所をつくることに', {'hirakata': 'relax', 'takeda': 'base'}), ('感謝しかありません', {'hirakata': 'relax', 'takeda': 'shinken'})],
     'S-16-D': [('連覇します』って言っちゃった', {'hirakata': 'warai', 'takeda': 'warai'})],
+    # 2027-01-02 審査員発表・敗者復活待ちの新しい3行(表情は Claude の案。ほかの行は元の台本の確定記録を写した)
+    'S-23-R-1': [('まだ決勝に上がってへんぞ', {'hero': 'relax', 'ogura': 'shinken', 'partner': 'odoroki'}), ('今しかないんです', {'hero': 'shinken', 'ogura': 'shinken', 'partner': 'shinken'})],
     # 2026-12-30 追加したランダムイベント(表情は Claude の案)
     '日-56': [('おまけに道で', {'hero': 'suberi'})], '日-57': [('今、着とるんやけどな', {'hero': 'suberi'})],
     '日-58': [('「は?」', {'hero': 'odoroki'}), ('どれがよかったんや', {'hero': 'base'})],
@@ -281,6 +283,7 @@ POSE_PICK = {
     'S-16-A-mid': _OCHO('オイラは『や〜だ』'),
     'S-16-C-win': _OCHO('ゲスゲス! 今すぐするでげす', '勝ったでげす!!'),   # 後者は優勝の歓喜(「やった!」と同じ扱い)
     'S-25-read-player': [('やったでげす', {'partner': 'banzai'}), ('よっしゃあ', {'hero': 'banzai'})],   # 2027-01-02 Claude の案
+    'S-23-R-1': [('まだ決勝に上がってへんぞ', {'hero': 'side'}), ('今しかないんです', {'ogura': 'side'}), ('どうやねん、今年の顔ぶれは', {'hero': 'side'})],   # 2027-01-02 Claude の案
     'S-26-pass': _OCHO('オイラたちでげす!!') + [('上がったで', {'hero': 'up'})],   # 敗者復活の歓喜(同上)
     'TV-2': _OCHO('三つもでげすか', 'ゲスゲス! そうこなくっちゃ'),           # 前者は驚き
     'N-06': _OCHO('運勢ランキング堂々', 'でも１位は１位でげす'),
@@ -1404,15 +1407,17 @@ def build_events(out, srcs, S, E):
     # ②【演出:〇〇のドット絵(アップ)】=中央の写真パネル。③の頭でパネルを消す。5人の顔ぶれは実行時に composeS23 が入れる。
     # パネルは step を増やさず、その場面の最初の台詞に付ける(表情・ポーズ決めページの記録は台詞の step の位置で引くため。位置をずらさない)
     first_say = lambda st: next(x for x in st if 'say' in x)
-    st, sa = _seg(block(b, '## ① 共通', ('## ',)))
-    next(x for x in st if x.get('text', '').startswith('今年のMIグランプリ決勝の審査員が発表された'))['panel'] = {'row': []}
-    put('S-23-1', st, sa, '審査員発表(共通)')
+    # 敗者復活戦を待つ年は、①③④だけ「-復」の台本(S-23-R-…)に替える(2027-01-02ユーザー承認)
+    for sid, head, title in (('S-23-1', '## ① 共通', '審査員発表(共通)'), ('S-23-R-1', '## ①-復', '審査員発表・敗者復活待ち(共通)')):
+        st, sa = _seg(block(b, head, ('## ',)))
+        next(x for x in st if x.get('text', '').startswith('今年のMIグランプリ決勝の審査員が発表された'))['panel'] = {'row': []}
+        put(sid, st, sa, title)
     jb = block(b, '## ②', ('## ',))
     JID = {'梅田一志': 'umeda', 'オールド阪急・朝日': 'asahi', '島本伸一': 'shimamoto', '多摩川気らく': 'tamagawa',
            '鵠沼美代子': 'kugenuma', '綿貫正義': 'watanuki', '北村清彦': 'kitamura', '景品': 'keihin',
            '萬田ジュリア': 'manda', '中津連二': 'nakatsu'}
     for name, jid in JID.items():
-        seg = _between(jb, '**%s**' % name, '**')
+        seg = _between(jb, next(l for l in jb if l.startswith('**%s**' % name)), '**')
         if '【橋-3を見たときだけ】' in seg:   # 中津: 橋-3を見たときだけの一行
             i = seg.index('【橋-3を見たときだけ】'); k = seg.index('【ここまで】')
             put('S-23-J-' + jid, *seq(S_(seg[:i]), R({'when': {'seen': '橋-3'}, 'goto': 'H3'}, {'jump': 'H3END'}, {'label': 'H3'}),
@@ -1422,11 +1427,15 @@ def build_events(out, srcs, S, E):
         if not any(l.startswith('【演出:') and 'ドット絵(アップ)' in l for l in seg):
             raise SystemExit('S-23 %s のアップの演出が見つからない' % name)
         first_say(out['S-23-J-' + jid]['steps'])['panel'] = {'up': jid}
-    tb = block(b, '## ③', ('## ',))
-    for key, head in (('shab', '**しゃべくり寄りの審査員が多い**'), ('konto', '**コント寄りの審査員が多い**'), ('even', '**形式の好みは五分**')):
-        st, sa = _seg(_between(tb, head, '**')); put('S-23-3-' + key, st, sa, '審査員発表(傾向)')
-        first_say(out['S-23-3-' + key]['steps'])['panel'] = None
+    LEAN = {'shab': '**しゃべくり寄りの審査員が多い**', 'konto': '**コント寄りの審査員が多い**', 'even': '**形式の好みは五分**'}
+    for pre, mark, keys, title in (('S-23-3-', '## ③ ', ('shab', 'konto', 'even'), '審査員発表(傾向)'),
+                                   ('S-23-R-3-', '## ③-復', ('shab', 'konto'), '審査員発表・敗者復活待ち(傾向)')):
+        tb = block(b, mark, ('## ',))
+        for key in keys:
+            st, sa = _seg(_between(tb, LEAN[key], '**')); put(pre + key, st, sa, title)
+            first_say(out[pre + key]['steps'])['panel'] = None
     st, sa = _seg(block(b, '## ④ 共通の締め', ('## ',))); put('S-23-4', st, sa, '審査員発表(締め)')
+    st, sa = _seg(block(b, '## ④-復', ('## ',))); put('S-23-R-4', st, sa, '審査員発表・敗者復活待ち(締め)')
     # 審-01: 表をそのまま(台詞は一字一句)。行=審査員×軸
     jl = []
     for l in block(S, '# 審-01.'):

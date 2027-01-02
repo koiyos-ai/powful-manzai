@@ -445,10 +445,11 @@ function composeScript(id, title, parts, rep){
   return id;
 }
 // S-23 審査員発表: ①共通 → 選ばれた5人の分だけ(発表順) → ③傾向(3分岐) → ④締め
+// 敗者復活戦を待つ年は、①③④を敗者復活待ちの台本(S-23-R-…)に替える。③の「五分」は共通(2027-01-02ユーザー承認)
 function composeS23(y){
-  const js = ensureJudges(y);
+  const js = ensureJudges(y), rv = revivalPending(y), part = k => rv && SCRIPTS_DATA["S-23-R-" + k] ? "S-23-R-" + k : "S-23-" + k;
   const id = composeScript("S-23-run", "審査員発表",
-    ["S-23-1"].concat(js.map(j => "S-23-J-" + j.id), ["S-23-3-" + judgesLean(js), "S-23-4"]),
+    [part("1")].concat(js.map(j => "S-23-J-" + j.id), [part("3-" + judgesLean(js)), part("4")]),
     [["（今年の審査員5人の名前を表示）", "（" + js.map(j => j.name).join("／") + "）"]]);
   // ①の「5人のドット絵が並ぶ」: 今年の5人(発表順)を入れる
   SCRIPTS_DATA[id].steps.forEach(st => { if(st.panel && st.panel.row) st.panel = {row: js.map(j => j.id)}; });
@@ -607,6 +608,7 @@ const STORY_JUMPS = [
   {label:"2年目 第49週(準決勝→決勝進出者発表 S-25)", y:2, w:49, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 4; }},
   {label:"2年目 第51週(審査員発表 S-23)→決勝", y:2, w:51, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
   {label:"2年目 第52週 決勝に出場(S-24→審査員採点→S-06B)", y:2, w:52, prep:s=>{ S.m1Alive = 2; s.m1Reach[2] = 5; }},
+  {label:"2年目 第51週(審査員発表 S-23・敗者復活待ち)→敗者復活戦", y:2, w:51, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 4; s.revival = {year:2, state:"pending"}; }},
   {label:"2年目 第52週 敗者復活戦(S-26=負けイベント)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 4; s.revival = {year:2, state:"pending"}; }},
   {label:"2年目 第52週 決勝に届かず(S-06A)→12/25(S-18)", y:2, w:52, prep:s=>{ S.m1Alive = 0; s.m1Reach[2] = 2; }},
   {label:"3年目 第3週(2年目の決勝の審査員に多摩川・朝日・北村=多-1・朝-1・北-1がランダムの候補に入る)", y:3, w:3, prep:jumpJudges},
