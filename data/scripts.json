@@ -20379,42 +20379,23 @@
     "fx": 1,
     "faces": {
      "hero": "odoroki",
-     "partner": "base"
-    }
-   },
-   {
-    "say": "矢田",
-    "text": "「いい名前のコンビでげすねえ」",
-    "faces": {
-     "hero": "odoroki",
-     "partner": "relax"
-    }
-   },
-   {
-    "say": "{player}",
-    "text": "「俺らや！！」",
-    "pose": {
-     "hero": "low"
-    },
-    "faces": {
-     "hero": "tsukkomi",
      "partner": "odoroki"
     }
    },
    {
     "say": "矢田",
-    "text": "「……あっ。やったでげす！！」",
+    "text": "「やったでげす！！ やったでげすよ！！」",
     "pose": {
      "partner": "banzai"
     },
     "faces": {
-     "hero": "warai",
+     "hero": "odoroki",
      "partner": "warai"
     }
    },
    {
     "say": "{player}",
-    "text": "「ああ…やった！！」",
+    "text": "「よっしゃあ！！」",
     "pose": {
      "hero": "banzai"
     },
@@ -20728,10 +20709,19 @@
   "steps": [
    {
     "say": "司会",
-    "text": "「敗者復活戦を勝ち上がったのは《−−−》」",
+    "text": "「敗者復活戦を勝ち上がったのは《−−−》{コンビ名}！」",
     "faces": {
      "hero": "shinken",
      "partner": "shinken"
+    }
+   },
+   {
+    "say": "",
+    "text": "（ワァァ…！）",
+    "fx": 1,
+    "faces": {
+     "hero": "odoroki",
+     "partner": "odoroki"
     }
    },
    {
@@ -20747,16 +20737,10 @@
    },
    {
     "say": "{player}",
-    "text": "「……ほんまか。……ほんまに、か」",
-    "faces": {
-     "hero": "odoroki",
-     "partner": "warai"
-    }
-   },
-   {
-    "say": "",
-    "text": "（ワァァ…！）",
-    "fx": 1,
+    "text": "「やったな、矢田！！ 上がったで！！」",
+    "pose": {
+     "hero": "up"
+    },
     "faces": {
      "hero": "warai",
      "partner": "warai"

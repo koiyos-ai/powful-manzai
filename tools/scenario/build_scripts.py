@@ -222,8 +222,8 @@ FACE_PICK = {
                      ('誰がつけたんでげすか', {'hero': 'base', 'partner': 'relax'}), ('お前や', {'hero': 'tsukkomi', 'partner': 'odoroki'})],
     'S-25-duo-again': [('何番でげしたっけ', {'hero': 'base', 'partner': 'suberi'}), ('番や', {'hero': 'base', 'partner': 'suberi'}), ('コンビ名は……', {'hero': 'base', 'partner': 'suberi'}),
                        ('去年も聞いたな', {'hero': 'relax', 'partner': 'base'}), ('聞き納め', {'hero': 'relax', 'partner': 'warai'})],
-    'S-25-read-player': [('（ワァァ…！）', {'hero': 'odoroki', 'partner': 'base'}), ('いい名前のコンビ', {'hero': 'odoroki', 'partner': 'relax'}), ('俺らや', {'hero': 'tsukkomi', 'partner': 'odoroki'}),
-                         ('あっ。やったでげす', {'hero': 'warai', 'partner': 'warai'}), ('ああ…やった', {'hero': 'warai', 'partner': 'warai'})],
+    'S-25-read-player': [('（ワァァ…！）', {'hero': 'odoroki', 'partner': 'odoroki'}), ('やったでげす', {'hero': 'odoroki', 'partner': 'warai'}), ('よっしゃあ', {'hero': 'warai', 'partner': 'warai'})],
+    'S-26-pass': [('（ワァァ…！）', {'hero': 'odoroki', 'partner': 'odoroki'}), ('上がったで', {'hero': 'warai', 'partner': 'warai'})],   # 2027-01-02 書き直し
     '01': [('……ついて来い', {'hero': 'odoroki', 'partner': 'odoroki'}), ('お説教でげすか', {'hero': 'suberi', 'partner': 'suberi'}), ('飯だよ', {'hero': 'odoroki', 'partner': 'warai'}),
            ('いいとこ、自分で', {'hero': 'base', 'partner': 'base'}), ('いいとこ、っすか', {'hero': 'katamayu'}), ('もっと尖らせろ', {'hero': 'shinken', 'partner': 'shinken'}), ('絶対、モノにします', {'hero': 'shinken', 'partner': 'warai'}),
            ('煮詰まってんだろ', {'hero': 'suberi', 'partner': 'base'}), ('机にかじりついて', {'hero': 'odoroki'}), ('難しいこと忘れて', {'hero': 'relax', 'partner': 'warai'}), ('肩の力抜けました', {'hero': 'relax'}),
@@ -280,8 +280,8 @@ POSE_PICK = {
     'S-14-mid': _OCHO('オイラは『や〜だ』', '十年スベってるでげす'),
     'S-16-A-mid': _OCHO('オイラは『や〜だ』'),
     'S-16-C-win': _OCHO('ゲスゲス! 今すぐするでげす', '勝ったでげす!!'),   # 後者は優勝の歓喜(「やった!」と同じ扱い)
-    'S-25-read-player': [('俺らや', {'hero': 'low'})],                       # 2027-01-01 Claude の案
-    'S-26-pass': _OCHO('オイラたちでげす!!'),                               # 敗者復活の歓喜(同上)
+    'S-25-read-player': [('やったでげす', {'partner': 'banzai'}), ('よっしゃあ', {'hero': 'banzai'})],   # 2027-01-02 Claude の案
+    'S-26-pass': _OCHO('オイラたちでげす!!') + [('上がったで', {'hero': 'up'})],   # 敗者復活の歓喜(同上)
     'TV-2': _OCHO('三つもでげすか', 'ゲスゲス! そうこなくっちゃ'),           # 前者は驚き
     'N-06': _OCHO('運勢ランキング堂々', 'でも１位は１位でげす'),
     '20': _OCHO('現役バリバリでげすよ'),

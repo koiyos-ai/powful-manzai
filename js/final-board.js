@@ -12,7 +12,7 @@
 const FinalBoard = (() => {
 "use strict";
 const IMG = "images/final/";
-// 間合い(ミリ秒)。open・sum・mid は【提案・未承認】、ほかは承認された試作の値(PARAMS「採点ボードの間合い」)
+// 間合い(ミリ秒。PARAMS §5「採点ボードの間合い」・SCORING §7.6)
 const T = {open:2200, sum:1500, mid:1600,
   call:900, don:800, move:460, set:260, next:320, sumWait:1200, rankWait:1300, cue:500,
   winWait:1300, key:1900, flip:480, gap:560, gapAfter:300, cheer:1500};
