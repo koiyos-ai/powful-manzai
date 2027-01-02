@@ -389,7 +389,7 @@ function showTitle(msg){
 }
 (function(){
   if(HONBAN) $("back").hidden=true;   // 本番は戻れない
-  else $("back").addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="../menu.html"; });
+  else $("back").addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="../title.html"; });
   const info=$("info"), off=(k,t)=>{ const b=document.querySelector(".song."+k); b.disabled=true; b.querySelector("span").textContent=t; };
   if(HONBAN){
     if(HONBAN.kind==="award") info.textContent="MIグランプリ「"+((HONBAN.round&&HONBAN.round.name)||"本選")+(HONBAN.stage==="final2"?" 最終決戦":HONBAN.stage==="final1"?" ファーストラウンド":"")+"」─ "+(HONBAN.forceStyle?"1本目と別の形式で勝負!":"形式を選んで全力でいけ!");

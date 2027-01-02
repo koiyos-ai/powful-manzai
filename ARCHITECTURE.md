@@ -31,8 +31,8 @@
 | `js/tokusyu.js` | 特殊能力の表と、どれが効いているかの判定(`03 §2.3`) | success-play・neta-builder・manzai-play・manzai2 |
 | `js/combo-book.js` | コンボ図鑑の画面・未発見の「???」・発見イベントの言い回し(`03 §3.6`) | neta-builder・manzai-play・manzai2・success-play |
 | `js/fit.js` | 広い画面で漫才プレイの画面を丸ごと拡大する倍率(`DESIGN Layout`)。最初の絵が出る前に読む | manzai-play・manzai2 |
-| `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | menu・success-play |
-| `js/help.js` | ヘルプ「遊び方」(`01 §5.1.3`) | menu・success-play |
+| `js/ending-book.js` | エンディング図鑑の画面と、見たエンディングの見返し(`04 §3.1`・§4.5) | title・success-play |
+| `js/help.js` | ヘルプ「遊び方」(`01 §5.1.3`) | title・success-play |
 
 - **漫才プレイ(`02 §4.11`)だけは、画面1つをフォルダ `manzai2/` に分けて置く**(2026-12-26ユーザー指示「別でフォルダを作成し、上書きせず」): `index.html`(画面とCSS)/ `play.js`(進行・札・二人の振り付け・結果)/ `stage.js`(舞台・二人・客席を描くキャンバスとカメラ)/ `sound.js`(曲・効果音・笑い声と、聞こえている音の時計)/ `core.js`(譜面・判定・採点。`manzai-play.html` から自動で取り出した写し=§5)/ `waza.js`(叩き方。どのパーツに何を付けるかの表 `TATAKI`)/ `aud.png`(客席の部品。`tools/manzai2/build_aud.py`)。
 
@@ -42,19 +42,17 @@
 index.html(入口。中身は無く、title.html へ移るだけ。実機テスト版では、ここが別の入口ページになる)
  └─→ title.html(タイトル画面)
        ├─→ success-play.html … 札「タップではじめる」
-       └─→ menu.html        … 左の端の「システム」
-menu.html(メニュー。メニューへ戻るリンクは menu.html にする)
- ├─→ success-play.html(育成・ハブ画面)
- │     ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()
- │     ├─→ manzai2/index.html(本番モード)  … pm_honban を積んで遷移
- │     │     └─→ success-play.html         … pm_result を積んで戻る
- │     ├─→ manzai-play.html(前の漫才プレイ=控え) … 出番スキップ(デバッグ)と、manzai2 が2回続けて開けなかったとき。往復の中身は同じ
- │     └─→ ogiri-play.html(大喜利ライブ)・gaya-play.html(ひな壇ガヤ) … pm_mini を積んで遷移
- │           └─→ success-play.html         … pm_mini_result を積んで戻る
- ├─→ manzai2/index.html(単体・フリープレイ)
- ├─→ neta-builder.html(単体)
- └─→ credits.html(素材の権利の表記)
+       └─→ credits.html(素材の権利の表記) … 左の端の「システム」の中。戻りは title.html#end(せり上がりを飛ばし、最後の絵から)
+success-play.html(育成・ハブ画面)
+ ├─→ neta-builder.html(ネタ構成)     … enterKousei() / 戻りは history.back()
+ ├─→ manzai2/index.html(本番モード)  … pm_honban を積んで遷移
+ │     └─→ success-play.html         … pm_result を積んで戻る
+ ├─→ manzai-play.html(前の漫才プレイ=控え) … 出番スキップ(デバッグ)と、manzai2 が2回続けて開けなかったとき。往復の中身は同じ
+ └─→ ogiri-play.html(大喜利ライブ)・gaya-play.html(ひな壇ガヤ) … pm_mini を積んで遷移
+       └─→ success-play.html         … pm_mini_result を積んで戻る
 ```
+
+- **メニュー画面は無い**(2027-01-02ユーザー決定で廃止)。エンディング図鑑・遊び方・クレジットは、タイトル画面の「システム」から開く。漫才プレイの単体(フリープレイ)は、育成の🧪(テスト用の画面)から開く。
 
 - **本番往復プロトコル**(変更時は両側を同時改修):
   1. 育成側: `startHonban()` が `pm_honban` を set → `manzai2/index.html` へ(行き先は `STAGE_PAGE` と `stageURL()` が決める)
@@ -360,7 +358,7 @@ menu.html(メニュー。メニューへ戻るリンクは menu.html にする)
   - 台本は `SCRIPTS` 終-xx から `build_scripts.py` が `data/scripts.json` に作る(`> 話し手: 「…」`=台詞、名前の無い `> …`=語り)。`still`=絵のパス。`still` のある台本は `makeStillView()`(success-play)が表示する。再生・スキップ・自動・途中で閉じたときの続きは、ほかの台本と同じ仕組み。
   - 絵は `tools/ending/build_ending.py`: 原画 `images/ending/src/` → 直し → 横316ドット(背景・キャラと点の大きさをそろえる)→ 共通のセピア20段 → `images/ending/`。
 - **増やすとき**: SCRIPTS に台本、`build_scripts.py` と `build_ending.py` の一覧に絵の名前を足す。主人公の「その後」(終-04〜12)の判定は入れてあり、台本ができれば流れる(`data/scripts.json` に無いIDは飛ばす)。サブエンディングは `SUB_ENDINGS` に条件を1行足す(当初の計画の `data/endings.json` は作らない。台本が2か所に分かれるため)。図鑑の並びと名前は `js/ending-book.js` の `LIST`(12本ぶん書いてある。本数を増やすときだけ足す)。
-- **エンディング図鑑**(2026-12-26): `js/ending-book.js`。`pm_meta.endings` を読み、絵と文章は `data/scripts.json` の 終-xx(`still` と `steps`)から出す。育成の画面では読み込み済みの `SCRIPTS_DATA` を使い、メニューでは図鑑を開いたときに読む。主人公の名前は、いまの周の名前(`pm_flags.vars.playerName`)。
+- **エンディング図鑑**(2026-12-26): `js/ending-book.js`。`pm_meta.endings` を読み、絵と文章は `data/scripts.json` の 終-xx(`still` と `steps`)から出す。育成の画面では読み込み済みの `SCRIPTS_DATA` を使い、タイトル画面では図鑑を開いたときに読む。主人公の名前は、いまの周の名前(`pm_flags.vars.playerName`)。
 
 ## 5. 得点計算の実装配置
 

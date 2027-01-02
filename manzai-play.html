@@ -401,7 +401,7 @@ if(STAGES[STAGE_KEY].front) document.body.style.setProperty("--stage-front", 'ur
 
 <!-- タイトル画面 -->
 <div id="title">
-  <button id="mzBack" title="メニューへ戻る">‹ もどる</button>
+  <button id="mzBack" title="戻る">‹ もどる</button>
   <div class="logo-mic">🎙️</div>
   <h1>漫才プレイ</h1>
   <p class="tagline">― リズムにのって ウケろ! ―</p>
@@ -660,7 +660,7 @@ function trustMult(){
 (function(){
   const back=document.getElementById("mzBack");
   if(HONBAN){ if(back) back.style.display="none"; }   // 本番は強制プレイ(戻る無効)
-  else if(back) back.addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="menu.html"; });
+  else if(back) back.addEventListener("click",()=>{ if(history.length>1) history.back(); else location.href="title.html"; });
   const info=document.getElementById("netaInfo");
   if(info){
     if(HONBAN){

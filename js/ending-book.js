@@ -5,7 +5,7 @@
    絵と文章は、ゲームで流すものと同じ台本(data/scripts.json の 終-xx の still と steps)から出す。
 
    EndingBook.count()        {got, all}
-   EndingBook.open()         図鑑を今の画面の上に重ねて出す     … メニュー・ステータス・結果画面
+   EndingBook.open()         図鑑を今の画面の上に重ねて出す     … タイトル画面の「システム」・ステータス・結果画面
    EndingBook.pics(ids, 新)  絵と名前を横に並べたHTML(新=はじめて見たID。「NEW」を付ける)  … 結果画面
    ========================================================================= */
 (function(root){
@@ -20,7 +20,7 @@
   const nameOf = id => (LIST.find(x => x[0] === id) || [])[1] || "";
   function count(){ const s = seen(); return {got: LIST.filter(x => s[x[0]]).length, all: LIST.length}; }
 
-  // 台本のデータ: 育成の画面では読み込み済みのものを使い、メニューでは図鑑を開いたときに読む
+  // 台本のデータ: 育成の画面では読み込み済みのものを使い、タイトル画面では図鑑を開いたときに読む
   let loading = null;
   const loaded = () => typeof SCRIPTS_DATA !== "undefined" ? SCRIPTS_DATA : null;
   const scripts = () => loaded() ? Promise.resolve(loaded()) : (loading = loading || fetch("data/scripts.json").then(r => r.json()).catch(() => { loading = null; return {}; }));

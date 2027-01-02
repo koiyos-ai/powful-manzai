@@ -14,7 +14,7 @@
 <title>漫才の頂き</title>
 <!-- タイトル画面(せり上がり)。決定は DESIGN.md「Layout」、絵の作り方は tools/title/。
      絵と飾りは横216ドットのキャンバスに描き、画面の幅に拡大する(1ドット=画面の幅÷216)。題字・リボン・札だけは、ドットではない高い解像度の絵。
-     重なり(奥から): #cv = 夜空・星・光の筋・平成レトロ・雲海・飾り枠 → #logo = 題字 → #fv = 二人と舞台・紙吹雪 → #tap = 開始の札 → #sys = 左の端の「システム」(メニューへ) -->
+     重なり(奥から): #cv = 夜空・星・光の筋・平成レトロ・雲海・飾り枠 → #logo = 題字 → #fv = 二人と舞台・紙吹雪 → #tap = 開始の札 → #sys = 左の端の「システム」 → #box = それを押すと出る札(図鑑・遊び方・クレジット) -->
 <style>
   :root{--fw:min(100vw,max(min(430px,72dvh),54dvh));--d:calc(var(--fw)/216);}   /* --d=1ドットの大きさ */
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -39,6 +39,19 @@
     box-shadow:0 0 0 calc(var(--d)*1) #3a0006,inset calc(var(--d)*-1.2) 0 0 #8a000c;}
   #sys:active span{filter:brightness(1.3);}
   #sys:focus-visible{outline:none;}  #sys:focus-visible span{outline:2px solid #fff;outline-offset:3px;}
+  /* 「システム」の札。開始の札と同じ赤と金 */
+  #box{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,8,.66);font-family:DotGothic16,sans-serif;}
+  #box[hidden]{display:none;}
+  #box>div{width:calc(var(--d)*160);padding:calc(var(--d)*11) calc(var(--d)*12) calc(var(--d)*12);display:flex;flex-direction:column;gap:calc(var(--d)*8);background:#0b1236;
+    border:calc(var(--d)*1.6) solid #ffd95a;box-shadow:0 0 0 calc(var(--d)*1.4) #6b3a08,inset 0 0 0 calc(var(--d)*1.4) #8a5a14;animation:up .18s ease-out both;}
+  #box h2{font-size:calc(var(--d)*11);font-weight:400;line-height:1.2;letter-spacing:.1em;text-align:center;color:#ffd95a;}
+  #box button{min-height:calc(var(--d)*26);padding:calc(var(--d)*3);font:calc(var(--d)*9.5)/1.3 DotGothic16,sans-serif;color:#fff3c4;cursor:pointer;
+    background:linear-gradient(180deg,#d3242a,#8f0910);border:calc(var(--d)*1.1) solid #ffd95a;border-radius:calc(var(--d)*3);text-shadow:calc(var(--d)*.6) calc(var(--d)*.6) 0 #4a0006;}
+  #box button:active{filter:brightness(1.3);}
+  #box button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+  #box b{font-weight:400;margin-left:.9em;color:#ffd95a;}
+  #box .x{min-height:calc(var(--d)*25);align-self:center;padding-inline:calc(var(--d)*18);margin-top:calc(var(--d)*2);background:#1b2660;border-color:#8a93c0;color:#e8ecff;text-shadow:none;}
+  @keyframes up{0%{transform:translateY(6%);opacity:0;}100%{transform:none;opacity:1;}}
   .end~#sys{visibility:visible;animation:slide .3s ease-out both;}
   @keyframes slide{0%{transform:translateX(-100%);}100%{transform:none;}}
   #l1,#l2,#rb,#shine,#tap{visibility:hidden;}
@@ -61,7 +74,7 @@
   @keyframes dim{0%{opacity:1;}100%{opacity:.35;}}
   #off{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;}
   #off.on{opacity:1;transition:opacity .45s linear;}
-  @media (prefers-reduced-motion:reduce){#app *,#app~#sys{animation:none!important;}}
+  @media (prefers-reduced-motion:reduce){#app *,#app~#sys,#box>div{animation:none!important;}}
 </style>
 </head>
 <body>
@@ -75,8 +88,15 @@
   <span id="gate">タップして開始</span>
 </button>
 <button id="sys" type="button"><span>システム</span></button>
+<div id="box" hidden><div><h2>システム</h2>
+  <button type="button" data-go="book">エンディング図鑑<b></b></button>
+  <button type="button" data-go="help">遊び方</button>
+  <button type="button" data-go="credit">クレジット</button>
+  <button type="button" class="x">とじる</button></div></div>
 <div id="off"></div>
 <script src="js/title-sound.js"></script>
+<script src="js/ending-book.js"></script>
+<script src="js/help.js"></script>
 <script>
 {
 const W=216, PH=384, FR=28, MS=100;                 // 絵の大きさ(ドット)と、せり上がりのコマ数・1コマの長さ(元のGIFと同じ0.1秒)
@@ -84,7 +104,8 @@ const SMALL=.36, T0=250, CUT=T0+FR*MS;               // せり上がりの始ま
 const HIRA=CUT+600, TAKE=CUT+1000, FADE=900;         // 枚方・竹田が浮かび始める時刻と、かかる時間
 const LOGO=CUT+1900, DON=LOGO+400, DONE=LOGO+1100;   // 題字が落ちてくる時刻(「漫才の」→「頂き」) / 「頂き」がぶつかって光る時刻 / 開始の札が出る時刻
 const MARK=[["s1",LOGO],["s2",DON-200],["s3",DON+260],["end",DONE]];
-let next="success-play.html";                        // 札のタップ=育成画面へ。左の端の「システム」=メニュー画面へ
+let next="success-play.html";                        // 札のタップ=育成画面へ。「システム」の中のクレジット=credits.html へ
+const back=location.hash==="#end";                   // クレジットから戻ったとき。せり上がりを飛ばして、最後の絵から始める
 const LW=214, LR=840/1240;                           // 題字の幅(ドット)と、縦÷横
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $=id=>document.getElementById(id), app=$("app"), cv=$("cv"), fv=$("fv"), g=cv.getContext("2d"), f=fv.getContext("2d");
@@ -218,12 +239,18 @@ app.addEventListener("click",()=>{
   if(done){ gone=true; $("off").className="on"; bye=setTimeout(leave,450); return TitleSound.go().then(s=>{ if(s&&gone){ clearTimeout(bye); bye=setTimeout(leave,1000); } }); }
   if(!app.classList.contains("skip")){ last(); TitleSound.jump(start-skip,DON/1000); }
 });
-$("sys").addEventListener("click",()=>{ if(gone) return; gone=true; next="menu.html"; $("off").className="on"; TitleSound.stop(); bye=setTimeout(leave,450); });
+$("sys").addEventListener("click",()=>{ if(gone) return; TitleSound.tap(); const c=EndingBook.count(); $("box").querySelector("b").textContent=c.got+" / "+c.all; $("box").hidden=false; });
+$("box").addEventListener("click",e=>{                                        // 札の外か「とじる」で閉じる。図鑑と遊び方は、この上に重ねて出す
+  const b=e.target.closest("button"), go=b&&b.dataset.go; if(gone) return;
+  if(e.target===$("box")||(b&&!go)) $("box").hidden=true;
+  if(go==="book") EndingBook.open(); if(go==="help") HowTo.open();
+  if(go==="credit"){ gone=true; next="credits.html"; $("off").className="on"; TitleSound.stop(); bye=setTimeout(leave,450); }
+});
 addEventListener("resize",()=>{ place(); if(calm&&art) draw(DONE+400); });
-addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; next="success-play.html"; $("off").className=""; TitleSound.at(start-skip); TitleSound.tap(); requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
-place(); const heard=TitleSound.load().then(ok=>ok?TitleSound.open():ask());
+addEventListener("pageshow",e=>{ if(e.persisted&&gone){ gone=false; next="success-play.html"; $("off").className=""; $("box").hidden=true; TitleSound.at(start-skip); TitleSound.tap(); requestAnimationFrame(tick); } });   // 「戻る」で帰ってきたとき
+place(); const heard=TitleSound.load().then(ok=>ok?TitleSound.open():back?0:ask());
 Promise.all([load("seriagari.webp"),load("miage.png"),load("miage_fg.png"),load("retro.png"),load("kumo.png"),load("logo_mask.webp"),...["l1","l2","rb","tap"].map(i=>ready($(i)))])
-  .then(([a,m,fg,r,k])=>{ const go=()=>{ art={a,m,f:fg,r,k}; if(calm||!a) last(); requestAnimationFrame(tick); }; return heard.then(go,go); });
+  .then(([a,m,fg,r,k])=>{ const go=()=>{ art={a,m,f:fg,r,k}; if(calm||back||!a) last(); requestAnimationFrame(tick); }; return heard.then(go,go); });
 }
 </script>
 </body>

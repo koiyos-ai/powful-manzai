@@ -41,7 +41,7 @@ return {
   at(t){ from0=t; hold=false; follow(); },
   tap(){ return wake().then(follow); },
   jump(t,sec){ from0=t; if(!AC) return; hold=true; const f=()=>{ if(from0!==t||!hold) return; hold=false; if(buf.song&&live()) song(sec); }; live()?f():wake().then(f); },   // sec=題字がぶつかる所(秒)。そこから鳴らす
-  stop(){ from0=null; hold=true; if(live()) hush(on,.35); on=null; },   // 曲を消すだけ(左の端の「システム」をタップしたとき)
+  stop(){ from0=null; hold=true; if(live()) hush(on,.35); on=null; },   // 曲を消すだけ(クレジットへ移るとき)
   go(){                                       // 札の音。鳴らせたら true になる約束を返す(最初に触れたのが札だった時は、音の出口が開くまで少し待つ)
     from0=null; hold=true; if(!AC) return Promise.resolve(false);
     const f=()=>{ if(!live()) return false; hush(on,.35); on=null; if(!buf.start) return false; hush(play("start",0),.25,.75); return true; };
