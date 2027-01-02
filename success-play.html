@@ -889,8 +889,9 @@ function m1RoundAt(t){ const w=weekInYear(t);
 function m1ParticipationAt(t){ const r=m1RoundAt(t); if(!r) return null; return (r.idx===0 || S.m1Alive===r.year) ? r : null; }
 // その年のMIグランプリを敗退で終えたか(1回戦週より後で勝ち残っていない)
 function m1OutThisYear(t){ return weekInYear(t)>M1_ROUNDS[0].week && S.m1Alive!==yearOf(t); }
-// 劇場出番: 通しターンが8の倍数の週(12/25のターンも数える。01 §5.1.1・2026-12-06確定)。MIグランプリ勝ち残り中は休止、敗退した年は通常出番が復活する(2026-07-11ユーザー決定)
-function isTheaterTurn(t){ return t%8===0 && !isXmasTurn(t) && !m1ParticipationAt(t) && (weekInYear(t)<M1_ROUNDS[0].week || m1OutThisYear(t)); }
+// 劇場出番: 通しターンが8の倍数の週(12/25のターンも数える。01 §5.1.1・2026-12-06確定)。MIグランプリ勝ち残り中は休止、敗退した年は通常出番が復活する(2026-07-11ユーザー決定)。
+// ただし、準決勝で落ちて敗者復活戦を待つ間は、まだ大会の途中なので休止のまま(2年目第51週が当たる。2027-01-02ユーザー指摘)
+function isTheaterTurn(t){ return t%8===0 && !isXmasTurn(t) && !m1ParticipationAt(t) && !revivalPending(yearOf(t)) && (weekInYear(t)<M1_ROUNDS[0].week || m1OutThisYear(t)); }
 // このターンの本番。出番/MIグランプリはターンを消費しない=当該週の行動後にタップで開始(2026-07-11ユーザー決定)
 function honbanAt(t){ const r=m1ParticipationAt(t); if(r) return {kind:"award", extra:{round:r}};
   const rv=revivalAt(t); if(rv) return {kind:"award", extra:{round:rv, stage:"revival"}};   // 敗者復活戦(js/story.js・01 §6.5)
