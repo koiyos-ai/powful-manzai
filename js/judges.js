@@ -30,13 +30,13 @@ const JUDGE_POOL = [
 ];
 // 演芸GP(S-10)の審査員(SCORING §7.6・2026-12-15確定)。モブ4人は名前が未定のため「審査員A〜D」(2026-12-16ユーザー決定)
 const GP_JUDGES = [
-  {id:"shinbashi", name:"新橋",    axes:[{k:"abil", a:"ツッコミ", w:2.5}, {k:"tech", w:2.5}]},
+  {id:"shinbashi", name:"新橋",    axes:[{k:"abil", a:"ツッコミ", w:2.5, label:"ツッコミ"}, {k:"tech", w:2.5, label:"間"}]},   // label=一言の表(SCRIPTS S-10)の「見たところ」
   {id:"gpA",       name:"審査員A", axes:[{k:"form", f:"shab", w:3}, {k:"color", c:"王道", w:2}]},
   {id:"gpB",       name:"審査員B", axes:[{k:"form", f:"konto", w:3}, {k:"color", c:"勢い", w:2}]},
   {id:"gpC",       name:"審査員C", axes:[{k:"color", c:"意外性", w:5}]},
   {id:"gpD",       name:"審査員D", axes:[{k:"combo", w:2.5}, {k:"pow", w:2.5}]},
 ];
-const GP_WIN_TOTAL = 165;   // 演芸GPの優勝ライン=5人の合計(SCORING §7.6・出来33相当。2026-12-16ユーザー決定で350から変更)
+const GP_MARU = 33, GP_WIN = 3;   // 演芸GP: 持ち点(出来+好み)が33以上なら○、○が3つ以上で優勝(SCORING §7.6・2027-01-02ユーザー決定。それまでは5人の合計165点)
 
 // 決勝のライバルの値(SCORING §7.6・2026-12-15確定。2年目も3年目と同じ)
 const FINAL_VALUES = {
@@ -91,6 +91,7 @@ function judgeFeatures(res){
     tegotae: parts.reduce((s, p) => s + (p.pow || 0), 0),   // 手応え=9枚の威力の合計(SCORING §1)
     perfect: tot ? (c.perfect || 0) / tot : 0,              // 技術=Perfect率
     abil: d.abil || S.abil || {},                           // 能力=舞台で使った実効能力(特殊能力こみ)
+    tsukkomi: parts.filter(p => p.kind === "ツッコミ").length,   // ツッコミの札の数(演芸GPの新橋の一言だけに使う。点には使わない)
   };
 }
 // 1軸の加減点(SCORING §7.2・構成の式は2026-12-16ユーザー承認)
@@ -198,9 +199,15 @@ function finalVote(year, deki2, f2, fr){
   return {votes, playerVotes: n, won: n >= 3};
 }
 
-/* ---- 演芸GP(S-10): 5人の合計が優勝ライン以上で優勝(ライバルの点は作らない) ---- */
+/* ---- 演芸GP(S-10): 1人ずつ ○(持ち点33以上)か△。○が3つ以上で優勝(ライバルの点は作らない) ----
+   ok=○か / axis・fit=一言を選ぶ材料。好みの加減点がいちばん大きい軸と、それが好みどおりか。
+   ツッコミの札が無いネタでは、ツッコミの一言にしない(点の付け方は同じ) */
 function gpJudge(deki, f){
-  const pj = GP_JUDGES.map(j => judgeEval(j, deki, f));
-  const total = pj.reduce((s, x) => s + x.pts, 0);
-  return {judges: pj, total, win: total >= GP_WIN_TOTAL};
+  const judges = GP_JUDGES.map(j => {
+    const axes = j.axes.filter(ax => ax.a !== "ツッコミ" || f.tsukkomi).map(ax => ({label: ax.label || "", v: judgeAxisValue(ax, f)}));
+    const top = axes.reduce((a, b) => Math.abs(b.v) > Math.abs(a.v) ? b : a), e = judgeEval(j, deki, f);
+    return Object.assign(e, {ok: e.pts >= GP_MARU, axis: top.label, fit: top.v >= 0});
+  });
+  const maru = judges.filter(j => j.ok).length;
+  return {judges, maru, win: maru >= GP_WIN};
 }

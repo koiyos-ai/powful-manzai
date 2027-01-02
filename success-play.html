@@ -298,6 +298,7 @@
   .rz-ab .pop{color:var(--pop-red);font-size:22px;padding-top:3px;}
   .rz-btn{display:flex;gap:8px;justify-content:center;margin-top:12px;}
   .rz-btn .modal-btn{margin:0;padding:9px 16px;font-size:15px;white-space:nowrap;}
+  .st-foot{position:sticky;bottom:-16px;margin:12px -16px 0;padding:8px 0 15px;background:var(--panel);border-top:3px solid var(--ink);}   /* ステータス: 中身が長くても、「とじる」がいつも下に見える */
   #reset-link{display:block;margin:12px auto 0;font-size:11px;color:#8a93c0;font-weight:900;text-decoration:underline;cursor:pointer;}
 
   #float-layer{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;}
@@ -1451,8 +1452,7 @@ function openStatus(){
     <div class="st-line"><span style="color:var(--pop-purple)">所持パーツ</span><span>${S.parts.length} 個</span></div>
     <div class="st-line"><span style="color:var(--pop-green)">コンボ図鑑</span><button id="st-book">${ComboBook.count().got} / ${ComboBook.count().all}　見る</button></div>
     <div class="st-line"><span style="color:var(--pop-red)">エンディング図鑑</span><button id="st-ebook">${EndingBook.count().got} / ${EndingBook.count().all}　見る</button></div>
-    <button class="modal-btn alt" id="st-help" style="margin-top:14px">遊び方</button><br>
-    <button class="modal-btn" id="st-close" style="margin-top:12px">とじる</button>
+    <div class="rz-btn st-foot"><button class="modal-btn alt" id="st-help">遊び方</button><button class="modal-btn" id="st-close">とじる</button></div>
     <span id="reset-link">▶ 最初からやり直す</span>`);
   document.getElementById("st-close").addEventListener("click",closeModal);
   document.getElementById("st-book").addEventListener("click",()=>ComboBook.open());

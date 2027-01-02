@@ -1447,9 +1447,10 @@ def build_events(out, srcs, S, E):
     # 結果発表(2026-12-25ユーザー承認): 審査員の札と一言の表・司会・優勝を逃したときの歓声。並べるのは実行時の js/story.js composeGp
     gb = block(sec('# S-10.'), '## ◆漫才プレイ後', ('### ',))
     st, sa = _seg(until(gb, '**審査員の一言**')); put('S-10-J', st, sa, '演芸グランプリ(審査員の札)')
-    out['S-10-J']['lines'] = [{'judge': m.group(1), 'plus': m.group(2), 'minus': m.group(3)}
-                              for m in (re.match(r'^\| ([^|]+?) \| (「[^|]*」) \| (「[^|]*」) \|$', l) for l in gb) if m]
-    if len(out['S-10-J']['lines']) != 5: raise SystemExit('S-10 審査員の一言の行数がおかしい')
+    # 一言は4通り(2027-01-02): ok/ng=○/△、Fit/Off=好みどおり/好みと違う。axis=見たところ(新橋だけ「間」「ツッコミ」の2行)
+    out['S-10-J']['lines'] = [dict(zip(('judge', 'axis', 'okFit', 'okOff', 'ngFit', 'ngOff'), (m.group(1), m.group(2).replace('―', '')) + m.groups()[2:]))
+                              for m in (re.match(r'^\| ([^|]+?) \| ([^|「]+?) ' + r'\| (「[^|]*」) ' * 4 + r'\|$', l) for l in gb) if m]
+    if len(out['S-10-J']['lines']) != 6: raise SystemExit('S-10 審査員の一言の行数がおかしい')
     st, sa = _seg(_between(gb, '**優勝の発表**', '**')); put('S-10-J-ann', st, sa, '演芸グランプリ(優勝の発表)')
     st, sa = _seg(_between(gb, '**優勝を逃したときの歓声**')); put('S-10-J-lose', st, sa, '演芸グランプリ(ほかの組への歓声)')
     # S-24 敗者復活の一行
